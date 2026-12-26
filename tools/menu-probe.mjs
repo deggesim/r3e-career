@@ -17,6 +17,7 @@
  */
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { EventEmitter } from "node:events";
 import { parseArgs } from "node:util";
 
 // ---------------------------------------------------------------------------
@@ -28,6 +29,11 @@ const HELP = `Uso: node tools/menu-probe.mjs [--record [--trace]] [--port 8080] 
   (nessuna opzione)  fotografa la schermata del menu aperta in questo momento
   --record           registra click, rete e cambi schermata mentre usi il menu (Ctrl+C per finire)
   --trace            con --record: registra anche le chiamate al bridge nativo del gioco`;
+
+const fail = (message) => {
+  console.error(message);
+  process.exit(1);
+};
 
 let args;
 try {
@@ -57,11 +63,6 @@ const RUN_ID = Date.now().toString(36);
 const STAMP = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
 const MARKER = "__r3eProbe__";
 
-function fail(message) {
-  console.error(message);
-  process.exit(1);
-}
-
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // ---------------------------------------------------------------------------
@@ -77,8 +78,8 @@ const KEY_VALUE = new RegExp(
   "gi",
 );
 
-function redact(text) {
-  return text
+const redact = (text) =>
+  text
     .replace(/\b(Bearer|Basic)\s+[\w.~+/=-]+/gi, "$1 [REDACTED]")
     .replace(KEY_VALUE, "$1[REDACTED]")
     .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]*/g, "[REDACTED]")
@@ -87,9 +88,8 @@ function redact(text) {
       /\b(?=[\w-]*\d)(?=[\w-]*[A-Z])(?=[\w-]*[a-z])[\w-]{40,}\b/g,
       "[REDACTED]",
     );
-}
 
-function redactDeep(value) {
+const redactDeep = (value) => {
   if (typeof value === "string") return redact(value);
   if (Array.isArray(value)) return value.map(redactDeep);
   if (value && typeof value === "object") {
@@ -98,22 +98,22 @@ function redactDeep(value) {
     );
   }
   return value;
-}
+};
 
 /** Redact first, truncate after: a cut-off token would no longer match. */
-function clip(text, max = 4000) {
+const clip = (text, max = 4000) => {
   const safe = redact(String(text ?? ""));
   return safe.length > max
     ? `${safe.slice(0, max)}… [+${safe.length - max} caratteri]`
     : safe;
-}
+};
 
 // ---------------------------------------------------------------------------
 // Code that runs INSIDE the menu page.
 // The game's Chromium may be old: stay within ES2017 (no ?., ??, object spread).
 // ---------------------------------------------------------------------------
 
-function pageLib() {
+const pageLib = () => {
   // Enumerable functions every Chromium window has; anything else is the menu's or the game's.
   const STANDARD = new Set(
     (
@@ -127,7 +127,7 @@ function pageLib() {
     ).split(" "),
   );
 
-  function isNative(fn) {
+  const isNative = (fn) => {
     try {
       return (
         Function.prototype.toString.call(fn).indexOf("[native code]") !== -1
@@ -135,9 +135,9 @@ function pageLib() {
     } catch (e) {
       return false;
     }
-  }
+  };
 
-  function describeMembers(object) {
+  const describeMembers = (object) => {
     const members = [];
     const seen = new Set(
       typeof object === "function"
@@ -171,10 +171,10 @@ function pageLib() {
       level = Object.getPrototypeOf(level);
     }
     return members;
-  }
+  };
 
   /** Globals added by the menu or injected by the game, never the standard ones. */
-  function customGlobals() {
+  const customGlobals = () => {
     const found = [];
     for (const name of Object.getOwnPropertyNames(window)) {
       if (STANDARD.has(name) || name === "__r3eProbeState") continue;
@@ -205,9 +205,9 @@ function pageLib() {
       }
     }
     return found;
-  }
+  };
 
-  function selectorFor(element) {
+  const selectorFor = (element) => {
     const parts = [];
     let node = element;
     while (node && node.nodeType === 1 && parts.length < 5) {
@@ -232,18 +232,10 @@ function pageLib() {
       let part = tag;
       const classes = Array.from(node.classList).slice(0, 2);
       if (classes.length)
-        part +=
-          "." +
-          classes
-            .map(function (name) {
-              return CSS.escape(name);
-            })
-            .join(".");
+        part += "." + classes.map((name) => CSS.escape(name)).join(".");
       if (node.parentElement) {
         const sameTag = Array.from(node.parentElement.children).filter(
-          function (sibling) {
-            return sibling.tagName === node.tagName;
-          },
+          (sibling) => sibling.tagName === node.tagName,
         );
         if (sameTag.length > 1)
           part += ":nth-of-type(" + (sameTag.indexOf(node) + 1) + ")";
@@ -252,9 +244,9 @@ function pageLib() {
       node = node.parentElement;
     }
     return parts.join(" > ");
-  }
+  };
 
-  function valueOf(element) {
+  const valueOf = (element) => {
     const tag = element.tagName;
     if (tag === "SELECT") {
       const option = element.options[element.selectedIndex];
@@ -271,9 +263,9 @@ function pageLib() {
       return { value: element.value, min: element.min, max: element.max };
     // Free text may hold personal data: report its length only.
     return { length: element.value.length };
-  }
+  };
 
-  function describe(element) {
+  const describe = (element) => {
     const label =
       element.getAttribute("aria-label") ||
       element.innerText ||
@@ -291,9 +283,9 @@ function pageLib() {
         undefined,
       value: valueOf(element),
     };
-  }
+  };
 
-  function controls() {
+  const controls = () => {
     const explicit =
       "a,button,input,select,textarea,[role=button],[role=tab],[role=option],[role=slider],[role=checkbox],[onclick],[ng-click]";
     const found = [];
@@ -322,11 +314,11 @@ function pageLib() {
       }
     }
     return found;
-  }
+  };
 
-  function frameworks() {
+  const frameworks = () => {
     const found = [];
-    const has = function (test, name) {
+    const has = (test, name) => {
       try {
         if (test()) found.push(name);
       } catch (e) {
@@ -334,88 +326,73 @@ function pageLib() {
       }
     };
     has(
-      function () {
-        return window.jQuery;
-      },
+      () => window.jQuery,
       "jQuery " +
         (window.jQuery && window.jQuery.fn ? window.jQuery.fn.jquery : ""),
     );
     has(
-      function () {
-        return window.angular;
-      },
+      () => window.angular,
       "AngularJS " +
         (window.angular && window.angular.version
           ? window.angular.version.full
           : ""),
     );
-    has(function () {
-      return document.querySelector("[ng-version]");
-    }, "Angular");
-    has(function () {
-      return window.Vue || document.querySelector("[data-v-app]");
-    }, "Vue");
-    has(function () {
-      return window.Backbone;
-    }, "Backbone");
-    has(function () {
-      return window.ko;
-    }, "Knockout");
-    has(function () {
-      return Array.from(document.querySelectorAll("body, body *"))
-        .slice(0, 500)
-        .some(function (element) {
-          return Object.keys(element).some(function (key) {
-            return /^(__react|_reactRoot)/.test(key);
-          });
-        });
-    }, "React");
-    return found.map(function (name) {
-      return name.trim();
-    });
-  }
+    has(() => document.querySelector("[ng-version]"), "Angular");
+    has(() => window.Vue || document.querySelector("[data-v-app]"), "Vue");
+    has(() => window.Backbone, "Backbone");
+    has(() => window.ko, "Knockout");
+    has(
+      () =>
+        Array.from(document.querySelectorAll("body, body *"))
+          .slice(0, 500)
+          .some((element) =>
+            Object.keys(element).some((key) =>
+              /^(__react|_reactRoot)/.test(key),
+            ),
+          ),
+      "React",
+    );
+    return found.map((name) => name.trim());
+  };
 
-  function storageKeys(name) {
+  const storageKeys = (name) => {
     try {
       return Object.keys(window[name]);
     } catch (e) {
       return [];
     }
-  }
+  };
 
   return {
     isNative: isNative,
     describe: describe,
     controls: controls,
     customGlobals: customGlobals,
-    inventory: function () {
-      return {
-        url: location.href,
-        title: document.title,
-        userAgent: navigator.userAgent,
-        viewport: innerWidth + "x" + innerHeight,
-        frameworks: frameworks(),
-        globals: customGlobals(),
-        controls: controls(),
-        scripts: Array.from(document.scripts).map(function (script) {
-          return script.src || "[inline, " + script.text.length + " caratteri]";
-        }),
-        iframes: Array.from(document.querySelectorAll("iframe")).map(
-          function (frame) {
-            return frame.src;
-          },
-        ),
-        storageKeys: {
-          local: storageKeys("localStorage"),
-          session: storageKeys("sessionStorage"),
-        },
-      };
-    },
+    inventory: () => ({
+      url: location.href,
+      title: document.title,
+      userAgent: navigator.userAgent,
+      viewport: innerWidth + "x" + innerHeight,
+      frameworks: frameworks(),
+      globals: customGlobals(),
+      controls: controls(),
+      scripts: Array.from(document.scripts).map(
+        (script) =>
+          script.src || "[inline, " + script.text.length + " caratteri]",
+      ),
+      iframes: Array.from(document.querySelectorAll("iframe")).map(
+        (frame) => frame.src,
+      ),
+      storageKeys: {
+        local: storageKeys("localStorage"),
+        session: storageKeys("sessionStorage"),
+      },
+    }),
   };
-}
+};
 
 /** Installs passive listeners (and optional bridge tracing) in the page. */
-function pageRecorder(lib, options) {
+const pageRecorder = (lib, options) => {
   if (window.top !== window) return;
   if (window.__r3eProbeState) window.__r3eProbeState.stop();
 
@@ -425,18 +402,18 @@ function pageRecorder(lib, options) {
   let lastScreen = "";
   let screenTimer;
 
-  function emit(kind, data) {
+  const emit = (kind, data) => {
     debug(
       options.marker,
       options.runId,
       JSON.stringify({ kind: kind, data: data }),
     );
-  }
+  };
 
-  function serialize(value) {
+  const serialize = (value) => {
     const seen = new Set();
     try {
-      const text = JSON.stringify(value, function (key, item) {
+      const text = JSON.stringify(value, (key, item) => {
         if (typeof item === "function") return "[function]";
         if (item instanceof Node) return "[" + item.nodeName + "]";
         if (item && typeof item === "object") {
@@ -449,28 +426,23 @@ function pageRecorder(lib, options) {
     } catch (e) {
       return "[non serializzabile]";
     }
-  }
+  };
 
-  function reportScreen() {
+  const reportScreen = () => {
     const list = lib.controls();
     const signature =
-      location.href +
-      list
-        .map(function (item) {
-          return item.selector + item.text;
-        })
-        .join("|");
+      location.href + list.map((item) => item.selector + item.text).join("|");
     if (signature === lastScreen) return;
     lastScreen = signature;
     emit("screen", { url: location.href, controls: list });
-  }
+  };
 
-  function scheduleScreen() {
+  const scheduleScreen = () => {
     clearTimeout(screenTimer);
     screenTimer = setTimeout(reportScreen, 700);
-  }
+  };
 
-  function onUserEvent(event) {
+  const onUserEvent = (event) => {
     // composedPath() sees through open shadow roots, event.target does not.
     const target = event.composedPath ? event.composedPath()[0] : event.target;
     const element =
@@ -483,9 +455,9 @@ function pageRecorder(lib, options) {
       emit(event.type, lib.describe(control));
     }
     scheduleScreen();
-  }
+  };
 
-  function wrap(owner, key, label) {
+  const wrap = (owner, key, label) => {
     const original = owner[key];
     if (wrapped.has(label)) return;
     const wrapper = function () {
@@ -508,12 +480,12 @@ function pageRecorder(lib, options) {
       });
       return;
     }
-    undo.push(function () {
+    undo.push(() => {
       if (owner[key] === wrapper) owner[key] = original;
     });
-  }
+  };
 
-  function traceBridge() {
+  const traceBridge = () => {
     for (const global of lib.customGlobals()) {
       if (global.native) wrap(window, global.name, global.name);
       for (const member of global.members) {
@@ -525,38 +497,38 @@ function pageRecorder(lib, options) {
           );
       }
     }
-  }
+  };
 
-  function onReady() {
+  const onReady = () => {
     if (options.trace) traceBridge();
     scheduleScreen();
-  }
+  };
 
   for (const type of ["click", "change"]) {
     document.addEventListener(type, onUserEvent, {
       capture: true,
       passive: true,
     });
-    undo.push(function () {
+    undo.push(() => {
       document.removeEventListener(type, onUserEvent, { capture: true });
     });
   }
   for (const type of ["DOMContentLoaded", "load", "hashchange", "popstate"]) {
     window.addEventListener(type, onReady);
-    undo.push(function () {
+    undo.push(() => {
       window.removeEventListener(type, onReady);
     });
   }
 
   window.__r3eProbeState = {
-    stop: function () {
+    stop: () => {
       clearTimeout(screenTimer);
       while (undo.length) undo.pop()();
       delete window.__r3eProbeState;
     },
   };
   onReady();
-}
+};
 
 const inventoryExpression = `(${pageLib})().inventory()`;
 const recorderExpression = `(${pageRecorder})((${pageLib})(), ${JSON.stringify({
@@ -569,92 +541,72 @@ const recorderExpression = `(${pageRecorder})((${pageLib})(), ${JSON.stringify({
 // Chrome DevTools Protocol client
 // ---------------------------------------------------------------------------
 
-class CdpSession {
-  #socket;
-  #nextId = 1;
-  #pending = new Map();
-  #listeners = new Map();
+/** Connects to the debugger of one page. Protocol events come out of `on`, plus "closed". */
+const openCdpSession = async (url) => {
+  const socket = new WebSocket(url);
+  const events = new EventEmitter();
+  const pending = new Map();
+  let nextId = 1;
 
-  static async open(url) {
-    const session = new CdpSession();
-    session.#socket = new WebSocket(url);
-    await new Promise((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error("timeout di connessione")),
-        5000,
-      );
-      session.#socket.addEventListener(
-        "open",
-        () => {
-          clearTimeout(timer);
-          resolve();
-        },
-        { once: true },
-      );
-      session.#socket.addEventListener(
-        "error",
-        () => {
-          clearTimeout(timer);
-          reject(new Error("connessione rifiutata"));
-        },
-        { once: true },
-      );
-    });
-    session.#socket.addEventListener("message", (event) =>
-      session.#receive(JSON.parse(event.data)),
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error("timeout di connessione")),
+      5000,
     );
-    session.#socket.addEventListener("close", () => {
-      for (const { reject } of session.#pending.values())
-        reject(new Error("pagina chiusa"));
-      session.#pending.clear();
-      session.#dispatch("closed", {});
-    });
-    return session;
-  }
+    socket.addEventListener(
+      "open",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+    socket.addEventListener(
+      "error",
+      () => {
+        clearTimeout(timer);
+        reject(new Error("connessione rifiutata"));
+      },
+      { once: true },
+    );
+  });
 
-  #receive(message) {
-    if (!message.id) return this.#dispatch(message.method, message.params);
-    const request = this.#pending.get(message.id);
+  socket.addEventListener("message", (event) => {
+    const message = JSON.parse(event.data);
+    if (!message.id) return events.emit(message.method, message.params);
+    const request = pending.get(message.id);
     if (!request) return;
-    this.#pending.delete(message.id);
+    pending.delete(message.id);
     if (message.error) request.reject(new Error(message.error.message));
     else request.resolve(message.result);
-  }
+  });
+  socket.addEventListener("close", () => {
+    for (const { reject } of pending.values())
+      reject(new Error("pagina chiusa"));
+    pending.clear();
+    events.emit("closed", {});
+  });
 
-  #dispatch(method, params) {
-    for (const listener of this.#listeners.get(method) ?? []) listener(params);
-  }
-
-  on(method, listener) {
-    this.#listeners.set(method, [
-      ...(this.#listeners.get(method) ?? []),
-      listener,
-    ]);
-  }
-
-  send(method, params = {}) {
-    if (this.#socket.readyState !== WebSocket.OPEN)
+  const send = (method, params = {}) => {
+    if (socket.readyState !== WebSocket.OPEN)
       return Promise.reject(new Error("pagina chiusa"));
-    const id = this.#nextId++;
+    const id = nextId++;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
-        this.#pending.delete(id);
+        pending.delete(id);
         reject(new Error(`${method}: nessuna risposta in 10 s`));
       }, 10_000);
       const settle = (callback) => (value) => {
         clearTimeout(timer);
         callback(value);
       };
-      this.#pending.set(id, {
-        resolve: settle(resolve),
-        reject: settle(reject),
-      });
-      this.#socket.send(JSON.stringify({ id, method, params }));
+      pending.set(id, { resolve: settle(resolve), reject: settle(reject) });
+      socket.send(JSON.stringify({ id, method, params }));
     });
-  }
+  };
 
-  async evaluate(expression) {
-    const { result, exceptionDetails } = await this.send("Runtime.evaluate", {
+  const evaluate = async (expression) => {
+    const { result, exceptionDetails } = await send("Runtime.evaluate", {
       expression,
       returnByValue: true,
     });
@@ -663,12 +615,15 @@ class CdpSession {
         exceptionDetails.exception?.description ?? exceptionDetails.text,
       );
     return result.value;
-  }
+  };
 
-  close() {
-    this.#socket.close();
-  }
-}
+  return {
+    on: events.on.bind(events),
+    send,
+    evaluate,
+    close: () => socket.close(),
+  };
+};
 
 // ---------------------------------------------------------------------------
 // Endpoint discovery
@@ -689,7 +644,7 @@ const isSteam = (targets) =>
   );
 
 /** Tries IPv4 first, then IPv6: another program may hold the port on one of them only. */
-async function findEndpoint() {
+const findEndpoint = async () => {
   const problems = [];
   for (const host of ["127.0.0.1", "[::1]"]) {
     const base = `http://${host}:${args.port}`;
@@ -714,7 +669,7 @@ async function findEndpoint() {
     }
   }
   return { problems };
-}
+};
 
 const isPage = (target) =>
   !["service_worker", "worker", "shared_worker", "browser"].includes(
@@ -733,14 +688,14 @@ const bridgeNames = (globals) =>
       .map((member) => `${item.name}.${member.name}()`),
   ]);
 
-function printList(title, items, max = 25) {
+const printList = (title, items, max = 25) => {
   console.log(`\n  ${title}: ${items.length || "nessuno"}`);
   for (const item of items.slice(0, max)) console.log(`    - ${item}`);
   if (items.length > max)
     console.log(`    … altri ${items.length - max} nel report`);
-}
+};
 
-async function snapshot() {
+const snapshot = async () => {
   const endpoint = await findEndpoint();
   if (!endpoint.base) {
     fail(`Menu di RaceRoom non trovato.
@@ -768,7 +723,7 @@ Controlla che:
       continue;
     }
     try {
-      const session = await CdpSession.open(target.webSocketDebuggerUrl);
+      const session = await openCdpSession(target.webSocketDebuggerUrl);
       const page = redactDeep(await session.evaluate(inventoryExpression));
       const scope = await session
         .send("Runtime.globalLexicalScopeNames")
@@ -821,7 +776,7 @@ Controlla che:
     ),
   );
   console.log(`\nReport completo: ${path.resolve(file)}`);
-}
+};
 
 // ---------------------------------------------------------------------------
 // Record mode
@@ -836,7 +791,7 @@ const NOISE = new Set([
   "Manifest",
 ]);
 
-async function record() {
+const record = async () => {
   const file = path.join(args.out, `r3e-record-${STAMP}.ndjson`);
   const sessions = new Map();
   const counts = new Map();
@@ -844,7 +799,7 @@ async function record() {
   const bridgeCalls = new Set();
   let stopping = false;
 
-  function log(kind, data, preview) {
+  const log = (kind, data, preview) => {
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     appendFileSync(
       file,
@@ -854,9 +809,9 @@ async function record() {
       console.log(
         `${new Date().toLocaleTimeString("it-IT")}  ${kind.padEnd(9)} ${clip(preview, 150)}`,
       );
-  }
+  };
 
-  function onPageEvent({ kind, data }) {
+  const onPageEvent = ({ kind, data }) => {
     if (kind === "screen")
       return log(
         "screen",
@@ -878,10 +833,10 @@ async function record() {
       data,
       `${data.text || `<${data.tag}>`}  →  ${data.selector}${data.value ? `  ${JSON.stringify(data.value)}` : ""}`,
     );
-  }
+  };
 
-  async function attach(target) {
-    const session = await CdpSession.open(target.webSocketDebuggerUrl);
+  const attach = async (target) => {
+    const session = await openCdpSession(target.webSocketDebuggerUrl);
     sessions.set(target.id, { session });
     const tracked = new Map();
 
@@ -971,9 +926,9 @@ async function record() {
       { url: target.url, title: target.title },
       `collegato a ${target.title || target.url}`,
     );
-  }
+  };
 
-  async function stop() {
+  const stop = async () => {
     if (stopping) return;
     stopping = true;
     for (const { session, scriptId } of sessions.values()) {
@@ -1001,7 +956,7 @@ async function record() {
     if (args.trace) printList("Funzioni del bridge chiamate", [...bridgeCalls]);
     console.log(`\nRegistrazione completa: ${path.resolve(file)}`);
     process.exit(0);
-  }
+  };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
 
@@ -1038,7 +993,7 @@ async function record() {
     }
     await sleep(1000);
   }
-}
+};
 
 mkdirSync(args.out, { recursive: true });
 await (args.record ? record() : snapshot());

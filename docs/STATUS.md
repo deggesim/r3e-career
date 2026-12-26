@@ -61,14 +61,15 @@ Steps 1–9 of `docs/superpowers/plans/2026-12-26-milestone-3-host.md` are done.
 RaceRoom, from the DevTools console of `npm run dev` (Ctrl+Shift+I):
 
 ```js
+let s = await window.app.getState();
+console.table(s.catalog.tracks.map(({ id, name }) => ({ id, name }))); // pick the ids of your tracks
 await window.app.send({
   type: "create-career",
   driverName: "Test",
-  ownedTrackIds: [/* your track ids */],
+  ownedTrackIds: [/* your ids */],
   raceMinutes: 20,
 });
-let s = await window.app.getState();
-s.catalog.tracks.map((t) => [t.id, t.name]); // the track ids, readable before the career too
+s = await window.app.getState();
 await window.app.send({
   type: "accept-contract",
   liveryId: s.career.season.offers[0].liveryId,

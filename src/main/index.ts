@@ -1,10 +1,20 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu } from "electron";
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  Notification,
+  type OpenDialogOptions,
+} from "electron";
 import electronUpdater from "electron-updater";
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 import type { AppCommand } from "../shared/contracts";
 import { texts } from "../shared/texts";
 import { createAppHost } from "./appHost";
 import { findSteamFolders } from "./gameFiles";
+import { launchRace } from "./launcher";
 
 const createWindow = (): BrowserWindow => {
   const window = new BrowserWindow({
@@ -30,21 +40,58 @@ const createWindow = (): BrowserWindow => {
 const start = async (): Promise<void> => {
   await app.whenReady();
   if (app.isPackaged) Menu.setApplicationMenu(null);
+  // Windows shows no notification without it: NSIS, unlike Squirrel, does not set it
+  app.setAppUserModelId("com.deggesim.r3e-career");
   const window = createWindow();
 
+  // Set by the automated test only: it must not read the player's results or start the game
+  const testResults = app.isPackaged
+    ? undefined
+    : process.env.R3E_CAREER_RESULTS;
+  const resultsFolder =
+    testResults ??
+    path.join(
+      // Follows a Documents folder moved to OneDrive, unlike the home folder
+      app.getPath("documents"),
+      "My Games",
+      "SimBin",
+      "RaceRoom Racing Experience",
+      "UserData",
+      "Log",
+      "Results",
+    );
+  const choose = async (options: OpenDialogOptions) =>
+    (await dialog.showOpenDialog(window, options)).filePaths[0];
+
   const host = createAppHost({
-    settingsFile: path.join(app.getPath("userData"), "settings.json"),
+    userDataFolder: app.getPath("userData"),
+    resultsFolder,
+    aiAdaptationFile: path.join(
+      resultsFolder,
+      "..",
+      "..",
+      "Player1",
+      "aiadaptation.xml",
+    ),
     findSteamFolders,
-    chooseFolder: async () => {
-      const { filePaths } = await dialog.showOpenDialog(window, {
-        title: texts.locate,
-        properties: ["openDirectory"],
-      });
-      return filePaths[0];
-    },
+    chooseFolder: () =>
+      choose({ title: texts.locate, properties: ["openDirectory"] }),
+    chooseResultFile: () =>
+      choose({
+        title: texts.importResult,
+        defaultPath: resultsFolder,
+        filters: [{ name: texts.resultFiles, extensions: ["txt", "json"] }],
+        properties: ["openFile"],
+      }),
+    launch: async (address) =>
+      testResults ? "guided" : launchRace(address, await findSteamFolders()),
+    // It never takes the focus: the player may still be in the game
+    notify: (title, body) => new Notification({ title, body }).show(),
     onState: (state) => {
       if (!window.isDestroyed()) window.webContents.send("app:state", state);
     },
+    now: Date.now,
+    newSeed: randomUUID,
   });
   ipcMain.handle("app:getState", () => host.getState());
   ipcMain.handle("app:command", (_event, command: AppCommand) =>

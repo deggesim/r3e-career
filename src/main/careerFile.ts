@@ -1,0 +1,76 @@
+import { copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import type { CareerFile } from "../core/career";
+
+const MAIN = "career.json";
+const BACKUP = "career.bak.json";
+const TEMPORARY = "career.tmp.json";
+const SCHEMA_VERSION = 1;
+
+export type LoadedCareer =
+  | { kind: "none" }
+  | { kind: "career"; career: CareerFile; fromBackup: boolean }
+  /** Written by a newer version of the app: never write over it. */
+  | { kind: "too-new"; schemaVersion: number }
+  /** Neither the save nor its backup can be read. */
+  | { kind: "damaged" };
+
+const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException).code === "ENOENT";
+
+/** The file as it is on disk, or why it cannot be used. */
+const read = async (file: string): Promise<LoadedCareer | "missing" | "unreadable"> => {
+  let value: unknown;
+  try {
+    value = JSON.parse(await readFile(file, "utf8"));
+  } catch (error) {
+    return isMissing(error) ? "missing" : "unreadable";
+  }
+  const { schemaVersion, season } = (value ?? {}) as Partial<CareerFile>;
+  if (typeof schemaVersion === "number" && schemaVersion > SCHEMA_VERSION) return { kind: "too-new", schemaVersion };
+  // shortcut: checks only the version and the season, the rest is trusted as this app wrote it
+  if (schemaVersion !== SCHEMA_VERSION || typeof season !== "object" || season === null) return "unreadable";
+  return { kind: "career", career: value as CareerFile, fromBackup: false };
+};
+
+/** The save in `folder`, or its backup when the save cannot be read. */
+export const loadCareer = async (folder: string): Promise<LoadedCareer> => {
+  const main = await read(path.join(folder, MAIN));
+  if (typeof main === "object") return main;
+
+  const backup = await read(path.join(folder, BACKUP));
+  if (typeof backup === "object") return backup.kind === "career" ? { ...backup, fromBackup: true } : backup;
+  return main === "missing" && backup === "missing" ? { kind: "none" } : { kind: "damaged" };
+};
+
+/**
+ * Writes a temporary file, copies the current save to the backup, then replaces the save.
+ * The save is a whole file at every moment, even if the app stops halfway.
+ */
+export const saveCareer = async (folder: string, career: CareerFile): Promise<void> => {
+  await mkdir(folder, { recursive: true });
+  await writeFile(path.join(folder, TEMPORARY), JSON.stringify(career));
+  await copyFile(path.join(folder, MAIN), path.join(folder, BACKUP)).catch((error: unknown) => {
+    if (!isMissing(error)) throw error;
+  });
+  await rename(path.join(folder, TEMPORARY), path.join(folder, MAIN));
+};
+
+/** Moves the save and its backup to `archive`, named after the career's start. Nothing is deleted. */
+export const archiveCareer = async (folder: string, now: Date): Promise<void> => {
+  const main = await read(path.join(folder, MAIN));
+  const createdAt = typeof main === "object" && main.kind === "career" ? main.career.createdAt : now.toISOString();
+  // Windows refuses ":" in file names
+  const name = createdAt.replace(/[:.]/g, "-");
+  const archive = path.join(folder, "archive");
+  await mkdir(archive, { recursive: true });
+
+  for (const [file, archived] of [
+    [MAIN, `${name}.json`],
+    [BACKUP, `${name}.bak.json`],
+  ] as const) {
+    await rename(path.join(folder, file), path.join(archive, archived)).catch((error: unknown) => {
+      if (!isMissing(error)) throw error;
+    });
+  }
+  await rm(path.join(folder, TEMPORARY), { force: true });
+};

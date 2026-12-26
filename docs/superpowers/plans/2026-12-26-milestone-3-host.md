@@ -65,6 +65,10 @@ archiveCareer(folder: string): Promise<void>   // career.json → archive/<creat
 - `createdAt` holds `:`, which Windows refuses in file names: replace it in the archive name.
 - Tests with real temporary folders: round trip, damaged main file, both damaged, too new, archive.
 
+**Done**, with two changes. The save is copied to the backup instead of renamed, so `career.json` is
+a whole file at every moment. When both files are unreadable `loadCareer` returns `damaged`, and
+`archiveCareer(folder, now)` names such a file after the current time.
+
 ## 4. `src/main/resultWatcher.ts`: copy from the Toolbox
 
 From `r3e-toolbox`, branch `feat/auto-import`, with its test. Only change: `ResultFile`
@@ -91,7 +95,7 @@ launchRace(address: string, steamFolders: string[]): Promise<"automatic" | "guid
 
 The `ready` state and the commands listed in the spec, with two changes:
 
-- `no-career` gains `problem?: "career-too-new"`, so the player knows why the old career is missing.
+- `no-career` gains `problem?: "career-too-new" | "career-damaged"`, so the player knows why the old career is missing.
   Creating a new one archives it: nothing is lost.
 - `ready` gains `launch?: "automatic" | "guided"`: how the round now awaiting a result was started,
   so milestone 4 knows whether to show the checklist. It lives in memory: after a restart, `guided`.

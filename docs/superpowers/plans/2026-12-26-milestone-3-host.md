@@ -174,6 +174,9 @@ Tests, real temporary folders and a fake `launch`:
 - illegal command (race twice) → `{ ok: false }`.
 - save fails (folder read-only) → `saveError`, then cleared by the next good save.
 
+**Done**, with two additions: a `chooseResultFile` option for the import dialog, and `userDataFolder`
+replaces `settingsFile`. `saveCareer` no longer copies a damaged save over the backup.
+
 ## 8. `src/main/index.ts`: Electron wiring
 
 - `resultsFolder` and `aiAdaptationFile` from `app.getPath("documents")`: it follows a Documents
@@ -186,6 +189,8 @@ Tests, real temporary folders and a fake `launch`:
 - `newSeed` = `crypto.randomUUID()`, `now` = `Date.now`.
 - New texts (notification, errors) in `src/shared/texts.ts`.
 
+**Done.**
+
 ## 9. `e2e/app.test.ts`: one run with a simulated result
 
 The built app, a temporary game folder and a temporary results folder (an environment variable read
@@ -193,6 +198,9 @@ only by `index.ts`, `R3E_CAREER_RESULTS`, so the test never reads the real one).
 `window.app.send` in the page: create a career, accept the first offer, set the AI level, race (the
 launcher fails fast in CI and returns `guided`), write a result file built from the fixtures, then
 wait for the round to be `done` in `window.app.getState()`.
+
+**Done.** With `R3E_CAREER_RESULTS` set, `index.ts` never calls the launcher: on a PC with the game it
+would start it. The variable is ignored by the installed app.
 
 ## 10. By hand, on Windows with the game
 

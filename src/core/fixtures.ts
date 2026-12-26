@@ -3,7 +3,11 @@ import type { RaceEntry, RaceReport } from "./raceReport";
 import { CLIO_CUP } from "./series";
 
 /** Invented content in the shape of RaceRoom's data file, for tests only. */
-export const gameDataText = (classId = CLIO_CUP.classId): string =>
+export const gameDataText = (
+  classId = CLIO_CUP.classId,
+  /** Tracks 100, 101… with layouts 200, 201…: a career needs at least 4 layouts. */
+  extraTracks = 0,
+): string =>
   JSON.stringify({
     liveries: {
       "1": {
@@ -32,6 +36,23 @@ export const gameDataText = (classId = CLIO_CUP.classId): string =>
       },
     },
     tracks: {
+      ...Object.fromEntries(
+        Array.from({ length: extraTracks }, (_, index) => [
+          100 + index,
+          {
+            Id: 100 + index,
+            Name: `Track ${index}`,
+            layouts: [
+              {
+                Id: 200 + index,
+                Name: "Long",
+                Track: 100 + index,
+                MaxNumberOfVehicles: 30,
+              },
+            ],
+          },
+        ]),
+      ),
       "20": {
         Id: 20,
         Name: "Zeta Ring",
@@ -87,3 +108,19 @@ export const raceResult = (
     ...changes[liveryId],
   })),
 });
+
+/** A report written back in the shape of RaceRoom's result file. */
+export const resultFileText = ({ layoutId, entries }: RaceReport): string =>
+  JSON.stringify({
+    event: { layoutId },
+    drivers: entries.map((entry, index) => ({
+      liveryId: entry.liveryId,
+      carId: entry.carId,
+      name: entry.driverName,
+      userId: entry.userId ?? -1,
+      place: index + 1,
+      totalLaps: entry.laps,
+      raceTimeMs: entry.raceTimeMs ?? -1,
+      bestLapTimeMs: entry.bestLapMs ?? -1,
+    })),
+  });

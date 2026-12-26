@@ -1,7 +1,7 @@
 # R3E Career — Design Spec
 
 **Date:** 2026-12-26
-**Status:** Milestones 1 and 2 are built. What was verified and what comes next is in `docs/STATUS.md`.
+**Status:** Milestones 1, 2 and 3 are built. What was verified and what comes next is in `docs/STATUS.md`.
 **Repository:** `deggesim/r3e-career`
 **Replaces:** `2026-12-25-career-mode-design.md` (career as a section of R3E Toolbox).
 
@@ -233,6 +233,7 @@ regardless of call order or restarts.
 - Order: the `place` written by the game.
 - **Not classified:** no entry in the results, fewer than 75% of the winner's laps, or, for the player,
   a race left before the end (`abandoned`). A missing race time alone does not matter.
+  In a timed race the game invents the times of the others, so `abandoned` stays false there.
 - **False start:** leaving before completing a lap. The result is dropped and the round is
   `scheduled` again. From the first lap on, leaving means not classified.
 - The player is the only entry with a `userId`, or the one with the contract's livery if nobody has it.
@@ -332,7 +333,8 @@ The watcher runs only while a round is `awaiting-result`, and it resumes when th
 app can therefore be closed during the race: the result is picked up at the next start.
 
 It checks `Documents/My Games/SimBin/RaceRoom Racing Experience/UserData/Log/Results` every 2
-seconds, for race files modified after the launch and with a stable size.
+seconds, for race files modified after the launch and unchanged between two checks. RaceRoom creates
+the file when the race starts and writes it again at the end, so a changed file is read again.
 
 | Outcome     | Condition                                                   | Action                                   |
 | ----------- | ----------------------------------------------------------- | ---------------------------------------- |

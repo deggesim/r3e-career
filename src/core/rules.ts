@@ -35,12 +35,13 @@ export const reputationChange = (
 /**
  * The player left before completing a lap: the race can be run again.
  * From the first lap on, leaving counts as not classified.
+ *
+ * `abandoned` says nothing here: in a timed race the game invents the times of the others.
  */
 export const isFalseStart = (
-  { abandoned, entries }: RaceReport,
+  { entries }: RaceReport,
   playerLiveryId: number,
 ): boolean =>
-  abandoned &&
   entries.some(
     (entry) => entry.liveryId === playerLiveryId && entry.laps === 0,
   );

@@ -2,11 +2,11 @@ import type { AppCommand, AppState } from "../../shared/contracts";
 import { texts } from "../../shared/texts";
 import styles from "./GameProblem.module.css";
 
-interface GameProblemProps {
+type GameProblemProps = {
   state: Extract<AppState, { status: "game-not-found" | "game-outdated" }>;
   error?: string;
   onSend: (command: AppCommand) => void;
-}
+};
 
 /** RaceRoom is missing or too old: say what is wrong and how to go on. */
 export const GameProblem = ({ state, error, onSend }: GameProblemProps) => {
@@ -15,15 +15,25 @@ export const GameProblem = ({ state, error, onSend }: GameProblemProps) => {
 
   return (
     <section className={styles.problem}>
-      <h1>{missing ? texts.notFound.title : texts.outdated.title(state.seriesName)}</h1>
+      <h1>
+        {missing
+          ? texts.notFound.title
+          : texts.outdated.title(state.seriesName)}
+      </h1>
       <p>{missing ? texts.notFound.help : texts.outdated.help}</p>
       <div className={styles.actions}>
         {missing && (
-          <button className="primary" onClick={() => onSend({ type: "locate-game" })}>
+          <button
+            className="primary"
+            onClick={() => onSend({ type: "locate-game" })}
+          >
             {texts.locate}
           </button>
         )}
-        <button className={missing ? undefined : "primary"} onClick={() => onSend({ type: "search-again" })}>
+        <button
+          className={missing ? undefined : "primary"}
+          onClick={() => onSend({ type: "search-again" })}
+        >
           {texts.searchAgain}
         </button>
       </div>

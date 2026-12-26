@@ -38,17 +38,33 @@ describe("career file", () => {
   it("reads back what it saved, and keeps the previous save as backup", async () => {
     await saveCareer(folder, career("First"));
     await saveCareer(folder, career("Second"));
-    expect(await loadCareer(folder)).toEqual({ kind: "career", career: career("Second"), fromBackup: false });
-    expect(JSON.parse(await readFile(file("career.bak.json"), "utf8"))).toEqual(career("First"));
-    expect((await readdir(folder)).sort()).toEqual(["career.bak.json", "career.json"]);
+    expect(await loadCareer(folder)).toEqual({
+      kind: "career",
+      career: career("Second"),
+      fromBackup: false,
+    });
+    expect(JSON.parse(await readFile(file("career.bak.json"), "utf8"))).toEqual(
+      career("First"),
+    );
+    expect((await readdir(folder)).sort()).toEqual([
+      "career.bak.json",
+      "career.json",
+    ]);
   });
 
-  it.each(["{", "null", '{"schemaVersion":1}', "{}"])("uses the backup when the save is damaged: %s", async (text) => {
-    await saveCareer(folder, career());
-    await saveCareer(folder, career());
-    await writeFile(file("career.json"), text);
-    expect(await loadCareer(folder)).toEqual({ kind: "career", career: career(), fromBackup: true });
-  });
+  it.each(["{", "null", '{"schemaVersion":1}', "{}"])(
+    "uses the backup when the save is damaged: %s",
+    async (text) => {
+      await saveCareer(folder, career());
+      await saveCareer(folder, career());
+      await writeFile(file("career.json"), text);
+      expect(await loadCareer(folder)).toEqual({
+        kind: "career",
+        career: career(),
+        fromBackup: true,
+      });
+    },
+  );
 
   it("tells when both the save and the backup are damaged", async () => {
     await writeFile(file("career.json"), "{");
@@ -58,8 +74,14 @@ describe("career file", () => {
 
   it("refuses a save written by a newer version", async () => {
     await saveCareer(folder, career());
-    await writeFile(file("career.json"), JSON.stringify({ ...career(), schemaVersion: 2 }));
-    expect(await loadCareer(folder)).toEqual({ kind: "too-new", schemaVersion: 2 });
+    await writeFile(
+      file("career.json"),
+      JSON.stringify({ ...career(), schemaVersion: 2 }),
+    );
+    expect(await loadCareer(folder)).toEqual({
+      kind: "too-new",
+      schemaVersion: 2,
+    });
   });
 
   it("archives the save and its backup under the career's start", async () => {
@@ -76,6 +98,8 @@ describe("career file", () => {
   it("archives a damaged save under the current time", async () => {
     await writeFile(file("career.json"), "{");
     await archiveCareer(folder, new Date("2027-01-01T00:00:00Z"));
-    expect(await readdir(file("archive"))).toEqual(["2027-01-01T00-00-00-000Z.json"]);
+    expect(await readdir(file("archive"))).toEqual([
+      "2027-01-01T00-00-00-000Z.json",
+    ]);
   });
 });

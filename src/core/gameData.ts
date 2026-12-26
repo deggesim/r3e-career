@@ -1,24 +1,24 @@
 /** The parts of RaceRoom's r3e-data.json that the career uses. */
-interface GameData {
+type GameData = {
   liveries: Record<string, Livery>;
   tracks: Record<string, Track>;
-}
+};
 
-interface Livery {
+type Livery = {
   Id: number;
   Name: string;
   Class: number;
   TeamName: string;
   drivers?: { Forename: string; Surname: string }[];
-}
+};
 
-interface Track {
+type Track = {
   Id: number;
   Name: string;
   layouts: { Id: number; Name: string; MaxNumberOfVehicles: number }[];
-}
+};
 
-export interface Series {
+export type Series = {
   /** Written in the save file: never change it. */
   id: string;
   classId: number;
@@ -29,29 +29,29 @@ export interface Series {
   /** Every career race has practice and qualifying: the save does not store their length. */
   practiceMinutes: number;
   qualifyingMinutes: number;
-}
+};
 
 /** One place on the grid. In RaceRoom the livery decides team and driver. */
-export interface Seat {
+export type Seat = {
   liveryId: number;
   number: string;
   /** Identifies the team: RaceRoom gives some teams a different id for every car. */
   teamName: string;
   driverName: string;
-}
+};
 
-export interface CatalogTrack {
+export type CatalogTrack = {
   id: number;
   name: string;
   layouts: { id: number; name: string; maxCars: number }[];
-}
+};
 
-export interface GameCatalog {
+export type GameCatalog = {
   seriesName: string;
   seats: Seat[];
   /** Only the layouts that suit the series and hold every seat. */
   tracks: CatalogTrack[];
-}
+};
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -60,14 +60,19 @@ const isGameData = (value: unknown): value is GameData =>
   isRecord(value) &&
   isRecord(value.liveries) &&
   isRecord(value.tracks) &&
-  Object.values(value.tracks).every((track) => isRecord(track) && Array.isArray(track.layouts));
+  Object.values(value.tracks).every(
+    (track) => isRecord(track) && Array.isArray(track.layouts),
+  );
 
 /**
  * Reads what one series needs from the text of r3e-data.json.
  * Returns null if it is not RaceRoom's data file. `seats` is empty if the
  * installed game does not have the series yet.
  */
-export const readCatalog = (text: string, series: Series): GameCatalog | null => {
+export const readCatalog = (
+  text: string,
+  series: Series,
+): GameCatalog | null => {
   let data: unknown;
   try {
     // trim() also removes a byte order mark, which JSON.parse rejects
@@ -83,7 +88,9 @@ export const readCatalog = (text: string, series: Series): GameCatalog | null =>
       liveryId: livery.Id,
       number: livery.Name,
       teamName: livery.TeamName,
-      driverName: [livery.drivers?.[0]?.Forename, livery.drivers?.[0]?.Surname].filter(Boolean).join(" "),
+      driverName: [livery.drivers?.[0]?.Forename, livery.drivers?.[0]?.Surname]
+        .filter(Boolean)
+        .join(" "),
     }));
 
   return {
@@ -94,8 +101,16 @@ export const readCatalog = (text: string, series: Series): GameCatalog | null =>
         id: track.Id,
         name: track.Name,
         layouts: track.layouts
-          .filter((layout) => layout.MaxNumberOfVehicles >= seats.length && !series.excludedLayouts.test(layout.Name))
-          .map((layout) => ({ id: layout.Id, name: layout.Name, maxCars: layout.MaxNumberOfVehicles })),
+          .filter(
+            (layout) =>
+              layout.MaxNumberOfVehicles >= seats.length &&
+              !series.excludedLayouts.test(layout.Name),
+          )
+          .map((layout) => ({
+            id: layout.Id,
+            name: layout.Name,
+            maxCars: layout.MaxNumberOfVehicles,
+          })),
       }))
       .filter((track) => track.layouts.length > 0)
       .sort((a, b) => a.name.localeCompare(b.name)),

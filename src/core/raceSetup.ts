@@ -1,5 +1,5 @@
 /** A single race against the AI. */
-export interface RaceSetup {
+export type RaceSetup = {
   layoutId: number;
   classId: number;
   carId: number;
@@ -13,7 +13,7 @@ export interface RaceSetup {
   /** 0 means no qualifying: the player then starts from `gridPosition`. */
   qualifyingMinutes: number;
   gridPosition: number;
-}
+};
 
 const ADAPTIVE = -1;
 const MINUTES = 0;
@@ -38,7 +38,9 @@ export const raceAddress = (setup: RaceSetup): string => {
     FlagSystem: 3,
     FuelUse: 1,
     // The menu sends it only without qualifying
-    ...(setup.qualifyingMinutes === 0 ? { GridPosition: setup.gridPosition } : {}),
+    ...(setup.qualifyingMinutes === 0
+      ? { GridPosition: setup.gridPosition }
+      : {}),
     MandatoryPitStopsEnabled: false,
     MinimumPitStopDuration: 0,
     MoodName: "random",
@@ -48,7 +50,8 @@ export const raceAddress = (setup: RaceSetup): string => {
     // 0 in both recordings: the length alone says whether there is a qualifying
     QualifyingSessionLength: setup.qualifyingMinutes,
     QualifyingSessionType: 0,
-    Race1SessionLength: "minutes" in setup.race ? setup.race.minutes : setup.race.laps,
+    Race1SessionLength:
+      "minutes" in setup.race ? setup.race.minutes : setup.race.laps,
     Race2GridOrder: 0,
     Race2SessionLength: 0,
     RaceSessionLengthType: timed ? MINUTES : LAPS,
@@ -61,6 +64,12 @@ export const raceAddress = (setup: RaceSetup): string => {
     TrackLayout: setup.layoutId,
     VisualDamage: 2,
   };
-  const data = { SingleRaceSettingsNew: { EventSettings, Preset: -1, TrackLayout: setup.layoutId } };
+  const data = {
+    SingleRaceSettingsNew: {
+      EventSettings,
+      Preset: -1,
+      TrackLayout: setup.layoutId,
+    },
+  };
   return `rrre://run?data=${encodeURIComponent(JSON.stringify(data))}`;
 };

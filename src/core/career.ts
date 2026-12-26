@@ -1,14 +1,14 @@
 import type { RaceReport } from "./raceReport";
 
 /** A seat for one season: the livery decides team and car. */
-export interface Contract {
+export type Contract = {
   teamName: string;
   liveryId: number;
   /** Championship position the team expects, or better. */
   target: number;
-}
+};
 
-export interface Round {
+export type Round = {
   layoutId: number;
   status: "scheduled" | "awaiting-result" | "done";
   /** How many times the race was launched. */
@@ -16,28 +16,28 @@ export interface Round {
   /** Set while awaiting a result: older files are ignored. */
   launchedAtMs?: number;
   report?: RaceReport;
-}
+};
 
-export interface Season {
+export type Season = {
   number: number;
   phase: "offers" | "racing" | "finished";
   offers: Contract[];
   contract?: Contract;
   aiLevel?: number;
   rounds: Round[];
-}
+};
 
-export interface SeasonSummary {
+export type SeasonSummary = {
   number: number;
   contract: Contract;
   aiLevel: number;
   finalPosition: number;
   trust: number;
   reputationAfter: number;
-}
+};
 
 /** The interface writes the text from `kind` and `params`. */
-export interface CareerMessage {
+export type CareerMessage = {
   id: string;
   season: number;
   /** Index in the season's rounds. */
@@ -45,10 +45,10 @@ export interface CareerMessage {
   kind: "race-comment" | "trust-low" | "season-summary" | "offers-open";
   params: Record<string, string | number>;
   read: boolean;
-}
+};
 
 /** The whole save file. Standings and trust are not here: `season.ts` derives them. */
-export interface CareerFile {
+export type CareerFile = {
   schemaVersion: 1;
   createdAt: string;
   seed: string;
@@ -63,7 +63,7 @@ export interface CareerFile {
   season: Season;
   history: SeasonSummary[];
   messages: CareerMessage[];
-}
+};
 
 /** Rounds are indexes in the season's rounds. */
 export type CareerEvent =

@@ -13,12 +13,22 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs, promisify } from "node:util";
-import { readCatalog, type GameCatalog, type Seat } from "../src/core/gameData.ts";
+import {
+  readCatalog,
+  type GameCatalog,
+  type Seat,
+} from "../src/core/gameData.ts";
 import { parseRaceReport } from "../src/core/raceReport.ts";
 import { raceAddress } from "../src/core/raceSetup.ts";
 import { CLIO_CUP } from "../src/core/series.ts";
 import { findGame, findSteamFolders } from "../src/main/gameFiles.ts";
-import { evaluate, listPages, MENU, openMenu, startRace } from "../src/main/launcher.ts";
+import {
+  evaluate,
+  listPages,
+  MENU,
+  openMenu,
+  startRace,
+} from "../src/main/launcher.ts";
 
 // It took 12 seconds on 26 December 2026
 const RACE_TIMEOUT_MS = 60_000;
@@ -46,7 +56,15 @@ const resultsFolder = async (): Promise<string> => {
           ])
         ).stdout.trim()
       : path.join(os.homedir(), "Documents");
-  return path.join(documents, "My Games", "SimBin", "RaceRoom Racing Experience", "UserData", "Log", "Results");
+  return path.join(
+    documents,
+    "My Games",
+    "SimBin",
+    "RaceRoom Racing Experience",
+    "UserData",
+    "Log",
+    "Results",
+  );
 };
 
 /** "Ada Berg" is "A. Berg" on the game's screens. */
@@ -55,47 +73,88 @@ const shortName = ({ driverName }: Seat): string => {
   return rest.length > 0 ? `${first[0]}. ${rest.join(" ")}` : first;
 };
 
-const listOr = (values: string[], none: string): string => (values.length > 0 ? values.join(", ") : none);
+const listOr = (values: string[], none: string): string =>
+  values.length > 0 ? values.join(", ") : none;
 
 const checkGrid = (rows: string[], catalog: GameCatalog, mine: Seat): void => {
-  const count = (seat: Seat) => rows.filter((row) => row.includes(` ${shortName(seat)} `)).length;
+  const count = (seat: Seat) =>
+    rows.filter((row) => row.includes(` ${shortName(seat)} `)).length;
   const others = catalog.seats.filter((seat) => seat !== mine);
   console.log(`\nGrid: ${rows.length} cars`);
-  console.log(`  rivals missing:         ${listOr(others.filter((seat) => count(seat) === 0).map(shortName), "none")}`);
-  console.log(`  rivals more than once:  ${listOr(others.filter((seat) => count(seat) > 1).map(shortName), "none")}`);
-  console.log(`  ${shortName(mine)}, whose seat you have, is ${count(mine) === 0 ? "not on the grid" : "STILL on the grid"}`);
+  console.log(
+    `  rivals missing:         ${listOr(others.filter((seat) => count(seat) === 0).map(shortName), "none")}`,
+  );
+  console.log(
+    `  rivals more than once:  ${listOr(others.filter((seat) => count(seat) > 1).map(shortName), "none")}`,
+  );
+  console.log(
+    `  ${shortName(mine)}, whose seat you have, is ${count(mine) === 0 ? "not on the grid" : "STILL on the grid"}`,
+  );
 };
 
-const checkResult = (file: string, text: string, catalog: GameCatalog, mine: Seat): void => {
+const checkResult = (
+  file: string,
+  text: string,
+  catalog: GameCatalog,
+  mine: Seat,
+): void => {
   console.log(`\nResult file: ${file}`);
   const report = parseRaceReport(text);
-  if (!report) return console.log("  NOT READABLE as a race result. Please send me this file.");
+  if (!report)
+    return console.log(
+      "  NOT READABLE as a race result. Please send me this file.",
+    );
 
   const { entries } = report;
   if (report.abandoned) console.log("  This race was left before the end.");
   const liveries = entries.map((entry) => entry.liveryId);
-  const repeated = new Set(liveries.filter((livery, index) => liveries.indexOf(livery) !== index));
+  const repeated = new Set(
+    liveries.filter((livery, index) => liveries.indexOf(livery) !== index),
+  );
   const renamed = entries.filter((entry) => {
-    const seat = catalog.seats.find(({ liveryId }) => liveryId === entry.liveryId);
+    const seat = catalog.seats.find(
+      ({ liveryId }) => liveryId === entry.liveryId,
+    );
     return seat !== mine && seat?.driverName !== entry.driverName;
   });
   const player = entries.findIndex((entry) => entry.liveryId === mine.liveryId);
 
-  console.log(`  layout ${report.layoutId}, ${entries.length} cars, ${entries.filter((entry) => entry.laps > 0).length} with laps`);
-  console.log(`  liveries more than once:         ${listOr([...repeated].map(String), "none")}`);
-  console.log(`  names different from the data:   ${listOr(renamed.map((entry) => entry.driverName), "none")}`);
-  console.log(`  your row, found by livery:       ${player < 0 ? "MISSING" : `position ${player + 1}, ${entries[player]?.laps} laps`}`);
-  console.log(`  rows with a user id:             ${entries.filter((entry) => entry.userId !== undefined).length} (expected 1)`);
-  console.log(`  your row has the user id:        ${player >= 0 && entries[player]?.userId !== undefined ? "yes" : "NO"}`);
+  console.log(
+    `  layout ${report.layoutId}, ${entries.length} cars, ${entries.filter((entry) => entry.laps > 0).length} with laps`,
+  );
+  console.log(
+    `  liveries more than once:         ${listOr([...repeated].map(String), "none")}`,
+  );
+  console.log(
+    `  names different from the data:   ${listOr(
+      renamed.map((entry) => entry.driverName),
+      "none",
+    )}`,
+  );
+  console.log(
+    `  your row, found by livery:       ${player < 0 ? "MISSING" : `position ${player + 1}, ${entries[player]?.laps} laps`}`,
+  );
+  console.log(
+    `  rows with a user id:             ${entries.filter((entry) => entry.userId !== undefined).length} (expected 1)`,
+  );
+  console.log(
+    `  your row has the user id:        ${player >= 0 && entries[player]?.userId !== undefined ? "yes" : "NO"}`,
+  );
 };
 
 const main = async (): Promise<void> => {
   const steamFolders = await findSteamFolders();
   const { game } = await findGame(steamFolders, process.env.RACEROOM_FOLDER);
-  if (!game) throw new Error("RaceRoom was not found. Set RACEROOM_FOLDER to its folder.");
+  if (!game)
+    throw new Error(
+      "RaceRoom was not found. Set RACEROOM_FOLDER to its folder.",
+    );
   const catalog = readCatalog(game.dataText, CLIO_CUP);
-  const mine = catalog?.seats.find((seat) => !options.livery || seat.liveryId === Number(options.livery));
-  if (!catalog || !mine) throw new Error("This RaceRoom has no Clio Cup, or not that livery.");
+  const mine = catalog?.seats.find(
+    (seat) => !options.livery || seat.liveryId === Number(options.livery),
+  );
+  if (!catalog || !mine)
+    throw new Error("This RaceRoom has no Clio Cup, or not that livery.");
 
   const address = raceAddress({
     ...CLIO_CUP,
@@ -109,12 +168,18 @@ const main = async (): Promise<void> => {
     gridPosition: catalog.seats.length,
   });
   const folder = await resultsFolder();
-  console.log(`Your seat: ${mine.number} ${mine.teamName}, instead of ${mine.driverName}`);
-  console.log("Opening RaceRoom's menu. If the game is closed, Steam starts it: this can take a few minutes.");
+  console.log(
+    `Your seat: ${mine.number} ${mine.teamName}, instead of ${mine.driverName}`,
+  );
+  console.log(
+    "Opening RaceRoom's menu. If the game is closed, Steam starts it: this can take a few minutes.",
+  );
   const menu = await openMenu(steamFolders);
   const startedAt = Date.now();
   await startRace(menu, address);
-  console.log("Race sent to the game. Drive it to the end, or leave it halfway to see if a result is written.");
+  console.log(
+    "Race sent to the game. Drive it to the end, or leave it halfway to see if a result is written.",
+  );
 
   let gridChecked = false;
   let warned = false;
@@ -122,14 +187,25 @@ const main = async (): Promise<void> => {
   for (;;) {
     await sleep(1000);
     if (!gridChecked) {
-      const garage = (await listPages()).find(({ url }) => url.startsWith(`${MENU}game-menu/garage`));
-      const texts = garage && (await evaluate(garage, `[...document.querySelectorAll("a")].map((a) => a.innerText)`).catch(() => []));
-      const rows = ((texts ?? []) as string[]).map((text) => text.replace(/\s+/g, " ").trim()).filter((text) => /^#\d+ /.test(text));
+      const garage = (await listPages()).find(({ url }) =>
+        url.startsWith(`${MENU}game-menu/garage`),
+      );
+      const texts =
+        garage &&
+        (await evaluate(
+          garage,
+          `[...document.querySelectorAll("a")].map((a) => a.innerText)`,
+        ).catch(() => []));
+      const rows = ((texts ?? []) as string[])
+        .map((text) => text.replace(/\s+/g, " ").trim())
+        .filter((text) => /^#\d+ /.test(text));
       if (rows.length > 0) {
         checkGrid(rows, catalog, mine);
         gridChecked = true;
       } else if (!warned && Date.now() - startedAt > RACE_TIMEOUT_MS) {
-        console.log("\nThe grid has not appeared after a minute. If the race is not loading, the game ignored it.");
+        console.log(
+          "\nThe grid has not appeared after a minute. If the race is not loading, the game ignored it.",
+        );
         warned = true;
       }
     }

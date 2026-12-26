@@ -15,7 +15,8 @@
 .flag {
   width: 9rem;
   height: 3.375rem;
-  background: repeating-conic-gradient(var(--ink) 0 25%, var(--chalk) 0 50%) 0 0 / 2.25rem 2.25rem;
+  background: repeating-conic-gradient(var(--ink) 0 25%, var(--chalk) 0 50%) 0
+    0 / 2.25rem 2.25rem;
 }
 
 .name {

@@ -18,29 +18,29 @@ Home ─▶ Race ─▶ (drive in RaceRoom) ─▶ result imported ─▶ standi
 
 ## Where it stands
 
-| Alternative | What it offers | Difference |
-|-------------|----------------|------------|
-| Official career mode, announced for Q1 2027 ([Traxion](https://traxion.gg/racerooms-career-mode-slated-for-q1-2027/)) | Campaigns, licences, levels. Price unknown, contracts not mentioned | Will always be better integrated |
-| [Racing Life](https://www.overtake.gg/downloads/racing-life-raceroom-career-mode-companion-app.58401/) | Money, loans, sponsors, car purchases | Management game next to RaceRoom |
-| [Grid to Glory](https://www.overtake.gg/downloads/raceroom-grid-to-glory-%C2%B7-career-mode-companion.88003/updates) (October 2026) | Licences, budget, sponsors, in an HTML page | Same |
+| Alternative                                                                                                                         | What it offers                                                      | Difference                       |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------- |
+| Official career mode, announced for Q1 2027 ([Traxion](https://traxion.gg/racerooms-career-mode-slated-for-q1-2027/))               | Campaigns, licences, levels. Price unknown, contracts not mentioned | Will always be better integrated |
+| [Racing Life](https://www.overtake.gg/downloads/racing-life-raceroom-career-mode-companion-app.58401/)                              | Money, loans, sponsors, car purchases                               | Management game next to RaceRoom |
+| [Grid to Glory](https://www.overtake.gg/downloads/raceroom-grid-to-glory-%C2%B7-career-mode-companion.88003/updates) (October 2026) | Licences, budget, sponsors, in an HTML page                         | Same                             |
 
 The space left is a career about **seats and contracts that needs no data entry**. Money and
 licences are already covered by others, so v1 leaves them out.
 
 ## Decisions
 
-| # | Decision | Why |
-|---|----------|-----|
-| 1 | Separate repository and installer, no dependency on the Toolbox | The two apps can be used, released and dropped independently |
-| 2 | The main process owns the career; the window only shows it | A result is imported whatever screen is open, and nothing can be lost by a reload |
-| 3 | Pure core in `src/core`, used by both processes | Testable without Electron or the game |
-| 4 | Copy the little code that is needed, no shared package | Only the result watcher, about 100 lines; a package would cost more than it saves |
-| 5 | v1 is one series, Renault Clio Cup, with repeatable seasons | One car, 29 liveries, 29 distinct drivers, free content |
-| 6 | A contract is a livery | In RaceRoom data, team and driver belong to the livery |
-| 7 | Fixed AI level for the season | An adaptive level follows the player and hides progress |
-| 8 | First matching result counts, no re-run after import | Simplest honest rule. A restart inside the game leaves no trace, so it cannot be prevented |
-| 9 | One career at a time; starting a new one archives the old file | No career list, no extra screens |
-| 10 | English interface, all texts in one file | Same audience as the Toolbox; a translation stays possible |
+| #   | Decision                                                        | Why                                                                                        |
+| --- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 1   | Separate repository and installer, no dependency on the Toolbox | The two apps can be used, released and dropped independently                               |
+| 2   | The main process owns the career; the window only shows it      | A result is imported whatever screen is open, and nothing can be lost by a reload          |
+| 3   | Pure core in `src/core`, used by both processes                 | Testable without Electron or the game                                                      |
+| 4   | Copy the little code that is needed, no shared package          | Only the result watcher, about 100 lines; a package would cost more than it saves          |
+| 5   | v1 is one series, Renault Clio Cup, with repeatable seasons     | One car, 29 liveries, 29 distinct drivers, free content                                    |
+| 6   | A contract is a livery                                          | In RaceRoom data, team and driver belong to the livery                                     |
+| 7   | Fixed AI level for the season                                   | An adaptive level follows the player and hides progress                                    |
+| 8   | First matching result counts, no re-run after import            | Simplest honest rule. A restart inside the game leaves no trace, so it cannot be prevented |
+| 9   | One career at a time; starting a new one archives the old file  | No career list, no extra screens                                                           |
+| 10  | English interface, all texts in one file                        | Same audience as the Toolbox; a translation stays possible                                 |
 
 ## Scope
 
@@ -52,26 +52,26 @@ careers, reading owned content from the game, portable version, web version, mul
 
 ## Facts the design relies on
 
-| Fact | Consequence |
-|------|-------------|
-| Every livery has one `Team` and 1–2 `drivers` | Seats are liveries; the player replaces that driver |
-| Clio Cup: class `14240`, car `14164`, 29 liveries, 11 teams | Full grid = player + 28 AI |
-| KW's public data has only 23 of those liveries | The app reads the installed game, never a copy of its own |
-| With 28 opponents every livery is on the grid exactly once | Rivals are stable all season |
-| Team sizes in Clio Cup go from 1 to 6 cars | Never compare teams by summed points |
-| One of the 2 Stucki Motorsport cars has the `Team` id of team Raceroom | A team is identified by its name, not by its id |
-| Two cars have number 23 | A number is only shown, never used to identify a car |
-| 179 of 193 layouts allow 29 cars or more | Capacity is a filter, not a limit |
-| `Guest Driver` appears on 46 liveries | Every identity is a livery id, never a name |
-| Sample `aiadaptation.xml`: 56 combos, 15 fitted | The AI level suggestion needs fallbacks |
-| The game's menu starts a race by opening one `rrre://run?data=…` address | The app can do the same: no clicks to imitate |
-| With more cars than liveries, some liveries appear twice | Opponents = liveries − 1, never more |
-| The driver of the player's livery is not on the grid | The player takes that seat, as the career assumes |
-| AI names in a result are the livery's `drivers`, letter by letter | The name in the result can be shown |
-| Only human drivers have a `userId` above 0 | It confirms which row is the player's |
-| Leaving a race writes a result anyway: player last, no race time for anyone, invented places for the AI | Leaving counts, and can be recognised |
-| A lapped car has no race time, an invalid lap has no lap time | The order is the game's `place`, never worked out from times |
-| Without qualifying the player starts from a fixed `GridPosition` | Career races always have qualifying, after 10 minutes of practice |
+| Fact                                                                                                    | Consequence                                                       |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Every livery has one `Team` and 1–2 `drivers`                                                           | Seats are liveries; the player replaces that driver               |
+| Clio Cup: class `14240`, car `14164`, 29 liveries, 11 teams                                             | Full grid = player + 28 AI                                        |
+| KW's public data has only 23 of those liveries                                                          | The app reads the installed game, never a copy of its own         |
+| With 28 opponents every livery is on the grid exactly once                                              | Rivals are stable all season                                      |
+| Team sizes in Clio Cup go from 1 to 6 cars                                                              | Never compare teams by summed points                              |
+| One of the 2 Stucki Motorsport cars has the `Team` id of team Raceroom                                  | A team is identified by its name, not by its id                   |
+| Two cars have number 23                                                                                 | A number is only shown, never used to identify a car              |
+| 179 of 193 layouts allow 29 cars or more                                                                | Capacity is a filter, not a limit                                 |
+| `Guest Driver` appears on 46 liveries                                                                   | Every identity is a livery id, never a name                       |
+| Sample `aiadaptation.xml`: 56 combos, 15 fitted                                                         | The AI level suggestion needs fallbacks                           |
+| The game's menu starts a race by opening one `rrre://run?data=…` address                                | The app can do the same: no clicks to imitate                     |
+| With more cars than liveries, some liveries appear twice                                                | Opponents = liveries − 1, never more                              |
+| The driver of the player's livery is not on the grid                                                    | The player takes that seat, as the career assumes                 |
+| AI names in a result are the livery's `drivers`, letter by letter                                       | The name in the result can be shown                               |
+| Only human drivers have a `userId` above 0                                                              | It confirms which row is the player's                             |
+| Leaving a race writes a result anyway: player last, no race time for anyone, invented places for the AI | Leaving counts, and can be recognised                             |
+| A lapped car has no race time, an invalid lap has no lap time                                           | The order is the game's `place`, never worked out from times      |
+| Without qualifying the player starts from a fixed `GridPosition`                                        | Career races always have qualifying, after 10 minutes of practice |
 
 Measured on the `r3e-data.json` of an installed game (0.9.9.43), on KW Studios' public copy, on the
 Toolbox repo, on a recording of the menu and on 8 result files, 5 of them against the AI. Two
@@ -100,15 +100,15 @@ screens ◀── app:state ──────── careerHost ◀── result
 
 ### Technology
 
-| Choice | Version tried | Note |
-|--------|---------------|------|
-| Electron | 45.8 | No install script any more: `npm run dev` must call `install-electron` first |
-| electron-vite + Vite | 6.0 + 8.4 | |
-| React | 19.3 | No router and no state library: a few screens and one state object |
-| TypeScript | 6.0 | Not 7: `typescript-eslint` 8.77 supports versions below 6.1 |
-| Vitest | 5.1 | |
-| electron-updater, fast-xml-parser | 6.8, 5.12 | The only runtime dependencies. The second arrives with the AI level |
-| electron-builder | 26.18 | NSIS installer |
+| Choice                            | Version tried | Note                                                                         |
+| --------------------------------- | ------------- | ---------------------------------------------------------------------------- |
+| Electron                          | 45.8          | No install script any more: `npm run dev` must call `install-electron` first |
+| electron-vite + Vite              | 6.0 + 8.4     |                                                                              |
+| React                             | 19.3          | No router and no state library: a few screens and one state object           |
+| TypeScript                        | 6.0           | Not 7: `typescript-eslint` 8.77 supports versions below 6.1                  |
+| Vitest                            | 5.1           |                                                                              |
+| electron-updater, fast-xml-parser | 6.8, 5.12     | The only runtime dependencies. The second arrives with the AI level          |
+| electron-builder                  | 26.18         | NSIS installer                                                               |
 
 The skeleton with these versions was installed, checked, tested, built, packaged and started on Node
 26 (Linux). The Windows installer still has to be tried.
@@ -119,11 +119,11 @@ Home it will also show the season: every finished round completes one of its 8 c
 
 ### Code from the Toolbox
 
-| Module | Lines | Use |
-|--------|-------|-----|
-| `resultWatcher.ts` and its tests | 100 | As is |
-| `fitting.ts`, `databaseProcessor.ts`, `xmlParser.ts` | 520 | Not copied: `aiLevel.ts` does the same in about 130 lines. On the Toolbox's sample file it finds the same level in 14 cases out of 14 |
-| `raceResultParser.ts`, `standingsCalculator.ts` | – | Not copied: rewritten in about 120 lines |
+| Module                                               | Lines | Use                                                                                                                                   |
+| ---------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `resultWatcher.ts` and its tests                     | 100   | As is                                                                                                                                 |
+| `fitting.ts`, `databaseProcessor.ts`, `xmlParser.ts` | 520   | Not copied: `aiLevel.ts` does the same in about 130 lines. On the Toolbox's sample file it finds the same level in 14 cases out of 14 |
+| `raceResultParser.ts`, `standingsCalculator.ts`      | –     | Not copied: rewritten in about 120 lines                                                                                              |
 
 The rewritten parser and standings were compared with the Toolbox on 3,000 random seasons: points
 were always identical. Those seasons had no lapped cars. On real files both orders were wrong for
@@ -170,7 +170,11 @@ export type AppState =
       status: "ready";
       catalog: GameCatalog;
       career: CareerFile;
-      suggestedAiLevel: { level: number; source: "calendar" | "class" | "any" | "default"; samples: number };
+      suggestedAiLevel: {
+        level: number;
+        source: "calendar" | "class" | "any" | "default";
+        samples: number;
+      };
       /** A result that looks right but not entirely: the player decides. */
       doubtfulResult?: { report: RaceReport; differences: string[] };
       saveError?: string;
@@ -179,7 +183,12 @@ export type AppState =
 export type AppCommand =
   | { type: "locate-game" }
   | { type: "search-again" }
-  | { type: "create-career"; driverName: string; ownedTrackIds: number[]; raceMinutes: number }
+  | {
+      type: "create-career";
+      driverName: string;
+      ownedTrackIds: number[];
+      raceMinutes: number;
+    }
   | { type: "accept-contract"; liveryId: number }
   | { type: "set-ai-level"; level: number }
   | { type: "race" }
@@ -191,7 +200,10 @@ export type AppCommand =
 
 export type Channels = {
   "app:getState": { input: []; output: AppState };
-  "app:command": { input: [AppCommand]; output: { ok: true } | { ok: false; message: string } };
+  "app:command": {
+    input: [AppCommand];
+    output: { ok: true } | { ok: false; message: string };
+  };
 };
 export type Events = { "app:state": AppState };
 ```
@@ -243,10 +255,10 @@ does not say when a sample was recorded, hence the correction window. The app ne
 ### Targets, trust, reputation
 
 | Team prestige | Target |
-|---------------|--------|
-| 70–100 | top 5 |
-| 40–69 | top 10 |
-| 0–39 | top 16 |
+| ------------- | ------ |
+| 70–100        | top 5  |
+| 40–69         | top 10 |
+| 0–39          | top 16 |
 
 - **Prestige:** values evenly spread from 10 to 95, shuffled by seed at career start. Fixed in v1.
   A team added by a game update gets its own value at the next season.
@@ -262,12 +274,12 @@ Simulated with the real engine and the installed game data on 1,000 careers per 
 cars, 6% of races left halfway, always taking the best team:
 
 | Typical finish | Prestige S1 → S3 → S6 | Target met in S6 | Offers per season |
-|----------------|-----------------------|------------------|-------------------|
-| 3rd | 36 → 71 → 91 | 98% | at least 2 |
-| 6th | 36 → 60 → 70 | 58% | at least 2 |
-| 10th | 36 → 45 → 48 | 54% | at least 2 |
-| 16th | 36 → 32 → 28 | 45% | at least 1 |
-| 22nd | 36 → 19 → 10 | 0% | at least 1 |
+| -------------- | --------------------- | ---------------- | ----------------- |
+| 3rd            | 36 → 71 → 91          | 98%              | at least 2        |
+| 6th            | 36 → 60 → 70          | 58%              | at least 2        |
+| 10th           | 36 → 45 → 48          | 54%              | at least 2        |
+| 16th           | 36 → 32 → 28          | 45%              | at least 1        |
+| 22nd           | 36 → 19 → 10          | 0%               | at least 1        |
 
 A player who always finishes 22nd never meets a target: the AI level is too high, not the target. The
 season summary should suggest lowering it.
@@ -299,15 +311,15 @@ Practice and qualifying last 10 minutes each, set by the series.
 character. Only values seen in a recording are used. Two were made on 26 December 2026: 2 laps
 without qualifying, and a timed race with practice and qualifying.
 
-| Field | Values recorded |
-|-------|-----------------|
-| `Difficulty` | `-1` = adaptive, or the AI level itself (`96`) |
-| `RaceSessionLengthType`, `Race1SessionLength` | `1` = laps, `0` = minutes; the length in that unit |
-| `PracticeSessionLength`, `QualifyingSessionLength` | Minutes, `0` = no session |
-| `QualifyingSessionType` | `0` in both, with or without qualifying |
-| `GridPosition` | Sent only without qualifying |
-| `TimedSessionFinalLap` | `false`, sent only for timed races |
-| `OpponentCarLiveryFilter` | `[]`: the menu cannot choose opponents one by one |
+| Field                                              | Values recorded                                    |
+| -------------------------------------------------- | -------------------------------------------------- |
+| `Difficulty`                                       | `-1` = adaptive, or the AI level itself (`96`)     |
+| `RaceSessionLengthType`, `Race1SessionLength`      | `1` = laps, `0` = minutes; the length in that unit |
+| `PracticeSessionLength`, `QualifyingSessionLength` | Minutes, `0` = no session                          |
+| `QualifyingSessionType`                            | `0` in both, with or without qualifying            |
+| `GridPosition`                                     | Sent only without qualifying                       |
+| `TimedSessionFinalLap`                             | `false`, sent only for timed races                 |
+| `OpponentCarLiveryFilter`                          | `[]`: the menu cannot choose opponents one by one  |
 
 Windows cannot open `rrre://` addresses by itself: it was tried, and it offers to look for an app in the
 Store. The menu is therefore the only way in.
@@ -322,11 +334,11 @@ app can therefore be closed during the race: the result is picked up at the next
 It checks `Documents/My Games/SimBin/RaceRoom Racing Experience/UserData/Log/Results` every 2
 seconds, for race files modified after the launch and with a stable size.
 
-| Outcome | Condition | Action |
-|---------|-----------|--------|
-| `match` | Layout, car, player's livery and grid size are right | Import, save, show a system notification |
-| `doubtful` | Same layout and car, but another livery or a different grid | Ask, showing the differences |
-| `unrelated` | Anything else, multiplayer races included | Ignore and keep waiting |
+| Outcome     | Condition                                                   | Action                                   |
+| ----------- | ----------------------------------------------------------- | ---------------------------------------- |
+| `match`     | Layout, car, player's livery and grid size are right        | Import, save, show a system notification |
+| `doubtful`  | Same layout and car, but another livery or a different grid | Ask, showing the differences             |
+| `unrelated` | Anything else, multiplayer races included                   | Ignore and keep waiting                  |
 
 A doubtful result that the player accepts puts them back in the contract's car: they swap liveries with
 the AI driver who had it.
@@ -357,29 +369,29 @@ come back: position, trust change with its reason, standings change.
 
 ## Screens
 
-| Screen | Content |
-|--------|---------|
-| New career | Name, owned tracks, race length |
-| Home | Next race with the **Race** button, team target and trust, standings around the player, mail |
-| Season | Calendar with results, full standings |
-| Contracts | Current contract, open offers, AI level at season start |
-| Driver | Reputation, past seasons, totals |
+| Screen     | Content                                                                                      |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| New career | Name, owned tracks, race length                                                              |
+| Home       | Next race with the **Race** button, team target and trust, standings around the player, mail |
+| Season     | Calendar with results, full standings                                                        |
+| Contracts  | Current contract, open offers, AI level at season start                                      |
+| Driver     | Reputation, past seasons, totals                                                             |
 
 While waiting for a result, the **Race** button is replaced by "Waiting for the result", with
-*Cancel* and *Import from file…*.
+_Cancel_ and _Import from file…_.
 
 ## Error handling
 
-| Case | Behaviour |
-|------|-----------|
-| RaceRoom not found | Screen with the searched folders and *Locate RaceRoom…* |
-| Game without the Clio Cup, or unreadable data | Ask to update the game in Steam |
-| Results folder missing | Normal before the first race: keep waiting |
-| Game closed without a result file | The round stays open; the player can race again (`attempts` + 1) or cancel |
-| Two matching files | The oldest one counts |
-| Contract livery no longer in the game data | The season goes on with stored data; new offers skip it |
-| A game update adds liveries during a season | They race from the next round, starting from 0 points. Opponents are always the installed liveries − 1 |
-| Save fails | Keep the career in memory, show the error until a save succeeds |
+| Case                                          | Behaviour                                                                                              |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| RaceRoom not found                            | Screen with the searched folders and _Locate RaceRoom…_                                                |
+| Game without the Clio Cup, or unreadable data | Ask to update the game in Steam                                                                        |
+| Results folder missing                        | Normal before the first race: keep waiting                                                             |
+| Game closed without a result file             | The round stays open; the player can race again (`attempts` + 1) or cancel                             |
+| Two matching files                            | The oldest one counts                                                                                  |
+| Contract livery no longer in the game data    | The season goes on with stored data; new offers skip it                                                |
+| A game update adds liveries during a season   | They race from the next round, starting from 0 points. Opponents are always the installed liveries − 1 |
+| Save fails                                    | Keep the career in memory, show the error until a save succeeds                                        |
 
 ## Testing
 
@@ -404,14 +416,14 @@ CI runs lint, type check, tests and build on every pull request; a tag builds th
 
 ## Questions for the probe
 
-| # | Question | Answer |
-|---|----------|--------|
-| 1 | Can the menu be driven to set up and start a race? | Yes, with one address |
-| 2 | Can opponents be chosen one by one? | No, not from the menu. The filter stays `[]` |
-| 3 | Does leaving a race write a result file? | Yes. It counts as not classified, unless it is a false start |
-| 4 | With a full grid in Clio Cup, does every livery appear exactly once? | Yes: 29 cars, 29 liveries, in two races |
-| 5 | Do names in the results match the livery's `drivers`? | Yes, all of them in 4 races |
-| 6 | Does the player's row always have a `userId`? | Yes, in 8 files out of 8 |
+| #   | Question                                                             | Answer                                                       |
+| --- | -------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 1   | Can the menu be driven to set up and start a race?                   | Yes, with one address                                        |
+| 2   | Can opponents be chosen one by one?                                  | No, not from the menu. The filter stays `[]`                 |
+| 3   | Does leaving a race write a result file?                             | Yes. It counts as not classified, unless it is a false start |
+| 4   | With a full grid in Clio Cup, does every livery appear exactly once? | Yes: 29 cars, 29 liveries, in two races                      |
+| 5   | Do names in the results match the livery's `drivers`?                | Yes, all of them in 4 races                                  |
+| 6   | Does the player's row always have a `userId`?                        | Yes, in 8 files out of 8                                     |
 
 ## Risks
 

@@ -33,7 +33,10 @@ afterEach(() => rm(root, { recursive: true, force: true }));
 describe("app host", () => {
   it("is ready for a new career when the game is found", async () => {
     await install("steam/steamapps/common/RaceRoom Racing Experience");
-    expect(await createHost().getState()).toMatchObject({ status: "no-career", catalog: { seriesName: "Renault Clio Cup" } });
+    expect(await createHost().getState()).toMatchObject({
+      status: "no-career",
+      catalog: { seriesName: "Renault Clio Cup" },
+    });
   });
 
   it("uses the folder chosen by the player and remembers it", async () => {
@@ -42,7 +45,10 @@ describe("app host", () => {
     expect(await host.getState()).toMatchObject({ status: "game-not-found" });
     expect(await host.handle({ type: "locate-game" })).toEqual({ ok: true });
     expect(states).toMatchObject([{ status: "no-career" }]);
-    expect(await createHost().getState()).toMatchObject({ status: "no-career", gameFolder: path.join(root, "mine") });
+    expect(await createHost().getState()).toMatchObject({
+      status: "no-career",
+      gameFolder: path.join(root, "mine"),
+    });
   });
 
   it("explains a wrong folder and changes nothing", async () => {
@@ -53,7 +59,9 @@ describe("app host", () => {
   });
 
   it("does nothing when the player cancels", async () => {
-    expect(await createHost().handle({ type: "locate-game" })).toEqual({ ok: true });
+    expect(await createHost().handle({ type: "locate-game" })).toEqual({
+      ok: true,
+    });
     expect(states).toEqual([]);
   });
 
@@ -70,10 +78,16 @@ describe("app host", () => {
     ["with an unreadable data file", "{"],
   ])("asks to update a game %s", async (_case, text) => {
     await install("steam/steamapps/common/RaceRoom Racing Experience", text);
-    expect(await createHost().getState()).toMatchObject({ status: "game-outdated" });
+    expect(await createHost().getState()).toMatchObject({
+      status: "game-outdated",
+    });
   });
 
   it("refuses commands it does not know", async () => {
-    expect(await createHost().handle({ type: "format-disk" } as unknown as AppCommand)).toMatchObject({ ok: false });
+    expect(
+      await createHost().handle({
+        type: "format-disk",
+      } as unknown as AppCommand),
+    ).toMatchObject({ ok: false });
   });
 });

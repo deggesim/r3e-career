@@ -1,5 +1,5 @@
 /** One car in a finished race. Times in milliseconds, undefined when the game has none. */
-export interface RaceEntry {
+export type RaceEntry = {
   liveryId: number;
   carId: number;
   driverName: string;
@@ -9,15 +9,15 @@ export interface RaceEntry {
   /** Missing for the cars that were lapped, retired or still running. */
   raceTimeMs?: number;
   bestLapMs?: number;
-}
+};
 
 /** What the career needs from a RaceRoom result file, best car first. */
-export interface RaceReport {
+export type RaceReport = {
   layoutId: number;
   /** The player left before the winner finished: the game invents the rest of the race. */
   abandoned: boolean;
   entries: RaceEntry[];
-}
+};
 
 type Json = Record<string, unknown>;
 
@@ -26,7 +26,9 @@ const isObject = (value: unknown): value is Json =>
 
 /** RaceRoom writes -1 (or 0) for "not available". */
 const positive = (value: unknown): number | undefined =>
-  typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
+  typeof value === "number" && Number.isFinite(value) && value > 0
+    ? value
+    : undefined;
 
 const parseCar = (driver: Json): { place: number; entry: RaceEntry } | null => {
   const liveryId = positive(driver.liveryId);
@@ -60,12 +62,22 @@ export const parseRaceReport = (text: string): RaceReport | null => {
   } catch {
     return null;
   }
-  if (!isObject(json) || !isObject(json.event) || !Array.isArray(json.drivers)) return null;
+  if (!isObject(json) || !isObject(json.event) || !Array.isArray(json.drivers))
+    return null;
   const layoutId = positive(json.event.layoutId);
   if (!layoutId) return null;
 
-  const cars = json.drivers.filter(isObject).map(parseCar).filter((car) => car !== null);
+  const cars = json.drivers
+    .filter(isObject)
+    .map(parseCar)
+    .filter((car) => car !== null);
   // Infinity - Infinity is NaN: cars without a place keep the order of the file
-  const entries = cars.sort((a, b) => a.place - b.place || 0).map(({ entry }) => entry);
-  return { layoutId, abandoned: entries.every((entry) => entry.raceTimeMs === undefined), entries };
+  const entries = cars
+    .sort((a, b) => a.place - b.place || 0)
+    .map(({ entry }) => entry);
+  return {
+    layoutId,
+    abandoned: entries.every((entry) => entry.raceTimeMs === undefined),
+    entries,
+  };
 };

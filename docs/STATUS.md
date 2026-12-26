@@ -8,12 +8,12 @@ What is missing is the part that joins them (milestone 3) and the screens (miles
 
 ## Milestones
 
-| # | Milestone | State |
-|---|-----------|-------|
-| 1 | Skeleton: window, RaceRoom found, CI, installer | Done. The installer built by CI installs and opens on Windows |
-| 2 | Core: all the rules | Done, 106 unit tests |
-| 3 | Host: saves, result watcher, launcher, notification | **Next** |
-| 4 | Interface: first playable version (0.1) | To do |
+| #   | Milestone                                           | State                                                         |
+| --- | --------------------------------------------------- | ------------------------------------------------------------- |
+| 1   | Skeleton: window, RaceRoom found, CI, installer     | Done. The installer built by CI installs and opens on Windows |
+| 2   | Core: all the rules                                 | Done, 106 unit tests                                          |
+| 3   | Host: saves, result watcher, launcher, notification | **Next**                                                      |
+| 4   | Interface: first playable version (0.1)             | To do                                                         |
 
 The app still shows only the entry list. Nothing in `src/main` or `src/renderer` uses the engine yet.
 
@@ -21,18 +21,18 @@ The app still shows only the entry list. Nothing in `src/main` or `src/renderer`
 
 RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
-| Fact | How |
-|------|-----|
-| The menu starts a race by opening one `rrre://run?data=…` address | Recorded with `tools/menu-probe.mjs` |
-| The address for a fixed AI level, a timed race, practice and qualifying | Recorded, 26 December 2026 |
-| The menu cannot choose opponents one by one | Tried in the menu |
-| The app can do the same through `127.0.0.1:8080`, with `-webdev` | `npm run race-test`: the race started |
-| Steam can start the game with `-webdev` for one time only | `npm run race-test`: game and race started by themselves |
-| Windows cannot open `rrre://` addresses | Tried: it looks for an app in the Store |
-| Clio Cup: 29 cars, each livery once, AI names equal to the game data | Two result files |
-| The player is the only entry with a `userId`, in the chosen livery | Five result files against the AI |
-| Leaving a race writes a result anyway | Two result files |
-| KW's public data has 6 Clio Cup liveries less than the installed game | Compared the two files |
+| Fact                                                                    | How                                                      |
+| ----------------------------------------------------------------------- | -------------------------------------------------------- |
+| The menu starts a race by opening one `rrre://run?data=…` address       | Recorded with `tools/menu-probe.mjs`                     |
+| The address for a fixed AI level, a timed race, practice and qualifying | Recorded, 26 December 2026                               |
+| The menu cannot choose opponents one by one                             | Tried in the menu                                        |
+| The app can do the same through `127.0.0.1:8080`, with `-webdev`        | `npm run race-test`: the race started                    |
+| Steam can start the game with `-webdev` for one time only               | `npm run race-test`: game and race started by themselves |
+| Windows cannot open `rrre://` addresses                                 | Tried: it looks for an app in the Store                  |
+| Clio Cup: 29 cars, each livery once, AI names equal to the game data    | Two result files                                         |
+| The player is the only entry with a `userId`, in the chosen livery      | Five result files against the AI                         |
+| Leaving a race writes a result anyway                                   | Two result files                                         |
+| KW's public data has 6 Clio Cup liveries less than the installed game   | Compared the two files                                   |
 
 ## Not verified
 
@@ -77,13 +77,13 @@ The detailed plan, with the decisions taken on the way, is `docs/superpowers/pla
 In `Documents/My Games/SimBin/RaceRoom Racing Experience/UserData/Log/Results`. They hold the names and
 ids of real players, so do not copy them into the repository.
 
-| File | What it shows |
-|------|---------------|
-| `2026_12_26_06_44_02_Race1.txt` | Clio Cup, finished, player 25th of 29 |
+| File                            | What it shows                                  |
+| ------------------------------- | ---------------------------------------------- |
+| `2026_12_26_06_44_02_Race1.txt` | Clio Cup, finished, player 25th of 29          |
 | `2026_12_26_07_02_02_Race1.txt` | Clio Cup, left on the first lap: a false start |
-| `2026_12_26_05_32_32_Race1.txt` | WTCR, left after 11 seconds |
+| `2026_12_26_05_32_32_Race1.txt` | WTCR, left after 11 seconds                    |
 | `2026_12_26_06_08_24_Race1.txt` | WTCR, restarted inside the game: one file only |
-| `2026_12_19_11_26_16_Race1.txt` | Multiplayer, with lapped cars |
+| `2026_12_19_11_26_16_Race1.txt` | Multiplayer, with lapped cars                  |
 
 ## Commands
 

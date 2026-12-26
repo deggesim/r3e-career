@@ -9,7 +9,10 @@ const contentSecurityPolicy: Plugin = {
   transformIndexHtml: () => [
     {
       tag: "meta",
-      attrs: { "http-equiv": "Content-Security-Policy", content: "default-src 'self'" },
+      attrs: {
+        "http-equiv": "Content-Security-Policy",
+        content: "default-src 'self'",
+      },
       injectTo: "head-prepend",
     },
   ],
@@ -18,6 +21,10 @@ const contentSecurityPolicy: Plugin = {
 export default defineConfig({
   main: {},
   // A sandboxed preload script must be CommonJS
-  preload: { build: { rollupOptions: { output: { format: "cjs", entryFileNames: "index.cjs" } } } },
+  preload: {
+    build: {
+      rollupOptions: { output: { format: "cjs", entryFileNames: "index.cjs" } },
+    },
+  },
   renderer: { plugins: [react(), contentSecurityPolicy] },
 });

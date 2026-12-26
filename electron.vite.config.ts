@@ -2,16 +2,17 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
 
-/** Only in the built app: the dev server needs inline scripts and a web socket. */
+/** The dev server also needs React refresh's inline script and Vite's inline styles. */
 const contentSecurityPolicy: Plugin = {
   name: "content-security-policy",
-  apply: "build",
-  transformIndexHtml: () => [
+  transformIndexHtml: (_html, { server }) => [
     {
       tag: "meta",
       attrs: {
         "http-equiv": "Content-Security-Policy",
-        content: "default-src 'self'",
+        content: server
+          ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+          : "default-src 'self'",
       },
       injectTo: "head-prepend",
     },

@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export interface Settings {
+export type Settings = {
   /** Only when the player had to choose it. */
   gameFolder?: string;
 }

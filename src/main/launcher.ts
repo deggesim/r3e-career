@@ -18,7 +18,7 @@ const OPEN_GAME_TIMEOUT_MS = 20_000;
 const run = promisify(execFile);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export interface Page {
+export type Page = {
   type: string;
   url: string;
   webSocketDebuggerUrl?: string;

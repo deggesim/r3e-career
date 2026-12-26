@@ -1,6 +1,6 @@
 import type { RaceEntry, RaceReport } from "./raceReport";
 
-export interface ExpectedRace {
+export type ExpectedRace = {
   layoutId: number;
   carId: number;
   liveryId: number;

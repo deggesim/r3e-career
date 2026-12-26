@@ -2,7 +2,7 @@ import { XMLParser } from "fast-xml-parser";
 import { AI_LEVEL, clamp } from "./rules";
 
 /** What RaceRoom learned about one class on one layout. Times in seconds. */
-export interface AiSample {
+export type AiSample = {
   layoutId: number;
   classId: number;
   /** The player's best lap. */
@@ -10,7 +10,7 @@ export interface AiSample {
   ai: { level: number; time: number }[];
 }
 
-export interface AiLevelSuggestion {
+export type AiLevelSuggestion = {
   level: number;
   /** Where the number comes from, best first. */
   source: "calendar" | "class" | "any" | "default";
@@ -18,7 +18,7 @@ export interface AiLevelSuggestion {
 }
 
 /** An empty element is read as "", so everything below a list may be missing. */
-interface AiAdaptation {
+type AiAdaptation = {
   AiAdaptation?: {
     aiAdaptationData?: {
       layoutId?: number[];

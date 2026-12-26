@@ -33,7 +33,7 @@ const readLibraries = async (steamFolder: string): Promise<string[]> => {
   return [steamFolder, ...listed];
 };
 
-export interface GameSearch {
+export type GameSearch = {
   game?: { folder: string; dataText: string };
   searched: string[];
 }

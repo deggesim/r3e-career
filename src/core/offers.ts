@@ -25,7 +25,7 @@ export const addNewTeams = (prestige: Record<string, number>, seats: Seat[], see
   return { ...prestige, ...Object.fromEntries(added.map((team) => [team, draw(team)])) };
 };
 
-interface OfferConditions {
+type OfferConditions = {
   seats: Seat[];
   prestige: Record<string, number>;
   reputation: number;

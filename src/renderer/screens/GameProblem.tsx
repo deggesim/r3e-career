@@ -2,7 +2,7 @@ import type { AppCommand, AppState } from "../../shared/contracts";
 import { texts } from "../../shared/texts";
 import styles from "./GameProblem.module.css";
 
-interface GameProblemProps {
+type GameProblemProps = {
   state: Extract<AppState, { status: "game-not-found" | "game-outdated" }>;
   error?: string;
   onSend: (command: AppCommand) => void;

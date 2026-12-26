@@ -4,7 +4,7 @@ import path from "node:path";
 const POLL_INTERVAL_MS = 2000;
 
 /** A race file, read whole once the game finished writing it. */
-export interface ResultFile {
+export type ResultFile = {
   fileName: string;
   modifiedAtMs: number;
   content: string;
@@ -13,14 +13,14 @@ export interface ResultFile {
 /** Race files only: "Race1.txt" or "2026_12_25_22_30_00_Race1.txt". */
 const RACE_FILE = /(^|_)Race\d*\.(txt|json)$/i;
 
-interface ResultWatcherOptions {
+type ResultWatcherOptions = {
   directory: string;
   sinceMs: number;
   onFile: (file: ResultFile) => void;
   onError: (error: Error) => void;
 }
 
-export interface ResultWatcher {
+export type ResultWatcher = {
   start: (intervalMs?: number) => void;
   stop: () => void;
   poll: () => Promise<void>;

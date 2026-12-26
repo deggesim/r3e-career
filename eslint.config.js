@@ -12,6 +12,7 @@ export default defineConfig([
       tseslint.configs.recommended,
       reactHooks.configs.flat.recommended,
     ],
+    rules: { "@typescript-eslint/consistent-type-definitions": ["error", "type"] },
   },
   {
     // The core must stay testable without Electron, Node or a browser

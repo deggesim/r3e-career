@@ -1,14 +1,14 @@
 import type { RaceReport } from "./raceReport";
 
 /** A seat for one season: the livery decides team and car. */
-export interface Contract {
+export type Contract = {
   teamName: string;
   liveryId: number;
   /** Championship position the team expects, or better. */
   target: number;
 }
 
-export interface Round {
+export type Round = {
   layoutId: number;
   status: "scheduled" | "awaiting-result" | "done";
   /** How many times the race was launched. */
@@ -18,7 +18,7 @@ export interface Round {
   report?: RaceReport;
 }
 
-export interface Season {
+export type Season = {
   number: number;
   phase: "offers" | "racing" | "finished";
   offers: Contract[];
@@ -27,7 +27,7 @@ export interface Season {
   rounds: Round[];
 }
 
-export interface SeasonSummary {
+export type SeasonSummary = {
   number: number;
   contract: Contract;
   aiLevel: number;
@@ -37,7 +37,7 @@ export interface SeasonSummary {
 }
 
 /** The interface writes the text from `kind` and `params`. */
-export interface CareerMessage {
+export type CareerMessage = {
   id: string;
   season: number;
   /** Index in the season's rounds. */
@@ -48,7 +48,7 @@ export interface CareerMessage {
 }
 
 /** The whole save file. Standings and trust are not here: `season.ts` derives them. */
-export interface CareerFile {
+export type CareerFile = {
   schemaVersion: 1;
   createdAt: string;
   seed: string;

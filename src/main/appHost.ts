@@ -5,7 +5,7 @@ import { texts } from "../shared/texts";
 import { findGame, readGameData } from "./gameFiles";
 import { loadSettings, saveSettings } from "./settings";
 
-interface HostOptions {
+type HostOptions = {
   settingsFile: string;
   findSteamFolders: () => Promise<string[]>;
   /** Asks the player for a folder. Undefined when they cancel. */
@@ -13,7 +13,7 @@ interface HostOptions {
   onState: (state: AppState) => void;
 }
 
-export interface AppHost {
+export type AppHost = {
   getState: () => Promise<AppState>;
   handle: (command: AppCommand) => Promise<CommandResult>;
 }

@@ -2,7 +2,7 @@ import type { Season } from "./career";
 import { clamp, START_TRUST, trustChange } from "./rules";
 import { classify, computeStandings, type Standing } from "./standings";
 
-export interface Debrief {
+export type Debrief = {
   /** Null when not classified. */
   position: number | null;
   trustChange: number;

@@ -1,5 +1,5 @@
 /** One car in a finished race. Times in milliseconds, undefined when the game has none. */
-export interface RaceEntry {
+export type RaceEntry = {
   liveryId: number;
   carId: number;
   driverName: string;
@@ -12,7 +12,7 @@ export interface RaceEntry {
 }
 
 /** What the career needs from a RaceRoom result file, best car first. */
-export interface RaceReport {
+export type RaceReport = {
   layoutId: number;
   /** The player left before the winner finished: the game invents the rest of the race. */
   abandoned: boolean;

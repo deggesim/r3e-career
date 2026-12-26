@@ -1,10 +1,10 @@
 /** The parts of RaceRoom's r3e-data.json that the career uses. */
-interface GameData {
+type GameData = {
   liveries: Record<string, Livery>;
   tracks: Record<string, Track>;
 }
 
-interface Livery {
+type Livery = {
   Id: number;
   Name: string;
   Class: number;
@@ -12,13 +12,13 @@ interface Livery {
   drivers?: { Forename: string; Surname: string }[];
 }
 
-interface Track {
+type Track = {
   Id: number;
   Name: string;
   layouts: { Id: number; Name: string; MaxNumberOfVehicles: number }[];
 }
 
-export interface Series {
+export type Series = {
   /** Written in the save file: never change it. */
   id: string;
   classId: number;
@@ -32,7 +32,7 @@ export interface Series {
 }
 
 /** One place on the grid. In RaceRoom the livery decides team and driver. */
-export interface Seat {
+export type Seat = {
   liveryId: number;
   number: string;
   /** Identifies the team: RaceRoom gives some teams a different id for every car. */
@@ -40,13 +40,13 @@ export interface Seat {
   driverName: string;
 }
 
-export interface CatalogTrack {
+export type CatalogTrack = {
   id: number;
   name: string;
   layouts: { id: number; name: string; maxCars: number }[];
 }
 
-export interface GameCatalog {
+export type GameCatalog = {
   seriesName: string;
   seats: Seat[];
   /** Only the layouts that suit the series and hold every seat. */

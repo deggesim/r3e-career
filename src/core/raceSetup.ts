@@ -1,5 +1,5 @@
 /** A single race against the AI. */
-export interface RaceSetup {
+export type RaceSetup = {
   layoutId: number;
   classId: number;
   carId: number;

@@ -4,7 +4,7 @@ const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 /** A car is classified when it completed at least this share of the winner's laps. */
 const CLASSIFIED_SHARE = 0.75;
 
-export interface Standing {
+export type Standing = {
   liveryId: number;
   points: number;
   /** One item per race, null when not classified. */

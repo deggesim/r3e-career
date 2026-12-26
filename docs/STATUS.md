@@ -1,10 +1,11 @@
 # Status
 
-**Updated:** 2026-12-26, end of milestone 2 and installer tried. Update this file when a milestone ends.
+**Updated:** 2026-12-26, milestone 3 built, checks by hand still to do. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
-the result comes back by itself. The way it works was proved on the real game. The rules are written.
-What is missing is the part that joins them (milestone 3) and the screens (milestone 4).
+the result comes back by itself. The way it works was proved on the real game. The main process now
+plays a whole career: what is missing are the checks by hand of milestone 3 and the screens
+(milestone 4).
 
 ## Milestones
 
@@ -12,10 +13,10 @@ What is missing is the part that joins them (milestone 3) and the screens (miles
 | --- | --------------------------------------------------- | ------------------------------------------------------------- |
 | 1   | Skeleton: window, RaceRoom found, CI, installer     | Done. The installer built by CI installs and opens on Windows |
 | 2   | Core: all the rules                                 | Done, 106 unit tests                                          |
-| 3   | Host: saves, result watcher, launcher, notification | **Next**                                                      |
+| 3   | Host: saves, result watcher, launcher, notification | Built, 137 unit and 2 app tests. **Checks by hand: next**     |
 | 4   | Interface: first playable version (0.1)             | To do                                                         |
 
-The app still shows only the entry list. Nothing in `src/main` or `src/renderer` uses the engine yet.
+The window still shows only the entry list, or one line once a career exists.
 
 ## What was verified on the real game
 
@@ -36,6 +37,7 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
 ## Not verified
 
+- **The app driving the game.** `launchRace` from the app, the notification and the import of a real result.
 - **The menu launcher when the game is slow.** It waits 3 seconds after the menu answers. It worked once.
 - **Automatic updates.** They need a published release.
 - **The release workflow.** It never ran.
@@ -53,24 +55,34 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 - Targets (top 5, 10, 16) do not grow with the grid. Growing ones were tried on simulated careers: they
   push midfield players into teams whose target they then miss.
 
-## Milestone 3, step by step
+## Next: check milestone 3 by hand
 
-The detailed plan, with the decisions taken on the way, is `docs/superpowers/plans/2026-12-26-milestone-3-host.md`.
+Steps 1–9 of `docs/superpowers/plans/2026-12-26-milestone-3-host.md` are done. Step 10 needs a player, with
+RaceRoom, from the DevTools console of `npm run dev` (Ctrl+Shift+I):
 
-1. **Record the missing values.** Done: see "Race launch" in the spec. The game's process is `RRRE64`.
-2. **`src/core/raceSetup.ts`**: done. Timed races, practice and qualifying, tested on both recordings.
-3. **`src/main/careerFile.ts`**: load and save, with backup, archive and refusal of newer versions. See
-   "Persistence" in the spec.
-4. **`src/main/resultWatcher.ts`**: copy it with its tests from the Toolbox, branch `feat/auto-import`.
-   Only the import of `ResultFile` changes.
-5. **`src/main/launcher.ts`**: move `findMenu`, `startGame`, `openMenu` and `startRace` out of
-   `tools/race-test.ts`, and let the tool import them.
-6. **`src/main/appHost.ts`**: join everything. Launch → `race-launched`; file → `parseRaceReport` →
-   `matchResult` → `result-accepted`. Save after every event. Resume waiting at startup.
-7. **`src/shared/contracts.ts`**: the `ready` state and the commands listed in the spec.
+```js
+await window.app.send({
+  type: "create-career",
+  driverName: "Test",
+  ownedTrackIds: [/* your track ids */],
+  raceMinutes: 20,
+});
+let s = await window.app.getState();
+s.catalog.tracks.map((t) => [t.id, t.name]); // the track ids, readable before the career too
+await window.app.send({
+  type: "accept-contract",
+  liveryId: s.career.season.offers[0].liveryId,
+});
+await window.app.send({ type: "set-ai-level", level: 95 });
+await window.app.send({ type: "race" });
+```
 
-`readAiSamples` and `suggestAiLevel` are ready for the AI level. The file is `aiadaptation.xml` in
-`UserData/Player1`, next to `UserData/Log/Results`.
+1. The game starts by itself, the race has qualifying and the right length, and the notification arrives
+   when the result is written.
+2. Close the app during a race, finish it, open the app: the result is imported.
+3. Leave a race on the first lap: the round can be raced again.
+4. The installed build shows the notification too. It needs the Start menu shortcut made by NSIS; with
+   `npm run dev` Windows may show none.
 
 ## Real files to test with
 

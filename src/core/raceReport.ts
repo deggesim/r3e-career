@@ -14,7 +14,10 @@ export type RaceEntry = {
 /** What the career needs from a RaceRoom result file, best car first. */
 export type RaceReport = {
   layoutId: number;
-  /** The player left before the winner finished: the game invents the rest of the race. */
+  /**
+   * No car has a race time: the player left before the winner finished. Seen in races in
+   * laps only: in a timed race the game invents the times too.
+   */
   abandoned: boolean;
   entries: RaceEntry[];
 };

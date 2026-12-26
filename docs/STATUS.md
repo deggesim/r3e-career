@@ -37,9 +37,10 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
 ## Not verified
 
-- **The import while the app is open.** It did not happen once, on 26 December 2026: the race file was
-  right and stayed ignored until the app was restarted. Cause unknown. The terminal of `npm run dev`
-  now says which files were read and why one was refused.
+- **The import while the app is open.** It failed twice on 26 December 2026: RaceRoom creates the race
+  file at the start of the race, the app refused it and never read it again. Fixed, to be tried again.
+- **Leaving a timed race after the first lap.** The game gives the other cars made-up times, so the app
+  does not know the race was left: with at least 75% of the winner's laps the player is classified.
 - **The notification, a false start and the installed build,** from the app.
 - **The menu launcher when the game is slow.** It waits 3 seconds after the menu answers. It worked once.
 - **Automatic updates.** They need a published release.
@@ -48,6 +49,7 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
 ## Decisions that are easy to get wrong
 
+- A race file exists from the start of the race, with other content: it is read again when it changes.
 - The order of a race is the game's `place`. Do not work it out from times: a lapped car has no race
   time and an invalid lap has no lap time. The Toolbox does it, and orders lapped cars wrongly.
 - A race left **before completing a lap** can be run again. From the first lap on it is "not classified"

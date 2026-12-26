@@ -203,6 +203,27 @@ describe("app host: career", () => {
     expect(notified).toEqual([expect.stringContaining("before the first lap")]);
   });
 
+  it("lets a false start of a timed race be raced again", async () => {
+    const { host, liveryId, layoutId } = await racing();
+    // Recorded on 26 December 2026: the others have times the game made up
+    await writeResult("Race1.txt", {
+      ...raceResult([3 - liveryId, liveryId], liveryId, {
+        [liveryId]: { laps: 0, raceTimeMs: undefined },
+      }),
+      layoutId,
+    });
+    await becomes(host, "scheduled");
+  });
+
+  it("imports the result written over the file made at the start", async () => {
+    const { host, liveryId, layoutId } = await racing();
+    await writeResult("Race1.txt", { layoutId, abandoned: false, entries: [] });
+    // Long enough to be read and refused
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await writeResult("Race1.txt", win(layoutId, liveryId));
+    await becomes(host, "done");
+  });
+
   it("asks about a doubtful result and keeps waiting when refused", async () => {
     const { host, liveryId, layoutId } = await racing();
     await writeResult("Race1.txt", win(layoutId, 3 - liveryId));

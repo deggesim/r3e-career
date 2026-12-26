@@ -1,13 +1,49 @@
+import type { AiLevelSuggestion } from "../core/aiLevel";
+import type { CareerFile } from "../core/career";
 import type { GameCatalog } from "../core/gameData";
+import type { Difference } from "../core/matchResult";
+import type { RaceReport } from "../core/raceReport";
 
 /** Everything the window shows. The main process owns it and sends it whole. */
 export type AppState =
   | { status: "game-not-found"; searched: string[] }
   | { status: "game-outdated"; gameFolder: string; seriesName: string }
-  | { status: "no-career"; gameFolder: string; catalog: GameCatalog };
+  | {
+      status: "no-career";
+      gameFolder: string;
+      catalog: GameCatalog;
+      /** Why the saved career was not opened. Creating a new one archives it: nothing is lost. */
+      problem?: "career-too-new" | "career-damaged";
+    }
+  | {
+      status: "ready";
+      gameFolder: string;
+      catalog: GameCatalog;
+      career: CareerFile;
+      suggestedAiLevel: AiLevelSuggestion;
+      /** The save was damaged and its backup was opened. */
+      fromBackup?: boolean;
+      /** How the round awaiting a result was started. Not saved: after a restart it is `guided`. */
+      launch?: "automatic" | "guided";
+      /** A result that looks right but not entirely: the player decides. */
+      doubtfulResult?: { report: RaceReport; differences: Difference[] };
+      /** Set until a save succeeds. The career is still in memory. */
+      saveError?: string;
+    };
 
 /** What the player can ask for. Never a path, a URL or a result. */
-export type AppCommand = { type: "locate-game" } | { type: "search-again" };
+export type AppCommand =
+  | { type: "locate-game" }
+  | { type: "search-again" }
+  | { type: "create-career"; driverName: string; ownedTrackIds: number[]; raceMinutes: number }
+  | { type: "accept-contract"; liveryId: number }
+  | { type: "set-ai-level"; level: number }
+  | { type: "race" }
+  | { type: "cancel-race" }
+  | { type: "import-result-file" }
+  | { type: "resolve-doubtful-result"; accept: boolean }
+  | { type: "mark-read"; messageId: string }
+  | { type: "start-next-season" };
 
 export type CommandResult = { ok: true } | { ok: false; message: string };
 

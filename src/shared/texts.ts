@@ -19,6 +19,8 @@ export const texts = {
     help: "Update the game in Steam, then search again.",
     folder: "Installed in",
   },
+  ready: (driverName: string, season: number) =>
+    `${driverName}, season ${season}. The screens of the career arrive in the next version.`,
   entryList: {
     title: (series: string) => `${series} entry list`,
     summary: (cars: number, teams: number, tracks: number) =>

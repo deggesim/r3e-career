@@ -31,6 +31,7 @@ export const App = () => {
           <GameProblem state={state} error={error} onSend={send} />
         )}
         {state?.status === "no-career" && <EntryList catalog={state.catalog} />}
+        {state?.status === "ready" && <p>{texts.ready(state.career.driverName, state.career.season.number)}</p>}
       </main>
       <footer className={styles.footer}>{texts.disclaimer}</footer>
     </div>

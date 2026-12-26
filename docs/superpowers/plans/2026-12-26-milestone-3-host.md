@@ -108,6 +108,10 @@ The `ready` state and the commands listed in the spec, with two changes:
 
 `App.tsx` shows one line for `ready` until milestone 4, so the window is never blank.
 
+**Done.** `ready` also has `fromBackup`, and the differences of a doubtful result are the
+`Difference` values of `matchResult`, not free text. The host still answers the new commands with
+`unknownCommand`: step 7 handles them.
+
 ## 7. `src/main/appHost.ts`: join everything
 
 New options, so tests need neither Electron nor the game:

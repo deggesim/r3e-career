@@ -39,7 +39,7 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
 - **Leaving a timed race after the first lap.** The game gives the other cars made-up times, so the app
   does not know the race was left: with at least 75% of the winner's laps the player is classified.
-- **The notification and the installed build.**
+- **The installed build,** notification included. The notification appears with `npm run dev`.
 - **A whole race finished with the app open.** Tried only by leaving on the first lap.
 - **The menu launcher when the game is slow.** It waits 3 seconds after the menu answers. It worked once.
 - **Automatic updates.** They need a published release.
@@ -84,7 +84,7 @@ await window.app.send({ type: "race" });
 
 Done on 26 December 2026: the app started the game, the race had practice, qualifying and the right
 length, a finished race was imported after a restart, and a false start was recognised with the app
-open: the round could be raced again.
+open: the round could be raced again. The Windows notification appeared.
 
 1. The game starts by itself, the race has qualifying and the right length, and the notification arrives
    when the result is written.

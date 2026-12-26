@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-26, end of milestone 2. Update this file when a milestone ends.
+**Updated:** 2026-12-26, end of milestone 2 and installer tried. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
 the result comes back by itself. The way it works was proved on the real game. The rules are written.
@@ -10,7 +10,7 @@ What is missing is the part that joins them (milestone 3) and the screens (miles
 
 | # | Milestone | State |
 |---|-----------|-------|
-| 1 | Skeleton: window, RaceRoom found, CI, installer | Built. The Windows installer was never tried |
+| 1 | Skeleton: window, RaceRoom found, CI, installer | Done. The installer built by CI installs and opens on Windows |
 | 2 | Core: all the rules | Done, 106 unit tests |
 | 3 | Host: saves, result watcher, launcher, notification | **Next** |
 | 4 | Interface: first playable version (0.1) | To do |
@@ -37,7 +37,7 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 - **Values of the race address** for a fixed AI level, a race in minutes and qualifying. See the first
   step of milestone 3.
 - **The menu launcher when the game is slow.** It waits 3 seconds after the menu answers. It worked once.
-- **The Windows installer and automatic updates.** The installer could not be built on Linux.
+- **Automatic updates.** They need a published release.
 - **The release workflow.** It never ran.
 - **Trust and offers with a real player.** They were balanced on simulated rivals.
 

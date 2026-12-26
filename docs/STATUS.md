@@ -1,0 +1,102 @@
+# Status
+
+**Updated:** 2026-12-26, end of milestone 2. Update this file when a milestone ends.
+
+R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
+the result comes back by itself. The way it works was proved on the real game. The rules are written.
+What is missing is the part that joins them (milestone 3) and the screens (milestone 4).
+
+## Milestones
+
+| # | Milestone | State |
+|---|-----------|-------|
+| 1 | Skeleton: window, RaceRoom found, CI, installer | Built. The Windows installer was never tried |
+| 2 | Core: all the rules | Done, 106 unit tests |
+| 3 | Host: saves, result watcher, launcher, notification | **Next** |
+| 4 | Interface: first playable version (0.1) | To do |
+
+The app still shows only the entry list. Nothing in `src/main` or `src/renderer` uses the engine yet.
+
+## What was verified on the real game
+
+RaceRoom 0.9.9.43 on Windows, 26 December 2026.
+
+| Fact | How |
+|------|-----|
+| The menu starts a race by opening one `rrre://run?data=…` address | Recorded with `tools/menu-probe.mjs` |
+| The app can do the same through `127.0.0.1:8080`, with `-webdev` | `npm run race-test`: the race started |
+| Steam can start the game with `-webdev` for one time only | `npm run race-test`: game and race started by themselves |
+| Windows cannot open `rrre://` addresses | Tried: it looks for an app in the Store |
+| Clio Cup: 29 cars, each livery once, AI names equal to the game data | Two result files |
+| The player is the only entry with a `userId`, in the chosen livery | Five result files against the AI |
+| Leaving a race writes a result anyway | Two result files |
+| KW's public data has 6 Clio Cup liveries less than the installed game | Compared the two files |
+
+## Not verified
+
+- **Values of the race address** for a fixed AI level, a race in minutes and qualifying. See the first
+  step of milestone 3.
+- **The menu launcher when the game is slow.** It waits 3 seconds after the menu answers. It worked once.
+- **The Windows installer and automatic updates.** The installer could not be built on Linux.
+- **The release workflow.** It never ran.
+- **Trust and offers with a real player.** They were balanced on simulated rivals.
+
+## Decisions that are easy to get wrong
+
+- The order of a race is the game's `place`. Do not work it out from times: a lapped car has no race
+  time and an invalid lap has no lap time. The Toolbox does it, and orders lapped cars wrongly.
+- A race left **before completing a lap** can be run again. From the first lap on it is "not classified"
+  and costs 10 points of trust. The rule is `isFalseStart` in `src/core/rules.ts`.
+- Opponents are always the installed liveries minus one. With more, some liveries appear twice.
+- Career races always have qualifying. Without it the player starts from a fixed place.
+- Targets (top 5, 10, 16) do not grow with the grid. Growing ones were tried on simulated careers: they
+  push midfield players into teams whose target they then miss.
+
+## Milestone 3, step by step
+
+1. **Record the missing values.** Start RaceRoom with `-webdev`, run
+   `node tools/menu-probe.mjs --record`, set up a Clio Cup race with AI 96, 10 minutes of qualifying and a
+   20-minute race, and choose some opponents if the menu allows it. Press Start, then stop the probe with
+   Ctrl+C. Look for `rrre://run` in the `.ndjson` file.
+2. **`src/core/raceSetup.ts`**: replace laps with minutes, add qualifying, and add the new address to its
+   test.
+3. **`src/main/careerFile.ts`**: load and save, with backup, archive and refusal of newer versions. See
+   "Persistence" in the spec.
+4. **`src/main/resultWatcher.ts`**: copy it with its tests from the Toolbox, branch `feat/auto-import`.
+   Only the import of `ResultFile` changes.
+5. **`src/main/launcher.ts`**: move `findMenu`, `startGame`, `openMenu` and `startRace` out of
+   `tools/race-test.ts`, and let the tool import them.
+6. **`src/main/appHost.ts`**: join everything. Launch → `race-launched`; file → `parseRaceReport` →
+   `matchResult` → `result-accepted`. Save after every event. Resume waiting at startup.
+7. **`src/shared/contracts.ts`**: the `ready` state and the commands listed in the spec.
+
+`readAiSamples` and `suggestAiLevel` are ready for the AI level. The file is `aiadaptation.xml` in
+`UserData/Player1`, next to `UserData/Log/Results`.
+
+## Real files to test with
+
+In `Documents/My Games/SimBin/RaceRoom Racing Experience/UserData/Log/Results`. They hold the names and
+ids of real players, so do not copy them into the repository.
+
+| File | What it shows |
+|------|---------------|
+| `2026_12_26_06_44_02_Race1.txt` | Clio Cup, finished, player 25th of 29 |
+| `2026_12_26_07_02_02_Race1.txt` | Clio Cup, left on the first lap: a false start |
+| `2026_12_26_05_32_32_Race1.txt` | WTCR, left after 11 seconds |
+| `2026_12_26_06_08_24_Race1.txt` | WTCR, restarted inside the game: one file only |
+| `2026_12_19_11_26_16_Race1.txt` | Multiplayer, with lapped cars |
+
+## Commands
+
+```bash
+npm run lint && npm test && npm run test:app   # before a commit
+npm run race-test                              # a real race: 2 laps, 29 cars
+```
+
+## Outside this repository
+
+R3E Toolbox, branch `feat/auto-import`, not merged:
+
+- The automatic import would add an abandoned race to the championship as a normal one.
+- Lapped cars can be in the wrong order among themselves. It costs points only when one of them is in the
+  top 10.

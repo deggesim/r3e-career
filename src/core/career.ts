@@ -1,0 +1,76 @@
+import type { RaceReport } from "./raceReport";
+
+/** A seat for one season: the livery decides team and car. */
+export interface Contract {
+  teamName: string;
+  liveryId: number;
+  /** Championship position the team expects, or better. */
+  target: number;
+}
+
+export interface Round {
+  layoutId: number;
+  status: "scheduled" | "awaiting-result" | "done";
+  /** How many times the race was launched. */
+  attempts: number;
+  /** Set while awaiting a result: older files are ignored. */
+  launchedAtMs?: number;
+  report?: RaceReport;
+}
+
+export interface Season {
+  number: number;
+  phase: "offers" | "racing" | "finished";
+  offers: Contract[];
+  contract?: Contract;
+  aiLevel?: number;
+  rounds: Round[];
+}
+
+export interface SeasonSummary {
+  number: number;
+  contract: Contract;
+  aiLevel: number;
+  finalPosition: number;
+  trust: number;
+  reputationAfter: number;
+}
+
+/** The interface writes the text from `kind` and `params`. */
+export interface CareerMessage {
+  id: string;
+  season: number;
+  /** Index in the season's rounds. */
+  round?: number;
+  kind: "race-comment" | "trust-low" | "season-summary" | "offers-open";
+  params: Record<string, string | number>;
+  read: boolean;
+}
+
+/** The whole save file. Standings and trust are not here: `season.ts` derives them. */
+export interface CareerFile {
+  schemaVersion: 1;
+  createdAt: string;
+  seed: string;
+  driverName: string;
+  seriesId: string;
+  ownedTrackIds: number[];
+  raceMinutes: number;
+  /** From 0 to 100. Changes only at the end of a season. */
+  reputation: number;
+  /** By team name: a car can have the team id of another team. */
+  teamPrestige: Record<string, number>;
+  season: Season;
+  history: SeasonSummary[];
+  messages: CareerMessage[];
+}
+
+/** Rounds are indexes in the season's rounds. */
+export type CareerEvent =
+  | { type: "contract-accepted"; liveryId: number }
+  | { type: "ai-level-set"; level: number }
+  | { type: "race-launched"; round: number; atMs: number }
+  | { type: "race-cancelled"; round: number }
+  | { type: "result-accepted"; round: number; report: RaceReport }
+  | { type: "next-season-started" }
+  | { type: "message-read"; messageId: string };

@@ -1,0 +1,13 @@
+node_modules
+out
+dist
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# RaceRoom's own data
+r3e-data.json
+
+# Written by tools/menu-probe.mjs
+r3e-snapshot-*.json
+r3e-record-*.ndjson

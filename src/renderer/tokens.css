@@ -1,0 +1,81 @@
+:root {
+  --racing-green: #0e3b2c;
+  --deep-green: #092a1f;
+  --line: #2b5b49;
+  --chalk: #f4f6f1;
+  --moss: #b3c9be;
+  --flag-yellow: #f5c400;
+  --flag-red: #ff9b8a;
+  --ink: #0a0f0d;
+
+  /* Bahnschrift is a DIN face, the lettering of road signs. It ships with Windows. */
+  --font-display: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif;
+  --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--racing-green);
+  color: var(--chalk);
+  font: 1rem/1.55 var(--font-text);
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  line-height: 1.1;
+}
+
+h1 {
+  font-size: 2.5rem;
+  font-stretch: 80%;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+p {
+  max-width: 62ch;
+  margin: 0.75rem 0 0;
+}
+
+button {
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--moss);
+  border-radius: 3px;
+  background: none;
+  color: var(--chalk);
+  font: 600 1rem var(--font-display);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--deep-green);
+}
+
+button.primary {
+  border-color: var(--flag-yellow);
+  background: var(--flag-yellow);
+  color: var(--ink);
+}
+
+button.primary:hover {
+  background: var(--chalk);
+  border-color: var(--chalk);
+}
+
+:focus-visible {
+  outline: 3px solid var(--chalk);
+  outline-offset: 3px;
+}

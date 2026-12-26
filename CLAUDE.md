@@ -1,0 +1,37 @@
+# R3E Career
+
+Electron app that adds a single-player career to RaceRoom. Windows only.
+Read `docs/STATUS.md` first: what works, what was verified on the real game, what comes next.
+Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`.
+
+## Structure
+
+- `src/core/`: pure rules. No Electron, Node, React, `Math.random()` or `Date.now()` (ESLint checks it).
+  `engine.ts` is the way in: `createCareer` and `applyEvent`. `season.ts` derives standings and trust.
+- `src/main/`: files, dialogs, game launch. `appHost.ts` owns the state; `index.ts` only wires Electron.
+- `src/preload/`: exposes `window.app` (`getState`, `send`, `onState`).
+- `src/renderer/`: React. Shows the last state and sends commands, never paths, URLs or results.
+- `src/shared/`: types that cross processes, and `texts.ts` with every text of the interface.
+- `e2e/`: starts the built app.
+- `tools/menu-probe.mjs`: records what RaceRoom's menu does. It never clicks.
+- `tools/race-test.ts`: starts a real race in RaceRoom and checks grid and result. Run it after a game
+  patch. Node runs it directly, so its imports, and those of the files it uses, need the `.ts` extension.
+
+## Rules
+
+- In a result file only `place` gives the order: lapped cars have no race time and invalid laps no
+  lap time. RaceRoom writes a result even when the player leaves the race.
+- The `rrre://run` address is not documented. Change its values only after recording them from the menu.
+- A car is identified by its livery id. A team is identified by its **name**: one car can have the team
+  id of another team. Driver names and car numbers repeat, so they identify nothing.
+- Never assume the size of the grid: game updates add liveries (from 23 to 29 in December 2026).
+- `dependencies` holds only what the main process needs at runtime. Everything bundled in the window
+  goes in `devDependencies`.
+- `npm run build` checks types first, unlike plain `electron-vite build`.
+- Electron 42+ does not download itself on install: `npm run dev` and `npm run test:app` call
+  `install-electron`.
+- TypeScript stays below 6.1 until `typescript-eslint` supports newer versions.
+
+## Before a commit
+
+`npm run lint && npm test && npm run test:app`

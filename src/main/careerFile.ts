@@ -71,11 +71,9 @@ export const saveCareer = async (
 ): Promise<void> => {
   await mkdir(folder, { recursive: true });
   await writeFile(path.join(folder, TEMPORARY), JSON.stringify(career));
-  await copyFile(path.join(folder, MAIN), path.join(folder, BACKUP)).catch(
-    (error: unknown) => {
-      if (!isMissing(error)) throw error;
-    },
-  );
+  // A damaged or missing save must not replace a good backup
+  if (typeof (await read(path.join(folder, MAIN))) === "object")
+    await copyFile(path.join(folder, MAIN), path.join(folder, BACKUP));
   await rename(path.join(folder, TEMPORARY), path.join(folder, MAIN));
 };
 

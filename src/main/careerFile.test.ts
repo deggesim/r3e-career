@@ -66,6 +66,16 @@ describe("career file", () => {
     },
   );
 
+  it("never copies a damaged save over the backup", async () => {
+    await saveCareer(folder, career("Good"));
+    await saveCareer(folder, career("Good"));
+    await writeFile(file("career.json"), "{");
+    await saveCareer(folder, career("Next"));
+    expect(JSON.parse(await readFile(file("career.bak.json"), "utf8"))).toEqual(
+      career("Good"),
+    );
+  });
+
   it("tells when both the save and the backup are damaged", async () => {
     await writeFile(file("career.json"), "{");
     await writeFile(file("career.bak.json"), "");

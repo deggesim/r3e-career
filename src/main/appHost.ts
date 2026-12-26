@@ -139,7 +139,7 @@ export const createAppHost = ({
           // A file of a race cancelled in the meantime
           if (watching?.watcher !== watcher) return;
           const result = await importResult(content);
-          // A rejected file is never read again: this line is its only trace
+          // The only trace of a refused file
           console.log(
             `Result file ${fileName}:`,
             result.ok ? "accepted" : result.message,

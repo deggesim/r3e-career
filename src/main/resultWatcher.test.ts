@@ -80,6 +80,18 @@ describe("createResultWatcher", () => {
     expect(received[0]?.content).toBe("half and the rest");
   });
 
+  it("reports a file again when the game rewrites it", async () => {
+    const watcher = createWatcher();
+    await write("a_Race1.txt", "grid", new Date("2026-12-25T21:01:00Z"));
+    await watcher.poll();
+    await watcher.poll();
+    await write("a_Race1.txt", "result", AFTER);
+    await watcher.poll();
+    await watcher.poll();
+    await watcher.poll();
+    expect(received.map((file) => file.content)).toEqual(["grid", "result"]);
+  });
+
   it("ignores empty files until they have content", async () => {
     const watcher = createWatcher();
     await write("a_Race1.txt", "", AFTER);

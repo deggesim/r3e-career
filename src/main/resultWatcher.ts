@@ -30,7 +30,9 @@ export type ResultWatcher = {
  * Reports races that appear in RaceRoom's results folder.
  *
  * It polls instead of using fs.watch because the game writes a file in several
- * steps: a file is ready when its size did not change between two polls.
+ * steps: a file is ready when it did not change between two polls. RaceRoom creates a
+ * race file when the race starts and writes it again at the end, so a file that changes
+ * after it was reported is reported again.
  */
 export const createResultWatcher = ({
   directory,
@@ -38,9 +40,11 @@ export const createResultWatcher = ({
   onFile,
   onError,
 }: ResultWatcherOptions): ResultWatcher => {
-  // Reported or too old. Names carry a timestamp, so they are never reused.
-  const settled = new Set<string>();
-  const lastSizes = new Map<string, number>();
+  // Races started before this launch: names carry a timestamp, so they are never reused
+  const tooOld = new Set<string>();
+  // Size and time of each file, at the last poll and when it was last reported
+  const seen = new Map<string, string>();
+  const reported = new Map<string, string>();
   let timer: NodeJS.Timeout | undefined;
   let polling = false;
   let stopped = false;
@@ -62,17 +66,18 @@ export const createResultWatcher = ({
     const filePath = path.join(directory, fileName);
     const { size, mtimeMs } = await stat(filePath);
     if (mtimeMs < sinceMs) {
-      settled.add(fileName);
+      tooOld.add(fileName);
       return;
     }
 
-    const isStable = size > 0 && lastSizes.get(fileName) === size;
-    lastSizes.set(fileName, size);
-    if (!isStable) return;
+    const version = `${size}:${mtimeMs}`;
+    const isStable = size > 0 && seen.get(fileName) === version;
+    seen.set(fileName, version);
+    if (!isStable || reported.get(fileName) === version) return;
 
     const content = await readFile(filePath, "utf8");
     if (stopped) return;
-    settled.add(fileName);
+    reported.set(fileName, version);
     onFile({ fileName, modifiedAtMs: mtimeMs, content });
   };
 
@@ -83,7 +88,7 @@ export const createResultWatcher = ({
     await attempt(directory, async () => {
       const fileNames = await readdir(directory);
       for (const fileName of fileNames.sort()) {
-        if (!RACE_FILE.test(fileName) || settled.has(fileName)) continue;
+        if (!RACE_FILE.test(fileName) || tooOld.has(fileName)) continue;
         // A locked file is tried again at the next poll and must not block the others
         await attempt(fileName, () => checkFile(fileName));
       }

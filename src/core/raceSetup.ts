@@ -7,21 +7,28 @@ export interface RaceSetup {
   /** From 80 to 120, or RaceRoom's adaptive level. */
   aiLevel: number | "adaptive";
   opponents: number;
-  laps: number;
-  /** Used by the game only when there is no qualifying. */
+  /** Career races are timed. Laps are for quick tests. */
+  race: { laps: number } | { minutes: number };
+  practiceMinutes: number;
+  /** 0 means no qualifying: the player then starts from `gridPosition`. */
+  qualifyingMinutes: number;
   gridPosition: number;
 }
 
 const ADAPTIVE = -1;
+const MINUTES = 0;
+const LAPS = 1;
 
 /**
  * The address RaceRoom's own menu opens when the player presses Start.
  *
- * Recorded on 26 December 2026 with a rolling start, full damage and a race in
- * laps. The other values are copied from that recording: record again before
- * changing one, because the game does not document them.
+ * Recorded on 26 December 2026 twice, with a rolling start and full damage: a race in
+ * laps without qualifying, and a timed race with practice and qualifying. The other
+ * values are copied from those recordings: record again before changing one, because
+ * the game does not document them.
  */
 export const raceAddress = (setup: RaceSetup): string => {
+  const timed = "minutes" in setup.race;
   const EventSettings = {
     Car: setup.carId,
     CarClass: setup.classId,
@@ -30,20 +37,24 @@ export const raceAddress = (setup: RaceSetup): string => {
     Difficulty: setup.aiLevel === "adaptive" ? ADAPTIVE : setup.aiLevel,
     FlagSystem: 3,
     FuelUse: 1,
-    GridPosition: setup.gridPosition,
+    // The menu sends it only without qualifying
+    ...(setup.qualifyingMinutes === 0 ? { GridPosition: setup.gridPosition } : {}),
     MandatoryPitStopsEnabled: false,
     MinimumPitStopDuration: 0,
     MoodName: "random",
     NumberOfOpponents: setup.opponents,
     OpponentCarLiveryFilter: [],
-    PracticeSessionLength: 0,
-    QualifyingSessionLength: 0,
+    PracticeSessionLength: setup.practiceMinutes,
+    // 0 in both recordings: the length alone says whether there is a qualifying
+    QualifyingSessionLength: setup.qualifyingMinutes,
     QualifyingSessionType: 0,
-    Race1SessionLength: setup.laps,
+    Race1SessionLength: "minutes" in setup.race ? setup.race.minutes : setup.race.laps,
     Race2GridOrder: 0,
     Race2SessionLength: 0,
-    RaceSessionLengthType: 1,
+    RaceSessionLengthType: timed ? MINUTES : LAPS,
     StartMode: 0,
+    // The menu sends it only for timed races
+    ...(timed ? { TimedSessionFinalLap: false } : {}),
     TimeOfDay: 2,
     TimeOfDayMultiplier: 1,
     TireWear: 1,

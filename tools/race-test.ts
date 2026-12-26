@@ -189,7 +189,9 @@ const main = async (): Promise<void> => {
     liveryId: mine.liveryId,
     aiLevel: options.ai ? Number(options.ai) : "adaptive",
     opponents: catalog.seats.length - 1,
-    laps: Number(options.laps),
+    race: { laps: Number(options.laps) },
+    practiceMinutes: 0,
+    qualifyingMinutes: 0,
     gridPosition: catalog.seats.length,
   });
   const folder = await resultsFolder();

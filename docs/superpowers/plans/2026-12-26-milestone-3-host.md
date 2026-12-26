@@ -31,16 +31,19 @@ Note also, from Task Manager, the name of the game's process: step 5 needs it.
 
 Write the answers in the spec, table "Race launch", and in `STATUS.md`.
 
+**Done.** Opponents cannot be chosen from the menu. The game's process is `RRRE64`. The recording also
+showed that `GridPosition` is sent only without qualifying, and `TimedSessionFinalLap` only for timed
+races.
+
 ## 2. `src/core/raceSetup.ts`: minutes and qualifying
 
-- `RaceSetup`: `laps` becomes `raceMinutes`, add `qualifyingMinutes`. Drop `gridPosition` if the
-  recording shows the game ignores it with qualifying; otherwise keep it fixed.
-- Copy the recorded address into `raceSetup.test.ts` as a second case, character by character.
-- `OpponentCarLiveryFilter` stays `[]` unless the recording shows its format: opponents are already
-  all installed liveries minus one.
-- The qualifying length is one constant in `src/core/series.ts` (`CLIO_CUP.qualifyingMinutes = 10`):
-  the save does not need it.
-- `tools/race-test.ts`: `--laps` becomes `--minutes`.
+**Done.** `RaceSetup.race` is `{ laps }` or `{ minutes }`, and `practiceMinutes` and
+`qualifyingMinutes` are new. Both recordings are tests, character by character: laps stay because they
+are recorded and keep `npm run race-test` short, so the tool still takes `--laps`.
+`OpponentCarLiveryFilter` stays `[]`.
+
+Practice and qualifying last 10 minutes each: `practiceMinutes` and `qualifyingMinutes` in
+`src/core/series.ts`, because the save does not need them. Step 7 passes them to `raceAddress`.
 
 ## 3. `src/main/careerFile.ts`: saves
 
@@ -78,7 +81,7 @@ launchRace(address: string, steamFolders: string[]): Promise<"automatic" | "guid
 
 - `automatic`: the menu answered and opened the address.
 - `guided`: Steam is missing, the menu did not answer in 3 minutes, or the game is open without
-  `-webdev` (its process runs and the menu does not answer). The player sets the race up by hand.
+  `-webdev` (process `RRRE64` runs and the menu does not answer). The player sets the race up by hand.
 - `tools/race-test.ts` imports it. Node runs the tool directly, so `launcher.ts` imports with `.ts`
   extensions, uses no Electron and no TypeScript-only syntax (enums, parameter properties).
 - No unit test for the socket code: `npm run race-test` is its test. A test only for the choice

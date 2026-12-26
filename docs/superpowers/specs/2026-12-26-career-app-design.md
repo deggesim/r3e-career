@@ -71,7 +71,7 @@ careers, reading owned content from the game, portable version, web version, mul
 | Only human drivers have a `userId` above 0 | It confirms which row is the player's |
 | Leaving a race writes a result anyway: player last, no race time for anyone, invented places for the AI | Leaving counts, and can be recognised |
 | A lapped car has no race time, an invalid lap has no lap time | The order is the game's `place`, never worked out from times |
-| Without qualifying the player starts from a fixed `GridPosition` | Career races always have qualifying |
+| Without qualifying the player starts from a fixed `GridPosition` | Career races always have qualifying, after 10 minutes of practice |
 
 Measured on the `r3e-data.json` of an installed game (0.9.9.43), on KW Studios' public copy, on the
 Toolbox repo, on a recording of the menu and on 8 result files, 5 of them against the AI. Two
@@ -284,7 +284,8 @@ interface RaceLauncher {
 }
 ```
 
-`RaceSetup`: layout, class, car, livery, AI level, opponents, qualifying and race minutes.
+`RaceSetup`: layout, class, car, livery, AI level, opponents, practice, qualifying and race minutes.
+Practice and qualifying last 10 minutes each, set by the series.
 
 - **`menuLauncher`** opens the race's address inside the game's menu, which is a web page reachable on
   `127.0.0.1:8080` when RaceRoom runs with `-webdev`. The menu does the same when Start is pressed.
@@ -295,14 +296,18 @@ interface RaceLauncher {
   checklist to copy into RaceRoom's menu.
 
 `src/core/raceSetup.ts` writes the address. Its test compares it with the recorded one, character by
-character. Only the values seen in the recording are used; these are still to be recorded:
+character. Only values seen in a recording are used. Two were made on 26 December 2026: 2 laps
+without qualifying, and a timed race with practice and qualifying.
 
-| Field | Known | To record |
-|-------|-------|-----------|
-| `Difficulty` | `-1` = adaptive | A fixed level, probably the number itself |
-| `RaceSessionLengthType` | `1` = laps | Minutes |
-| `QualifyingSessionType`, `QualifyingSessionLength` | `0` = none | 10 minutes |
-| `OpponentCarLiveryFilter` | `[]` = any livery | Chosen opponents, if the menu allows it |
+| Field | Values recorded |
+|-------|-----------------|
+| `Difficulty` | `-1` = adaptive, or the AI level itself (`96`) |
+| `RaceSessionLengthType`, `Race1SessionLength` | `1` = laps, `0` = minutes; the length in that unit |
+| `PracticeSessionLength`, `QualifyingSessionLength` | Minutes, `0` = no session |
+| `QualifyingSessionType` | `0` in both, with or without qualifying |
+| `GridPosition` | Sent only without qualifying |
+| `TimedSessionFinalLap` | `false`, sent only for timed races |
+| `OpponentCarLiveryFilter` | `[]`: the menu cannot choose opponents one by one |
 
 Windows cannot open `rrre://` addresses by itself: it was tried, and it offers to look for an app in the
 Store. The menu is therefore the only way in.
@@ -402,7 +407,7 @@ CI runs lint, type check, tests and build on every pull request; a tag builds th
 | # | Question | Answer |
 |---|----------|--------|
 | 1 | Can the menu be driven to set up and start a race? | Yes, with one address |
-| 2 | Can opponents be chosen one by one? | Probably: there is a livery filter. To record |
+| 2 | Can opponents be chosen one by one? | No, not from the menu. The filter stays `[]` |
 | 3 | Does leaving a race write a result file? | Yes. It counts as not classified, unless it is a false start |
 | 4 | With a full grid in Clio Cup, does every livery appear exactly once? | Yes: 29 cars, 29 liveries, in two races |
 | 5 | Do names in the results match the livery's `drivers`? | Yes, all of them in 4 races |

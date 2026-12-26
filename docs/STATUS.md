@@ -24,6 +24,8 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 | Fact | How |
 |------|-----|
 | The menu starts a race by opening one `rrre://run?data=…` address | Recorded with `tools/menu-probe.mjs` |
+| The address for a fixed AI level, a timed race, practice and qualifying | Recorded, 26 December 2026 |
+| The menu cannot choose opponents one by one | Tried in the menu |
 | The app can do the same through `127.0.0.1:8080`, with `-webdev` | `npm run race-test`: the race started |
 | Steam can start the game with `-webdev` for one time only | `npm run race-test`: game and race started by themselves |
 | Windows cannot open `rrre://` addresses | Tried: it looks for an app in the Store |
@@ -34,8 +36,6 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
 ## Not verified
 
-- **Values of the race address** for a fixed AI level, a race in minutes and qualifying. See the first
-  step of milestone 3.
 - **The menu launcher when the game is slow.** It waits 3 seconds after the menu answers. It worked once.
 - **Automatic updates.** They need a published release.
 - **The release workflow.** It never ran.
@@ -48,7 +48,8 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 - A race left **before completing a lap** can be run again. From the first lap on it is "not classified"
   and costs 10 points of trust. The rule is `isFalseStart` in `src/core/rules.ts`.
 - Opponents are always the installed liveries minus one. With more, some liveries appear twice.
-- Career races always have qualifying. Without it the player starts from a fixed place.
+- Career races always have qualifying. Without it the player starts from a fixed place. Practice comes
+  first: 10 minutes each, in `src/core/series.ts`.
 - Targets (top 5, 10, 16) do not grow with the grid. Growing ones were tried on simulated careers: they
   push midfield players into teams whose target they then miss.
 
@@ -56,12 +57,8 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
 The detailed plan, with the decisions taken on the way, is `docs/superpowers/plans/2026-12-26-milestone-3-host.md`.
 
-1. **Record the missing values.** Start RaceRoom with `-webdev`, run
-   `node tools/menu-probe.mjs --record`, set up a Clio Cup race with AI 96, 10 minutes of qualifying and a
-   20-minute race, and choose some opponents if the menu allows it. Press Start, then stop the probe with
-   Ctrl+C. Look for `rrre://run` in the `.ndjson` file.
-2. **`src/core/raceSetup.ts`**: replace laps with minutes, add qualifying, and add the new address to its
-   test.
+1. **Record the missing values.** Done: see "Race launch" in the spec. The game's process is `RRRE64`.
+2. **`src/core/raceSetup.ts`**: done. Timed races, practice and qualifying, tested on both recordings.
 3. **`src/main/careerFile.ts`**: load and save, with backup, archive and refusal of newer versions. See
    "Persistence" in the spec.
 4. **`src/main/resultWatcher.ts`**: copy it with its tests from the Toolbox, branch `feat/auto-import`.

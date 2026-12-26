@@ -26,6 +26,9 @@ export interface Series {
   name: string;
   /** Names of the layouts where this car has no business. */
   excludedLayouts: RegExp;
+  /** Every career race has practice and qualifying: the save does not store their length. */
+  practiceMinutes: number;
+  qualifyingMinutes: number;
 }
 
 /** One place on the grid. In RaceRoom the livery decides team and driver. */

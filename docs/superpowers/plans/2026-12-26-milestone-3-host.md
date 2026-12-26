@@ -75,6 +75,8 @@ From `r3e-toolbox`, branch `feat/auto-import`, with its test. Only change: `Resu
 (`fileName`, `modifiedAtMs`, `content`) is declared in the watcher itself, because only the main
 process uses it.
 
+**Done.** Also one `?.` in the test, for this project's stricter index checks.
+
 ## 5. `src/main/launcher.ts`: out of `race-test.ts`
 
 Move `listPages`, `evaluate`, `findMenu`, `startGame`, `openMenu` and `startRace`, and export:

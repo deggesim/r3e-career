@@ -134,14 +134,21 @@ export const createAppHost = ({
     const watcher = createResultWatcher({
       directory: resultsFolder,
       sinceMs,
-      onFile: ({ content }) => {
+      onFile: ({ fileName, content }) => {
         void serial(async () => {
           // A file of a race cancelled in the meantime
-          if (watching?.watcher === watcher) await importResult(content);
+          if (watching?.watcher !== watcher) return;
+          const result = await importResult(content);
+          // A rejected file is never read again: this line is its only trace
+          console.log(
+            `Result file ${fileName}:`,
+            result.ok ? "accepted" : result.message,
+          );
         }).catch((error: unknown) => console.warn("Result import:", error));
       },
       onError: (error) => console.warn("Result watcher:", error.message),
     });
+    console.log("Waiting for a result in", resultsFolder);
     watching = { watcher, sinceMs };
     watcher.start(watchIntervalMs);
   };

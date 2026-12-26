@@ -37,7 +37,10 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
 ## Not verified
 
-- **The app driving the game.** `launchRace` from the app, the notification and the import of a real result.
+- **The import while the app is open.** It did not happen once, on 26 December 2026: the race file was
+  right and stayed ignored until the app was restarted. Cause unknown. The terminal of `npm run dev`
+  now says which files were read and why one was refused.
+- **The notification, a false start and the installed build,** from the app.
 - **The menu launcher when the game is slow.** It waits 3 seconds after the menu answers. It worked once.
 - **Automatic updates.** They need a published release.
 - **The release workflow.** It never ran.
@@ -77,6 +80,9 @@ await window.app.send({
 await window.app.send({ type: "set-ai-level", level: 95 });
 await window.app.send({ type: "race" });
 ```
+
+Done on 26 December 2026: the app started the game, the race had practice, qualifying and the right
+length, and the real result was imported when the app was restarted.
 
 1. The game starts by itself, the race has qualifying and the right length, and the notification arrives
    when the result is written.

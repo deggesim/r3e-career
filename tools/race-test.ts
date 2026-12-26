@@ -8,8 +8,8 @@
  * Options, after "--": --layout 1672  --laps 2  --ai 96  --livery <id>
  * It changes no file. Stop it with Ctrl+C.
  */
-import { execFile, spawn } from "node:child_process";
-import { access, readdir, readFile, stat } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { readdir, readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs, promisify } from "node:util";
@@ -18,11 +18,8 @@ import { parseRaceReport } from "../src/core/raceReport.ts";
 import { raceAddress } from "../src/core/raceSetup.ts";
 import { CLIO_CUP } from "../src/core/series.ts";
 import { findGame, findSteamFolders } from "../src/main/gameFiles.ts";
+import { evaluate, listPages, MENU, openMenu, startRace } from "../src/main/launcher.ts";
 
-const DEBUGGER = "http://127.0.0.1:8080";
-const MENU = "https://game.raceroomracing.com/";
-const STEAM_APP = "211500";
-const MENU_TIMEOUT_MS = 180_000;
 // It took 12 seconds on 26 December 2026
 const RACE_TIMEOUT_MS = 60_000;
 const run = promisify(execFile);
@@ -37,89 +34,6 @@ const { values: options } = parseArgs({
     livery: { type: "string" },
   },
 });
-
-interface Page {
-  type: string;
-  url: string;
-  webSocketDebuggerUrl?: string;
-}
-
-const listPages = async (): Promise<Page[]> => {
-  try {
-    return (await (await fetch(`${DEBUGGER}/json/list`, { signal: AbortSignal.timeout(2000) })).json()) as Page[];
-  } catch {
-    return [];
-  }
-};
-
-/** Runs an expression in a page of the game and returns its value. */
-const evaluate = (page: Page, expression: string): Promise<unknown> =>
-  new Promise((resolve, reject) => {
-    if (!page.webSocketDebuggerUrl) return reject(new Error("The page is used by another debugger: close it."));
-    const socket = new WebSocket(page.webSocketDebuggerUrl);
-    const timer = setTimeout(() => socket.close(), 5000);
-    socket.onopen = () =>
-      socket.send(
-        JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression, returnByValue: true, userGesture: true } }),
-      );
-    socket.onmessage = ({ data }) => {
-      const message = JSON.parse(String(data)) as { id?: number; result?: { result?: { value?: unknown } } };
-      if (message.id !== 1) return;
-      resolve(message.result?.result?.value);
-      socket.close();
-    };
-    socket.onclose = () => {
-      clearTimeout(timer);
-      reject(new Error("The game's page did not answer."));
-    };
-  });
-
-const findMenu = async (): Promise<Page | undefined> =>
-  (await listPages()).find(({ type, url }) => type === "page" && url.startsWith(MENU) && !url.includes("/game-menu/"));
-
-/** Steam adds -webdev to this start only: the player's launch options stay as they are. */
-const startGame = async (steamFolders: string[]): Promise<void> => {
-  for (const steam of steamFolders.map((folder) => path.join(folder, "steam.exe"))) {
-    if (!(await access(steam).then(() => true, () => false))) continue;
-    return new Promise((resolve, reject) => {
-      const child = spawn(steam, ["-applaunch", STEAM_APP, "-webdev"], { detached: true, stdio: "ignore" });
-      child.once("error", reject);
-      child.once("spawn", () => {
-        child.unref();
-        resolve();
-      });
-    });
-  }
-  throw new Error("Steam was not found. Start RaceRoom with -webdev yourself, then try again.");
-};
-
-const openMenu = async (steamFolders: string[]): Promise<Page> => {
-  const open = await findMenu();
-  if (open) return open;
-  await startGame(steamFolders);
-  console.log("RaceRoom is starting. Waiting for its menu...");
-  const deadline = Date.now() + MENU_TIMEOUT_MS;
-  while (Date.now() < deadline) {
-    await sleep(1000);
-    const page = await findMenu();
-    // gameClient is what the game adds to its own pages
-    const ready = page && (await evaluate(page, `document.readyState === "complete" && typeof gameClient === "function"`).catch(() => false));
-    if (page && ready) {
-      await sleep(3000);
-      return page;
-    }
-  }
-  throw new Error("The menu did not answer. If RaceRoom was already open, close it and try again.");
-};
-
-/** Does what the menu does on Start: a temporary link, clicked and removed. */
-const startRace = async (menu: Page, address: string): Promise<void> => {
-  await evaluate(
-    menu,
-    `(() => { const link = document.createElement("a"); link.href = ${JSON.stringify(address)};
-      document.body.append(link); link.click(); link.remove(); })()`,
-  );
-};
 
 const resultsFolder = async (): Promise<string> => {
   const documents =
@@ -196,6 +110,7 @@ const main = async (): Promise<void> => {
   });
   const folder = await resultsFolder();
   console.log(`Your seat: ${mine.number} ${mine.teamName}, instead of ${mine.driverName}`);
+  console.log("Opening RaceRoom's menu. If the game is closed, Steam starts it: this can take a few minutes.");
   const menu = await openMenu(steamFolders);
   const startedAt = Date.now();
   await startRace(menu, address);

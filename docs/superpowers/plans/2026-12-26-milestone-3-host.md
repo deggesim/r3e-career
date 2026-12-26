@@ -93,6 +93,10 @@ launchRace(address: string, steamFolders: string[]): Promise<"automatic" | "guid
 - No unit test for the socket code: `npm run race-test` is its test. A test only for the choice
   between `automatic` and `guided`, with `listPages` faked, if that logic grows past one `if`.
 
+**Done.** `listPages`, `evaluate` and `MENU` are exported too: `race-test` reads the grid with them.
+When the game is open and the menu does not answer, the launcher does not call Steam: it waits 20
+seconds for the menu, then returns `guided`. No unit test: the choice is one `if`.
+
 ## 6. `src/shared/contracts.ts`: state and commands
 
 The `ready` state and the commands listed in the spec, with two changes:

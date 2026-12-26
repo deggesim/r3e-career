@@ -51,4 +51,10 @@ it("shows the entry list of a known game folder", async () => {
     .waitFor();
   // The header and the two cars of the test data
   expect(await window.getByRole("row").count()).toBe(3);
+  // The dev policy is looser: it must never reach the built app
+  expect(
+    await window
+      .locator('meta[http-equiv="Content-Security-Policy"]')
+      .getAttribute("content"),
+  ).toBe("default-src 'self'");
 }, 60_000);

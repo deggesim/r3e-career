@@ -27,11 +27,16 @@ export const App = () => {
       </header>
       <main className={styles.main}>
         {!state && <p>{texts.loading}</p>}
-        {(state?.status === "game-not-found" || state?.status === "game-outdated") && (
+        {(state?.status === "game-not-found" ||
+          state?.status === "game-outdated") && (
           <GameProblem state={state} error={error} onSend={send} />
         )}
         {state?.status === "no-career" && <EntryList catalog={state.catalog} />}
-        {state?.status === "ready" && <p>{texts.ready(state.career.driverName, state.career.season.number)}</p>}
+        {state?.status === "ready" && (
+          <p>
+            {texts.ready(state.career.driverName, state.career.season.number)}
+          </p>
+        )}
       </main>
       <footer className={styles.footer}>{texts.disclaimer}</footer>
     </div>

@@ -5,7 +5,8 @@ const bridge: AppBridge = {
   getState: () => ipcRenderer.invoke("app:getState"),
   send: (command) => ipcRenderer.invoke("app:command", command),
   onState: (listener) => {
-    const forward = (_event: IpcRendererEvent, state: AppState) => listener(state);
+    const forward = (_event: IpcRendererEvent, state: AppState) =>
+      listener(state);
     ipcRenderer.on("app:state", forward);
     return () => ipcRenderer.removeListener("app:state", forward);
   },

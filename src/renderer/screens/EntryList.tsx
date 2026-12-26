@@ -7,12 +7,16 @@ const carNumber = (value: string): string => value.replace("#", "");
 /** The grid as RaceRoom defines it: every line is a seat the player can be offered. */
 export const EntryList = ({ catalog }: { catalog: GameCatalog }) => {
   const teams = new Set(catalog.seats.map((seat) => seat.teamName)).size;
-  const seats = catalog.seats.toSorted((a, b) => Number(carNumber(a.number)) - Number(carNumber(b.number)));
+  const seats = catalog.seats.toSorted(
+    (a, b) => Number(carNumber(a.number)) - Number(carNumber(b.number)),
+  );
 
   return (
     <section>
       <h1>{texts.entryList.title(catalog.seriesName)}</h1>
-      <p>{texts.entryList.summary(seats.length, teams, catalog.tracks.length)}</p>
+      <p>
+        {texts.entryList.summary(seats.length, teams, catalog.tracks.length)}
+      </p>
       <p>{texts.entryList.next}</p>
       <table className={styles.list}>
         <thead>

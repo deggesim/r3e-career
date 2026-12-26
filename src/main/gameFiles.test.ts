@@ -7,7 +7,8 @@ import { findGame } from "./gameFiles";
 let root: string;
 
 const at = (...parts: string[]) => path.join(root, ...parts);
-const inLibrary = (library: string) => at(library, "steamapps", "common", "RaceRoom Racing Experience");
+const inLibrary = (library: string) =>
+  at(library, "steamapps", "common", "RaceRoom Racing Experience");
 
 const install = async (gameFolder: string, text: string) => {
   const folder = path.join(gameFolder, "Game", "GameData", "General");
@@ -21,7 +22,10 @@ const listLibraries = async (steam: string, ...libraries: string[]) => {
     const escaped = at(library).replaceAll("\\", "\\\\");
     return `\t"${index}"\n\t{\n\t\t"path"\t\t"${escaped}"\n\t\t"label"\t\t""\n\t}`;
   });
-  await writeFile(at(steam, "steamapps", "libraryfolders.vdf"), `"libraryfolders"\n{\n${entries.join("\n")}\n}\n`);
+  await writeFile(
+    at(steam, "steamapps", "libraryfolders.vdf"),
+    `"libraryfolders"\n{\n${entries.join("\n")}\n}\n`,
+  );
 };
 
 beforeEach(async () => {

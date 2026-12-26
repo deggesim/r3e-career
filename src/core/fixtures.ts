@@ -6,13 +6,46 @@ import { CLIO_CUP } from "./series";
 export const gameDataText = (classId = CLIO_CUP.classId): string =>
   JSON.stringify({
     liveries: {
-      "1": { Id: 1, Name: "#7", Class: classId, Team: 50, TeamName: "North Team", drivers: [{ Forename: "Ada", Surname: "Berg" }] },
-      "2": { Id: 2, Name: "#8", Class: classId, Team: 52, TeamName: "North Team", drivers: [{ Forename: "", Surname: "Costa" }] },
-      "3": { Id: 3, Name: "#9", Class: 999, Team: 51, TeamName: "Other Team", drivers: [] },
+      "1": {
+        Id: 1,
+        Name: "#7",
+        Class: classId,
+        Team: 50,
+        TeamName: "North Team",
+        drivers: [{ Forename: "Ada", Surname: "Berg" }],
+      },
+      "2": {
+        Id: 2,
+        Name: "#8",
+        Class: classId,
+        Team: 52,
+        TeamName: "North Team",
+        drivers: [{ Forename: "", Surname: "Costa" }],
+      },
+      "3": {
+        Id: 3,
+        Name: "#9",
+        Class: 999,
+        Team: 51,
+        TeamName: "Other Team",
+        drivers: [],
+      },
     },
     tracks: {
-      "20": { Id: 20, Name: "Zeta Ring", layouts: [{ Id: 21, Name: "Grand Prix", Track: 20, MaxNumberOfVehicles: 30 }] },
-      "10": { Id: 10, Name: "Alpha Park", layouts: [{ Id: 11, Name: "Short", Track: 10, MaxNumberOfVehicles: 16 }] },
+      "20": {
+        Id: 20,
+        Name: "Zeta Ring",
+        layouts: [
+          { Id: 21, Name: "Grand Prix", Track: 20, MaxNumberOfVehicles: 30 },
+        ],
+      },
+      "10": {
+        Id: 10,
+        Name: "Alpha Park",
+        layouts: [
+          { Id: 11, Name: "Short", Track: 10, MaxNumberOfVehicles: 16 },
+        ],
+      },
     },
   });
 

@@ -1,4 +1,11 @@
-import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  utimes,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -137,7 +144,10 @@ describe("createResultWatcher", () => {
 
     // The locked file is not lost: it arrives as soon as it can be read
     await watcher.poll();
-    expect(received.map((file) => file.fileName)).toEqual(["b_Race1.txt", "a_Race1.txt"]);
+    expect(received.map((file) => file.fileName)).toEqual([
+      "b_Race1.txt",
+      "a_Race1.txt",
+    ]);
   });
 
   it("polls on its own after start", async () => {

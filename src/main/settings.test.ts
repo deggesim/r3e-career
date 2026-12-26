@@ -25,7 +25,10 @@ it("starts empty when there is no file", async () => {
   expect(await loadSettings(file)).toEqual({});
 });
 
-it.each(["{", "null", "[]", '{"gameFolder":5}'])("ignores damaged settings: %s", async (text) => {
-  await writeFile(file, text);
-  expect(await loadSettings(file)).toEqual({});
-});
+it.each(["{", "null", "[]", '{"gameFolder":5}'])(
+  "ignores damaged settings: %s",
+  async (text) => {
+    await writeFile(file, text);
+    expect(await loadSettings(file)).toEqual({});
+  },
+);

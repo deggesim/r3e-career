@@ -13,7 +13,8 @@ export const START_REPUTATION = 20;
 /** Below this the team offers no renewal. */
 export const RENEWAL_TRUST = 40;
 
-export const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
+export const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
 
 /** Checked on simulated careers with 23 and 29 cars. */
 export const targetFor = (prestige: number): number => {
@@ -25,12 +26,21 @@ export const targetFor = (prestige: number): number => {
 export const trustChange = (target: number, position: number | null): number =>
   position === null ? -10 : clamp(target - position, -8, 8);
 
-export const reputationChange = (target: number, finalPosition: number): number =>
+export const reputationChange = (
+  target: number,
+  finalPosition: number,
+): number =>
   clamp(2 * (target - finalPosition), -10, 15) + (finalPosition === 1 ? 10 : 0);
 
 /**
  * The player left before completing a lap: the race can be run again.
  * From the first lap on, leaving counts as not classified.
  */
-export const isFalseStart = ({ abandoned, entries }: RaceReport, playerLiveryId: number): boolean =>
-  abandoned && entries.some((entry) => entry.liveryId === playerLiveryId && entry.laps === 0);
+export const isFalseStart = (
+  { abandoned, entries }: RaceReport,
+  playerLiveryId: number,
+): boolean =>
+  abandoned &&
+  entries.some(
+    (entry) => entry.liveryId === playerLiveryId && entry.laps === 0,
+  );

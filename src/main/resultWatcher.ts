@@ -8,7 +8,7 @@ export type ResultFile = {
   fileName: string;
   modifiedAtMs: number;
   content: string;
-}
+};
 
 /** Race files only: "Race1.txt" or "2026_12_25_22_30_00_Race1.txt". */
 const RACE_FILE = /(^|_)Race\d*\.(txt|json)$/i;
@@ -18,13 +18,13 @@ type ResultWatcherOptions = {
   sinceMs: number;
   onFile: (file: ResultFile) => void;
   onError: (error: Error) => void;
-}
+};
 
 export type ResultWatcher = {
   start: (intervalMs?: number) => void;
   stop: () => void;
   poll: () => Promise<void>;
-}
+};
 
 /**
  * Reports races that appear in RaceRoom's results folder.

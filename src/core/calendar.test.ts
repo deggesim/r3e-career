@@ -4,8 +4,10 @@ import { testCatalog } from "./fixtures";
 import { createRng } from "./random";
 
 const { tracks } = testCatalog;
-const trackOf = (layoutId: number) => tracks.find((track) => track.layouts.some(({ id }) => id === layoutId))?.id;
-const draw = (ownedTrackIds: number[], key = "calendar") => drawCalendar(tracks, ownedTrackIds, createRng(key));
+const trackOf = (layoutId: number) =>
+  tracks.find((track) => track.layouts.some(({ id }) => id === layoutId))?.id;
+const draw = (ownedTrackIds: number[], key = "calendar") =>
+  drawCalendar(tracks, ownedTrackIds, createRng(key));
 
 describe("drawCalendar", () => {
   it("visits 8 different tracks when the player owns enough", () => {
@@ -18,7 +20,9 @@ describe("drawCalendar", () => {
     for (let i = 0; i < 200; i++) {
       const calendar = draw([100, 101, 102], `calendar ${i}`);
       const visited = calendar.map(trackOf);
-      expect(visited.every((track, round) => track !== visited[round - 1])).toBe(true);
+      expect(
+        visited.every((track, round) => track !== visited[round - 1]),
+      ).toBe(true);
       expect(new Set(calendar).size).toBe(6);
     }
   });
@@ -31,7 +35,15 @@ describe("drawCalendar", () => {
   });
 
   it("works with a single track that has enough layouts", () => {
-    const only = [{ id: 1, name: "Ring", layouts: [1, 2, 3, 4].map((id) => ({ id, name: `${id}`, maxCars: 30 })) }];
-    expect(new Set(drawCalendar(only, [1], createRng("one")))).toEqual(new Set([1, 2, 3, 4]));
+    const only = [
+      {
+        id: 1,
+        name: "Ring",
+        layouts: [1, 2, 3, 4].map((id) => ({ id, name: `${id}`, maxCars: 30 })),
+      },
+    ];
+    expect(new Set(drawCalendar(only, [1], createRng("one")))).toEqual(
+      new Set([1, 2, 3, 4]),
+    );
   });
 });

@@ -8,14 +8,14 @@ export type AiSample = {
   /** The player's best lap. */
   playerTime?: number;
   ai: { level: number; time: number }[];
-}
+};
 
 export type AiLevelSuggestion = {
   level: number;
   /** Where the number comes from, best first. */
   source: "calendar" | "class" | "any" | "default";
   samples: number;
-}
+};
 
 /** An empty element is read as "", so everything below a list may be missing. */
 type AiAdaptation = {
@@ -26,14 +26,25 @@ type AiAdaptation = {
         carClassId?: number[];
         sampledData?: {
           playerBestLapTimes?: { lapTime?: number[] };
-          aiSkillVsLapTimes?: { aiSkill?: number[]; aiData?: { averagedLapTime?: number }[] };
+          aiSkillVsLapTimes?: {
+            aiSkill?: number[];
+            aiData?: { averagedLapTime?: number }[];
+          };
         }[];
       }[];
     };
   };
-}
+};
 
-const LISTS = ["layoutId", "value", "carClassId", "sampledData", "lapTime", "aiSkill", "aiData"];
+const LISTS = [
+  "layoutId",
+  "value",
+  "carClassId",
+  "sampledData",
+  "lapTime",
+  "aiSkill",
+  "aiData",
+];
 const parser = new XMLParser({ isArray: (tagName) => LISTS.includes(tagName) });
 
 /** Reads aiadaptation.xml. The file pairs keys and values by position. */
@@ -44,7 +55,8 @@ export const readAiSamples = (xml: string): AiSample[] => {
   } catch {
     return [];
   }
-  const { layoutId: layouts = [], value: values = [] } = data.AiAdaptation?.aiAdaptationData ?? {};
+  const { layoutId: layouts = [], value: values = [] } =
+    data.AiAdaptation?.aiAdaptationData ?? {};
   return layouts.flatMap((layoutId, i) =>
     (values[i]?.carClassId ?? []).map((classId, j) => {
       const sample = values[i]?.sampledData?.[j];
@@ -53,7 +65,8 @@ export const readAiSamples = (xml: string): AiSample[] => {
       return {
         layoutId,
         classId,
-        playerTime: playerTimes.length > 0 ? Math.min(...playerTimes) : undefined,
+        playerTime:
+          playerTimes.length > 0 ? Math.min(...playerTimes) : undefined,
         ai: aiSkill.flatMap((level, k) => {
           const time = aiData[k]?.averagedLapTime;
           return time ? [{ level, time }] : [];
@@ -67,19 +80,34 @@ export const readAiSamples = (xml: string): AiSample[] => {
 const MIN_LEVEL_RANGE = 2;
 
 /** The AI level that laps like the player, from a straight line through the AI's times. */
-export const matchingLevel = ({ playerTime, ai }: AiSample): number | undefined => {
+export const matchingLevel = ({
+  playerTime,
+  ai,
+}: AiSample): number | undefined => {
   const levels = ai.map(({ level }) => level);
-  if (!playerTime || ai.length < 2 || Math.max(...levels) - Math.min(...levels) < MIN_LEVEL_RANGE) return undefined;
+  if (
+    !playerTime ||
+    ai.length < 2 ||
+    Math.max(...levels) - Math.min(...levels) < MIN_LEVEL_RANGE
+  )
+    return undefined;
 
-  const mean = (values: number[]) => values.reduce((total, value) => total + value, 0) / values.length;
+  const mean = (values: number[]) =>
+    values.reduce((total, value) => total + value, 0) / values.length;
   const meanLevel = mean(levels);
   const meanTime = mean(ai.map(({ time }) => time));
-  const covariance = mean(ai.map(({ level, time }) => (level - meanLevel) * (time - meanTime)));
+  const covariance = mean(
+    ai.map(({ level, time }) => (level - meanLevel) * (time - meanTime)),
+  );
   const variance = mean(levels.map((level) => (level - meanLevel) ** 2));
   const secondsPerLevel = covariance / variance;
   // A higher level must be faster, or the samples are noise
   if (secondsPerLevel >= 0) return undefined;
-  return clamp(Math.round(meanLevel + (playerTime - meanTime) / secondsPerLevel), AI_LEVEL.min, AI_LEVEL.max);
+  return clamp(
+    Math.round(meanLevel + (playerTime - meanTime) / secondsPerLevel),
+    AI_LEVEL.min,
+    AI_LEVEL.max,
+  );
 };
 
 const median = (values: number[]): number => {
@@ -89,20 +117,31 @@ const median = (values: number[]): number => {
 };
 
 /** Looks at the season's layouts first, then at the class, then at anything the player drove. */
-export const suggestAiLevel = (samples: AiSample[], classId: number, calendar: number[]): AiLevelSuggestion => {
+export const suggestAiLevel = (
+  samples: AiSample[],
+  classId: number,
+  calendar: number[],
+): AiLevelSuggestion => {
   const known = samples.flatMap((sample) => {
     const level = matchingLevel(sample);
     return level === undefined ? [] : [{ ...sample, level }];
   });
   const sameClass = known.filter((sample) => sample.classId === classId);
   const sources = [
-    ["calendar", sameClass.filter((sample) => calendar.includes(sample.layoutId))],
+    [
+      "calendar",
+      sameClass.filter((sample) => calendar.includes(sample.layoutId)),
+    ],
     ["class", sameClass],
     ["any", known],
   ] as const;
   for (const [source, found] of sources) {
     if (found.length > 0) {
-      return { level: Math.round(median(found.map(({ level }) => level))), source, samples: found.length };
+      return {
+        level: Math.round(median(found.map(({ level }) => level))),
+        source,
+        samples: found.length,
+      };
     }
   }
   return { level: AI_LEVEL.default, source: "default", samples: 0 };

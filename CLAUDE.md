@@ -34,4 +34,4 @@ Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`.
 
 ## Before a commit
 
-`npm run lint && npm test && npm run test:app`
+`npm run lint && npm run format:check && npm test && npm run test:app`

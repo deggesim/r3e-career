@@ -6,7 +6,7 @@ export type Contract = {
   liveryId: number;
   /** Championship position the team expects, or better. */
   target: number;
-}
+};
 
 export type Round = {
   layoutId: number;
@@ -16,7 +16,7 @@ export type Round = {
   /** Set while awaiting a result: older files are ignored. */
   launchedAtMs?: number;
   report?: RaceReport;
-}
+};
 
 export type Season = {
   number: number;
@@ -25,7 +25,7 @@ export type Season = {
   contract?: Contract;
   aiLevel?: number;
   rounds: Round[];
-}
+};
 
 export type SeasonSummary = {
   number: number;
@@ -34,7 +34,7 @@ export type SeasonSummary = {
   finalPosition: number;
   trust: number;
   reputationAfter: number;
-}
+};
 
 /** The interface writes the text from `kind` and `params`. */
 export type CareerMessage = {
@@ -45,7 +45,7 @@ export type CareerMessage = {
   kind: "race-comment" | "trust-low" | "season-summary" | "offers-open";
   params: Record<string, string | number>;
   read: boolean;
-}
+};
 
 /** The whole save file. Standings and trust are not here: `season.ts` derives them. */
 export type CareerFile = {
@@ -63,7 +63,7 @@ export type CareerFile = {
   season: Season;
   history: SeasonSummary[];
   messages: CareerMessage[];
-}
+};
 
 /** Rounds are indexes in the season's rounds. */
 export type CareerEvent =

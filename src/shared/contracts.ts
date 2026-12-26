@@ -35,7 +35,12 @@ export type AppState =
 export type AppCommand =
   | { type: "locate-game" }
   | { type: "search-again" }
-  | { type: "create-career"; driverName: string; ownedTrackIds: number[]; raceMinutes: number }
+  | {
+      type: "create-career";
+      driverName: string;
+      ownedTrackIds: number[];
+      raceMinutes: number;
+    }
   | { type: "accept-contract"; liveryId: number }
   | { type: "set-ai-level"; level: number }
   | { type: "race" }
@@ -52,4 +57,4 @@ export type AppBridge = {
   getState: () => Promise<AppState>;
   send: (command: AppCommand) => Promise<CommandResult>;
   onState: (listener: (state: AppState) => void) => () => void;
-}
+};

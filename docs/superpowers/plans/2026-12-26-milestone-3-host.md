@@ -129,17 +129,17 @@ watchIntervalMs?: number;        // 2000; short in tests
 
 Commands → events:
 
-| Command | What the host does |
-|---------|--------------------|
-| `create-career` | `missingLayouts` check, `archiveCareer`, `createCareer` with `now` and `newSeed`, save |
-| `accept-contract` | `contract-accepted`, save |
-| `set-ai-level` | `ai-level-set`, save |
-| `race` | `race-launched` with `now()`, save, start the watcher, then `launch(raceAddress(setup))` |
-| `cancel-race` | `race-cancelled`, save, stop the watcher, drop a doubtful result |
-| `import-result-file` | open dialog for one file, then the same path as a watched file |
-| `resolve-doubtful-result` | accept: `result-accepted`; refuse: keep waiting |
-| `mark-read` | `message-read`, save |
-| `start-next-season` | `next-season-started`, save |
+| Command                   | What the host does                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| `create-career`           | `missingLayouts` check, `archiveCareer`, `createCareer` with `now` and `newSeed`, save   |
+| `accept-contract`         | `contract-accepted`, save                                                                |
+| `set-ai-level`            | `ai-level-set`, save                                                                     |
+| `race`                    | `race-launched` with `now()`, save, start the watcher, then `launch(raceAddress(setup))` |
+| `cancel-race`             | `race-cancelled`, save, stop the watcher, drop a doubtful result                         |
+| `import-result-file`      | open dialog for one file, then the same path as a watched file                           |
+| `resolve-doubtful-result` | accept: `result-accepted`; refuse: keep waiting                                          |
+| `mark-read`               | `message-read`, save                                                                     |
+| `start-next-season`       | `next-season-started`, save                                                              |
 
 `applyEvent` throws on an illegal step: the host turns it into `{ ok: false }`, never a crash.
 

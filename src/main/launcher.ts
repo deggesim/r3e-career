@@ -22,11 +22,15 @@ export type Page = {
   type: string;
   url: string;
   webSocketDebuggerUrl?: string;
-}
+};
 
 export const listPages = async (): Promise<Page[]> => {
   try {
-    return (await (await fetch(`${DEBUGGER}/json/list`, { signal: AbortSignal.timeout(2000) })).json()) as Page[];
+    return (await (
+      await fetch(`${DEBUGGER}/json/list`, {
+        signal: AbortSignal.timeout(2000),
+      })
+    ).json()) as Page[];
   } catch {
     return [];
   }
@@ -35,15 +39,25 @@ export const listPages = async (): Promise<Page[]> => {
 /** Runs an expression in a page of the game and returns its value. */
 export const evaluate = (page: Page, expression: string): Promise<unknown> =>
   new Promise((resolve, reject) => {
-    if (!page.webSocketDebuggerUrl) return reject(new Error("The page is used by another debugger: close it."));
+    if (!page.webSocketDebuggerUrl)
+      return reject(
+        new Error("The page is used by another debugger: close it."),
+      );
     const socket = new WebSocket(page.webSocketDebuggerUrl);
     const timer = setTimeout(() => socket.close(), 5000);
     socket.onopen = () =>
       socket.send(
-        JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression, returnByValue: true, userGesture: true } }),
+        JSON.stringify({
+          id: 1,
+          method: "Runtime.evaluate",
+          params: { expression, returnByValue: true, userGesture: true },
+        }),
       );
     socket.onmessage = ({ data }) => {
-      const message = JSON.parse(String(data)) as { id?: number; result?: { result?: { value?: unknown } } };
+      const message = JSON.parse(String(data)) as {
+        id?: number;
+        result?: { result?: { value?: unknown } };
+      };
       if (message.id !== 1) return;
       resolve(message.result?.result?.value);
       socket.close();
@@ -55,20 +69,38 @@ export const evaluate = (page: Page, expression: string): Promise<unknown> =>
   });
 
 const findMenu = async (): Promise<Page | undefined> =>
-  (await listPages()).find(({ type, url }) => type === "page" && url.startsWith(MENU) && !url.includes("/game-menu/"));
+  (await listPages()).find(
+    ({ type, url }) =>
+      type === "page" && url.startsWith(MENU) && !url.includes("/game-menu/"),
+  );
 
 const isGameRunning = async (): Promise<boolean> => {
   if (process.platform !== "win32") return false;
-  const { stdout } = await run("tasklist", ["/FI", `IMAGENAME eq ${GAME_PROCESS}`, "/NH"]).catch(() => ({ stdout: "" }));
+  const { stdout } = await run("tasklist", [
+    "/FI",
+    `IMAGENAME eq ${GAME_PROCESS}`,
+    "/NH",
+  ]).catch(() => ({ stdout: "" }));
   return stdout.toLowerCase().includes(GAME_PROCESS.toLowerCase());
 };
 
 /** Steam adds -webdev to this start only: the player's launch options stay as they are. */
 const startGame = async (steamFolders: string[]): Promise<void> => {
-  for (const steam of steamFolders.map((folder) => path.join(folder, "steam.exe"))) {
-    if (!(await access(steam).then(() => true, () => false))) continue;
+  for (const steam of steamFolders.map((folder) =>
+    path.join(folder, "steam.exe"),
+  )) {
+    if (
+      !(await access(steam).then(
+        () => true,
+        () => false,
+      ))
+    )
+      continue;
     return new Promise((resolve, reject) => {
-      const child = spawn(steam, ["-applaunch", STEAM_APP, "-webdev"], { detached: true, stdio: "ignore" });
+      const child = spawn(steam, ["-applaunch", STEAM_APP, "-webdev"], {
+        detached: true,
+        stdio: "ignore",
+      });
       child.once("error", reject);
       child.once("spawn", () => {
         child.unref();
@@ -76,7 +108,9 @@ const startGame = async (steamFolders: string[]): Promise<void> => {
       });
     });
   }
-  throw new Error("Steam was not found. Start RaceRoom with -webdev yourself, then try again.");
+  throw new Error(
+    "Steam was not found. Start RaceRoom with -webdev yourself, then try again.",
+  );
 };
 
 /**
@@ -89,12 +123,18 @@ export const openMenu = async (steamFolders: string[]): Promise<Page> => {
   const running = await isGameRunning();
   if (!running) await startGame(steamFolders);
 
-  const deadline = Date.now() + (running ? OPEN_GAME_TIMEOUT_MS : MENU_TIMEOUT_MS);
+  const deadline =
+    Date.now() + (running ? OPEN_GAME_TIMEOUT_MS : MENU_TIMEOUT_MS);
   while (Date.now() < deadline) {
     await sleep(1000);
     const page = await findMenu();
     // gameClient is what the game adds to its own pages
-    const ready = page && (await evaluate(page, `document.readyState === "complete" && typeof gameClient === "function"`).catch(() => false));
+    const ready =
+      page &&
+      (await evaluate(
+        page,
+        `document.readyState === "complete" && typeof gameClient === "function"`,
+      ).catch(() => false));
     if (page && ready) {
       // shortcut: a fixed pause after the menu answers, tried once. Wait for a menu element if races get lost
       await sleep(3000);
@@ -102,7 +142,9 @@ export const openMenu = async (steamFolders: string[]): Promise<Page> => {
     }
   }
   throw new Error(
-    running ? "RaceRoom is open without -webdev: close it and try again." : "The menu did not answer.",
+    running
+      ? "RaceRoom is open without -webdev: close it and try again."
+      : "The menu did not answer.",
   );
 };
 
@@ -116,12 +158,18 @@ export const startRace = async (menu: Page, address: string): Promise<void> => {
 };
 
 /** `guided` when the menu cannot be reached: the player then sets the race up by hand. */
-export const launchRace = async (address: string, steamFolders: string[]): Promise<"automatic" | "guided"> => {
+export const launchRace = async (
+  address: string,
+  steamFolders: string[],
+): Promise<"automatic" | "guided"> => {
   try {
     await startRace(await openMenu(steamFolders), address);
     return "automatic";
   } catch (error) {
-    console.warn("Race launch failed:", error instanceof Error ? error.message : error);
+    console.warn(
+      "Race launch failed:",
+      error instanceof Error ? error.message : error,
+    );
     return "guided";
   }
 };

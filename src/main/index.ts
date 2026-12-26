@@ -14,7 +14,10 @@ const createWindow = (): BrowserWindow => {
     minHeight: 520,
     backgroundColor: "#0e3b2c",
     show: false,
-    webPreferences: { preload: path.join(import.meta.dirname, "../preload/index.cjs"), sandbox: true },
+    webPreferences: {
+      preload: path.join(import.meta.dirname, "../preload/index.cjs"),
+      sandbox: true,
+    },
   });
   window.once("ready-to-show", () => window.show());
 
@@ -44,21 +47,29 @@ const start = async (): Promise<void> => {
     },
   });
   ipcMain.handle("app:getState", () => host.getState());
-  ipcMain.handle("app:command", (_event, command: AppCommand) => host.handle(command));
+  ipcMain.handle("app:command", (_event, command: AppCommand) =>
+    host.handle(command),
+  );
 
   app.on("second-instance", () => {
     if (window.isMinimized()) window.restore();
     window.focus();
   });
 
-  if (process.env.ELECTRON_RENDERER_URL) await window.loadURL(process.env.ELECTRON_RENDERER_URL);
-  else await window.loadFile(path.join(import.meta.dirname, "../renderer/index.html"));
+  if (process.env.ELECTRON_RENDERER_URL)
+    await window.loadURL(process.env.ELECTRON_RENDERER_URL);
+  else
+    await window.loadFile(
+      path.join(import.meta.dirname, "../renderer/index.html"),
+    );
 
   // Downloads in the background and installs when the app is closed
   if (app.isPackaged) {
-    await electronUpdater.autoUpdater.checkForUpdatesAndNotify().catch((error: unknown) => {
-      console.warn("Update check failed:", error);
-    });
+    await electronUpdater.autoUpdater
+      .checkForUpdatesAndNotify()
+      .catch((error: unknown) => {
+        console.warn("Update check failed:", error);
+      });
   }
 };
 

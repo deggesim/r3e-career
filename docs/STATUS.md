@@ -54,6 +54,8 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
 ## Milestone 3, step by step
 
+The detailed plan, with the decisions taken on the way, is `docs/superpowers/plans/2026-12-26-milestone-3-host.md`.
+
 1. **Record the missing values.** Start RaceRoom with `-webdev`, run
    `node tools/menu-probe.mjs --record`, set up a Clio Cup race with AI 96, 10 minutes of qualifying and a
    20-minute race, and choose some opponents if the menu allows it. Press Start, then stop the probe with

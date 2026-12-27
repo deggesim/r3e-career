@@ -13,14 +13,21 @@ import { CLIO_CUP } from "../core/series";
 import type {
   AppCommand,
   AppState,
+  CareerState,
   CommandResult,
   ReadyState,
 } from "../shared/contracts";
-import { texts } from "../shared/texts";
+import {
+  createI18n,
+  isLanguage,
+  resolveSystemLanguage,
+  type Language,
+} from "../shared/i18n";
+import { positionText, signed } from "../shared/texts";
 import { archiveCareer, loadCareer, saveCareer } from "./careerFile";
 import { findGame, readGameData } from "./gameFiles";
 import { createResultWatcher, type ResultWatcher } from "./resultWatcher";
-import { loadSettings, saveSettings } from "./settings";
+import { loadSettings, updateSettings } from "./settings";
 
 type HostOptions = {
   /** Holds career.json, settings.json and the archive. */
@@ -28,10 +35,15 @@ type HostOptions = {
   resultsFolder: string;
   aiAdaptationFile: string;
   findSteamFolders: () => Promise<string[]>;
+  /** The languages of the system, the preferred one first. */
+  preferredLanguages: readonly string[];
   /** Asks the player for a folder. Undefined when they cancel. */
-  chooseFolder: () => Promise<string | undefined>;
+  chooseFolder: (title: string) => Promise<string | undefined>;
   /** Asks the player for a result file. Undefined when they cancel. */
-  chooseResultFile: () => Promise<string | undefined>;
+  chooseResultFile: (
+    title: string,
+    filterName: string,
+  ) => Promise<string | undefined>;
   launch: (address: string) => Promise<"automatic" | "guided">;
   notify: (title: string, body: string) => void;
   onState: (state: AppState) => void;
@@ -61,6 +73,7 @@ export const createAppHost = ({
   resultsFolder,
   aiAdaptationFile,
   findSteamFolders,
+  preferredLanguages,
   chooseFolder,
   chooseResultFile,
   launch,
@@ -71,7 +84,14 @@ export const createAppHost = ({
   watchIntervalMs,
 }: HostOptions): AppHost => {
   const settingsFile = path.join(userDataFolder, "settings.json");
-  let state: AppState;
+  let state: CareerState;
+  const i18n = createI18n(resolveSystemLanguage(preferredLanguages));
+  const { t } = i18n;
+  /** The state as the window gets it. */
+  const view = (): AppState => ({
+    ...state,
+    language: i18n.language as Language,
+  });
   let samples: AiSample[] = [];
   let watching: { watcher: ResultWatcher; sinceMs: number } | undefined;
 
@@ -82,7 +102,7 @@ export const createAppHost = ({
       career.season.rounds.map(({ layoutId }) => layoutId),
     );
 
-  const load = async (): Promise<AppState> => {
+  const load = async (): Promise<CareerState> => {
     const { gameFolder } = await loadSettings(settingsFile);
     const { game, searched } = await findGame(
       await findSteamFolders(),
@@ -156,14 +176,15 @@ export const createAppHost = ({
     watcher.start(watchIntervalMs);
   };
 
-  const set = (next: AppState) => {
+  const set = (next: CareerState) => {
     state = next;
     syncWatcher();
-    onState(next);
+    onState(view());
   };
 
-  const loaded = load().then((next) => {
-    state = next;
+  const loaded = loadSettings(settingsFile).then(async ({ language }) => {
+    if (language) await i18n.changeLanguage(language);
+    state = await load();
     syncWatcher();
   });
 
@@ -182,7 +203,7 @@ export const createAppHost = ({
   ): Promise<void> => {
     const saveError = await saveCareer(userDataFolder, career).then(
       () => undefined,
-      (error: Error) => texts.saveFailed(error.message),
+      (error: Error) => t("saveFailed", { reason: error.message }),
     );
     set({
       ...base,
@@ -212,22 +233,27 @@ export const createAppHost = ({
       report,
     });
     if (season.rounds[round]?.status === "scheduled")
-      return notify(texts.falseStart.title, texts.falseStart.body);
+      return notify(t("falseStart.title"), t("falseStart.body"));
     const { position, trustChange, trust } = debriefsOf(season).at(-1)!;
     notify(
-      texts.imported.title,
-      texts.imported.body(round + 1, position, trustChange, trust),
+      t("imported.title"),
+      t("imported.body", {
+        round: round + 1,
+        position: positionText(t, position),
+        change: signed(trustChange),
+        trust,
+      }),
     );
   };
 
   /** The same path for a watched file and for one chosen by the player. */
   const importResult = async (content: string): Promise<CommandResult> => {
-    if (state.status !== "ready") return fail(texts.noRaceWaiting);
+    if (state.status !== "ready") return fail(t("noRaceWaiting"));
     const round = awaitingRound(state.career);
     const { contract } = state.career.season;
-    if (!round || !contract) return fail(texts.noRaceWaiting);
+    if (!round || !contract) return fail(t("noRaceWaiting"));
     const report = parseRaceReport(content);
-    if (!report) return fail(texts.notAResult);
+    if (!report) return fail(t("notAResult"));
 
     const match = matchResult(report, {
       layoutId: round.layoutId,
@@ -235,7 +261,7 @@ export const createAppHost = ({
       liveryId: contract.liveryId,
       cars: state.catalog.seats.length,
     });
-    if (match.kind === "unrelated") return fail(texts.unrelatedResult);
+    if (match.kind === "unrelated") return fail(t("unrelatedResult"));
     if (match.kind === "match") await accept(state, report);
     else
       set({
@@ -247,7 +273,7 @@ export const createAppHost = ({
 
   const race = async (): Promise<CommandResult> => {
     const { address, atMs } = await serial(async () => {
-      if (state.status !== "ready") throw new Error(texts.noCareer);
+      if (state.status !== "ready") throw new Error(t("noCareer"));
       const atMs = now();
       const index = nextRoundOf(state.career.season);
       const { catalog } = state;
@@ -284,7 +310,7 @@ export const createAppHost = ({
     command: Extract<AppCommand, { type: "create-career" }>,
   ): Promise<CommandResult> => {
     if (state.status !== "no-career" && state.status !== "ready")
-      return fail(texts.unknownCommand);
+      return fail(t("unknownCommand"));
     const { catalog, gameFolder } = state;
     const { driverName, ownedTrackIds, raceMinutes } = command;
     if (
@@ -294,9 +320,9 @@ export const createAppHost = ({
       !Number.isInteger(raceMinutes) ||
       raceMinutes < 1
     )
-      return fail(texts.invalidCareer);
+      return fail(t("invalidCareer"));
     const missing = missingLayouts(catalog.tracks, ownedTrackIds);
-    if (missing > 0) return fail(texts.missingLayouts(missing));
+    if (missing > 0) return fail(t("missingLayouts", { count: missing }));
 
     const createdAt = new Date(now());
     const career = createCareer(
@@ -317,7 +343,7 @@ export const createAppHost = ({
 
   const change = async (command: AppCommand): Promise<CommandResult> => {
     if (command.type === "create-career") return createNewCareer(command);
-    if (state.status !== "ready") return fail(texts.noCareer);
+    if (state.status !== "ready") return fail(t("noCareer"));
     const round = nextRoundOf(state.career.season);
 
     switch (command.type) {
@@ -335,7 +361,7 @@ export const createAppHost = ({
         return OK;
       case "resolve-doubtful-result": {
         const { doubtfulResult } = state;
-        if (!doubtfulResult) return fail(texts.noRaceWaiting);
+        if (!doubtfulResult) return fail(t("noRaceWaiting"));
         // shortcut: a refusal is not saved, so the file is asked again after a restart
         if (command.accept) await accept(state, doubtfulResult.report);
         else set({ ...state, doubtfulResult: undefined });
@@ -351,7 +377,7 @@ export const createAppHost = ({
         await apply(state, { type: "next-season-started" });
         return OK;
       default:
-        return fail(texts.unknownCommand);
+        return fail(t("unknownCommand"));
     }
   };
 
@@ -361,22 +387,32 @@ export const createAppHost = ({
   };
 
   const locateGame = async (): Promise<CommandResult> => {
-    const folder = await chooseFolder();
+    const folder = await chooseFolder(t("locate"));
     if (!folder) return OK;
     if ((await readGameData(folder)) === null)
-      return fail(texts.wrongFolder(folder));
-    await saveSettings(settingsFile, { gameFolder: folder });
+      return fail(t("wrongFolder", { folder }));
+    await serial(() => updateSettings(settingsFile, { gameFolder: folder }));
     return reload();
   };
 
   const importFile = async (): Promise<CommandResult> => {
     if (state.status !== "ready" || !awaitingRound(state.career))
-      return fail(texts.noRaceWaiting);
-    const file = await chooseResultFile();
+      return fail(t("noRaceWaiting"));
+    const file = await chooseResultFile(t("importResult"), t("resultFiles"));
     if (!file) return OK;
     const content = await readFile(file, "utf8");
     return serial(() => importResult(content));
   };
+
+  /** It works without a game and without a career. */
+  const setLanguage = (language: unknown) =>
+    serial(async () => {
+      if (!isLanguage(language)) return fail(t("unknownCommand"));
+      await i18n.changeLanguage(language);
+      set(state);
+      await updateSettings(settingsFile, { language });
+      return OK;
+    });
 
   const handle = async (command: AppCommand): Promise<CommandResult> => {
     await loaded;
@@ -389,13 +425,15 @@ export const createAppHost = ({
         return importFile();
       case "race":
         return race();
+      case "set-language":
+        return setLanguage(command.language);
       default:
         return serial(() => change(command));
     }
   };
 
   return {
-    getState: () => loaded.then(() => state),
+    getState: () => loaded.then(view),
     // The engine throws on an illegal step: the window gets an answer, the app never crashes
     handle: (command) =>
       handle(command).catch((error: Error) => fail(error.message)),

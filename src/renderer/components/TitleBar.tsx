@@ -1,0 +1,61 @@
+import { useTranslation } from "react-i18next";
+import { NavLink } from "react-router";
+import type { Send } from "../screen";
+import { LanguageMenu } from "./LanguageMenu";
+import styles from "./TitleBar.module.css";
+
+/** The screens in the menu, in order. */
+const MENU = [
+  ["/", "home"],
+  ["/season", "season"],
+  ["/contracts", "contracts"],
+  ["/driver", "driver"],
+] as const;
+
+type TitleBarProps = {
+  /** Only with a career open. */
+  hasMenu: boolean;
+  onSend: Send;
+};
+
+/** Replaces the title bar of Windows: drag area, menu, language and window buttons. */
+export const TitleBar = ({ hasMenu, onSend }: TitleBarProps) => {
+  const { t } = useTranslation();
+  const controls = [
+    ["minimize", window.app.minimizeWindow, "M0 5.5h10"],
+    ["maximize", window.app.toggleMaximizeWindow, "M.5.5h9v9h-9z"],
+    ["close", window.app.closeWindow, "M0 0l10 10M10 0L0 10"],
+  ] as const;
+
+  return (
+    <header className={styles.bar}>
+      <span className={styles.flag} aria-hidden="true" />
+      <span className={styles.name}>{t("appName")}</span>
+      {hasMenu && (
+        <nav className={styles.menu} aria-label={t("screens.label")}>
+          {MENU.map(([path, screen]) => (
+            <NavLink key={screen} to={path} end>
+              {t(`screens.${screen}`)}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+      <div className={styles.controls}>
+        <LanguageMenu onSend={onSend} />
+        {controls.map(([name, run, shape]) => (
+          <button
+            key={name}
+            className={`${styles.control} ${name === "close" ? styles.close : ""}`}
+            title={t(`window.${name}`)}
+            aria-label={t(`window.${name}`)}
+            onClick={run}
+          >
+            <svg width="10" height="10" aria-hidden="true">
+              <path d={shape} fill="none" stroke="currentColor" />
+            </svg>
+          </button>
+        ))}
+      </div>
+    </header>
+  );
+};

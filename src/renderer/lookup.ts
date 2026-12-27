@@ -1,5 +1,5 @@
 import type { GameCatalog, Seat } from "../core/gameData";
-import { texts } from "../shared/texts";
+import type { TFunction } from "i18next";
 
 /** Undefined when a game update removed the car during the season. */
 export const seatOf = (
@@ -11,10 +11,11 @@ export const seatOf = (
 export const layoutOf = (
   { tracks }: GameCatalog,
   layoutId: number,
+  t: TFunction,
 ): { track: string; layout?: string } => {
   for (const { name, layouts } of tracks) {
     const layout = layouts.find(({ id }) => id === layoutId);
     if (layout) return { track: name, layout: layout.name };
   }
-  return { track: texts.unknownLayout(layoutId) };
+  return { track: t("unknownLayout", { layoutId }) };
 };

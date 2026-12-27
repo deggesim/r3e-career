@@ -1,48 +1,15 @@
+/* The title bar stays put: only what is under it scrolls */
 .frame {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.content {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  min-height: 100vh;
-}
-
-.header {
-  display: flex;
-  align-items: stretch;
-  gap: 1.25rem;
-  background: var(--deep-green);
-}
-
-/* Three rows of squares, like the edge of a chequered flag */
-.flag {
-  width: 9rem;
-  height: 3.375rem;
-  background: repeating-conic-gradient(var(--ink) 0 25%, var(--chalk) 0 50%) 0
-    0 / 2.25rem 2.25rem;
-}
-
-.name {
-  align-self: center;
-  font: 600 1.375rem var(--font-display);
-}
-
-.menu {
-  display: flex;
-  margin-left: auto;
-  padding-right: 1.4rem;
-}
-
-.menu button {
-  padding: 0 1.1rem;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-}
-
-.menu button:hover {
-  background: var(--racing-green);
-}
-
-.menu button[aria-current] {
-  border-bottom-color: var(--flag-yellow);
+  flex: 1;
+  grid-template-rows: 1fr auto;
+  overflow-y: auto;
 }
 
 /* In sight wherever the button that failed is */

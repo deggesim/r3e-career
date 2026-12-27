@@ -1,5 +1,5 @@
+import { useTranslation } from "react-i18next";
 import type { AppCommand, AppState } from "../../shared/contracts";
-import { texts } from "../../shared/texts";
 import styles from "./GameProblem.module.css";
 
 type GameProblemProps = {
@@ -10,6 +10,7 @@ type GameProblemProps = {
 
 /** RaceRoom is missing or too old: say what is wrong and how to go on. */
 export const GameProblem = ({ state, error, onSend }: GameProblemProps) => {
+  const { t } = useTranslation();
   const missing = state.status === "game-not-found";
   const folders = missing ? state.searched : [state.gameFolder];
 
@@ -17,30 +18,30 @@ export const GameProblem = ({ state, error, onSend }: GameProblemProps) => {
     <section className={styles.problem}>
       <h1>
         {missing
-          ? texts.notFound.title
-          : texts.outdated.title(state.seriesName)}
+          ? t("notFound.title")
+          : t("outdated.title", { series: state.seriesName })}
       </h1>
-      <p>{missing ? texts.notFound.help : texts.outdated.help}</p>
+      <p>{t(missing ? "notFound.help" : "outdated.help")}</p>
       <div className="actions">
         {missing && (
           <button
             className="primary"
             onClick={() => onSend({ type: "locate-game" })}
           >
-            {texts.locate}
+            {t("locate")}
           </button>
         )}
         <button
           className={missing ? undefined : "primary"}
           onClick={() => onSend({ type: "search-again" })}
         >
-          {texts.searchAgain}
+          {t("searchAgain")}
         </button>
       </div>
       <p role="alert" className={styles.error}>
         {error}
       </p>
-      <h2>{missing ? texts.notFound.searched : texts.outdated.folder}</h2>
+      <h2>{t(missing ? "notFound.searched" : "outdated.folder")}</h2>
       {folders.length > 0 ? (
         <ul className={styles.folders}>
           {folders.map((folder) => (
@@ -48,7 +49,7 @@ export const GameProblem = ({ state, error, onSend }: GameProblemProps) => {
           ))}
         </ul>
       ) : (
-        <p>{texts.notFound.noSteam}</p>
+        <p>{t("notFound.noSteam")}</p>
       )}
     </section>
   );

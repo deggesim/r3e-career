@@ -3,8 +3,9 @@ import { missingLayouts } from "../../core/calendar";
 import type { CareerFile } from "../../core/career";
 import type { GameCatalog } from "../../core/gameData";
 import type { AppState } from "../../shared/contracts";
-import { texts } from "../../shared/texts";
-import type { Screen, Send } from "../screen";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import type { Send } from "../screen";
 import styles from "./NewCareer.module.css";
 
 const RACE_MINUTES = 20;
@@ -15,7 +16,6 @@ type NewCareerProps = {
   /** The career that the new one replaces: its choices fill the form. */
   current?: CareerFile;
   onSend: Send;
-  onOpen: (screen: Screen) => void;
 };
 
 export const NewCareer = ({
@@ -23,8 +23,9 @@ export const NewCareer = ({
   problem,
   current,
   onSend,
-  onOpen,
 }: NewCareerProps) => {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
   const [driverName, setDriverName] = useState(current?.driverName ?? "");
   const [raceMinutes, setRaceMinutes] = useState(
     String(current?.raceMinutes ?? RACE_MINUTES),
@@ -41,26 +42,30 @@ export const NewCareer = ({
       ownedTrackIds: owned,
       raceMinutes: Number(raceMinutes),
     });
-    if (created) onOpen("home");
+    if (created) void navigate("/");
   };
 
   return (
     <section>
-      <h1>{texts.newCareer.title}</h1>
+      <h1>{t("newCareer.title")}</h1>
       <p>
-        {texts.newCareer.series(
-          catalog.seriesName,
-          catalog.seats.length,
+        {t("newCareer.series", {
+          series: catalog.seriesName,
+          cars: catalog.seats.length,
           teams,
-        )}
+        })}
       </p>
-      {problem && <p className="notice">{texts.newCareer.problems[problem]}</p>}
+      {problem && (
+        <p className="notice">{t(`newCareer.problems.${problem}`)}</p>
+      )}
       {current && (
-        <p className="notice">{texts.newCareer.replaces(current.driverName)}</p>
+        <p className="notice">
+          {t("newCareer.replaces", { driver: current.driverName })}
+        </p>
       )}
       <form className={styles.form} onSubmit={(event) => void submit(event)}>
         <div className={styles.field}>
-          <label htmlFor="driver-name">{texts.newCareer.driverName}</label>
+          <label htmlFor="driver-name">{t("newCareer.driverName")}</label>
           <input
             id="driver-name"
             required
@@ -71,7 +76,7 @@ export const NewCareer = ({
           />
         </div>
         <div className={styles.field}>
-          <label htmlFor="race-minutes">{texts.newCareer.raceMinutes}</label>
+          <label htmlFor="race-minutes">{t("newCareer.raceMinutes")}</label>
           <input
             id="race-minutes"
             className={styles.minutes}
@@ -83,23 +88,23 @@ export const NewCareer = ({
             onChange={(event) => setRaceMinutes(event.target.value)}
           />
           <p id="race-help" className={styles.help}>
-            {texts.newCareer.raceHelp}
+            {t("newCareer.raceHelp")}
           </p>
         </div>
         <fieldset className={styles.tracks}>
           <legend>
-            <h2>{texts.newCareer.tracks}</h2>
+            <h2>{t("newCareer.tracks")}</h2>
           </legend>
-          <p className={styles.help}>{texts.newCareer.tracksHelp}</p>
+          <p className={styles.help}>{t("newCareer.tracksHelp")}</p>
           <div className="actions">
             <button
               type="button"
               onClick={() => setOwned(catalog.tracks.map(({ id }) => id))}
             >
-              {texts.newCareer.all}
+              {t("newCareer.all")}
             </button>
             <button type="button" onClick={() => setOwned([])}>
-              {texts.newCareer.none}
+              {t("newCareer.none")}
             </button>
           </div>
           <ul className={styles.list}>
@@ -125,15 +130,15 @@ export const NewCareer = ({
         </fieldset>
         <div>
           <p role="status" className={styles.help}>
-            {missing > 0 && texts.missingLayouts(missing)}
+            {missing > 0 && t("missingLayouts", { count: missing })}
           </p>
           <div className="actions">
             <button className="primary" disabled={missing > 0}>
-              {texts.newCareer.start}
+              {t("newCareer.start")}
             </button>
             {current && (
-              <button type="button" onClick={() => onOpen("driver")}>
-                {texts.newCareer.keep}
+              <button type="button" onClick={() => void navigate("/driver")}>
+                {t("newCareer.keep")}
               </button>
             )}
           </div>

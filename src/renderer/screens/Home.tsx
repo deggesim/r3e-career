@@ -8,7 +8,14 @@ import {
 } from "../../core/season";
 import { CLIO_CUP } from "../../core/series";
 import type { ReadyState } from "../../shared/contracts";
-import { texts } from "../../shared/texts";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import {
+  debriefReason,
+  mailText,
+  positionText,
+  signed,
+} from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import { Standings } from "../components/Standings";
 import { layoutOf, seatOf } from "../lookup";
@@ -17,27 +24,28 @@ import styles from "./Home.module.css";
 
 /** What to copy into RaceRoom's menu when the app could not start the race. */
 const Checklist = ({ state: { career, catalog } }: { state: ReadyState }) => {
+  const { t } = useTranslation();
   const { season, raceMinutes } = career;
   const { contract } = season;
   const round = season.rounds[nextRoundOf(season)];
   if (!contract || !round) return null;
-  const { track, layout } = layoutOf(catalog, round.layoutId);
+  const { track, layout } = layoutOf(catalog, round.layoutId, t);
   const number = seatOf(catalog, contract.liveryId)?.number;
-  const { minutes } = texts.setup;
+  const minutes = (value: number) => t("setup.minutes", { minutes: value });
   return (
     <Facts
       items={[
-        [texts.setup.track, [track, layout].filter(Boolean).join(", ")],
-        [texts.setup.car, catalog.seriesName],
+        [t("setup.track"), [track, layout].filter(Boolean).join(", ")],
+        [t("setup.car"), catalog.seriesName],
         [
-          texts.setup.livery,
+          t("setup.livery"),
           [number, contract.teamName].filter(Boolean).join(" "),
         ],
-        [texts.setup.level, season.aiLevel],
-        [texts.setup.opponents, catalog.seats.length - 1],
-        [texts.setup.practice, minutes(CLIO_CUP.practiceMinutes)],
-        [texts.setup.qualifying, minutes(CLIO_CUP.qualifyingMinutes)],
-        [texts.setup.race, minutes(raceMinutes)],
+        [t("setup.level"), season.aiLevel],
+        [t("setup.opponents"), catalog.seats.length - 1],
+        [t("setup.practice"), minutes(CLIO_CUP.practiceMinutes)],
+        [t("setup.qualifying"), minutes(CLIO_CUP.qualifyingMinutes)],
+        [t("setup.race"), minutes(raceMinutes)],
       ]}
     />
   );
@@ -48,44 +56,49 @@ const DoubtfulResult = ({
   onSend,
 }: Pick<ScreenProps, "onSend"> &
   Pick<NonNullable<ReadyState["doubtfulResult"]>, "differences">) => {
+  const { t } = useTranslation();
   const resolve = (accept: boolean) =>
     void onSend({ type: "resolve-doubtful-result", accept });
   return (
     <div role="alert" className="notice">
-      <h2>{texts.doubtful.title}</h2>
+      <h2>{t("doubtful.title")}</h2>
       {differences.map((difference) => (
-        <p key={difference}>{texts.doubtful.differences[difference]}</p>
+        <p key={difference}>{t(`doubtful.differences.${difference}`)}</p>
       ))}
       <div className="actions">
-        <button onClick={() => resolve(true)}>{texts.doubtful.accept}</button>
-        <button onClick={() => resolve(false)}>{texts.doubtful.refuse}</button>
+        <button onClick={() => resolve(true)}>{t("doubtful.accept")}</button>
+        <button onClick={() => resolve(false)}>{t("doubtful.refuse")}</button>
       </div>
     </div>
   );
 };
 
-const NextRace = ({ state, onSend }: Omit<ScreenProps, "onOpen">) => {
+const NextRace = ({ state, onSend }: ScreenProps) => {
+  const { t } = useTranslation();
   const { career, catalog, launch, doubtfulResult } = state;
   const { season, raceMinutes } = career;
   const index = nextRoundOf(season);
   const round = season.rounds[index];
   if (!round || season.aiLevel === undefined) return null;
-  const { track, layout } = layoutOf(catalog, round.layoutId);
+  const { track, layout } = layoutOf(catalog, round.layoutId, t);
 
   return (
     <>
       <p className={styles.round}>
-        {texts.home.round(index + 1, season.rounds.length)}
+        {t("home.round", {
+          round: index + 1,
+          rounds: season.rounds.length,
+        })}
       </p>
       <h1>{track}</h1>
       <p className={styles.layout}>{layout}</p>
       <p>
-        {texts.home.sessions(
-          raceMinutes,
-          CLIO_CUP.practiceMinutes,
-          CLIO_CUP.qualifyingMinutes,
-          season.aiLevel,
-        )}
+        {t("home.sessions", {
+          race: raceMinutes,
+          practice: CLIO_CUP.practiceMinutes,
+          qualifying: CLIO_CUP.qualifyingMinutes,
+          level: season.aiLevel,
+        })}
       </p>
       {round.status === "scheduled" ? (
         <div className="actions">
@@ -93,14 +106,14 @@ const NextRace = ({ state, onSend }: Omit<ScreenProps, "onOpen">) => {
             className="primary"
             onClick={() => void onSend({ type: "race" })}
           >
-            {texts.home.race}
+            {t("home.race")}
           </button>
         </div>
       ) : (
         <>
           {/* Where the Race button was: a double click must not reach Cancel */}
           <p role="status" className={styles.waiting}>
-            {texts.home.waiting}
+            {t("home.waiting")}
           </p>
           {doubtfulResult && (
             <DoubtfulResult
@@ -108,14 +121,14 @@ const NextRace = ({ state, onSend }: Omit<ScreenProps, "onOpen">) => {
               onSend={onSend}
             />
           )}
-          <p>{texts.home[launch ?? "starting"]}</p>
+          <p>{t(`home.${launch ?? "starting"}`)}</p>
           {launch === "guided" && <Checklist state={state} />}
           <div className="actions">
             <button onClick={() => void onSend({ type: "import-result-file" })}>
-              {texts.importResult}
+              {t("importResult")}
             </button>
             <button onClick={() => void onSend({ type: "cancel-race" })}>
-              {texts.home.cancel}
+              {t("home.cancel")}
             </button>
           </div>
         </>
@@ -125,16 +138,21 @@ const NextRace = ({ state, onSend }: Omit<ScreenProps, "onOpen">) => {
 };
 
 /** The one thing to do now. */
-const NextStep = ({ state, onSend, onOpen }: ScreenProps) => {
+const NextStep = ({ state, onSend }: ScreenProps) => {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
   const { season, history } = state.career;
   if (season.phase === "offers")
     return (
       <>
-        <h1>{texts.home.offersTitle(season.number)}</h1>
-        <p>{texts.home.offers(season.offers.length)}</p>
+        <h1>{t("home.offersTitle", { season: season.number })}</h1>
+        <p>{t("home.offers", { count: season.offers.length })}</p>
         <div className="actions">
-          <button className="primary" onClick={() => onOpen("contracts")}>
-            {texts.home.seeOffers}
+          <button
+            className="primary"
+            onClick={() => void navigate("/contracts")}
+          >
+            {t("home.seeOffers")}
           </button>
         </div>
       </>
@@ -143,17 +161,22 @@ const NextStep = ({ state, onSend, onOpen }: ScreenProps) => {
     const { finalPosition, contract } = history.at(-1)!;
     return (
       <>
-        <h1>{texts.home.finishedTitle(season.number)}</h1>
-        <p>{texts.home.finished(finalPosition, contract.teamName)}</p>
+        <h1>{t("home.finishedTitle", { season: season.number })}</h1>
+        <p>
+          {t("home.finished", {
+            position: finalPosition,
+            team: contract.teamName,
+          })}
+        </p>
         <div className="actions">
           <button
             className="primary"
             onClick={() => void onSend({ type: "start-next-season" })}
           >
-            {texts.home.nextSeason(season.number + 1)}
+            {t("home.nextSeason", { season: season.number + 1 })}
           </button>
-          <button onClick={() => onOpen("season")}>
-            {texts.home.seeSummary}
+          <button onClick={() => void navigate("/season")}>
+            {t("home.seeSummary")}
           </button>
         </div>
       </>
@@ -162,11 +185,14 @@ const NextStep = ({ state, onSend, onOpen }: ScreenProps) => {
   if (season.aiLevel === undefined)
     return (
       <>
-        <h1>{texts.home.levelTitle}</h1>
-        <p>{texts.home.level}</p>
+        <h1>{t("home.levelTitle")}</h1>
+        <p>{t("home.level")}</p>
         <div className="actions">
-          <button className="primary" onClick={() => onOpen("contracts")}>
-            {texts.home.setLevel}
+          <button
+            className="primary"
+            onClick={() => void navigate("/contracts")}
+          >
+            {t("home.setLevel")}
           </button>
         </div>
       </>
@@ -176,6 +202,7 @@ const NextStep = ({ state, onSend, onOpen }: ScreenProps) => {
 
 /** What the last race changed, for a player who comes back from the game. */
 const LastResult = ({ season }: { season: Season }) => {
+  const { t } = useTranslation();
   const debriefs = debriefsOf(season);
   const last = debriefs.at(-1);
   const { contract } = season;
@@ -186,29 +213,35 @@ const LastResult = ({ season }: { season: Season }) => {
       ({ liveryId }) => liveryId === contract.liveryId,
     ) + 1;
   const now = placeAfter(debriefs.length);
+  const movedFrom = (before: number) =>
+    t(before === now ? "debrief.same" : "debrief.moved", {
+      before,
+      after: now,
+    });
 
   return (
     <section className={styles.block}>
-      <h2>{texts.debrief.title(debriefs.length)}</h2>
+      <h2>{t("debrief.title", { round: debriefs.length })}</h2>
       <Facts
         items={[
-          [texts.debrief.result, texts.position(position)],
-          [texts.debrief.trust, `${texts.signed(trustChange)} → ${trust}`],
+          [t("debrief.result"), positionText(t, position)],
+          [t("debrief.trust"), `${signed(trustChange)} → ${trust}`],
           [
-            texts.debrief.championship,
+            t("debrief.championship"),
             // Before the first race there were no standings
             debriefs.length === 1
-              ? texts.position(now)
-              : texts.debrief.moved(placeAfter(debriefs.length - 1), now),
+              ? positionText(t, now)
+              : movedFrom(placeAfter(debriefs.length - 1)),
           ],
         ]}
       />
-      <p>{texts.debrief.reason(contract.target, position, trustChange)}</p>
+      <p>{debriefReason(t, contract.target, position, trustChange)}</p>
     </section>
   );
 };
 
-const Mail = ({ state, onSend }: Omit<ScreenProps, "onOpen">) => {
+const Mail = ({ state, onSend }: ScreenProps) => {
+  const { t } = useTranslation();
   const { messages, season } = state.career;
   // Old seasons leave the list once read
   const shown = messages
@@ -216,32 +249,40 @@ const Mail = ({ state, onSend }: Omit<ScreenProps, "onOpen">) => {
     .toReversed();
   return (
     <section className={styles.block}>
-      <h2>{texts.home.mail}</h2>
-      {shown.length === 0 && <p>{texts.home.noMail}</p>}
+      <h2>{t("home.mail")}</h2>
+      {shown.length === 0 && <p>{t("home.noMail")}</p>}
       <ul className={styles.mail}>
-        {shown.map(({ id, kind, params, read, season: number, round }) => (
-          <li key={id}>
-            <p className={styles.from}>{texts.mailFrom(number, round)}</p>
-            <p className={read ? undefined : styles.unread}>
-              {texts.mail[kind](params)}
-            </p>
-            {!read && (
-              <button
-                onClick={() =>
-                  void onSend({ type: "mark-read", messageId: id })
-                }
-              >
-                {texts.home.markRead}
-              </button>
-            )}
-          </li>
-        ))}
+        {shown.map((message) => {
+          const { id, read, season: number, round } = message;
+          return (
+            <li key={id}>
+              <p className={styles.from}>
+                {round === undefined
+                  ? t("mailFrom.season", { season: number })
+                  : t("mailFrom.round", { season: number, round: round + 1 })}
+              </p>
+              <p className={read ? undefined : styles.unread}>
+                {mailText(t, message)}
+              </p>
+              {!read && (
+                <button
+                  onClick={() =>
+                    void onSend({ type: "mark-read", messageId: id })
+                  }
+                >
+                  {t("home.markRead")}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
 };
 
 export const Home = (props: ScreenProps) => {
+  const { t } = useTranslation();
   const { career, catalog } = props.state;
   const { season } = career;
   const hasResults = season.rounds.some(({ status }) => status === "done");
@@ -263,17 +304,20 @@ export const Home = (props: ScreenProps) => {
           <h2>{season.contract.teamName}</h2>
           <Facts
             items={[
-              [texts.home.target, texts.topTarget(season.contract.target)],
-              [texts.home.trust, texts.outOf100(trustOf(season))],
+              [
+                t("home.target"),
+                t("topTarget", { target: season.contract.target }),
+              ],
+              [t("home.trust"), t("outOf100", { value: trustOf(season) })],
             ]}
           />
-          <p>{texts.home.renewal(RENEWAL_TRUST)}</p>
+          <p>{t("home.renewal", { trust: RENEWAL_TRUST })}</p>
         </section>
       )}
       <div className={styles.columns}>
         {hasResults && (
           <section className={styles.block}>
-            <h2>{texts.home.standings}</h2>
+            <h2>{t("home.standings")}</h2>
             <Standings career={career} catalog={catalog} nearby />
           </section>
         )}

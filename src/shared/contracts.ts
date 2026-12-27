@@ -3,9 +3,12 @@ import type { CareerFile } from "../core/career";
 import type { GameCatalog } from "../core/gameData";
 import type { Difference } from "../core/matchResult";
 import type { RaceReport } from "../core/raceReport";
+import type { Language } from "./i18n";
 
 /** Everything the window shows. The main process owns it and sends it whole. */
-export type AppState =
+export type AppState = CareerState & { language: Language };
+
+export type CareerState =
   | { status: "game-not-found"; searched: string[] }
   | { status: "game-outdated"; gameFolder: string; seriesName: string }
   | {
@@ -32,7 +35,7 @@ export type AppState =
     };
 
 /** The state while a career is open. */
-export type ReadyState = Extract<AppState, { status: "ready" }>;
+export type ReadyState = Extract<CareerState, { status: "ready" }>;
 
 /** What the player can ask for. Never a path, a URL or a result. */
 export type AppCommand =
@@ -51,7 +54,8 @@ export type AppCommand =
   | { type: "import-result-file" }
   | { type: "resolve-doubtful-result"; accept: boolean }
   | { type: "mark-read"; messageId: string }
-  | { type: "start-next-season" };
+  | { type: "start-next-season" }
+  | { type: "set-language"; language: Language };
 
 export type CommandResult = { ok: true } | { ok: false; message: string };
 
@@ -60,4 +64,8 @@ export type AppBridge = {
   getState: () => Promise<AppState>;
   send: (command: AppCommand) => Promise<CommandResult>;
   onState: (listener: (state: AppState) => void) => () => void;
+  minimizeWindow: () => void;
+  /** Maximizes, or restores a maximized window. */
+  toggleMaximizeWindow: () => void;
+  closeWindow: () => void;
 };

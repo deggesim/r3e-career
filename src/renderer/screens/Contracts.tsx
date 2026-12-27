@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import type { Contract } from "../../core/career";
 import { AI_LEVEL, AI_LEVEL_LOCK, RENEWAL_TRUST } from "../../core/rules";
 import { debriefsOf } from "../../core/season";
-import { texts } from "../../shared/texts";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
 import { Facts } from "../components/Facts";
 import { Plate } from "../components/Plate";
 import { seatOf } from "../lookup";
@@ -17,6 +18,7 @@ const Terms = ({
   contract: Contract;
   state: ScreenProps["state"];
 }) => {
+  const { t } = useTranslation();
   const seat = seatOf(catalog, contract.liveryId);
   return (
     <>
@@ -24,13 +26,15 @@ const Terms = ({
         <Plate number={seat?.number} />
         {contract.teamName}
       </h2>
-      {seat && <p>{texts.contracts.seatOf(seat.driverName)}</p>}
+      {seat && <p>{t("contracts.seatOf", { driver: seat.driverName })}</p>}
       <Facts
         items={[
-          [texts.contracts.target, texts.topTarget(contract.target)],
+          [t("contracts.target"), t("topTarget", { target: contract.target })],
           [
-            texts.contracts.prestige,
-            texts.outOf100(career.teamPrestige[contract.teamName] ?? 0),
+            t("contracts.prestige"),
+            t("outOf100", {
+              value: career.teamPrestige[contract.teamName] ?? 0,
+            }),
           ],
         ]}
       />
@@ -39,6 +43,7 @@ const Terms = ({
 };
 
 const Offers = ({ state, onSend }: ScreenProps) => {
+  const { t } = useTranslation();
   const { season, history } = state.career;
   const last = history.at(-1);
   const isRenewal = ({ teamName }: Contract) =>
@@ -48,12 +53,12 @@ const Offers = ({ state, onSend }: ScreenProps) => {
 
   return (
     <section>
-      <h1>{texts.contracts.offers(season.number)}</h1>
-      <p>{texts.contracts.choose}</p>
+      <h1>{t("contracts.offers", { season: season.number })}</h1>
+      <p>{t("contracts.choose")}</p>
       <ul className={styles.offers}>
         {season.offers.map((offer) => (
           <li key={offer.liveryId} className={styles.offer}>
-            {isRenewal(offer) && <p>{texts.contracts.renewal}</p>}
+            {isRenewal(offer) && <p>{t("contracts.renewal")}</p>}
             <Terms contract={offer} state={state} />
             <div className="actions">
               <button
@@ -65,7 +70,7 @@ const Offers = ({ state, onSend }: ScreenProps) => {
                   })
                 }
               >
-                {texts.contracts.sign(offer.teamName)}
+                {t("contracts.sign", { team: offer.teamName })}
               </button>
             </div>
           </li>
@@ -75,7 +80,9 @@ const Offers = ({ state, onSend }: ScreenProps) => {
   );
 };
 
-const AiLevel = ({ state, onSend, onOpen }: ScreenProps) => {
+const AiLevel = ({ state, onSend }: ScreenProps) => {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
   const { season, history } = state.career;
   const { suggestedAiLevel } = state;
   const [level, setLevel] = useState(
@@ -88,7 +95,7 @@ const AiLevel = ({ state, onSend, onOpen }: ScreenProps) => {
     season.aiLevel !== undefined &&
     (season.phase !== "racing" || debriefsOf(season).length >= AI_LEVEL_LOCK)
   )
-    return <p>{texts.contracts.locked(season.aiLevel)}</p>;
+    return <p>{t("contracts.locked", { level: season.aiLevel })}</p>;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -96,16 +103,19 @@ const AiLevel = ({ state, onSend, onOpen }: ScreenProps) => {
       type: "set-ai-level",
       level: Number(level),
     });
-    if (accepted && isFirstTime) onOpen("home");
+    if (accepted && isFirstTime) void navigate("/");
   };
 
   return (
     <>
-      <p>{texts.contracts.suggestion(suggestedAiLevel)}</p>
-      {last && <p>{texts.contracts.lastLevel(last.aiLevel)}</p>}
-      <p id="level-help">
-        {texts.contracts.levelHelp(AI_LEVEL.min, AI_LEVEL.max)}
+      <p>
+        {t(`contracts.suggestion.${suggestedAiLevel.source}`, {
+          level: suggestedAiLevel.level,
+          count: suggestedAiLevel.samples,
+        })}
       </p>
+      {last && <p>{t("contracts.lastLevel", { level: last.aiLevel })}</p>}
+      <p id="level-help">{t("contracts.levelHelp", AI_LEVEL)}</p>
       <form className={styles.form} onSubmit={(event) => void submit(event)}>
         <input
           type="number"
@@ -113,12 +123,12 @@ const AiLevel = ({ state, onSend, onOpen }: ScreenProps) => {
           min={AI_LEVEL.min}
           max={AI_LEVEL.max}
           value={level}
-          aria-label={texts.contracts.level}
+          aria-label={t("contracts.level")}
           aria-describedby="level-help"
           onChange={(event) => setLevel(event.target.value)}
         />
         <button className={isFirstTime ? "primary" : undefined}>
-          {texts.contracts.confirm}
+          {t("contracts.confirm")}
         </button>
       </form>
     </>
@@ -126,18 +136,19 @@ const AiLevel = ({ state, onSend, onOpen }: ScreenProps) => {
 };
 
 export const Contracts = (props: ScreenProps) => {
+  const { t } = useTranslation();
   const { contract } = props.state.career.season;
   if (!contract) return <Offers {...props} />;
   return (
     <section>
-      <h1>{texts.contracts.current}</h1>
+      <h1>{t("contracts.current")}</h1>
       <div className={styles.offers}>
         <div className={styles.offer}>
           <Terms contract={contract} state={props.state} />
         </div>
       </div>
       <section className={styles.level}>
-        <h2>{texts.contracts.level}</h2>
+        <h2>{t("contracts.level")}</h2>
         <AiLevel {...props} />
       </section>
     </section>

@@ -2,6 +2,12 @@
   margin-top: 2.5rem;
 }
 
+.track {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
 /* Eight columns: they must fit the smallest window in every language */
 .dense :is(th, td) {
   padding-right: 0.5rem;

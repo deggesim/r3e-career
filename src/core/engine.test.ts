@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CareerEvent, CareerFile, SeasonSummary } from "./career";
+import type { CareerEvent, CareerFile } from "./career";
 import type { Damage } from "./damage";
 import { applyEvent, createCareer } from "./engine";
 import { raceResult, testCatalog } from "./fixtures";
@@ -274,8 +274,11 @@ describe("a season", () => {
     expect(seasonOf(second, 2)).toBe(second.season);
     expect(seasonOf(second, 3)).toBeUndefined();
     // Finished by a version of the app that did not keep the races
-    const [{ rounds: _, ...summary }] = second.history as [SeasonSummary];
-    expect(seasonOf({ ...second, history: [summary] }, 1)).toBeUndefined();
+    const history = second.history.map((past) => ({
+      ...past,
+      rounds: undefined,
+    }));
+    expect(seasonOf({ ...second, history }, 1)).toBeUndefined();
   });
 });
 

@@ -34,6 +34,18 @@ const launch = async () => {
       ...(process.platform === "linux" ? ["--no-sandbox"] : []),
     ],
   });
+  // The pictures come from RaceRoom's site: the test never goes there, and only car 1 has one.
+  // Playwright's own route() does not see the requests of an Electron window.
+  await app.evaluate(({ protocol }) => {
+    protocol.handle("https", ({ url }) =>
+      url === "https://game.raceroom.com/store/image_redirect?id=1&size=thumb"
+        ? new Response(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="66" height="33"/>',
+            { headers: { "content-type": "image/svg+xml" } },
+          )
+        : new Response(null, { status: 404 }),
+    );
+  });
   const window = await app.firstWindow();
   window.setDefaultTimeout(15_000);
   return window;
@@ -75,7 +87,9 @@ it("opens on a new career when the game is known", async () => {
     await window
       .locator('meta[http-equiv="Content-Security-Policy"]')
       .getAttribute("content"),
-  ).toBe("default-src 'self'");
+  ).toBe(
+    "default-src 'self'; img-src 'self' https://game.raceroom.com https://game.raceroomracing.com",
+  );
 
   // The window has no frame: its own bar holds the buttons and the language
   const isMaximized = () =>
@@ -117,7 +131,10 @@ it("plays a whole season through the screens", async () => {
     await writeFile(
       path.join(results, `${round}_Race1.txt`),
       resultFileText({
-        ...raceResult([drivenLivery, 3 - drivenLivery], drivenLivery),
+        ...raceResult([drivenLivery, 3 - drivenLivery], drivenLivery, {
+          // Nobody set a time in the first qualifying
+          [drivenLivery]: { qualifyingMs: round > 1 ? 89_500 : undefined },
+        }),
         layoutId: rounds[round - 1]!.layoutId,
       }),
     );
@@ -170,8 +187,35 @@ it("plays a whole season through the screens", async () => {
   await heading("Season 1 is over");
   await press("See the season");
   await heading("How it went");
-  // Two headers, 8 rounds and 2 cars
-  expect(await window.getByRole("row").count()).toBe(12);
+  // Three headers, 8 rounds and twice 2 cars
+  expect(await window.getByRole("row").count()).toBe(15);
+
+  const cells = (table: string, text: string) =>
+    window
+      .getByRole("table", { name: table })
+      .getByRole("cell", { name: text })
+      .count();
+  expect(await cells("Results", "15:00.000")).toBe(8);
+  expect(await cells("Results", "+1.000")).toBe(8);
+  await press("Best laps");
+  expect(await cells("Best laps", "1:30.000")).toBe(8);
+  await press("Qualifying");
+  expect(await cells("Qualifying", "1:29.500")).toBe(7);
+
+  // A picture that is missing leaves its space, not a broken image
+  await vi.waitFor(async () => {
+    const pictures = await window
+      .locator("table img")
+      .evaluateAll((images) =>
+        (images as HTMLImageElement[]).map((image) => [
+          new URL(image.src).searchParams.get("id"),
+          image.naturalWidth > 0,
+          getComputedStyle(image).visibility,
+        ]),
+      );
+    expect(pictures).toContainEqual(["1", true, "visible"]);
+    expect(pictures).toContainEqual(["2", false, "hidden"]);
+  });
 
   await window.getByRole("link", { name: "Driver" }).click();
   await heading("Ada");
@@ -180,6 +224,12 @@ it("plays a whole season through the screens", async () => {
   await window.getByRole("cell", { name: "+€32,000" }).waitFor();
   await press("Start season 2");
   await heading("Offers for season 2");
+
+  await window.getByRole("link", { name: "Driver" }).click();
+  await window.getByRole("link", { name: "Season 1" }).click();
+  await heading("Season 1");
+  await heading("How it went");
+  expect(await cells("Results", "15:00.000")).toBe(8);
 }, 120_000);
 
 it("explains the price of a bought seat until the end of its season", async () => {

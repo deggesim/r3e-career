@@ -2,6 +2,10 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
 
+/** Pictures of cars and tracks: the first address redirects to the second. */
+const IMAGES =
+  "img-src 'self' https://game.raceroom.com https://game.raceroomracing.com";
+
 /** The dev server also needs React refresh's inline script and Vite's inline styles. */
 const contentSecurityPolicy: Plugin = {
   name: "content-security-policy",
@@ -11,8 +15,8 @@ const contentSecurityPolicy: Plugin = {
       attrs: {
         "http-equiv": "Content-Security-Policy",
         content: server
-          ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
-          : "default-src 'self'",
+          ? `default-src 'self'; ${IMAGES}; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'`
+          : `default-src 'self'; ${IMAGES}`,
       },
       injectTo: "head-prepend",
     },

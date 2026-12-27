@@ -359,7 +359,12 @@ export const Home = (props: ScreenProps) => {
         {hasResults && (
           <section className={styles.block}>
             <h2>{t("home.standings")}</h2>
-            <Standings career={career} catalog={catalog} nearby />
+            <Standings
+              season={season}
+              driverName={career.driverName}
+              catalog={catalog}
+              nearby
+            />
           </section>
         )}
         <Mail state={props.state} onSend={props.onSend} />

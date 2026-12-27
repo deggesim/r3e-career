@@ -9,6 +9,8 @@
   display: grid;
   flex: 1;
   grid-template-rows: 1fr auto;
+  /* A wide table scrolls in its own box, not with the page */
+  grid-template-columns: minmax(0, 1fr);
   overflow-y: auto;
 }
 

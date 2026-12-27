@@ -18,6 +18,24 @@ export const moneyText = (language: string, value: number, signed = false) =>
 export const percentText = (language: string, share: number) =>
   new Intl.NumberFormat(language, { style: "percent" }).format(share);
 
+const pad = (value: number, length: number) =>
+  String(value).padStart(length, "0");
+
+/** A lap or a race, with a point in every language, as on RaceRoom's screens. */
+export const timeText = (ms: number) => {
+  const hours = Math.floor(ms / 3_600_000);
+  const minutes = Math.floor(ms / 60_000) % 60;
+  const seconds = `${pad(Math.floor(ms / 1000) % 60, 2)}.${pad(ms % 1000, 3)}`;
+  return hours > 0
+    ? `${hours}:${pad(minutes, 2)}:${seconds}`
+    : `${minutes}:${seconds}`;
+};
+
+export const gapText = (ms: number) => {
+  const size = Math.abs(ms);
+  return `${ms < 0 ? "-" : "+"}${size < 60_000 ? (size / 1000).toFixed(3) : timeText(size)}`;
+};
+
 export const positionText = (t: TFunction, position: number | null) =>
   position === null ? t("notClassified") : t("position", { position });
 

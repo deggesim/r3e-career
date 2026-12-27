@@ -90,7 +90,10 @@ export const App = () => {
                   </>
                 }
               />
-              <Route path="season" element={<Season state={ready} />} />
+              <Route
+                path="season/:number?"
+                element={<Season state={ready} />}
+              />
               <Route
                 path="contracts"
                 element={<Contracts state={ready} onSend={send} />}

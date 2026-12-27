@@ -40,9 +40,8 @@ Tried on RaceRoom 0.9.9.43 on 27 December 2026, in two races against 19 AI cars.
 | Windows PowerShell 5.1, part of Windows, reads this memory with no added library            | The probe that recorded the race             |
 | A player who leaves has no race time. In a timed race the AI cars get made-up ones          | 240 races against the AI: see "First step"   |
 
-**Not known yet:** what a pit stop does to the values; what a restart inside the game looks like; whether
-the suspension is ever damaged (three hard hits left it intact). The rules below are written to hold in
-every case.
+**Not known yet:** whether a pit stop can repair a part (one did not: see the fifth race); whether the
+suspension is ever damaged (no hit did it so far). The rules below are written to hold in every case.
 
 The readings of the first race, only where something changed. `game_mode` 3, `session_type` 2, `layout_id` 1672
 and `finish_status` 0 in all of them but the last, where every value is -1:
@@ -69,10 +68,11 @@ The second race was driven to the flag, behind the leader, with the same mode, s
 | 15:02:41 | -1    | -1              | -1  | -1     | -1           | -1           | -1         | Left the race       |
 
 - Nothing changed on the results screen until the race was left: phase 6 and `finish_status` 1.
-- The game wrote the result file at 15:02:33.7, about 1.7 seconds **before** `finish_status` became 1. The app
-  imports a file 2 to 4 seconds after its last write, so it has read the damage up to the line. A hit in
-  those 1.7 seconds after the line would still be charged, but the player can hardly cause one: the game's AI
-  drives the car on the cool-down lap (seen by the owner).
+- The game wrote the result file at 15:02:33.7, about 1.7 seconds **before** `finish_status` became 1. In the
+  fourth and fifth races it wrote it 22 and 12 seconds **after**, so the order is not fixed. The app imports
+  a file 2 to 4 seconds after its last write: in both cases it has read the damage up to the line.
+- The player can hardly cause a hit after the line: the game's AI drives the car on the cool-down lap (seen
+  by the owner).
 - Another program that reads the memory (CrewChief here) keeps it alive after the game is closed, with
   every value at -1. Those readings are ignored.
 
@@ -83,6 +83,14 @@ the probe read in the race: engine 1, transmission 0.0935, aerodynamics 1, one h
   qualifying (engine 0) was gone before the race, and was not charged.
 - In the race, _Return to garage_ is a retirement: `finish_status` 2, still in phase 6. The parts are back
   to 1 before the result is imported: only the sum of the drops keeps the damage.
+
+The fourth and fifth races were career races too, with the probe next to the app. The app saved what the
+probe read in both.
+
+- **A restart inside the game** goes back to phase 3 with every part at 1, then to phase 5. The hit before it
+  (engine 0, transmission 0.8861, aerodynamics 0) was not charged.
+- **A pit stop** of 81 seconds after a light hit left engine 0.9623 and transmission 0.9952 as they were. The
+  second hit was added to the first: engine 0.2287, transmission 0.0304, two hits, 2,439 of repairs.
 
 ## Approaches
 
@@ -330,8 +338,8 @@ PowerShell (avoid `-EncodedCommand`: antivirus programs distrust it).
 
 ## Risks
 
-- **Few measures.** Three hard hits, taken on purpose, and one light touch. Their repairs cost 5,000, 2,400
-  and 12,500, against an average of 3,700 in the simulation. If real repairs are far from the simulation, only
+- **Few measures.** Four hard hits, taken on purpose, and two light ones. The hard ones cost
+  5,000, 2,400, 12,500 and 2,000 of repairs, against an average of 3,700 in the simulation. If real repairs are far from the simulation, only
   the four prices change.
 - **Game patches** can move the fields: the check stops the reading, and the repairs become free until the
   offsets are updated.

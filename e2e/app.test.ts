@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { _electron, type ElectronApplication } from "playwright-core";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { gameDataText, raceResult, resultFileText } from "../src/core/fixtures";
 import { CLIO_CUP } from "../src/core/series";
 import type { AppState } from "../src/shared/contracts";
@@ -75,6 +75,14 @@ it("opens on a new career when the game is known", async () => {
   ).toBe("default-src 'self'");
 
   // The window has no frame: its own bar holds the buttons and the language
+  const isMaximized = () =>
+    app!.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()[0]!.isMaximized(),
+    );
+  await window.getByRole("button", { name: "Maximize or restore" }).click();
+  await vi.waitFor(async () => expect(await isMaximized()).toBe(true));
+  await window.getByRole("button", { name: "Maximize or restore" }).click();
+  await vi.waitFor(async () => expect(await isMaximized()).toBe(false));
   await window.getByRole("button", { name: "Close" }).waitFor();
   await window.getByRole("button", { name: "Language: English" }).click();
   await window.getByRole("button", { name: "Italiano" }).click();

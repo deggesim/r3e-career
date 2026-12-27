@@ -320,7 +320,7 @@ without qualifying, and a timed race with practice and qualifying.
 | `QualifyingSessionType`                            | `0` in both, with or without qualifying            |
 | `GridPosition`                                     | Sent only without qualifying                       |
 | `TimedSessionFinalLap`                             | `false`, sent only for timed races                 |
-| `OpponentCarLiveryFilter`                          | `[]`: the menu cannot choose opponents one by one  |
+| `OpponentCarLiveryFilter`                          | `[]`: drawn by the game. Or a list of livery ids   |
 
 Windows cannot open `rrre://` addresses by itself: it was tried, and it offers to look for an app in the
 Store. The menu is therefore the only way in.
@@ -422,7 +422,7 @@ CI runs lint, type check, tests and build on every pull request; a tag builds th
 | #   | Question                                                             | Answer                                                       |
 | --- | -------------------------------------------------------------------- | ------------------------------------------------------------ |
 | 1   | Can the menu be driven to set up and start a race?                   | Yes, with one address                                        |
-| 2   | Can opponents be chosen one by one?                                  | No, not from the menu. The filter stays `[]`                 |
+| 2   | Can opponents be chosen one by one?                                  | Yes: corrected on 27 December 2026, see `many-series-design` |
 | 3   | Does leaving a race write a result file?                             | Yes. It counts as not classified, unless it is a false start |
 | 4   | With a full grid in Clio Cup, does every livery appear exactly once? | Yes: 29 cars, 29 liveries, in two races                      |
 | 5   | Do names in the results match the livery's `drivers`?                | Yes, all of them in 4 races                                  |

@@ -28,7 +28,8 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 | ------------------------------------------------------------------------ | -------------------------------------------------------- |
 | The menu starts a race by opening one `rrre://run?data=…` address        | Recorded with `tools/menu-probe.mjs`                     |
 | The address for a fixed AI level, a timed race, practice and qualifying  | Recorded, 26 December 2026                               |
-| The menu cannot choose opponents one by one                              | Tried in the menu                                        |
+| The menu can choose opponents livery by livery                           | Its code, 27 December 2026                               |
+| A race with 23 chosen GT4 rivals has exactly those on the grid           | One race: garage screen, 27 December 2026                |
 | The app can do the same through `127.0.0.1:8080`, with `-webdev`         | `npm run race-test`: the race started                    |
 | Steam can start the game with `-webdev` for one time only                | `npm run race-test`: game and race started by themselves |
 | Windows cannot open `rrre://` addresses                                  | Tried: it looks for an app in the Store                  |
@@ -108,9 +109,10 @@ once. These steps need the game or the owner of the repository:
 
 ## After version 0.1
 
-Decided by the owner on 27 December 2026 without waiting for RaceRoom's official career mode:
-promotion between series (Clio Cup, BMW M2 Cup, Porsche Carrera Cup), life in the team, and a DTM series.
-None is designed yet.
+Decided by the owner on 27 December 2026 without waiting for RaceRoom's official career mode: many series on
+five levels, a calendar with dates, and up to three championships a year. The design is in
+`docs/superpowers/specs/2026-12-27-many-series-design.md`. It replaces the earlier plan (promotion from
+Clio Cup to Carrera Cup, life in the team, a DTM series).
 
 ## Real files to test with
 

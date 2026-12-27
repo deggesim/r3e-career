@@ -5,8 +5,10 @@ import type { RaceReport } from "./raceReport";
 export type Contract = {
   teamName: string;
   liveryId: number;
-  /** Championship position the team expects, or better. */
+  /** Championship position the team expects, or better. It also decides salary and repairs: see `termsOf`. */
   target: number;
+  /** Paid when signing. Only for a seat that the player buys. */
+  price?: number;
 };
 
 export type Round = {
@@ -37,6 +39,8 @@ export type SeasonSummary = {
   finalPosition: number;
   trust: number;
   reputationAfter: number;
+  /** Before clearing a debt. Missing in the seasons played before there was money. */
+  earnings?: number;
 };
 
 /** The interface writes the text from `kind` and `params`. */
@@ -61,6 +65,8 @@ export type CareerFile = {
   raceMinutes: number;
   /** From 0 to 100. Changes only at the end of a season. */
   reputation: number;
+  /** Money at the start of the running season, in euros. `balanceOf` gives today's. */
+  balance: number;
   /** By team name: a car can have the team id of another team. */
   teamPrestige: Record<string, number>;
   season: Season;

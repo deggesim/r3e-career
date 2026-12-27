@@ -1,3 +1,5 @@
+import type { Contract } from "./career";
+import { MIN_DAMAGE, PARTS, type Damage, type Part } from "./damage";
 import type { RaceReport } from "./raceReport";
 
 export const ROUNDS = 8;
@@ -21,6 +23,40 @@ export const targetFor = (prestige: number): number => {
   if (prestige >= 70) return 5;
   return prestige >= 40 ? 10 : 16;
 };
+
+/** All the money is in whole euros. Checked on simulated careers: see the economy spec. */
+export const START_BALANCE = 5000;
+export const PRIZE_PER_POINT = 100;
+/** For each point of prestige above the teams that want the player. */
+export const SEAT_PRICE = 1500;
+const PART_PRICES: Record<Part, number> = {
+  engine: 10_000,
+  transmission: 5000,
+  aerodynamics: 2000,
+  suspension: 4000,
+};
+
+/** Strong teams pay more and charge less. Who buys the seat gets no salary. */
+export const termsOf = ({
+  target,
+  price,
+}: Contract): { salary: number; repairShare: number } => {
+  const terms =
+    target <= 5
+      ? { salary: 4000, repairShare: 0.1 }
+      : target <= 10
+        ? { salary: 2500, repairShare: 0.3 }
+        : { salary: 1500, repairShare: 0.5 };
+  return price === undefined ? terms : { ...terms, salary: 0 };
+};
+
+export const repairCost = ({ parts }: Damage): number =>
+  Math.round(
+    PARTS.filter((part) => parts[part] >= MIN_DAMAGE).reduce(
+      (total, part) => total + PART_PRICES[part] * parts[part],
+      0,
+    ),
+  );
 
 /** One place is one point, so the app can explain it. `null` means not classified. */
 export const trustChange = (target: number, position: number | null): number =>

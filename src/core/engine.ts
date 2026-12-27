@@ -20,10 +20,18 @@ import {
   isFalseStart,
   RENEWAL_TRUST,
   reputationChange,
+  START_BALANCE,
   START_REPUTATION,
   START_TRUST,
 } from "./rules";
-import { debriefsOf, nextRoundOf, standingsOf, trustOf } from "./season";
+import {
+  balanceOf,
+  debriefsOf,
+  earningsOf,
+  nextRoundOf,
+  standingsOf,
+  trustOf,
+} from "./season";
 
 export type NewCareer = Pick<
   CareerFile,
@@ -96,6 +104,7 @@ export const createCareer = (
     schemaVersion: 1,
     ...options,
     reputation: START_REPUTATION,
+    balance: START_BALANCE,
     teamPrestige: drawPrestige(catalog.seats, options.seed),
     history: [],
     messages: [],
@@ -134,10 +143,13 @@ const finishSeason = (career: CareerFile): CareerFile => {
     finalPosition,
     trust: trustOf(season),
     reputationAfter: reputation,
+    earnings: earningsOf(season),
   };
   return {
     ...career,
     reputation,
+    // Without this, a driver who crashes often in a weak team would never leave the debt
+    balance: Math.max(0, balanceOf(career)),
     season: { ...season, phase: "finished" },
     history: [...career.history, summary],
     messages: [
@@ -228,6 +240,8 @@ export const applyEvent = (
       );
       if (season.phase !== "offers" || !contract)
         return refuse("this contract is not on offer");
+      if (contract.price !== undefined && contract.price > balanceOf(career))
+        return refuse("the driver cannot pay this seat");
       return { ...career, season: { ...season, phase: "racing", contract } };
     }
     case "ai-level-set": {
@@ -278,7 +292,8 @@ export const applyEvent = (
       );
       const next = drawSeason({ ...career, teamPrestige }, catalog);
       const offersOpen = message(next.number, "offers-open", {
-        offers: next.offers.length,
+        // A seat for sale is not a team that wants the driver
+        offers: next.offers.filter(({ price }) => price === undefined).length,
       });
       return {
         ...career,

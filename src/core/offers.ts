@@ -1,11 +1,13 @@
 import type { Contract } from "./career";
 import type { Seat } from "./gameData";
 import { createRng, shuffle, type Rng } from "./random";
-import { RENEWAL_TRUST, targetFor } from "./rules";
+import { RENEWAL_TRUST, SEAT_PRICE, targetFor } from "./rules";
 
 const PRESTIGE = { min: 10, max: 95 };
 /** How far above the player's reputation a team still looks. */
 const REACH = 20;
+/** How far above that a team still sells a seat. */
+const PAID_REACH = 20;
 const NEW_OFFERS = 2;
 
 const teamsOf = (seats: Seat[]): string[] => [
@@ -50,7 +52,10 @@ type OfferConditions = {
   last?: { contract: Contract; trust: number };
 };
 
-/** The renewal first, then the best teams within reach. There is always at least one offer. */
+/**
+ * The renewal first, then the best teams within reach: always at least one offer. Last, a seat
+ * for sale in the best team just out of reach.
+ */
 export const drawOffers = (
   { seats, prestige, reputation, last }: OfferConditions,
   rng: Rng,
@@ -72,7 +77,9 @@ export const drawOffers = (
   const renewal = canStay
     ? [
         {
-          ...last.contract,
+          // Not the price: a seat is bought once
+          teamName: last.contract.teamName,
+          liveryId: last.contract.liveryId,
           target: targetFor(prestigeOf(last.contract.teamName)),
         },
       ]
@@ -88,6 +95,24 @@ export const drawOffers = (
     .slice(0, NEW_OFFERS)
     .map(offerFrom);
 
-  const offers = [...renewal, ...interested];
-  return offers.length > 0 ? offers : [offerFrom(teams.at(-1)!)];
+  const wanted = [...renewal, ...interested];
+  const offers = wanted.length > 0 ? wanted : [offerFrom(teams.at(-1)!)];
+
+  const reach = reputation + REACH;
+  const seller = teams.find(
+    (team) =>
+      prestigeOf(team) > reach &&
+      prestigeOf(team) <= reach + PAID_REACH &&
+      team !== last?.contract.teamName &&
+      offers.every(({ teamName }) => teamName !== team),
+  );
+  return seller
+    ? [
+        ...offers,
+        {
+          ...offerFrom(seller),
+          price: SEAT_PRICE * (prestigeOf(seller) - reach),
+        },
+      ]
+    : offers;
 };

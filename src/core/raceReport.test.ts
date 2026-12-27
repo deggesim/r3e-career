@@ -43,7 +43,7 @@ describe("parseRaceReport", () => {
     ]);
   });
 
-  it("recognises a race that the player left", () => {
+  it("reads a race that the player left", () => {
     const report = parse(
       driver(1, 2, {
         userId: 42,
@@ -51,15 +51,12 @@ describe("parseRaceReport", () => {
         raceTimeMs: -1,
         bestLapTimeMs: -1,
       }),
-      driver(2, 1, { raceTimeMs: -1 }),
+      driver(2, 1),
     );
-    expect(report).toMatchObject({
-      abandoned: true,
-      entries: [{ liveryId: 2 }, { liveryId: 1, laps: 0 }],
-    });
-    expect(
-      parse(driver(1, 2, { raceTimeMs: -1 }), driver(2, 1))?.abandoned,
-    ).toBe(false);
+    expect(report?.entries).toMatchObject([
+      { liveryId: 2 },
+      { liveryId: 1, laps: 0, raceTimeMs: undefined },
+    ]);
   });
 
   it("reads the player's id and ignores the placeholder of the AI", () => {

@@ -14,12 +14,19 @@ describe("classify", () => {
     ]);
   });
 
-  it("does not classify a player who left, however late", () => {
-    const report = {
-      ...raceResult([1, 2, 3], 3, { 3: { laps: 9 } }),
-      abandoned: true,
-    };
+  it("does not classify a player without a race time, however late they left", () => {
+    // A timed race: the game makes up the times of the others
+    const left = { laps: 9, raceTimeMs: undefined };
+    const report = raceResult([1, 2, 3], 3, { 3: left });
     expect([...classify(report, 3).keys()]).toEqual([1, 2]);
+    // The same car, driven by the AI, was only lapped
+    const lapped = raceResult([1, 2, 3], 1, { 3: left });
+    expect([...classify(lapped, 1).keys()]).toEqual([1, 2, 3]);
+  });
+
+  it("classifies a player who finished a lap down", () => {
+    const report = raceResult([1, 2, 3], 3, { 3: { laps: 9 } });
+    expect(classify(report, 3).get(3)).toBe(3);
   });
 
   it("counts a livery that appears twice once: its best car, or the player's", () => {

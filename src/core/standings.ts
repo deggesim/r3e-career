@@ -13,7 +13,7 @@ export type Standing = {
 
 /** Livery → finishing position. Cars that are not classified are left out. */
 export const classify = (
-  { entries, abandoned }: RaceReport,
+  { entries }: RaceReport,
   playerLiveryId: number,
 ): Map<number, number> => {
   const requiredLaps = (entries[0]?.laps ?? 0) * CLASSIFIED_SHARE;
@@ -25,7 +25,8 @@ export const classify = (
     const isClassified =
       entry.laps > 0 &&
       entry.laps >= requiredLaps &&
-      !(abandoned && entry === player);
+      // The game gives a time to a player who takes the flag, even a lap down
+      !(entry === player && entry.raceTimeMs === undefined);
     // With more cars than liveries some appear twice: the best one counts, or the player's
     const isExtra =
       positions.has(entry.liveryId) ||

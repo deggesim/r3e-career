@@ -96,7 +96,6 @@ export const raceResult = (
   changes: Record<number, Partial<RaceEntry>> = {},
 ): RaceReport => ({
   layoutId: 200,
-  abandoned: false,
   entries: order.map((liveryId, index) => ({
     liveryId,
     carId: CLIO_CUP.carId,

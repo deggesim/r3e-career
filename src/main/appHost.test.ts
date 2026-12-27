@@ -245,7 +245,7 @@ describe("app host: career", () => {
 
   it("imports the result written over the file made at the start", async () => {
     const { host, liveryId, layoutId } = await racing();
-    await writeResult("Race1.txt", { layoutId, abandoned: false, entries: [] });
+    await writeResult("Race1.txt", { layoutId, entries: [] });
     // Long enough to be read and refused
     await new Promise((resolve) => setTimeout(resolve, 200));
     await writeResult("Race1.txt", win(layoutId, liveryId));

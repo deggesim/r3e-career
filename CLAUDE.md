@@ -23,8 +23,9 @@ Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`.
 
 ## Rules
 
-- In a result file only `place` gives the order: lapped cars have no race time and invalid laps no
-  lap time. RaceRoom writes a result even when the player leaves the race.
+- In a result file only `place` gives the order: lapped AI cars have no race time and invalid laps no
+  lap time. RaceRoom writes a result even when the player leaves the race: a player without a race time
+  has left, one who finishes a lap down has it.
 - The `rrre://run` address is not documented. Change its values only after recording them from the menu.
 - A car is identified by its livery id. A team is identified by its **name**: one car can have the team
   id of another team. Driver names and car numbers repeat, so they identify nothing.

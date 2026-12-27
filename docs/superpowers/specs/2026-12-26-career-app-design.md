@@ -52,26 +52,26 @@ careers, reading owned content from the game, portable version, web version, mul
 
 ## Facts the design relies on
 
-| Fact                                                                                                    | Consequence                                                       |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Every livery has one `Team` and 1–2 `drivers`                                                           | Seats are liveries; the player replaces that driver               |
-| Clio Cup: class `14240`, car `14164`, 29 liveries, 11 teams                                             | Full grid = player + 28 AI                                        |
-| KW's public data has only 23 of those liveries                                                          | The app reads the installed game, never a copy of its own         |
-| With 28 opponents every livery is on the grid exactly once                                              | Rivals are stable all season                                      |
-| Team sizes in Clio Cup go from 1 to 6 cars                                                              | Never compare teams by summed points                              |
-| One of the 2 Stucki Motorsport cars has the `Team` id of team Raceroom                                  | A team is identified by its name, not by its id                   |
-| Two cars have number 23                                                                                 | A number is only shown, never used to identify a car              |
-| 179 of 193 layouts allow 29 cars or more                                                                | Capacity is a filter, not a limit                                 |
-| `Guest Driver` appears on 46 liveries                                                                   | Every identity is a livery id, never a name                       |
-| Sample `aiadaptation.xml`: 56 combos, 15 fitted                                                         | The AI level suggestion needs fallbacks                           |
-| The game's menu starts a race by opening one `rrre://run?data=…` address                                | The app can do the same: no clicks to imitate                     |
-| With more cars than liveries, some liveries appear twice                                                | Opponents = liveries − 1, never more                              |
-| The driver of the player's livery is not on the grid                                                    | The player takes that seat, as the career assumes                 |
-| AI names in a result are the livery's `drivers`, letter by letter                                       | The name in the result can be shown                               |
-| Only human drivers have a `userId` above 0                                                              | It confirms which row is the player's                             |
-| Leaving a race writes a result anyway: player last, no race time for anyone, invented places for the AI | Leaving counts, and can be recognised                             |
-| A lapped car has no race time, an invalid lap has no lap time                                           | The order is the game's `place`, never worked out from times      |
-| Without qualifying the player starts from a fixed `GridPosition`                                        | Career races always have qualifying, after 10 minutes of practice |
+| Fact                                                                                                   | Consequence                                                       |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Every livery has one `Team` and 1–2 `drivers`                                                          | Seats are liveries; the player replaces that driver               |
+| Clio Cup: class `14240`, car `14164`, 29 liveries, 11 teams                                            | Full grid = player + 28 AI                                        |
+| KW's public data has only 23 of those liveries                                                         | The app reads the installed game, never a copy of its own         |
+| With 28 opponents every livery is on the grid exactly once                                             | Rivals are stable all season                                      |
+| Team sizes in Clio Cup go from 1 to 6 cars                                                             | Never compare teams by summed points                              |
+| One of the 2 Stucki Motorsport cars has the `Team` id of team Raceroom                                 | A team is identified by its name, not by its id                   |
+| Two cars have number 23                                                                                | A number is only shown, never used to identify a car              |
+| 179 of 193 layouts allow 29 cars or more                                                               | Capacity is a filter, not a limit                                 |
+| `Guest Driver` appears on 46 liveries                                                                  | Every identity is a livery id, never a name                       |
+| Sample `aiadaptation.xml`: 56 combos, 15 fitted                                                        | The AI level suggestion needs fallbacks                           |
+| The game's menu starts a race by opening one `rrre://run?data=…` address                               | The app can do the same: no clicks to imitate                     |
+| With more cars than liveries, some liveries appear twice                                               | Opponents = liveries − 1, never more                              |
+| The driver of the player's livery is not on the grid                                                   | The player takes that seat, as the career assumes                 |
+| AI names in a result are the livery's `drivers`, letter by letter                                      | The name in the result can be shown                               |
+| Only human drivers have a `userId` above 0                                                             | It confirms which row is the player's                             |
+| Leaving a race writes a result anyway: player last and without a race time, invented places for the AI | Leaving counts, and can be recognised                             |
+| A lapped AI car has no race time, an invalid lap has no lap time                                       | The order is the game's `place`, never worked out from times      |
+| Without qualifying the player starts from a fixed `GridPosition`                                       | Career races always have qualifying, after 10 minutes of practice |
 
 Measured on the `r3e-data.json` of an installed game (0.9.9.43), on KW Studios' public copy, on the
 Toolbox repo, on a recording of the menu and on 8 result files, 5 of them against the AI. Two
@@ -140,7 +140,7 @@ The types are in `src/core/career.ts`, which is the reference:
 - **`Round`** goes from `scheduled` to `awaiting-result` to `done`.
 - **`CareerEvent`** lists everything that can happen.
 
-`RaceReport` is the compact form of a result file: `layoutId`, `abandoned` and one entry per car with
+`RaceReport` is the compact form of a result file: `layoutId` and one entry per car with
 `liveryId`, `carId`, `driverName`, `userId`, `laps`, `raceTimeMs`, `bestLapMs`, best car first.
 
 Standings and trust are **derived** by `src/core/season.ts`, never stored for the running season, so they cannot disagree
@@ -232,8 +232,7 @@ regardless of call order or restarts.
 - Points: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1. Ties: most wins, then most second places, and so on.
 - Order: the `place` written by the game.
 - **Not classified:** no entry in the results, fewer than 75% of the winner's laps, or, for the player,
-  a race left before the end (`abandoned`). A missing race time alone does not matter.
-  In a timed race the game invents the times of the others, so `abandoned` stays false there.
+  no race time: they left before the end. For the AI a missing race time alone does not matter.
 - **False start:** leaving before completing a lap. The result is dropped and the round is
   `scheduled` again. From the first lap on, leaving means not classified.
 - The player is the only entry with a `userId`, or the one with the contract's livery if nobody has it.

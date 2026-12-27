@@ -52,7 +52,7 @@ const count = (...readings: ReturnType<typeof reading>[]) =>
   ).damage;
 
 describe("countReading", () => {
-  it("counts the race recorded on 27 December 2026", () => {
+  it("counts a recorded race left after a hard hit", () => {
     const damage = count(
       reading({ sessionPhase: 4 }),
       reading(),
@@ -64,6 +64,24 @@ describe("countReading", () => {
     expect(damage!.parts.transmission).toBeCloseTo(0.0374);
     expect(damage!.parts).toMatchObject({ aerodynamics: 1, suspension: 0 });
     // The light touch is under 0.01
+    expect(damage!.hits).toBe(1);
+  });
+
+  it("counts a recorded race driven to the flag, hit after the leader's finish", () => {
+    const worn = { transmission: 0.9999 };
+    const broken = { engine: 0.7791, transmission: 0.9702 };
+    const damage = count(
+      reading({ sessionPhase: 4 }),
+      reading(),
+      reading(worn),
+      reading({ sessionPhase: 6, ...worn }),
+      reading({ sessionPhase: 6, ...broken }),
+      reading({ sessionPhase: 6, finishStatus: 1, ...broken }),
+      LEFT,
+    );
+    expect(damage!.parts.engine).toBeCloseTo(0.2209);
+    expect(damage!.parts.transmission).toBeCloseTo(0.0298);
+    expect(damage!.parts).toMatchObject({ aerodynamics: 0, suspension: 0 });
     expect(damage!.hits).toBe(1);
   });
 

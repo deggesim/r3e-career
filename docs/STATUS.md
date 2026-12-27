@@ -43,18 +43,16 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 | The Windows notification appears, in the installed app too               | `npm run dev` and the installed 0.0.1                    |
 | KW's public data has 6 Clio Cup liveries less than the installed game    | Compared the two files                                   |
 
-The damage of the car, read by a probe in one race on 27 December 2026: see
+The damage of the car, read by a probe in two races on 27 December 2026, one of them to the flag: see
 `docs/superpowers/specs/2026-12-27-economy-design.md`, "What the game tells us".
 
 ## Not verified
 
-- **The damage in a race driven to the flag.** The only recording was left on the second lap. What the
-  game shows at the leader's finish, at the player's and on the results screen is not known: the rules in
-  `src/core/damage.ts` are written for every case. **Record one before releasing version 0.2.**
 - **The damage read by the app in a real race.** The reader was tried on a memory that stands in for the
   game, not on the game.
-- **Damage from qualifying, a pit stop, a restart inside the game, the suspension.** Never seen.
-- **The amounts with a real player.** They come from simulated careers and from one real crash.
+- **Damage from qualifying, a pit stop, a restart inside the game, the suspension, a hit after the
+  finish.** Never seen.
+- **The amounts with a real player.** They come from simulated careers and from two real crashes.
 
 - **The screens during a real race.** They were tried with result files written by a script.
 - **Starting the game from the installed app.**
@@ -97,9 +95,7 @@ The screens are built. These steps need the game or the owner of the repository:
 
 ## Next: version 0.2
 
-1. **Record a race driven to the flag**, behind the leader, with a hit on the last lap and 10 seconds on
-   the results screen. Compare it with the rules in the economy spec.
-2. **By hand:** one career race clean, one with a hit, one with damage in qualifying, one with a pit stop,
+1. **By hand:** one career race clean, one with a hit, one with damage in qualifying, one with a pit stop,
    one restarted inside the game. If the real repairs are far from the simulation, change only
    `PART_PRICES` in `src/core/rules.ts`.
 
@@ -118,6 +114,7 @@ ids of real players, so do not copy them into the repository.
 | `2026_12_26_07_02_02_Race1.txt` | Clio Cup, left on the first lap: a false start |
 | `2026_12_26_21_46_06_Race1.txt` | Clio Cup, timed race left on the first lap     |
 | `2026_12_27_06_41_13_Race1.txt` | Clio Cup, timed race left on the second lap    |
+| `2026_12_27_14_55_54_Race1.txt` | Clio Cup, timed race finished, player last     |
 | `2026_12_26_05_32_32_Race1.txt` | WTCR, left after 11 seconds                    |
 | `2026_12_26_06_08_24_Race1.txt` | WTCR, restarted inside the game: one file only |
 | `2026_12_19_11_26_16_Race1.txt` | Multiplayer, with lapped cars                  |

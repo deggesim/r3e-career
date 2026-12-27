@@ -11,6 +11,7 @@ Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`.
 - `src/main/`: files, dialogs, game launch. `appHost.ts` owns the state; `index.ts` only wires Electron.
 - `src/preload/`: exposes `window.app` (`getState`, `send`, `onState`).
 - `src/renderer/`: React. Shows the last state and sends commands, never paths, URLs or results.
+  `App.tsx` picks the screen. The built app's CSP blocks `style` attributes in HTML: use CSS modules.
 - `src/shared/`: types that cross processes, and `texts.ts` with every text of the interface.
 - `e2e/`: starts the built app.
 - `tools/menu-probe.mjs`: records what RaceRoom's menu does. It never clicks.

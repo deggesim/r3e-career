@@ -6,7 +6,7 @@ import { _electron, type ElectronApplication } from "playwright-core";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { gameDataText, raceResult, resultFileText } from "../src/core/fixtures";
 import { CLIO_CUP } from "../src/core/series";
-import type { AppCommand, AppState } from "../src/shared/contracts";
+import type { AppState } from "../src/shared/contracts";
 
 const electronPath = createRequire(import.meta.url)(
   "electron",
@@ -31,7 +31,9 @@ const launch = async () => {
       ...(process.platform === "linux" ? ["--no-sandbox"] : []),
     ],
   });
-  return app.firstWindow();
+  const window = await app.firstWindow();
+  window.setDefaultTimeout(15_000);
+  return window;
 };
 
 beforeEach(async () => {
@@ -57,14 +59,13 @@ const useTestGame = async () => {
   );
 };
 
-it("shows the entry list of a known game folder", async () => {
+it("opens on a new career when the game is known", async () => {
   await useTestGame();
   const window = await launch();
-  await window
-    .getByRole("heading", { name: "Renault Clio Cup entry list" })
-    .waitFor();
-  // The header and the two cars of the test data
-  expect(await window.getByRole("row").count()).toBe(3);
+  await window.getByRole("heading", { name: "Start a career" }).waitFor();
+  const start = window.getByRole("button", { name: "Start the career" });
+  expect(await start.isDisabled()).toBe(true);
+  await window.getByText("You need 4 more track layouts").waitFor();
   // The dev policy is looser: it must never reach the built app
   expect(
     await window
@@ -73,58 +74,84 @@ it("shows the entry list of a known game folder", async () => {
   ).toBe("default-src 'self'");
 }, 60_000);
 
-it("plays a race from the career to the imported result", async () => {
+it("plays a whole season through the screens", async () => {
   await useTestGame();
   const window = await launch();
-  const getState = () =>
-    window.evaluate(() =>
+  const press = (name: string | RegExp) =>
+    window.getByRole("button", { name }).click();
+  const heading = (name: string | RegExp) =>
+    window.getByRole("heading", { name }).waitFor();
+  /** What the player cannot see: the ids that go in the result file. */
+  const getSeason = async () => {
+    const state = await window.evaluate(() =>
       (
         globalThis as unknown as { app: { getState: () => Promise<AppState> } }
       ).app.getState(),
     );
-  const ready = async () => {
-    const state = await getState();
     if (state.status !== "ready") throw new Error(`state is ${state.status}`);
-    return state;
+    return state.career.season;
   };
-  const send = async (command: AppCommand) =>
-    expect(
-      await window.evaluate(
-        (sent) =>
-          (
-            globalThis as unknown as {
-              app: { send: (command: AppCommand) => Promise<unknown> };
-            }
-          ).app.send(sent),
-        command,
-      ),
-    ).toEqual({ ok: true });
-
-  await send({
-    type: "create-career",
-    driverName: "Ada",
-    ownedTrackIds: [100, 101, 102, 103],
-    raceMinutes: 20,
-  });
-  const { liveryId } = (await ready()).career.season.offers[0]!;
-  await send({ type: "accept-contract", liveryId });
-  await send({ type: "set-ai-level", level: 95 });
-  await send({ type: "race" });
-
-  const { career, launch: mode } = await ready();
-  expect(mode).toBe("guided");
   const results = path.join(root, "UserData", "Log", "Results");
   await mkdir(results, { recursive: true });
-  await writeFile(
-    path.join(results, "Race1.txt"),
-    resultFileText({
-      ...raceResult([liveryId, 3 - liveryId], liveryId),
-      layoutId: career.season.rounds[0]!.layoutId,
-    }),
-  );
-  await expect
-    .poll(async () => (await ready()).career.season.rounds[0]!.status, {
-      timeout: 20_000,
-    })
-    .toBe("done");
-}, 90_000);
+  /** Test data has two cars, 1 and 2. */
+  const finishRace = async (round: number, drivenLivery: number) => {
+    const { rounds } = await getSeason();
+    await writeFile(
+      path.join(results, `${round}_Race1.txt`),
+      resultFileText({
+        ...raceResult([drivenLivery, 3 - drivenLivery], drivenLivery),
+        layoutId: rounds[round - 1]!.layoutId,
+      }),
+    );
+  };
+
+  await window.getByLabel("Driver name").fill("Ada");
+  await press("Select all");
+  await press("Start the career");
+
+  await heading("Season 1: choose a team");
+  await press("See the offers");
+  await press("Sign with North Team");
+  await window.getByLabel("AI level").fill("95");
+  await press("Confirm the level");
+
+  const { contract } = await getSeason();
+  const own = contract!.liveryId;
+
+  await window.getByText("Round 1 of 8").waitFor();
+  await press("Race");
+  await window.getByText("Waiting for the result").waitFor();
+  // The test never starts the game: the player gets the checklist
+  await window.getByText("If the race did not start by itself").waitFor();
+  await press("Cancel");
+  await press("Race");
+  // A file older than the start of the race would be ignored
+  await window.getByText("Waiting for the result").waitFor();
+
+  // The other car: the player decides
+  await finishRace(1, 3 - own);
+  await heading("Is this the race you drove for the team?");
+  await press("Count it");
+  await heading("Round 1: your result");
+  await window.getByText("P1: that is what we signed you for.").waitFor();
+  await press("Mark as read");
+
+  for (let round = 2; round <= 8; round++) {
+    await window.getByText(`Round ${round} of 8`).waitFor();
+    await press("Race");
+    await window.getByText("Waiting for the result").waitFor();
+    await finishRace(round, own);
+    await heading(`Round ${round}: your result`);
+  }
+
+  await heading("Season 1 is over");
+  await press("See the season");
+  await heading("How it went");
+  // Two headers, 8 rounds and 2 cars
+  expect(await window.getByRole("row").count()).toBe(12);
+
+  await press("Driver");
+  await window.getByRole("cell", { name: "North Team" }).waitFor();
+  await press("Start season 2");
+  await heading("Offers for season 2");
+}, 120_000);

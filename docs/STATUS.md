@@ -1,11 +1,10 @@
 # Status
 
-**Updated:** 2026-12-26, end of milestone 3. Update this file when a milestone ends.
+**Updated:** 2026-12-27, end of milestone 4. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
-the result comes back by itself. The way it works was proved on the real game. The main process plays a
-whole career there. What is missing are the screens (milestone 4): until then a career is played from
-the DevTools console of `npm run dev`, with `window.app.send`.
+the result comes back by itself. The way it works was proved on the real game, and the whole career can
+be played from the screens. Version 0.1 is not released yet: see "Next".
 
 ## Milestones
 
@@ -14,9 +13,10 @@ the DevTools console of `npm run dev`, with `window.app.send`.
 | 1   | Skeleton: window, RaceRoom found, CI, installer     | Done. The installer built by CI installs and opens on Windows |
 | 2   | Core: all the rules                                 | Done, 106 unit tests                                          |
 | 3   | Host: saves, result watcher, launcher, notification | Done, 140 unit and 2 app tests. Tried on the real game        |
-| 4   | Interface: first playable version (0.1)             | To do                                                         |
+| 4   | Interface: first playable version (0.1)             | Built, 141 unit and 2 app tests. Not tried on the real game   |
 
-The window still shows only the entry list, or one line once a career exists.
+The app test plays a whole season through the screens, with result files it writes itself. The screens
+were also walked with the data of the installed game (29 cars, 76 tracks), without starting it.
 
 ## What was verified on the real game
 
@@ -45,7 +45,8 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
 - **Leaving a timed race after the first lap.** The game gives the other cars made-up times, so the app
   does not know the race was left: with at least 75% of the winner's laps the player is classified.
-- **Starting the game from the installed app.** It has no Race button yet.
+- **The screens during a real race.** They were tried with result files written by a script.
+- **Starting the game from the installed app.**
 - **The menu launcher when the game is slow.** It waits 3 seconds after the menu answers. It worked once.
 - **Automatic updates.** They need a published release.
 - **The release workflow.** It never ran.
@@ -61,25 +62,26 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 - Opponents are always the installed liveries minus one. With more, some liveries appear twice.
 - Career races always have qualifying. Without it the player starts from a fixed place. Practice comes
   first: 10 minutes each, in `src/core/series.ts`.
+- The season summary suggests a lower AI level only when the easiest target (top 16) was missed. A
+  missed harder target says nothing: the next offers come from weaker teams.
+- When a race is launched, the text "Waiting for the result" takes the place of the Race button. With
+  _Cancel_ there, a double click on Race would cancel the race.
 - Targets (top 5, 10, 16) do not grow with the grid. Growing ones were tried on simulated careers: they
   push midfield players into teams whose target they then miss.
 
-## Next: milestone 4, the screens
+## Next: version 0.1
 
-Content of each screen: "Screens" in the spec. The host already answers every command they need.
+The screens are built. These steps need the game or the owner of the repository:
 
-1. **New career:** name, owned tracks, race length. Say why the old save was not opened
-   (`problem`), or that the backup was used (`fromBackup`).
-2. **Contracts:** the offers, the current contract, the AI level with where the suggestion comes from.
-3. **Home:** next race and **Race** button, target and trust, standings around the player, mail. While
-   waiting: _Cancel_ and _Import from file…_, the question about a doubtful result, the checklist when
-   the launch is `guided`, and `saveError`.
-4. **Season:** calendar with results, full standings. The summary suggests a lower AI level.
-5. **Driver:** reputation, past seasons, totals, and the start of the next season.
-6. **App test** through the screens, then version 0.1. By hand: a full season, one race with the guided
-   launcher, and the release workflow.
+1. **Decide about a timed race left after the first lap.** It needs a result file of one: start a career
+   race, complete one or two laps, leave, and compare the file with a finished one.
+2. **By hand:** a full season, closing the app once during a race and leaving one race halfway, and one
+   race with the guided launcher (open RaceRoom from Steam first, so it runs without `-webdev`).
+3. **Release:** `npm version minor` and `git push --follow-tags`, then publish the draft. It also tries
+   the release workflow and, from the second release on, the automatic updates.
 
-Before 0.1, decide what to do with a timed race left after the first lap: it needs a result file of one.
+Then the checkpoint of the spec: compare with RaceRoom's official career mode, announced for the first
+quarter of 2027, before adding more series and promotion between them. No milestone is planned after it.
 
 ## Real files to test with
 

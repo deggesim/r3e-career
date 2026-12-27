@@ -92,6 +92,7 @@ const start = async (): Promise<void> => {
     },
     now: Date.now,
     newSeed: randomUUID,
+    watchIntervalMs: testResults ? 200 : undefined,
   });
   ipcMain.handle("app:getState", () => host.getState());
   ipcMain.handle("app:command", (_event, command: AppCommand) =>

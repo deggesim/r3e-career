@@ -1,7 +1,7 @@
 # R3E Career — Design Spec
 
 **Date:** 2026-12-26
-**Status:** Milestones 1, 2 and 3 are built. What was verified and what comes next is in `docs/STATUS.md`.
+**Status:** Milestones 1 to 4 are built. What was verified and what comes next is in `docs/STATUS.md`.
 **Repository:** `deggesim/r3e-career`
 **Replaces:** `2026-12-25-career-mode-design.md` (career as a section of R3E Toolbox).
 
@@ -115,7 +115,7 @@ The skeleton with these versions was installed, checked, tested, built, packaged
 
 Styling is plain CSS modules with a few design tokens: British racing green, number plates, and
 Bahnschrift, a DIN typeface that ships with Windows. The chequered flag is the mark of the app. On
-Home it will also show the season: every finished round completes one of its 8 columns.
+Home it also shows the season: every finished round completes one of its 8 columns.
 
 ### Code from the Toolbox
 
@@ -371,13 +371,13 @@ come back: position, trust change with its reason, standings change.
 
 ## Screens
 
-| Screen     | Content                                                                                      |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| New career | Name, owned tracks, race length                                                              |
-| Home       | Next race with the **Race** button, team target and trust, standings around the player, mail |
-| Season     | Calendar with results, full standings                                                        |
-| Contracts  | Current contract, open offers, AI level at season start                                      |
-| Driver     | Reputation, past seasons, totals                                                             |
+| Screen     | Content                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| New career | Name, owned tracks, race length                                                           |
+| Home       | Next race with the **Race** button, last result, target and trust, standings nearby, mail |
+| Season     | Calendar with results, full standings                                                     |
+| Contracts  | Current contract, open offers, AI level at season start                                   |
+| Driver     | Reputation, past seasons, totals                                                          |
 
 While waiting for a result, the **Race** button is replaced by "Waiting for the result", with
 _Cancel_ and _Import from file…_.
@@ -411,8 +411,8 @@ CI runs lint, type check, tests and build on every pull request; a tag builds th
 
 1. **Skeleton (done):** repository, CI, window, RaceRoom found, installer that updates itself.
 2. **Core (done):** all the rules, with tests. No interface.
-3. **Host:** saves, watcher, both launchers, notification.
-4. **Interface:** first playable version (0.1).
+3. **Host (done):** saves, watcher, both launchers, notification.
+4. **Interface (built):** first playable version (0.1).
 
 **Checkpoint after 4:** compare with the official career mode before adding series and promotion.
 

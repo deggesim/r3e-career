@@ -7,8 +7,8 @@ Unofficial app, not affiliated with KW Studios. Windows only.
 
 ## State of the project
 
-Version 0.0.1 finds RaceRoom and shows the entry list of the Renault Clio Cup. The rules of the career
-are written and tested, but the app does not use them yet. See [the current status](docs/STATUS.md) and
+A career in the Renault Clio Cup can be played from start to finish: contracts, 8-round seasons, results
+imported from the game, standings and new offers. Version 0.1 is not released yet. See [the current status](docs/STATUS.md) and
 [the design spec](docs/superpowers/specs/2026-12-26-career-app-design.md).
 
 ## Install

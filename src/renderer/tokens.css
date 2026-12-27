@@ -75,6 +75,69 @@ button.primary:hover {
   border-color: var(--chalk);
 }
 
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* :where() lets a screen set its own width */
+:where(input:not([type="checkbox"])) {
+  width: 20rem;
+  max-width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--moss);
+  border-radius: 3px;
+  background: var(--deep-green);
+  color: var(--chalk);
+  font: 1rem var(--font-text);
+}
+
+input[type="checkbox"] {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--flag-yellow);
+}
+
+table {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th {
+  padding: 0 1rem 0.5rem 0;
+  color: var(--moss);
+  font-weight: 400;
+  text-align: left;
+}
+
+td {
+  padding: 0.45rem 1rem 0.45rem 0;
+  border-top: 1px solid var(--line);
+}
+
+/* The player's car, or the next race */
+tr[aria-current] {
+  color: var(--flag-yellow);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.notice {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border-left: 3px solid var(--flag-yellow);
+  background: var(--deep-green);
+}
+
 :focus-visible {
   outline: 3px solid var(--chalk);
   outline-offset: 3px;

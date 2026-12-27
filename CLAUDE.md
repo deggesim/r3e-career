@@ -16,10 +16,12 @@ Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`, and
 - `src/renderer/`: React. Shows the last state and sends commands, never paths, URLs or results.
   React Router (`MemoryRouter`) picks the screen; the screens that depend on the state (game missing, no
   career) stay outside the routes. The window has no frame: `components/TitleBar.tsx`. The built app's CSP blocks `style` attributes in HTML: use CSS modules.
+  It lets in only the pictures of RaceRoom's site (`components/Picture.tsx`): cars by livery id, tracks by layout id.
 - `src/shared/`: types that cross processes, and the texts: i18next with one file per language in
   `locales/` (`en.json` types the keys), `texts.ts` for the sentences that need logic. The main process owns
   the language and sends it with the state.
-- `e2e/`: starts the built app.
+- `e2e/`: starts the built app. The main process answers every `https` request there: Playwright's `route()` does not
+  see them in Electron.
 - `tools/menu-probe.mjs`: records what RaceRoom's menu does. It never clicks.
 - `tools/race-test.ts`: starts a real race in RaceRoom and checks grid and result. Run it after a game
   patch. Node runs it directly, so its imports, and those of the files it uses, need the `.ts` extension.

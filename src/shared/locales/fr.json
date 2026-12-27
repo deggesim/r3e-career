@@ -135,6 +135,19 @@
     "same": "P{{after}}, comme avant",
     "moved": "P{{before}} → P{{after}}"
   },
+  "money": {
+    "title": "Argent",
+    "balance": "Solde",
+    "salary": "Salaire",
+    "prize": "Prime",
+    "repairs": "Réparations",
+    "earnings": "Gains",
+    "hits_one": "{{count}} choc.",
+    "hits_other": "{{count}} chocs.",
+    "share": "Les réparations coûtent {{cost}} : vous en payez {{share}}.",
+    "notRead": "Les dégâts n’ont pas été lus, vous ne payez donc rien. Laissez l’app ouverte pendant la course.",
+    "debtCleared": "Vous avez terminé la saison avec une dette : elle est effacée et vous repartez de zéro."
+  },
   "mail": {
     "missed": "Il nous faut vous voir à l’arrivée. Une voiture non classée ne rapporte rien.",
     "met": "P{{position}} : c’est pour cela que nous vous avons engagé.",
@@ -182,6 +195,13 @@
     "target": "Objectif",
     "prestige": "Prestige",
     "sign": "Signer avec {{team}}",
+    "salary": "Salaire par course",
+    "noSalary": "aucun",
+    "repairShare": "Votre part des réparations",
+    "paid": "C’est vous qui apportez l’argent",
+    "price": "Prix du baquet",
+    "buy": "Acheter le baquet",
+    "tooExpensive": "Vous avez {{balance}} : il manque {{missing}}.",
     "level": "Niveau de l’IA",
     "levelHelp": "De {{min}} à {{max}}. Vous pouvez le corriger jusqu’au deuxième résultat de la saison.",
     "locked": "{{level}}, fixé jusqu’à la fin de la saison.",

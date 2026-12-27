@@ -1,19 +1,22 @@
 import { useTranslation } from "react-i18next";
 import { AI_LEVEL, isAiTooStrong } from "../../core/rules";
-import { debriefsOf, nextRoundOf } from "../../core/season";
+import { debriefsOf, nextRoundOf, wasDebtCleared } from "../../core/season";
 import type { ReadyState } from "../../shared/contracts";
 import { positionText, signed } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import { Standings } from "../components/Standings";
 import { layoutOf } from "../lookup";
 import type { ScreenProps } from "../screen";
+import { useMoney } from "../useMoney";
 import styles from "./Season.module.css";
 
 const Summary = ({ state: { career } }: { state: ReadyState }) => {
   const { t } = useTranslation();
+  const money = useMoney();
   const summary = career.history.at(-1);
   if (career.season.phase !== "finished" || !summary) return null;
-  const { contract, aiLevel, finalPosition, trust, reputationAfter } = summary;
+  const { contract, aiLevel, finalPosition, trust, reputationAfter, earnings } =
+    summary;
   return (
     <section className={styles.block}>
       <h2>{t("season.summary")}</h2>
@@ -23,8 +26,13 @@ const Summary = ({ state: { career } }: { state: ReadyState }) => {
           [t("season.target"), t("topTarget", { target: contract.target })],
           [t("season.trustAtEnd"), t("outOf100", { value: trust })],
           [t("season.reputation"), t("outOf100", { value: reputationAfter })],
+          [
+            t("money.earnings"),
+            earnings === undefined ? "–" : money(earnings, true),
+          ],
         ]}
       />
+      {wasDebtCleared(career) && <p>{t("money.debtCleared")}</p>}
       {isAiTooStrong(contract.target, finalPosition) &&
         aiLevel > AI_LEVEL.min && (
           <p>{t("season.lowerLevel", { level: aiLevel })}</p>
@@ -35,6 +43,7 @@ const Summary = ({ state: { career } }: { state: ReadyState }) => {
 
 export const Season = ({ state }: Pick<ScreenProps, "state">) => {
   const { t } = useTranslation();
+  const money = useMoney();
   const { career, catalog } = state;
   const { season } = career;
   const debriefs = debriefsOf(season);
@@ -53,6 +62,7 @@ export const Season = ({ state }: Pick<ScreenProps, "state">) => {
               <th scope="col">{t("season.track")}</th>
               <th scope="col">{t("season.result")}</th>
               <th scope="col">{t("season.trust")}</th>
+              <th scope="col">{t("money.title")}</th>
             </tr>
           </thead>
           <tbody>
@@ -71,6 +81,7 @@ export const Season = ({ state }: Pick<ScreenProps, "state">) => {
                         : t("season.next"))}
                   </td>
                   <td>{debrief && signed(debrief.trustChange)}</td>
+                  <td>{debrief && money(debrief.money.net, true)}</td>
                 </tr>
               );
             })}

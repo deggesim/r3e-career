@@ -135,6 +135,19 @@
     "same": "P{{after}}, as before",
     "moved": "P{{before}} → P{{after}}"
   },
+  "money": {
+    "title": "Money",
+    "balance": "Balance",
+    "salary": "Salary",
+    "prize": "Prize",
+    "repairs": "Repairs",
+    "earnings": "Earnings",
+    "hits_one": "{{count}} hit.",
+    "hits_other": "{{count}} hits.",
+    "share": "The repairs cost {{cost}}: you pay {{share}}.",
+    "notRead": "The damage was not read, so you pay nothing. Keep the app open while you race.",
+    "debtCleared": "You ended the season in debt: it was cleared, and you start again from zero."
+  },
   "mail": {
     "missed": "We need you at the finish. A car that is not classified brings nothing home.",
     "met": "P{{position}}: that is what we signed you for.",
@@ -182,6 +195,13 @@
     "target": "Target",
     "prestige": "Prestige",
     "sign": "Sign with {{team}}",
+    "salary": "Salary per race",
+    "noSalary": "none",
+    "repairShare": "Your share of repairs",
+    "paid": "You bring the money",
+    "price": "Price of the seat",
+    "buy": "Buy the seat",
+    "tooExpensive": "You have {{balance}}: {{missing}} short.",
     "level": "AI level",
     "levelHelp": "From {{min}} to {{max}}. You can correct it until the second result of the season.",
     "locked": "{{level}}, fixed until the end of the season.",

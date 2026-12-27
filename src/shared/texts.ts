@@ -5,6 +5,19 @@ import type { CareerMessage } from "../core/career";
 
 export const signed = (value: number) => `${value > 0 ? "+" : ""}${value}`;
 
+export const moneyText = (language: string, value: number, signed = false) =>
+  new Intl.NumberFormat(language, {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+    signDisplay: signed ? "exceptZero" : "auto",
+    // Italian and Spanish would write 1500 next to 24.300
+    useGrouping: "always",
+  }).format(value);
+
+export const percentText = (language: string, share: number) =>
+  new Intl.NumberFormat(language, { style: "percent" }).format(share);
+
 export const positionText = (t: TFunction, position: number | null) =>
   position === null ? t("notClassified") : t("position", { position });
 

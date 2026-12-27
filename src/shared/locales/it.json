@@ -135,6 +135,19 @@
     "same": "P{{after}}, come prima",
     "moved": "P{{before}} → P{{after}}"
   },
+  "money": {
+    "title": "Denaro",
+    "balance": "Saldo",
+    "salary": "Stipendio",
+    "prize": "Premio",
+    "repairs": "Riparazioni",
+    "earnings": "Guadagni",
+    "hits_one": "{{count}} urto.",
+    "hits_other": "{{count}} urti.",
+    "share": "Le riparazioni costano {{cost}}: ne paghi il {{share}}.",
+    "notRead": "I danni non sono stati letti, quindi non paghi nulla. Tieni aperta l’app mentre corri.",
+    "debtCleared": "Hai chiuso la stagione in debito: è stato cancellato e riparti da zero."
+  },
   "mail": {
     "missed": "Ci serve che tu arrivi al traguardo. Un’auto non classificata non porta a casa nulla.",
     "met": "P{{position}}: è per questo che ti abbiamo ingaggiato.",
@@ -182,6 +195,13 @@
     "target": "Obiettivo",
     "prestige": "Prestigio",
     "sign": "Firma con {{team}}",
+    "salary": "Stipendio a gara",
+    "noSalary": "nessuno",
+    "repairShare": "La tua quota di riparazioni",
+    "paid": "Il denaro lo porti tu",
+    "price": "Prezzo del sedile",
+    "buy": "Compra il sedile",
+    "tooExpensive": "Hai {{balance}}: ti mancano {{missing}}.",
     "level": "Livello IA",
     "levelHelp": "Da {{min}} a {{max}}. Puoi correggerlo fino al secondo risultato della stagione.",
     "locked": "{{level}}, fisso fino alla fine della stagione.",

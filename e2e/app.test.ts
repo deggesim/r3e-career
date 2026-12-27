@@ -126,6 +126,8 @@ it("plays a whole season through the screens", async () => {
 
   await heading("Season 1: choose a team");
   await press("See the offers");
+  await window.getByText("Salary per race").waitFor();
+  await window.getByText("€1,500").waitFor();
   await press("Sign with North Team");
   await window.getByLabel("AI level").fill("95");
   await press("Confirm the level");
@@ -149,6 +151,9 @@ it("plays a whole season through the screens", async () => {
   await press("Count it");
   await heading("Round 1: your result");
   await window.getByText("P1: that is what we signed you for.").waitFor();
+  // The test never reads a real game. 5,000, the salary and the prize of a win
+  await window.getByText("The damage was not read").waitFor();
+  await window.getByText("€9,000").first().waitFor();
   await press("Mark as read");
 
   for (let round = 2; round <= 8; round++) {
@@ -168,6 +173,8 @@ it("plays a whole season through the screens", async () => {
   await window.getByRole("link", { name: "Driver" }).click();
   await heading("Ada");
   await window.getByRole("cell", { name: "North Team" }).waitFor();
+  await window.getByText("€37,000").waitFor();
+  await window.getByRole("cell", { name: "+€32,000" }).waitFor();
   await press("Start season 2");
   await heading("Offers for season 2");
 }, 120_000);

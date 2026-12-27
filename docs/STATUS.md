@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-27, end of milestone 4. Update this file when a milestone ends.
+**Updated:** 2026-12-27, milestone 5 built. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
 the result comes back by itself. The way it works was proved on the real game, and the whole career can
@@ -14,6 +14,7 @@ be played from the screens. Version 0.1 is not released yet: see "Next".
 | 2   | Core: all the rules                                 | Done, 106 unit tests                                          |
 | 3   | Host: saves, result watcher, launcher, notification | Done, 140 unit and 2 app tests. Tried on the real game        |
 | 4   | Interface: first playable version (0.1)             | Built, 141 unit and 2 app tests. Not tried on the real game   |
+| 5   | Economy: damage, salary, repairs, paid seats (0.2)  | Built, 201 unit and 2 app tests. Not tried on the real game   |
 
 The app test plays a whole season through the screens, with result files it writes itself. The screens
 were also walked with the data of the installed game (29 cars, 76 tracks), without starting it.
@@ -42,7 +43,18 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 | The Windows notification appears, in the installed app too               | `npm run dev` and the installed 0.0.1                    |
 | KW's public data has 6 Clio Cup liveries less than the installed game    | Compared the two files                                   |
 
+The damage of the car, read by a probe in one race on 27 December 2026: see
+`docs/superpowers/specs/2026-12-27-economy-design.md`, "What the game tells us".
+
 ## Not verified
+
+- **The damage in a race driven to the flag.** The only recording was left on the second lap. What the
+  game shows at the leader's finish, at the player's and on the results screen is not known: the rules in
+  `src/core/damage.ts` are written for every case. **Record one before releasing version 0.2.**
+- **The damage read by the app in a real race.** The reader was tried on a memory that stands in for the
+  game, not on the game.
+- **Damage from qualifying, a pit stop, a restart inside the game, the suspension.** Never seen.
+- **The amounts with a real player.** They come from simulated careers and from one real crash.
 
 - **The screens during a real race.** They were tried with result files written by a script.
 - **Starting the game from the installed app.**
@@ -66,6 +78,11 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
   missed harder target says nothing: the next offers come from weaker teams.
 - When a race is launched, the text "Waiting for the result" takes the place of the Race button. With
   _Cancel_ there, a double click on Race would cancel the race.
+- The damage is the sum of the drops, not the last value: a repair in the pits does not erase it. The
+  total survives the end of the race, because the result is imported a few seconds later.
+- Damage missing from a round means "not read", not "no damage": nothing is charged and Home says so.
+- A debt is cleared at the end of the season. Without it, simulated drivers who crash often in weak teams
+  never came out of it.
 - Targets (top 5, 10, 16) do not grow with the grid. Growing ones were tried on simulated careers: they
   push midfield players into teams whose target they then miss.
 
@@ -78,8 +95,17 @@ The screens are built. These steps need the game or the owner of the repository:
 2. **Release:** `npm version minor` and `git push --follow-tags`, then publish the draft. It also tries
    the release workflow and, from the second release on, the automatic updates.
 
-Then the checkpoint of the spec: compare with RaceRoom's official career mode, announced for the first
-quarter of 2027, before adding more series and promotion between them. No milestone is planned after it.
+## Next: version 0.2
+
+1. **Record a race driven to the flag**, behind the leader, with a hit on the last lap and 10 seconds on
+   the results screen. Compare it with the rules in the economy spec.
+2. **By hand:** one career race clean, one with a hit, one with damage in qualifying, one with a pit stop,
+   one restarted inside the game. If the real repairs are far from the simulation, change only
+   `PART_PRICES` in `src/core/rules.ts`.
+
+Then, decided by the owner on 27 December 2026 without waiting for RaceRoom's official career mode:
+promotion between series (Clio Cup, BMW M2 Cup, Porsche Carrera Cup), life in the team, and a DTM series.
+None is designed yet.
 
 ## Real files to test with
 

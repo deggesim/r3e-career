@@ -1,7 +1,7 @@
 # Economy and repairs — Design
 
 **Date:** 2026-12-27
-**Status:** Approach chosen, document to be approved.
+**Status:** Approved and built. A race driven to the flag is still to be recorded: see `docs/STATUS.md`.
 **Extends:** `2026-12-26-career-app-design.md`, which left money and car damage out of v1.
 
 ## Intent
@@ -181,7 +181,7 @@ A new `src/main/damageReader.ts` runs only while a round awaits its result, like
 starts and stops with it.
 
 - It starts one `powershell.exe` that reads the memory twice a second and writes one line each time. When
-  the game is closed it writes an empty line: if the app is gone, that write fails and the process ends.
+  the game is closed the line is empty. Windows ends the process with the app: tried by killing the app.
 - It opens and closes the memory at each reading. An open handle would keep it alive after the game.
 - It trusts the memory only if `version_major` is 3 and `all_drivers_offset` is 2008, the place worked out
   from the official header. After a game patch that moves the fields, the damage is simply not read.
@@ -271,7 +271,7 @@ you pay 50%.                             ─────────────
 - **Season:** a money column in the calendar, with the net of each race. The summary shows the earnings
   and, when a debt was cleared, says so.
 - After the last race of a season that ends in debt, Home shows the balance once cleared, 0, and says why.
-- **Driver:** the balance, and the earnings of each past season.
+- **Driver:** the balance, in the career totals, and the earnings of each past season.
 
 ## Testing
 
@@ -289,7 +289,8 @@ you pay 50%.                             ─────────────
 
 1. The rule for a race left before the end. For version 0.1.
 2. Reading the damage, saved in the round. Nothing on screen yet. **Before writing it,** record one race driven to
-   the flag, well behind the leader, waiting a few seconds on the results screen.
+   the flag, well behind the leader, waiting a few seconds on the results screen. (The owner put it off, to
+   before the release of version 0.2.)
 3. Money, terms, paid seats and the migration.
 4. Screens and texts.
 

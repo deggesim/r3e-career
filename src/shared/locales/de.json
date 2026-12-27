@@ -135,6 +135,19 @@
     "same": "P{{after}}, wie zuvor",
     "moved": "P{{before}} → P{{after}}"
   },
+  "money": {
+    "title": "Geld",
+    "balance": "Kontostand",
+    "salary": "Gehalt",
+    "prize": "Preisgeld",
+    "repairs": "Reparaturen",
+    "earnings": "Verdienst",
+    "hits_one": "{{count}} Treffer.",
+    "hits_other": "{{count}} Treffer.",
+    "share": "Die Reparaturen kosten {{cost}}: Du zahlst {{share}}.",
+    "notRead": "Der Schaden wurde nicht gelesen, du zahlst also nichts. Lass die App offen, während du fährst.",
+    "debtCleared": "Du hast die Saison mit Schulden beendet: Sie wurden gestrichen, du fängst wieder bei null an."
+  },
   "mail": {
     "missed": "Wir brauchen dich im Ziel. Ein nicht gewertetes Auto bringt nichts nach Hause.",
     "met": "P{{position}}: dafür haben wir dich geholt.",
@@ -182,6 +195,13 @@
     "target": "Ziel",
     "prestige": "Prestige",
     "sign": "Bei {{team}} unterschreiben",
+    "salary": "Gehalt pro Rennen",
+    "noSalary": "keins",
+    "repairShare": "Dein Anteil an Reparaturen",
+    "paid": "Du bringst das Geld mit",
+    "price": "Preis des Cockpits",
+    "buy": "Cockpit kaufen",
+    "tooExpensive": "Du hast {{balance}}: Es fehlen {{missing}}.",
     "level": "KI-Stärke",
     "levelHelp": "Von {{min}} bis {{max}}. Du kannst sie bis zum zweiten Ergebnis der Saison korrigieren.",
     "locked": "{{level}}, bis zum Saisonende festgelegt.",

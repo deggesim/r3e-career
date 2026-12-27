@@ -186,14 +186,13 @@
     "reputation": "Reputación",
     "lowerLevel": "Incluso el objetivo más fácil quedó fuera de alcance, así que el nivel de la IA, {{level}}, probablemente era demasiado alto para ti. La próxima temporada pon uno más bajo."
   },
-  "races": {
-    "title": "Carrera a carrera",
-    "results": "Resultados",
+  "race": {
+    "finish": "Orden de llegada",
     "bestLaps": "Mejores vueltas",
     "qualifying": "Clasificación",
     "lapsDown_one": "+{{count}} vuelta",
     "lapsDown_other": "+{{count}} vueltas",
-    "noTimes": "No hay tiempos de estas carreras."
+    "noTimes": "No hay tiempos en esta carrera."
   },
   "contracts": {
     "offers": "Ofertas para la temporada {{season}}",

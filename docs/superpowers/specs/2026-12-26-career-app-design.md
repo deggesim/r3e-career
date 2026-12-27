@@ -371,13 +371,14 @@ come back: position, trust change with its reason, standings change.
 
 ## Screens
 
-| Screen     | Content                                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------------------- |
-| New career | Name, owned tracks, race length                                                                         |
-| Home       | Next race with the **Race** button, last result, target and trust, standings nearby, mail               |
-| Season     | Calendar with results, full standings, and every race: results, best laps, qualifying. Past seasons too |
-| Contracts  | Current contract, open offers, AI level at season start                                                 |
-| Driver     | Reputation, past seasons, totals                                                                        |
+| Screen     | Content                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| New career | Name, owned tracks, race length                                                           |
+| Home       | Next race with the **Race** button, last result, target and trust, standings nearby, mail |
+| Season     | Calendar with results, full standings. Past seasons too                                   |
+| Race       | Opened from the calendar: finishing order, best laps, qualifying                          |
+| Contracts  | Current contract, open offers, AI level at season start                                   |
+| Driver     | Reputation, past seasons, totals                                                          |
 
 While waiting for a result, the **Race** button is replaced by "Waiting for the result", with
 _Cancel_ and _Import from file…_.

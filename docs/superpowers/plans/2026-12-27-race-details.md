@@ -64,6 +64,8 @@
 
 ### Task 4: The tables on screen
 
+**Changed after the owner saw it:** `RaceTables` became `src/renderer/screens/Race.tsx`, a page for each race. See the spec.
+
 **Files:** `src/renderer/components/RaceTables.tsx`, `RaceTables.module.css` (new), `Standings.tsx`, `lookup.ts`, `Season.tsx`, `Driver.tsx`, `App.tsx`, `src/shared/texts.ts`, `locales/*.json`, `texts.test.ts`, `e2e/app.test.ts`.
 
 **Interfaces — Produces:** `timeText(ms: number): string` ("1:29.219", "1:02:03.456"), `gapText(ms: number): string` ("+1.386", "+1:02.345"); route `season/:number`.

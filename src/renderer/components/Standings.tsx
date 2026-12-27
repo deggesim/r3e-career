@@ -3,9 +3,7 @@ import type { Season } from "../../core/career";
 import type { GameCatalog } from "../../core/gameData";
 import { standingsOf } from "../../core/season";
 import { seatOf } from "../lookup";
-import { Picture } from "./Picture";
-import { Plate } from "./Plate";
-import styles from "./RaceTables.module.css";
+import { Car } from "./Car";
 
 /** Cars shown when only the player's part of the standings matters. */
 const NEARBY = 5;
@@ -58,10 +56,7 @@ export const Standings = ({
             <tr key={liveryId} aria-current={isPlayer || undefined}>
               <td>{first + index + 1}</td>
               <td>
-                <div className={styles.car}>
-                  <Plate number={seat?.number} />
-                  <Picture id={liveryId} kind="car" />
-                </div>
+                <Car liveryId={liveryId} number={seat?.number} />
               </td>
               <td>
                 {isPlayer

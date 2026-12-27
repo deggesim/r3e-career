@@ -10,6 +10,7 @@ import { Driver } from "./screens/Driver";
 import { GameProblem } from "./screens/GameProblem";
 import { Home } from "./screens/Home";
 import { NewCareer } from "./screens/NewCareer";
+import { Race } from "./screens/Race";
 import { Season } from "./screens/Season";
 
 export const App = () => {
@@ -93,6 +94,10 @@ export const App = () => {
               <Route
                 path="season/:number?"
                 element={<Season state={ready} />}
+              />
+              <Route
+                path="season/:number/race/:round"
+                element={<Race state={ready} />}
               />
               <Route
                 path="contracts"

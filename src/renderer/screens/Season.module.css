@@ -8,6 +8,21 @@
   gap: 0.6rem;
 }
 
+/* The whole row of a finished race opens it: its link covers the row */
+.calendar tr:has(a) {
+  position: relative;
+}
+
+.calendar tr:has(a):hover {
+  background: var(--deep-green);
+}
+
+.calendar a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
 /* Eight columns: they must fit the smallest window in every language */
 .dense :is(th, td) {
   padding-right: 0.5rem;

@@ -1,7 +1,7 @@
 # Race details and pictures: design
 
 **Date:** 27 December 2026
-**Status:** Approved by the owner. The pictures were added with the approval; how they work is the builder's call.
+**Status:** Built. The owner saw the first version, a grid with all the races, and chose a page for each race.
 
 ## Why
 
@@ -35,29 +35,29 @@ R3E Toolbox gets its icons in the same way.
 
 ## Approaches
 
-| Option                            | Trade-off                                                                     |
-| --------------------------------- | ----------------------------------------------------------------------------- |
-| **One grid per subject** (chosen) | As the Toolbox: a column per race, a row per place. Races compare at a glance |
-| A page for each race              | Fits the window, but one race at a time                                       |
+| Option                                  | Trade-off                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **A page for each race**                | Fits the window. One race at a time                                                        |
+| One grid per subject, a column per race | As the Toolbox, but it needs scroll bars inside the page: built, then refused by the owner |
 
 | Pictures                              | Trade-off                                                               |
 | ------------------------------------- | ----------------------------------------------------------------------- |
 | **The window loads them** (chosen)    | A few lines. Offline there are only those that Chromium still has       |
 | The main process downloads and stores | Always there after the first time, but a cache to write, clean and test |
 
-## Season screen
+## Race page
 
-Below the standings, three buttons choose one table: **Results**, **Best laps**, **Qualifying**. The first
-is shown at the start.
+In the calendar of the Season screen, the row of a finished race opens `/season/<number>/race/<round>`:
 
-- A column for each finished race: number, track, layout, outline of the track.
-- A cell: number and picture of the car, driver, time. The player's cells are highlighted.
+- On top the way back to the season, then the track, its layout and its outline.
+- Three tables: **Finishing order**, **Best laps**, **Qualifying**. They stand side by side as far as they fit:
+  three in the usual window, two in the smallest. Nothing scrolls but the page.
+- A row: place, number and picture of the car, driver, time. The player's row is highlighted.
 - The first row has the time, the others the gap to it.
-- **Results** keep the order of the game. A car with fewer laps than the winner shows them, "+1 lap".
+- **Finishing order** keeps the order of the game. A car with fewer laps than the winner shows them, "+1 lap".
   Not classified follows the rule of the standings. A car without a time shows "–".
-- **Best laps** and **Qualifying** are sorted by time. A car without one is left out. A race without any
-  shows "–"; with no qualifying time in the whole season, a sentence takes the place of the table.
-- The table scrolls sideways in its own box, also with the keyboard. The column with the place stays put.
+- **Best laps** and **Qualifying** are sorted by time. A car without one is left out. Without any time, a
+  sentence takes the place of the table.
 
 Driver names follow the standings: the player has the name of the career.
 
@@ -74,7 +74,7 @@ Seasons finished before this change have no `rounds`, and no link.
 
 ## Pictures
 
-- A car's picture comes from its livery id, a track's from its layout id. They appear in the three tables,
+- A car's picture comes from its livery id, a track's from its layout id. They appear in the page of a race,
   the standings (Home too) and the calendar.
 - A picture that does not load leaves its space empty: number and name are always there as text.
 - The `Content-Security-Policy` allows images from the two hosts above and nothing else. Only the id of a

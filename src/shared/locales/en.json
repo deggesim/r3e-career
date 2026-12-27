@@ -186,14 +186,13 @@
     "reputation": "Reputation",
     "lowerLevel": "Even the easiest target was out of reach, so the AI level, {{level}}, was probably too high for you. Set a lower one next season."
   },
-  "races": {
-    "title": "Race by race",
-    "results": "Results",
+  "race": {
+    "finish": "Finishing order",
     "bestLaps": "Best laps",
     "qualifying": "Qualifying",
     "lapsDown_one": "+{{count}} lap",
     "lapsDown_other": "+{{count}} laps",
-    "noTimes": "No times for these races."
+    "noTimes": "No times in this race."
   },
   "contracts": {
     "offers": "Offers for season {{season}}",

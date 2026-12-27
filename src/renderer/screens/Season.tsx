@@ -6,12 +6,11 @@ import {
   seasonOf,
   wasDebtCleared,
 } from "../../core/season";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import type { CareerFile } from "../../core/career";
 import { positionText, signed } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import { Picture } from "../components/Picture";
-import { RaceTables } from "../components/RaceTables";
 import { Standings } from "../components/Standings";
 import { layoutOf } from "../lookup";
 import type { ScreenProps } from "../screen";
@@ -78,7 +77,7 @@ export const Season = ({ state }: Pick<ScreenProps, "state">) => {
       <Summary career={career} number={season.number} />
       <section className={styles.block}>
         <h2>{t("season.calendar")}</h2>
-        <table>
+        <table className={styles.calendar}>
           <thead>
             <tr>
               <th scope="col">{t("season.round")}</th>
@@ -91,6 +90,7 @@ export const Season = ({ state }: Pick<ScreenProps, "state">) => {
           <tbody>
             {season.rounds.map(({ layoutId, status }, index) => {
               const { track, layout } = layoutOf(catalog, layoutId, t);
+              const name = [track, layout].filter(Boolean).join(", ");
               const debrief = debriefs[index];
               return (
                 <tr key={index} aria-current={index === next || undefined}>
@@ -98,7 +98,13 @@ export const Season = ({ state }: Pick<ScreenProps, "state">) => {
                   <td>
                     <div className={styles.track}>
                       <Picture id={layoutId} kind="track" />
-                      {[track, layout].filter(Boolean).join(", ")}
+                      {debrief ? (
+                        <Link to={`/season/${season.number}/race/${index + 1}`}>
+                          {name}
+                        </Link>
+                      ) : (
+                        name
+                      )}
                     </div>
                   </td>
                   <td>
@@ -128,16 +134,6 @@ export const Season = ({ state }: Pick<ScreenProps, "state">) => {
           <p>{t("season.noStandings")}</p>
         )}
       </section>
-      {debriefs.length > 0 && (
-        <section className={styles.block}>
-          <h2>{t("races.title")}</h2>
-          <RaceTables
-            season={season}
-            driverName={career.driverName}
-            catalog={catalog}
-          />
-        </section>
-      )}
     </>
   );
 };

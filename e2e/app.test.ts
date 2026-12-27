@@ -187,20 +187,32 @@ it("plays a whole season through the screens", async () => {
   await heading("Season 1 is over");
   await press("See the season");
   await heading("How it went");
-  // Three headers, 8 rounds and twice 2 cars
-  expect(await window.getByRole("row").count()).toBe(15);
+  // Two headers, 8 rounds and 2 cars
+  expect(await window.getByRole("row").count()).toBe(12);
 
-  const cells = (table: string, text: string) =>
-    window
-      .getByRole("table", { name: table })
-      .getByRole("cell", { name: text })
-      .count();
-  expect(await cells("Results", "15:00.000")).toBe(8);
-  expect(await cells("Results", "+1.000")).toBe(8);
-  await press("Best laps");
-  expect(await cells("Best laps", "1:30.000")).toBe(8);
-  await press("Qualifying");
-  expect(await cells("Qualifying", "1:29.500")).toBe(7);
+  /** A race opened from the calendar: the rows of its three tables. */
+  const openRace = async (round: number) => {
+    await window
+      .getByRole("table")
+      .first()
+      .getByRole("link")
+      .nth(round - 1)
+      .click();
+    await window.getByText(`Season 1 / Round ${round}`).waitFor();
+    return Promise.all(
+      ["Finishing order", "Best laps", "Qualifying"].map((name) =>
+        window
+          .getByRole("region", { name })
+          .getByRole("row")
+          .allInnerTexts()
+          .then((rows) => rows.slice(1).join(" ")),
+      ),
+    );
+  };
+  const [finish, laps, qualifying] = await openRace(2);
+  expect(finish).toMatch(/Ada\s+15:00\.000[^]+\+1\.000/);
+  expect(laps).toMatch(/1:30\.000[^]+\+0\.000/);
+  expect(qualifying).toMatch(/Ada\s+1:29\.500$/);
 
   // A picture that is missing leaves its space, not a broken image
   await vi.waitFor(async () => {
@@ -217,6 +229,12 @@ it("plays a whole season through the screens", async () => {
     expect(pictures).toContainEqual(["2", false, "hidden"]);
   });
 
+  await window.getByRole("link", { name: "Season 1", exact: true }).click();
+  await heading("How it went");
+  // Nobody set a time in the first qualifying
+  expect((await openRace(1))[2]).toBe("");
+  await window.getByText("No times in this race.").waitFor();
+
   await window.getByRole("link", { name: "Driver" }).click();
   await heading("Ada");
   await window.getByRole("cell", { name: "North Team" }).waitFor();
@@ -228,8 +246,7 @@ it("plays a whole season through the screens", async () => {
   await window.getByRole("link", { name: "Driver" }).click();
   await window.getByRole("link", { name: "Season 1" }).click();
   await heading("Season 1");
-  await heading("How it went");
-  expect(await cells("Results", "15:00.000")).toBe(8);
+  expect((await openRace(8))[0]).toContain("15:00.000");
 }, 120_000);
 
 it("explains the price of a bought seat until the end of its season", async () => {

@@ -22,29 +22,28 @@ were also walked with the data of the installed game (29 cars, 76 tracks), witho
 
 RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
-| Fact                                                                    | How                                                      |
-| ----------------------------------------------------------------------- | -------------------------------------------------------- |
-| The menu starts a race by opening one `rrre://run?data=…` address       | Recorded with `tools/menu-probe.mjs`                     |
-| The address for a fixed AI level, a timed race, practice and qualifying | Recorded, 26 December 2026                               |
-| The menu cannot choose opponents one by one                             | Tried in the menu                                        |
-| The app can do the same through `127.0.0.1:8080`, with `-webdev`        | `npm run race-test`: the race started                    |
-| Steam can start the game with `-webdev` for one time only               | `npm run race-test`: game and race started by themselves |
-| Windows cannot open `rrre://` addresses                                 | Tried: it looks for an app in the Store                  |
-| Clio Cup: 29 cars, each livery once, AI names equal to the game data    | Two result files                                         |
-| The player is the only entry with a `userId`, in the chosen livery      | Five result files against the AI                         |
-| Leaving a race writes a result anyway                                   | Two result files                                         |
-| The race file exists from the start of the race and is written again    | Creation and write times of the race files               |
-| Leaving a timed race: the others get made-up race times                 | One race left on the first lap                           |
-| The app starts the game and a race with practice and qualifying         | Played from `npm run dev`                                |
-| A finished race is imported, with the app open or at the next start     | Two races driven to the end                              |
-| A race left on the first lap can be run again                           | Two tries                                                |
-| The Windows notification appears, in the installed app too              | `npm run dev` and the installed 0.0.1                    |
-| KW's public data has 6 Clio Cup liveries less than the installed game   | Compared the two files                                   |
+| Fact                                                                     | How                                                      |
+| ------------------------------------------------------------------------ | -------------------------------------------------------- |
+| The menu starts a race by opening one `rrre://run?data=…` address        | Recorded with `tools/menu-probe.mjs`                     |
+| The address for a fixed AI level, a timed race, practice and qualifying  | Recorded, 26 December 2026                               |
+| The menu cannot choose opponents one by one                              | Tried in the menu                                        |
+| The app can do the same through `127.0.0.1:8080`, with `-webdev`         | `npm run race-test`: the race started                    |
+| Steam can start the game with `-webdev` for one time only                | `npm run race-test`: game and race started by themselves |
+| Windows cannot open `rrre://` addresses                                  | Tried: it looks for an app in the Store                  |
+| Clio Cup: 29 cars, each livery once, AI names equal to the game data     | Two result files                                         |
+| The player is the only entry with a `userId`, in the chosen livery       | Five result files against the AI                         |
+| Leaving a race writes a result anyway                                    | Two result files                                         |
+| The race file exists from the start of the race and is written again     | Creation and write times of the race files               |
+| Leaving a timed race: the others get made-up race times, the player none | One race left on the first lap, one on the second        |
+| A player who takes the flag has a race time, even a lap down             | 240 races against the AI, read on 27 December 2026       |
+| The app starts the game and a race with practice and qualifying          | Played from `npm run dev`                                |
+| A finished race is imported, with the app open or at the next start      | Two races driven to the end                              |
+| A race left on the first lap can be run again                            | Two tries                                                |
+| The Windows notification appears, in the installed app too               | `npm run dev` and the installed 0.0.1                    |
+| KW's public data has 6 Clio Cup liveries less than the installed game    | Compared the two files                                   |
 
 ## Not verified
 
-- **Leaving a timed race after the first lap.** The game gives the other cars made-up times, so the app
-  does not know the race was left: with at least 75% of the winner's laps the player is classified.
 - **The screens during a real race.** They were tried with result files written by a script.
 - **Starting the game from the installed app.**
 - **The menu launcher when the game is slow.** It waits 3 seconds after the menu answers. It worked once.
@@ -58,7 +57,8 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 - The order of a race is the game's `place`. Do not work it out from times: a lapped car has no race
   time and an invalid lap has no lap time. The Toolbox does it, and orders lapped cars wrongly.
 - A race left **before completing a lap** can be run again. From the first lap on it is "not classified"
-  and costs 10 points of trust. The rule is `isFalseStart` in `src/core/rules.ts`.
+  and costs 10 points of trust. The rules are `isFalseStart` in `src/core/rules.ts` and `classify` in
+  `src/core/standings.ts`: a player without a race time has left.
 - Opponents are always the installed liveries minus one. With more, some liveries appear twice.
 - Career races always have qualifying. Without it the player starts from a fixed place. Practice comes
   first: 10 minutes each, in `src/core/series.ts`.
@@ -73,11 +73,9 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 
 The screens are built. These steps need the game or the owner of the repository:
 
-1. **Decide about a timed race left after the first lap.** It needs a result file of one: start a career
-   race, complete one or two laps, leave, and compare the file with a finished one.
-2. **By hand:** a full season, closing the app once during a race and leaving one race halfway, and one
+1. **By hand:** a full season, closing the app once during a race and leaving one race halfway, and one
    race with the guided launcher (open RaceRoom from Steam first, so it runs without `-webdev`).
-3. **Release:** `npm version minor` and `git push --follow-tags`, then publish the draft. It also tries
+2. **Release:** `npm version minor` and `git push --follow-tags`, then publish the draft. It also tries
    the release workflow and, from the second release on, the automatic updates.
 
 Then the checkpoint of the spec: compare with RaceRoom's official career mode, announced for the first
@@ -93,6 +91,7 @@ ids of real players, so do not copy them into the repository.
 | `2026_12_26_06_44_02_Race1.txt` | Clio Cup, finished, player 25th of 29          |
 | `2026_12_26_07_02_02_Race1.txt` | Clio Cup, left on the first lap: a false start |
 | `2026_12_26_21_46_06_Race1.txt` | Clio Cup, timed race left on the first lap     |
+| `2026_12_27_06_41_13_Race1.txt` | Clio Cup, timed race left on the second lap    |
 | `2026_12_26_05_32_32_Race1.txt` | WTCR, left after 11 seconds                    |
 | `2026_12_26_06_08_24_Race1.txt` | WTCR, restarted inside the game: one file only |
 | `2026_12_19_11_26_16_Race1.txt` | Multiplayer, with lapped cars                  |

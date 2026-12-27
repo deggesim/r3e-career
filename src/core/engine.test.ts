@@ -56,14 +56,12 @@ const race = (career: CareerFile, report: RaceReport): CareerFile => {
   );
 };
 
+/** As in a timed race: only the player has no race time. */
 const leave = (career: CareerFile, laps: number): RaceReport => ({
   ...finishAt(career, 12),
-  abandoned: true,
-  entries: finishAt(career, 12).entries.map((entry) => ({
-    ...entry,
-    raceTimeMs: undefined,
-    laps: entry.userId ? laps : 10,
-  })),
+  entries: finishAt(career, 12).entries.map((entry) =>
+    entry.userId ? { ...entry, raceTimeMs: undefined, laps } : entry,
+  ),
 });
 
 const playSeason = (career: CareerFile, position: number): CareerFile => {

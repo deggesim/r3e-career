@@ -106,7 +106,6 @@ const checkResult = (
     );
 
   const { entries } = report;
-  if (report.abandoned) console.log("  This race was left before the end.");
   const liveries = entries.map((entry) => entry.liveryId);
   const repeated = new Set(
     liveries.filter((livery, index) => liveries.indexOf(livery) !== index),
@@ -118,6 +117,8 @@ const checkResult = (
     return seat !== mine && seat?.driverName !== entry.driverName;
   });
   const player = entries.findIndex((entry) => entry.liveryId === mine.liveryId);
+  if (entries[player]?.raceTimeMs === undefined)
+    console.log("  This race was left before the end.");
 
   console.log(
     `  layout ${report.layoutId}, ${entries.length} cars, ${entries.filter((entry) => entry.laps > 0).length} with laps`,

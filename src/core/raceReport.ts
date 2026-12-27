@@ -6,7 +6,7 @@ export type RaceEntry = {
   /** Only the player has one: the AI drivers have -1 in the file. */
   userId?: number;
   laps: number;
-  /** Missing for the cars that were lapped, retired or still running. */
+  /** Missing for the AI cars that were lapped, retired or still running, and for a player who left. */
   raceTimeMs?: number;
   bestLapMs?: number;
 };
@@ -14,11 +14,6 @@ export type RaceEntry = {
 /** What the career needs from a RaceRoom result file, best car first. */
 export type RaceReport = {
   layoutId: number;
-  /**
-   * No car has a race time: the player left before the winner finished. Seen in races in
-   * laps only: in a timed race the game invents the times too.
-   */
-  abandoned: boolean;
   entries: RaceEntry[];
 };
 
@@ -78,9 +73,5 @@ export const parseRaceReport = (text: string): RaceReport | null => {
   const entries = cars
     .sort((a, b) => a.place - b.place || 0)
     .map(({ entry }) => entry);
-  return {
-    layoutId,
-    abandoned: entries.every((entry) => entry.raceTimeMs === undefined),
-    entries,
-  };
+  return { layoutId, entries };
 };

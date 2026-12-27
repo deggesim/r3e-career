@@ -47,6 +47,14 @@ Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`, and
   `install-electron`.
 - TypeScript stays below 6.1 until `typescript-eslint` supports newer versions.
 
+## Releases
+
+Automatic with semantic-release (`.releaserc.json`, `.github/workflows/semantic-release.yml`): every push to
+`master` runs `ci.yml`, then **publishes**: `feat` is a minor, `fix`/`docs`/`style`/`refactor`/`perf`/`chore` a
+patch, `feat!` or `BREAKING CHANGE` a major, `test`/`build`/`ci` nothing. Merge with **squash**: the title of
+the pull request becomes the commit it reads (`pr-title-validation.yml` checks it). Never edit `version` or
+`CHANGELOG.md` by hand.
+
 ## Before a commit
 
 `npm run lint && npm run format:check && npm test && npm run test:app`

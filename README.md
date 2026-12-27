@@ -34,10 +34,9 @@ npm run installer  # Windows installer in dist/
 
 ## Release
 
-```bash
-npm version patch
-git push --follow-tags
-```
+Releases are automated with semantic-release: every push to `master` runs the checks, works out the version
+from the [Conventional Commits](https://www.conventionalcommits.org/), updates `CHANGELOG.md`, tags the
+commit, publishes the GitHub release and adds the installer to it. Installed copies then update themselves.
 
-The tag builds the installer and creates a **draft** release on GitHub. Installed copies see the
-update only when the draft is published, and only if the repository is public.
+Pull requests are squash-merged with a conventional title (`feat: …`, `fix: …`), which CI checks. Do not
+edit `version` or `CHANGELOG.md` by hand. The workflow needs the repository secret `SEMANTIC_RELEASE_TOKEN`.

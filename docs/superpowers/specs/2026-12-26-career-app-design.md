@@ -137,7 +137,7 @@ The types are in `src/core/career.ts`, which is the reference:
 - **`CareerFile`** is the whole save: identity, owned tracks, race length, reputation, prestige of the
   teams, the running season, a summary of each past season, messages.
 - **`Season`** goes through `offers`, `racing` and `finished`. It holds the contract, the AI level and
-  8 rounds. Its rounds stay in the summary when it ends: about 30 kB for each season.
+  8 rounds. Its rounds move to its summary when the next one starts: about 30 kB for each season.
 - **`Round`** goes from `scheduled` to `awaiting-result` to `done`.
 - **`CareerEvent`** lists everything that can happen.
 

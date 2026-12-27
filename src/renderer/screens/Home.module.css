@@ -44,7 +44,8 @@
 
 .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* The standings with their pictures need 27rem */
+  grid-template-columns: repeat(auto-fit, minmax(27rem, 1fr));
   gap: 2.5rem;
   margin-top: 3rem;
 }

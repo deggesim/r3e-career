@@ -22,6 +22,7 @@ export const Picture = ({ id, kind }: PictureProps) => {
       alt=""
       loading="lazy"
       className={`${styles[kind]} ${missingId === id ? styles.missing : ""}`}
+      onLoad={() => setMissingId(undefined)}
       onError={() => setMissingId(id)}
     />
   );

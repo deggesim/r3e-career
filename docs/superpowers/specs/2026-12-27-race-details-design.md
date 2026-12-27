@@ -63,7 +63,7 @@ Driver names follow the standings: the player has the name of the career.
 
 ## Past seasons
 
-`SeasonSummary` gets an optional `rounds`, filled when the season ends. The season in the table of the
+`SeasonSummary` gets an optional `rounds`, filled when the next season starts. The season in the table of the
 Driver screen becomes a link to `/season/<number>`: the same Season screen, with that season's data.
 Seasons finished before this change have no `rounds`, and no link.
 

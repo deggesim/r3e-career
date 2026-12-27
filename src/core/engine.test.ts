@@ -242,7 +242,6 @@ describe("a season", () => {
         trust: 100,
         reputationAfter: 45,
         earnings: 32_000,
-        rounds: career.season.rounds,
       },
     ]);
     expect(career.messages.at(-1)).toMatchObject({
@@ -265,7 +264,10 @@ describe("a season", () => {
   });
 
   it("can be opened again after the next one has started", () => {
+    // Its summary has no races yet, as in a season finished by an older version of the app
     const first = playSeason(started(), 3, damageOf(0.1));
+    expect(first.history[0]).not.toHaveProperty("rounds");
+    expect(seasonOf(first, 1)).toBe(first.season);
     const second = play(first, { type: "next-season-started" });
     const past = seasonOf(second, 1)!;
     expect(past.phase).toBe("finished");
@@ -273,7 +275,7 @@ describe("a season", () => {
     expect(debriefsOf(past)).toEqual(debriefsOf(first.season));
     expect(seasonOf(second, 2)).toBe(second.season);
     expect(seasonOf(second, 3)).toBeUndefined();
-    // Finished by a version of the app that did not keep the races
+    // Left behind by a version of the app that did not keep the races
     const history = second.history.map((past) => ({
       ...past,
       rounds: undefined,

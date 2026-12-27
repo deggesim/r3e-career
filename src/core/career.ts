@@ -41,7 +41,7 @@ export type SeasonSummary = {
   reputationAfter: number;
   /** Before clearing a debt. Missing in the seasons played before there was money. */
   earnings?: number;
-  /** Missing in the seasons finished before the app kept them. */
+  /** Moved here when the next season starts. Missing in older seasons, played before the app kept them. */
   rounds?: Round[];
 };
 

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
-import { balanceOf } from "../../core/season";
+import { balanceOf, seasonOf } from "../../core/season";
 import { positionText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import type { ScreenProps } from "../screen";
@@ -71,7 +71,7 @@ export const Driver = ({ state, onSend }: ScreenProps) => {
               {history.toReversed().map((past) => (
                 <tr key={past.number}>
                   <td>
-                    {past.rounds ? (
+                    {seasonOf(state.career, past.number) ? (
                       <Link to={`/season/${past.number}`}>
                         {t("season.title", { season: past.number })}
                       </Link>

@@ -15,6 +15,8 @@
 .scroll {
   overflow: auto;
   max-height: 80vh;
+  /* Its fixed cells stay below the alert of the app */
+  isolation: isolate;
   margin-top: 1rem;
 }
 

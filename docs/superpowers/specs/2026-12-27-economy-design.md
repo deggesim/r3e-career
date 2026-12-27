@@ -41,8 +41,7 @@ Tried on RaceRoom 0.9.9.43 on 27 December 2026, in two races against 19 AI cars.
 | A player who leaves has no race time. In a timed race the AI cars get made-up ones          | 240 races against the AI: see "First step"   |
 
 **Not known yet:** whether damage from qualifying stays in the race; what a pit stop does to the values;
-what a restart inside the game looks like; whether the suspension is ever damaged; a hit after the
-player's finish. The rules below are written to hold in every case.
+what a restart inside the game looks like; whether the suspension is ever damaged. The rules below are written to hold in every case.
 
 The readings of the first race, only where something changed. `game_mode` 3, `session_type` 2, `layout_id` 1672
 and `finish_status` 0 in all of them but the last, where every value is -1:
@@ -71,7 +70,8 @@ The second race was driven to the flag, behind the leader, with the same mode, s
 - Nothing changed on the results screen until the race was left: phase 6 and `finish_status` 1.
 - The game wrote the result file at 15:02:33.7, about 1.7 seconds **before** `finish_status` became 1. The app
   imports a file 2 to 4 seconds after its last write, so it has read the damage up to the line. A hit in
-  those 1.7 seconds after the line would still be charged.
+  those 1.7 seconds after the line would still be charged, but the player can hardly cause one: the game's AI
+  drives the car on the cool-down lap (seen by the owner).
 - Another program that reads the memory (CrewChief here) keeps it alive after the game is closed, with
   every value at -1. Those readings are ignored.
 

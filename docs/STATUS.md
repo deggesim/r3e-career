@@ -50,8 +50,8 @@ The damage of the car, read by a probe in two races on 27 December 2026, one of 
 
 - **The damage read by the app in a real race.** The reader was tried on a memory that stands in for the
   game, not on the game.
-- **Damage from qualifying, a pit stop, a restart inside the game, the suspension, a hit after the
-  finish.** Never seen.
+- **Damage from qualifying, a pit stop, a restart inside the game, the suspension.** Never seen. A hit after the finish
+  cannot be tried: the game's AI drives the car on the cool-down lap.
 - **The amounts with a real player.** They come from simulated careers and from two real crashes.
 
 - **The screens during a real race.** They were tried with result files written by a script.

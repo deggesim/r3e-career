@@ -121,5 +121,6 @@ export const resultFileText = ({ layoutId, entries }: RaceReport): string =>
       totalLaps: entry.laps,
       raceTimeMs: entry.raceTimeMs ?? -1,
       bestLapTimeMs: entry.bestLapMs ?? -1,
+      qualTimeMs: entry.qualifyingMs ?? -1,
     })),
   });

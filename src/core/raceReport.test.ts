@@ -67,6 +67,15 @@ describe("parseRaceReport", () => {
     ).toEqual([42, undefined]);
   });
 
+  it("reads the qualifying times, -1 when there is none", () => {
+    expect(
+      parse(
+        driver(1, 1, { qualTimeMs: 129_219 }),
+        driver(2, 2, { qualTimeMs: -1 }),
+      )?.entries.map((entry) => entry.qualifyingMs),
+    ).toEqual([129_219, undefined]);
+  });
+
   it("accepts a file that starts with a byte order mark", () => {
     expect(
       parseRaceReport(

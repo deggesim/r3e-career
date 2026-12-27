@@ -9,6 +9,8 @@ export type RaceEntry = {
   /** Missing for the AI cars that were lapped, retired or still running, and for a player who left. */
   raceTimeMs?: number;
   bestLapMs?: number;
+  /** Missing in the races saved before the app read it, too. */
+  qualifyingMs?: number;
 };
 
 /** What the career needs from a RaceRoom result file, best car first. */
@@ -42,6 +44,7 @@ const parseCar = (driver: Json): { place: number; entry: RaceEntry } | null => {
       laps: positive(driver.totalLaps) ?? 0,
       raceTimeMs: positive(driver.raceTimeMs),
       bestLapMs: positive(driver.bestLapTimeMs),
+      qualifyingMs: positive(driver.qualTimeMs),
     },
   };
 };

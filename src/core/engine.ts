@@ -101,7 +101,7 @@ export const createCareer = (
   catalog: GameCatalog,
 ): CareerFile => {
   const career: Omit<CareerFile, "season"> = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     ...options,
     reputation: START_REPUTATION,
     balance: START_BALANCE,

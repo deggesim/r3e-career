@@ -279,6 +279,23 @@ describe("app host: career", () => {
     await becomes(next, "done");
   });
 
+  it("goes on with a race launched by version 0.1", async () => {
+    const { host, liveryId, layoutId } = await racing();
+    const { career } = await ready(host);
+    host.close();
+    await writeFile(
+      path.join(userData(), "career.json"),
+      JSON.stringify({ ...career, schemaVersion: 1, balance: undefined }),
+    );
+    const next = createHost();
+    await writeResult("Race1.txt", win(layoutId, liveryId));
+    await becomes(next, "done");
+    expect((await ready(next)).career).toMatchObject({
+      schemaVersion: 2,
+      balance: 5000,
+    });
+  });
+
   it("lets a false start be raced again", async () => {
     const { host, liveryId, layoutId } = await racing();
     await writeResult("Race1.txt", {
@@ -399,7 +416,7 @@ describe("app host: career", () => {
     await mkdir(userData(), { recursive: true });
     await writeFile(
       path.join(userData(), "career.json"),
-      '{"schemaVersion":2}',
+      '{"schemaVersion":3}',
     );
     expect(await createHost().getState()).toMatchObject({
       status: "no-career",

@@ -56,7 +56,7 @@ export type CareerMessage = {
 
 /** The whole save file. Standings and trust are not here: `season.ts` derives them. */
 export type CareerFile = {
-  schemaVersion: 1;
+  schemaVersion: 2;
   createdAt: string;
   seed: string;
   driverName: string;

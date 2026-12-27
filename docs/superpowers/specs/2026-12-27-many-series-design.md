@@ -1,7 +1,8 @@
 # Many series, a dated calendar, parallel championships — Design
 
 **Date:** 2026-12-27
-**Status:** Waiting for the owner's approval. Nothing is built.
+**Status:** Approved by the owner on 27 December 2026. Nothing is built. Plan:
+`docs/superpowers/plans/2026-12-27-many-series.md`.
 **Version:** 0.2. Version 0.1 is released first, as it is.
 **Extends:** `2026-12-26-career-app-design.md` and `2026-12-27-economy-design.md`. Where they differ, this one wins.
 **Replaces:** the three themes planned after 0.1 (Clio → M2 → Carrera Cup promotion, life in the team, DTM).
@@ -199,9 +200,9 @@ class and the layouts of that championship. It locks after 2 results of that cha
 
 At the start of winter each series that can make an offer gets its grid for the year:
 
-1. The livery of a renewal, if there is one.
-2. Up to 6 liveries of cars the player owns, from different teams when possible.
-3. Others at random, until 24 or until the series has no more.
+1. The liveries of all its offers, renewal included. They are chosen first, among all the seats of the series with
+   an owned car. (Changed while planning: a grid drawn first could hold no team within reach.)
+2. Others at random, until 24 or until the series has no more.
 
 - A driver name appears once. When two liveries share a driver, only the first drawn is kept.
 - Only seats on the grid are offered. The grid is saved with the championship and never changes during the year.
@@ -271,7 +272,8 @@ type CareerFile = {
   /** By series id, then by team name. */
   prestige: Record<string, Record<string, number>>;
   year: Year;
-  history: YearSummary[];
+  /** Whole years: their summaries are derived, like the standings. */
+  history: Year[];
 };
 
 type Year = {

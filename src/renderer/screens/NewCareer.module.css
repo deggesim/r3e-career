@@ -1,0 +1,45 @@
+.form {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2rem;
+}
+
+.field {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.help {
+  margin: 0;
+  color: var(--moss);
+}
+
+.minutes {
+  width: 6rem;
+}
+
+.tracks {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tracks legend {
+  padding: 0;
+}
+
+.list {
+  margin: 1rem 0 0;
+  padding: 0;
+  columns: 16rem;
+  list-style: none;
+}
+
+.list label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+  break-inside: avoid;
+}

@@ -10,7 +10,12 @@ import { parseRaceReport, type RaceReport } from "../core/raceReport";
 import { raceAddress } from "../core/raceSetup";
 import { debriefsOf, nextRoundOf } from "../core/season";
 import { CLIO_CUP } from "../core/series";
-import type { AppCommand, AppState, CommandResult } from "../shared/contracts";
+import type {
+  AppCommand,
+  AppState,
+  CommandResult,
+  ReadyState,
+} from "../shared/contracts";
 import { texts } from "../shared/texts";
 import { archiveCareer, loadCareer, saveCareer } from "./careerFile";
 import { findGame, readGameData } from "./gameFiles";
@@ -41,8 +46,6 @@ export type AppHost = {
   /** Stops watching the results folder. */
   close: () => void;
 };
-
-type ReadyState = Extract<AppState, { status: "ready" }>;
 
 const OK: CommandResult = { ok: true };
 const fail = (message: string): CommandResult => ({ ok: false, message });

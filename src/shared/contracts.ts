@@ -31,6 +31,9 @@ export type AppState =
       saveError?: string;
     };
 
+/** The state while a career is open. */
+export type ReadyState = Extract<AppState, { status: "ready" }>;
+
 /** What the player can ask for. Never a path, a URL or a result. */
 export type AppCommand =
   | { type: "locate-game" }

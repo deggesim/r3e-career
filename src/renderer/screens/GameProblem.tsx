@@ -21,7 +21,7 @@ export const GameProblem = ({ state, error, onSend }: GameProblemProps) => {
           : texts.outdated.title(state.seriesName)}
       </h1>
       <p>{missing ? texts.notFound.help : texts.outdated.help}</p>
-      <div className={styles.actions}>
+      <div className="actions">
         {missing && (
           <button
             className="primary"

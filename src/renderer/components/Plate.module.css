@@ -1,25 +1,3 @@
-.list {
-  width: 100%;
-  margin-top: 2rem;
-  border-collapse: collapse;
-}
-
-.list th {
-  padding: 0 1rem 0.5rem 0;
-  color: var(--moss);
-  font-weight: 400;
-  text-align: left;
-}
-
-.list td {
-  padding: 0.45rem 1rem 0.45rem 0;
-  border-top: 1px solid var(--line);
-}
-
-.list th:first-child {
-  width: 6rem;
-}
-
 /* A number plate as on the door of the car */
 .plate {
   display: inline-block;

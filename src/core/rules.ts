@@ -33,6 +33,13 @@ export const reputationChange = (
   clamp(2 * (target - finalPosition), -10, 15) + (finalPosition === 1 ? 10 : 0);
 
 /**
+ * Even the easiest target was out of reach. A missed harder one says nothing: the next
+ * offers come from weaker teams.
+ */
+export const isAiTooStrong = (target: number, finalPosition: number): boolean =>
+  target === targetFor(0) && finalPosition > target;
+
+/**
  * The player left before completing a lap: the race can be run again.
  * From the first lap on, leaving counts as not classified.
  *

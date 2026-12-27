@@ -1,0 +1,18 @@
+# [0.1.0](https://github.com/deggesim/r3e-career/compare/v0.0.1...v0.1.0) (2026-12-27)
+
+
+### Bug Fixes
+
+* a player without a race time is not classified ([#5](https://github.com/deggesim/r3e-career/issues/5)) ([dec2ec1](https://github.com/deggesim/r3e-career/commit/dec2ec1679fc25f078713a12bfd3a8b359dbd519))
+
+
+### Features
+
+* a page for each race, past seasons and pictures ([#8](https://github.com/deggesim/r3e-career/issues/8)) ([0d27701](https://github.com/deggesim/r3e-career/commit/0d27701d6c0f1d8f194eae817609c0e2cb161594))
+* career save with backup and archive ([97c6596](https://github.com/deggesim/r3e-career/commit/97c659649c024c2bfb19cdc7c90c4f054e490b77))
+* damage, money and paid seats ([#6](https://github.com/deggesim/r3e-career/issues/6)) ([6c71940](https://github.com/deggesim/r3e-career/commit/6c7194072ff8402e2f0fd8266a4283ede20b5f3e))
+* race launcher, moved out of race-test ([6a9d7cd](https://github.com/deggesim/r3e-career/commit/6a9d7cd4e39be4ccdef29e3216e06645a229e42f))
+* react-router, five languages and an integrated title bar ([#4](https://github.com/deggesim/r3e-career/issues/4)) ([3625838](https://github.com/deggesim/r3e-career/commit/36258384d4c6ef02548bb874668ec35450c4179a))
+* ready state and career commands ([985b45d](https://github.com/deggesim/r3e-career/commit/985b45d0a880a473359d13c564045958125506b3))
+* result watcher, copied from the Toolbox ([e1d0e55](https://github.com/deggesim/r3e-career/commit/e1d0e55866c0dc37efb754ffd7c4ec120f74dac6))
+* timed races with practice and qualifying ([a407912](https://github.com/deggesim/r3e-career/commit/a4079121b37ac27c031e18269531f11f259d0656))

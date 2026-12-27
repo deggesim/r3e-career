@@ -40,20 +40,20 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 | The app starts the game and a race with practice and qualifying          | Played from `npm run dev`                                |
 | A finished race is imported, with the app open or at the next start      | Two races driven to the end                              |
 | A race left on the first lap can be run again                            | Two tries                                                |
+| The app reads and charges the damage of a race, and not of qualifying    | One career race, compared with a probe                   |
+| A save of version 1 opens and goes on                                    | A copy of a real career, played for one race             |
 | The Windows notification appears, in the installed app too               | `npm run dev` and the installed 0.0.1                    |
 | KW's public data has 6 Clio Cup liveries less than the installed game    | Compared the two files                                   |
 
-The damage of the car, read by a probe in two races on 27 December 2026, one of them to the flag: see
+The damage of the car, read in three races on 27 December 2026, one of them to the flag: see
 `docs/superpowers/specs/2026-12-27-economy-design.md`, "What the game tells us".
 
 ## Not verified
 
-- **The damage read by the app in a real race.** The reader was tried on a memory that stands in for the
-  game, not on the game.
-- **Damage from qualifying, a pit stop, a restart inside the game, the suspension.** Never seen. A hit after the finish
-  cannot be tried: the game's AI drives the car on the cool-down lap.
-- **The amounts with a real player.** They come from simulated careers and from two real crashes.
-
+- **Damage with a pit stop or a restart inside the game, and to the suspension.** Never seen. A hit after
+  the finish cannot be tried: the game's AI drives the car on the cool-down lap.
+- **The amounts with a real player.** They come from simulated careers and from three real crashes, taken on
+  purpose.
 - **The screens during a real race.** They were tried with result files written by a script.
 - **Starting the game from the installed app.**
 - **The menu launcher when the game is slow.** It waits 3 seconds after the menu answers. It worked once.
@@ -77,7 +77,8 @@ The damage of the car, read by a probe in two races on 27 December 2026, one of 
 - When a race is launched, the text "Waiting for the result" takes the place of the Race button. With
   _Cancel_ there, a double click on Race would cancel the race.
 - The damage is the sum of the drops, not the last value: a repair in the pits does not erase it. The
-  total survives the end of the race, because the result is imported a few seconds later.
+  total survives the end of the race, because the result is imported a few seconds later. _Return to
+  garage_ repairs the car too, before the import.
 - Damage missing from a round means "not read", not "no damage": nothing is charged and Home says so.
 - A debt is cleared at the end of the season. Without it, simulated drivers who crash often in weak teams
   never came out of it.
@@ -95,8 +96,7 @@ The screens are built. These steps need the game or the owner of the repository:
 
 ## Next: version 0.2
 
-1. **By hand:** one career race clean, one with a hit, one with damage in qualifying, one with a pit stop,
-   one restarted inside the game. If the real repairs are far from the simulation, change only
+1. **By hand:** one career race clean, one with a pit stop, one restarted inside the game. If the real repairs are far from the simulation, change only
    `PART_PRICES` in `src/core/rules.ts`.
 
 Then, decided by the owner on 27 December 2026 without waiting for RaceRoom's official career mode:

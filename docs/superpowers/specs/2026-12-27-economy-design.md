@@ -40,8 +40,9 @@ Tried on RaceRoom 0.9.9.43 on 27 December 2026, in two races against 19 AI cars.
 | Windows PowerShell 5.1, part of Windows, reads this memory with no added library            | The probe that recorded the race             |
 | A player who leaves has no race time. In a timed race the AI cars get made-up ones          | 240 races against the AI: see "First step"   |
 
-**Not known yet:** whether damage from qualifying stays in the race; what a pit stop does to the values;
-what a restart inside the game looks like; whether the suspension is ever damaged. The rules below are written to hold in every case.
+**Not known yet:** what a pit stop does to the values; what a restart inside the game looks like; whether
+the suspension is ever damaged (three hard hits left it intact). The rules below are written to hold in
+every case.
 
 The readings of the first race, only where something changed. `game_mode` 3, `session_type` 2, `layout_id` 1672
 and `finish_status` 0 in all of them but the last, where every value is -1:
@@ -74,6 +75,14 @@ The second race was driven to the flag, behind the leader, with the same mode, s
   drives the car on the cool-down lap (seen by the owner).
 - Another program that reads the memory (CrewChief here) keeps it alive after the game is closed, with
   every value at -1. Those readings are ignored.
+
+The third race was a career race played with the app, with the probe running next to it. The app saved what
+the probe read in the race: engine 1, transmission 0.0935, aerodynamics 1, one hit.
+
+- **Return to garage repairs the car:** every part goes back to 1, in qualifying and in the race. A hit in
+  qualifying (engine 0) was gone before the race, and was not charged.
+- In the race, _Return to garage_ is a retirement: `finish_status` 2, still in phase 6. The parts are back
+  to 1 before the result is imported: only the sum of the drops keeps the damage.
 
 ## Approaches
 
@@ -321,7 +330,8 @@ PowerShell (avoid `-EncodedCommand`: antivirus programs distrust it).
 
 ## Risks
 
-- **Few measures.** Two hard hits and one light touch. If real repairs are far from the simulation, only
+- **Few measures.** Three hard hits, taken on purpose, and one light touch. Their repairs cost 5,000, 2,400
+  and 12,500, against an average of 3,700 in the simulation. If real repairs are far from the simulation, only
   the four prices change.
 - **Game patches** can move the fields: the check stops the reading, and the repairs become free until the
   offsets are updated.

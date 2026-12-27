@@ -144,6 +144,7 @@ const finishSeason = (career: CareerFile): CareerFile => {
     trust: trustOf(season),
     reputationAfter: reputation,
     earnings: earningsOf(season),
+    rounds: season.rounds,
   };
   return {
     ...career,

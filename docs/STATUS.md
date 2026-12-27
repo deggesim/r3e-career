@@ -55,7 +55,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 
 ## Not verified
 
-- **The qualifying times of a race driven with this build.** The parser was tried on files with the same fields.
+- **The tables of a race driven with this build.** Ten real result files went through them, but not a race imported
+  by the app.
 - **The pictures without a network.** The tests answer 404, which hides them in the same way.
 - **A part repaired in the pits, and damage to the suspension.** Never seen: the one pit stop tried left
   engine and transmission as they were. A hit after the finish cannot be tried: the game's AI drives the car on the cool-down lap.

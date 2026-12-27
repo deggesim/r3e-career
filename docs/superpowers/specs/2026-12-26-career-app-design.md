@@ -137,12 +137,12 @@ The types are in `src/core/career.ts`, which is the reference:
 - **`CareerFile`** is the whole save: identity, owned tracks, race length, reputation, prestige of the
   teams, the running season, a summary of each past season, messages.
 - **`Season`** goes through `offers`, `racing` and `finished`. It holds the contract, the AI level and
-  8 rounds. The rounds of past seasons are not kept: after 6 seasons the save is about 30 kB.
+  8 rounds. Its rounds move to its summary when the next one starts: about 30 kB for each season.
 - **`Round`** goes from `scheduled` to `awaiting-result` to `done`.
 - **`CareerEvent`** lists everything that can happen.
 
 `RaceReport` is the compact form of a result file: `layoutId` and one entry per car with
-`liveryId`, `carId`, `driverName`, `userId`, `laps`, `raceTimeMs`, `bestLapMs`, best car first.
+`liveryId`, `carId`, `driverName`, `userId`, `laps`, `raceTimeMs`, `bestLapMs`, `qualifyingMs`, best car first.
 
 Standings and trust are **derived** by `src/core/season.ts`, never stored for the running season, so they cannot disagree
 with the results. Message text is not stored: the interface renders it from `kind` and `params`.
@@ -375,7 +375,8 @@ come back: position, trust change with its reason, standings change.
 | ---------- | ----------------------------------------------------------------------------------------- |
 | New career | Name, owned tracks, race length                                                           |
 | Home       | Next race with the **Race** button, last result, target and trust, standings nearby, mail |
-| Season     | Calendar with results, full standings                                                     |
+| Season     | Calendar with results, full standings. Past seasons too                                   |
+| Race       | Opened from the calendar: finishing order, best laps, qualifying                          |
 | Contracts  | Current contract, open offers, AI level at season start                                   |
 | Driver     | Reputation, past seasons, totals                                                          |
 

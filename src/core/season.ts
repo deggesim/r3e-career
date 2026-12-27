@@ -99,6 +99,25 @@ export const standingsOf = (season: Season): Standing[] =>
     ? computeStandings(reportsOf(season), season.contract.liveryId)
     : [];
 
+/** The running season, or a finished one. Undefined when its races were not kept. */
+export const seasonOf = (
+  { season, history }: CareerFile,
+  number: number,
+): Season | undefined => {
+  if (season.number === number) return season;
+  const past = history.find((summary) => summary.number === number);
+  return (
+    past?.rounds && {
+      number,
+      phase: "finished",
+      offers: [],
+      contract: past.contract,
+      aiLevel: past.aiLevel,
+      rounds: past.rounds,
+    }
+  );
+};
+
 /** Index of the next race, -1 when they are all done. */
 export const nextRoundOf = (season: Season): number =>
   season.rounds.findIndex(({ status }) => status !== "done");

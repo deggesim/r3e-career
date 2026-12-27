@@ -186,6 +186,14 @@
     "reputation": "Reputation",
     "lowerLevel": "Even the easiest target was out of reach, so the AI level, {{level}}, was probably too high for you. Set a lower one next season."
   },
+  "race": {
+    "finish": "Finishing order",
+    "bestLaps": "Best laps",
+    "qualifying": "Qualifying",
+    "lapsDown_one": "+{{count}} lap",
+    "lapsDown_other": "+{{count}} laps",
+    "noTimes": "No times in this race."
+  },
   "contracts": {
     "offers": "Offers for season {{season}}",
     "choose": "You take the seat of the driver named here, for the whole season. You cannot change team before it ends.",

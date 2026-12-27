@@ -186,6 +186,14 @@
     "reputation": "Ansehen",
     "lowerLevel": "Selbst das leichteste Ziel war außer Reichweite, die KI-Stärke {{level}} war also wohl zu hoch für dich. Stelle nächste Saison eine niedrigere ein."
   },
+  "race": {
+    "finish": "Zieleinlauf",
+    "bestLaps": "Beste Runden",
+    "qualifying": "Qualifying",
+    "lapsDown_one": "+{{count}} Runde",
+    "lapsDown_other": "+{{count}} Runden",
+    "noTimes": "Keine Zeiten in diesem Rennen."
+  },
   "contracts": {
     "offers": "Angebote für Saison {{season}}",
     "choose": "Du übernimmst das Cockpit des genannten Fahrers für die ganze Saison. Vor dem Ende kannst du das Team nicht wechseln.",

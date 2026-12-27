@@ -299,6 +299,12 @@ export const applyEvent = (
         ...career,
         teamPrestige,
         season: next,
+        // Here and not when it finished: until now they were in `season`
+        history: career.history.map((past) =>
+          past.number === season.number
+            ? { ...past, rounds: season.rounds }
+            : past,
+        ),
         messages: [...career.messages, offersOpen],
       };
     }

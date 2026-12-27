@@ -1,23 +1,28 @@
 import { useTranslation } from "react-i18next";
-import type { CareerFile } from "../../core/career";
+import type { Season } from "../../core/career";
 import type { GameCatalog } from "../../core/gameData";
 import { standingsOf } from "../../core/season";
 import { seatOf } from "../lookup";
-import { Plate } from "./Plate";
+import { Car } from "./Car";
 
 /** Cars shown when only the player's part of the standings matters. */
 const NEARBY = 5;
 
 type StandingsProps = {
-  career: CareerFile;
+  season: Season;
+  driverName: string;
   catalog: GameCatalog;
   /** Only the cars around the player. */
   nearby?: boolean;
 };
 
-export const Standings = ({ career, catalog, nearby }: StandingsProps) => {
+export const Standings = ({
+  season,
+  driverName,
+  catalog,
+  nearby,
+}: StandingsProps) => {
   const { t } = useTranslation();
-  const { season, driverName } = career;
   const all = standingsOf(season);
   const own = all.findIndex(
     ({ liveryId }) => liveryId === season.contract?.liveryId,
@@ -51,7 +56,7 @@ export const Standings = ({ career, catalog, nearby }: StandingsProps) => {
             <tr key={liveryId} aria-current={isPlayer || undefined}>
               <td>{first + index + 1}</td>
               <td>
-                <Plate number={seat?.number} />
+                <Car liveryId={liveryId} number={seat?.number} />
               </td>
               <td>
                 {isPlayer

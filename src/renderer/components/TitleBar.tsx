@@ -34,7 +34,7 @@ export const TitleBar = ({ hasMenu, onSend }: TitleBarProps) => {
       {hasMenu && (
         <nav className={styles.menu} aria-label={t("screens.label")}>
           {MENU.map(([path, screen]) => (
-            <NavLink key={screen} to={path} end>
+            <NavLink key={screen} to={path} end={path === "/"}>
               {t(`screens.${screen}`)}
             </NavLink>
           ))}

@@ -14,7 +14,8 @@ be played from the screens. Version 0.1 is not released yet: see "Next".
 | 2   | Core: all the rules                                 | Done, 106 unit tests                                          |
 | 3   | Host: saves, result watcher, launcher, notification | Done, 140 unit and 2 app tests. Tried on the real game        |
 | 4   | Interface: first playable version (0.1)             | Built, 141 unit and 2 app tests. Not tried on the real game   |
-| 5   | Economy: damage, salary, repairs, paid seats (0.1)  | Built, 203 unit and 3 app tests. One career race driven       |
+| 5   | Economy: damage, salary, repairs, paid seats (0.1)  | Built, 203 unit and 3 app tests. Three career races driven    |
+| 6   | Race details, past seasons, pictures (0.1)          | Built, 211 unit and 3 app tests. Not seen after a real race   |
 
 The app test plays a whole season through the screens, with result files it writes itself. The screens
 were also walked with the data of the installed game (29 cars, 76 tracks), without starting it.
@@ -43,6 +44,8 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 | The app reads and charges the damage of a race, and not of qualifying    | One career race, compared with a probe                   |
 | A hit before a restart inside the game is not charged                    | One career race, compared with a probe                   |
 | Hits before and after a pit stop are both charged                        | One career race, compared with a probe                   |
+| The race file holds the qualifying time of every car                     | Four career races                                        |
+| RaceRoom's site gives a picture for a livery id and for a layout id      | All asked: 6 of 29 cars and 6 of 165 layouts have none   |
 | A save of version 1 opens and goes on                                    | A copy of a real career, played for one race             |
 | The Windows notification appears, in the installed app too               | `npm run dev` and the installed 0.0.1                    |
 | KW's public data has 6 Clio Cup liveries less than the installed game    | Compared the two files                                   |
@@ -52,6 +55,9 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 
 ## Not verified
 
+- **The tables of a race driven with this build.** Ten real result files went through them, but not a race imported
+  by the app.
+- **The pictures without a network.** The tests answer 404, which hides them in the same way.
 - **A part repaired in the pits, and damage to the suspension.** Never seen: the one pit stop tried left
   engine and transmission as they were. A hit after the finish cannot be tried: the game's AI drives the car on the cool-down lap.
 - **The amounts with a real player.** They come from simulated careers and from a few real crashes, taken
@@ -81,6 +87,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - The damage is the sum of the drops, not the last value: a repair in the pits does not erase it. The
   total survives the end of the race, because the result is imported a few seconds later. _Return to
   garage_ repairs the car too, before the import.
+- The pictures of the cars and tracks are asked to RaceRoom's site with an address found by trying, the same as
+  R3E Toolbox. If it stops answering, only the pictures disappear.
 - Damage missing from a round means "not read", not "no damage": nothing is charged and Home says so.
 - A debt is cleared at the end of the season. Without it, simulated drivers who crash often in weak teams
   never came out of it.

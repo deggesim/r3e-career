@@ -1,4 +1,4 @@
-import type { RaceReport } from "./raceReport";
+import type { RaceEntry, RaceReport } from "./raceReport";
 
 const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 export const pointsFor = (position: number | null): number =>
@@ -14,27 +14,41 @@ export type Standing = {
   positions: (number | null)[];
 };
 
-/** Livery → finishing position. Cars that are not classified are left out. */
-export const classify = (
+/** The player's own entry: another car can have the same livery. */
+export const playerOf = (
   { entries }: RaceReport,
   playerLiveryId: number,
-): Map<number, number> => {
-  const requiredLaps = (entries[0]?.laps ?? 0) * CLASSIFIED_SHARE;
+): RaceEntry | undefined => {
   const own = entries.filter((entry) => entry.liveryId === playerLiveryId);
-  const player = own.find((entry) => entry.userId !== undefined) ?? own[0];
+  return own.find((entry) => entry.userId !== undefined) ?? own[0];
+};
 
+export const isClassified = (
+  report: RaceReport,
+  entry: RaceEntry,
+  playerLiveryId: number,
+): boolean =>
+  entry.laps > 0 &&
+  entry.laps >= (report.entries[0]?.laps ?? 0) * CLASSIFIED_SHARE &&
+  // The game gives a time to a player who takes the flag, even a lap down
+  !(
+    entry.raceTimeMs === undefined && entry === playerOf(report, playerLiveryId)
+  );
+
+/** Livery → finishing position. Cars that are not classified are left out. */
+export const classify = (
+  report: RaceReport,
+  playerLiveryId: number,
+): Map<number, number> => {
+  const player = playerOf(report, playerLiveryId);
   const positions = new Map<number, number>();
-  entries.forEach((entry, index) => {
-    const isClassified =
-      entry.laps > 0 &&
-      entry.laps >= requiredLaps &&
-      // The game gives a time to a player who takes the flag, even a lap down
-      !(entry === player && entry.raceTimeMs === undefined);
+  report.entries.forEach((entry, index) => {
     // With more cars than liveries some appear twice: the best one counts, or the player's
     const isExtra =
       positions.has(entry.liveryId) ||
       (entry.liveryId === playerLiveryId && entry !== player);
-    if (isClassified && !isExtra) positions.set(entry.liveryId, index + 1);
+    if (!isExtra && isClassified(report, entry, playerLiveryId))
+      positions.set(entry.liveryId, index + 1);
   });
   return positions;
 };

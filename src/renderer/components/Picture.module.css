@@ -1,0 +1,20 @@
+.car,
+.track {
+  flex: none;
+  vertical-align: middle;
+}
+
+.car {
+  width: 3rem;
+  height: 1.5rem;
+}
+
+.track {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+/* Keeps its space: the columns stay aligned */
+.missing {
+  visibility: hidden;
+}

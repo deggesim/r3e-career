@@ -186,6 +186,14 @@
     "reputation": "Réputation",
     "lowerLevel": "Même l’objectif le plus facile était hors de portée : le niveau de l’IA, {{level}}, était sans doute trop élevé pour vous. Choisissez-en un plus bas la saison prochaine."
   },
+  "race": {
+    "finish": "Ordre d’arrivée",
+    "bestLaps": "Meilleurs tours",
+    "qualifying": "Qualifications",
+    "lapsDown_one": "+{{count}} tour",
+    "lapsDown_other": "+{{count}} tours",
+    "noTimes": "Aucun temps pour cette course."
+  },
   "contracts": {
     "offers": "Offres pour la saison {{season}}",
     "choose": "Vous prenez le baquet du pilote indiqué pour toute la saison. Vous ne pouvez pas changer d’équipe avant la fin.",

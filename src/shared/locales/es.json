@@ -186,6 +186,14 @@
     "reputation": "Reputación",
     "lowerLevel": "Incluso el objetivo más fácil quedó fuera de alcance, así que el nivel de la IA, {{level}}, probablemente era demasiado alto para ti. La próxima temporada pon uno más bajo."
   },
+  "race": {
+    "finish": "Orden de llegada",
+    "bestLaps": "Mejores vueltas",
+    "qualifying": "Clasificación",
+    "lapsDown_one": "+{{count}} vuelta",
+    "lapsDown_other": "+{{count}} vueltas",
+    "noTimes": "No hay tiempos en esta carrera."
+  },
   "contracts": {
     "offers": "Ofertas para la temporada {{season}}",
     "choose": "Ocupas el asiento del piloto indicado durante toda la temporada. No puedes cambiar de equipo antes de que termine.",

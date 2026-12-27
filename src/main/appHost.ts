@@ -3,6 +3,7 @@ import path from "node:path";
 import { readAiSamples, suggestAiLevel, type AiSample } from "../core/aiLevel";
 import { missingLayouts } from "../core/calendar";
 import type { CareerEvent, CareerFile, Round } from "../core/career";
+import type { Damage } from "../core/damage";
 import { applyEvent, createCareer } from "../core/engine";
 import { readCatalog } from "../core/gameData";
 import { matchResult } from "../core/matchResult";
@@ -236,13 +237,17 @@ export const createAppHost = ({
     return career;
   };
 
-  const accept = async (ready: ReadyState, report: RaceReport) => {
+  const accept = async (
+    ready: ReadyState,
+    report: RaceReport,
+    damage: Damage | undefined,
+  ) => {
     const round = nextRoundOf(ready.career.season);
     const { season } = await apply(ready, {
       type: "result-accepted",
       round,
       report,
-      damage: watching?.reader.damage(),
+      damage,
     });
     if (season.rounds[round]?.status === "scheduled")
       return notify(t("falseStart.title"), t("falseStart.body"));
@@ -274,11 +279,12 @@ export const createAppHost = ({
       cars: state.catalog.seats.length,
     });
     if (match.kind === "unrelated") return fail(t("unrelatedResult"));
-    if (match.kind === "match") await accept(state, report);
+    const damage = watching?.reader.damage();
+    if (match.kind === "match") await accept(state, report, damage);
     else
       set({
         ...state,
-        doubtfulResult: { report, differences: match.differences },
+        doubtfulResult: { report, differences: match.differences, damage },
       });
     return OK;
   };
@@ -375,7 +381,8 @@ export const createAppHost = ({
         const { doubtfulResult } = state;
         if (!doubtfulResult) return fail(t("noRaceWaiting"));
         // shortcut: a refusal is not saved, so the file is asked again after a restart
-        if (command.accept) await accept(state, doubtfulResult.report);
+        if (command.accept)
+          await accept(state, doubtfulResult.report, doubtfulResult.damage);
         else set({ ...state, doubtfulResult: undefined });
         return OK;
       }

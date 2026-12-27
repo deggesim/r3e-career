@@ -258,14 +258,10 @@ const LastResult = ({ career }: { career: CareerFile }) => {
         items={[
           [t("money.salary"), money(salary, true)],
           [t("money.prize"), money(prize, true)],
-          ...(repairs
-            ? [
-                [t("money.repairs"), money(-repairs.paid, true)] satisfies [
-                  string,
-                  string,
-                ],
-              ]
-            : []),
+          repairs !== undefined && [
+            t("money.repairs"),
+            money(-repairs.paid, true),
+          ],
           [t("money.balance"), money(balanceOf(career))],
         ]}
       />

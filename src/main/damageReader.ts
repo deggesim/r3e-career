@@ -101,7 +101,7 @@ export const createDamageReader = ({
   let count: DamageCount = NO_READINGS;
   let child: ChildProcess | undefined;
 
-  const start = () => {
+  const run = () => {
     const process = spawn(
       command,
       ["-NoProfile", "-NonInteractive", "-Command", scriptFor(mapName)],
@@ -118,6 +118,15 @@ export const createDamageReader = ({
       const reading = parseReading(line, Date.now());
       if (reading) count = countReading(count, reading, layoutId);
     });
+  };
+
+  const start = () => {
+    try {
+      run();
+    } catch (error) {
+      // Windows refuses to run it: only some failures come as an event
+      onError(error as Error);
+    }
   };
 
   const stop = () => {

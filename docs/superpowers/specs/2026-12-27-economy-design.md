@@ -211,8 +211,8 @@ What a reading means is decided by a pure function in `src/core/damage.ts`, test
   earlier phase too, and the result is imported a few seconds after the finish.
 - Anything else is ignored and the total is kept, so leaving the race does not lose it.
 
-When a result is accepted, from the folder, from a file or after a doubt, the round takes the damage read
-since the launch. If no reading counted, it takes none. The damage is only in memory until then: an app
+When a result arrives, from the folder or from a file, the round takes the damage read since the launch. A
+doubtful result keeps what was read before the question: the player may race again before the answer. If no reading counted, it takes none. The damage is only in memory until then: an app
 closed before the import loses it.
 
 ## Data

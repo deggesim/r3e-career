@@ -14,7 +14,7 @@ be played from the screens. Version 0.1 is not released yet: see "Next".
 | 2   | Core: all the rules                                 | Done, 106 unit tests                                          |
 | 3   | Host: saves, result watcher, launcher, notification | Done, 140 unit and 2 app tests. Tried on the real game        |
 | 4   | Interface: first playable version (0.1)             | Built, 141 unit and 2 app tests. Not tried on the real game   |
-| 5   | Economy: damage, salary, repairs, paid seats (0.2)  | Built, 201 unit and 2 app tests. Not tried on the real game   |
+| 5   | Economy: damage, salary, repairs, paid seats (0.2)  | Built, 202 unit and 3 app tests. Not tried on the real game   |
 
 The app test plays a whole season through the screens, with result files it writes itself. The screens
 were also walked with the data of the installed game (29 cars, 76 tracks), without starting it.

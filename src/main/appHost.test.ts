@@ -17,6 +17,8 @@ let launched: string[];
 let notified: string[];
 /** What each damage reader finds, in the order they are created. None: nothing was read. */
 let damages: (Damage | undefined)[];
+/** What the reader at work has found so far. */
+let found: Damage | undefined;
 /** The readers at work now, by layout. */
 let reading: number[];
 
@@ -54,11 +56,11 @@ const createHost = (chosen?: string, chosenResult?: string) => {
       return "automatic";
     },
     createDamageReader: (layoutId) => {
-      const damage = damages.shift();
+      found = damages.shift();
       return {
         start: () => reading.push(layoutId),
         stop: () => reading.splice(reading.indexOf(layoutId), 1),
-        damage: () => damage,
+        damage: () => found,
       };
     },
     notify: (title, body) => notified.push(`${title}: ${body}`),
@@ -259,13 +261,15 @@ describe("app host: career", () => {
     expect((await roundOf(host)).damage).toBeUndefined();
   });
 
-  it("keeps the damage while a doubtful result waits", async () => {
+  it("keeps the damage of a doubtful result while it waits", async () => {
     damages = [DAMAGE];
     const { host, liveryId, layoutId } = await racing();
     await writeResult("Race1.txt", win(layoutId, 3 - liveryId));
     await vi.waitFor(async () =>
       expect((await ready(host)).doubtfulResult).toBeDefined(),
     );
+    // The player has not seen the question yet, and crashes in another race
+    found = { ...DAMAGE, hits: 9 };
     await send(host, { type: "resolve-doubtful-result", accept: true });
     expect((await roundOf(host)).damage).toEqual(DAMAGE);
   });

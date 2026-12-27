@@ -1,5 +1,8 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   createDamageReader,
@@ -76,6 +79,22 @@ it.runIf(process.platform === "win32")(
     }
   },
   30_000,
+);
+
+// An antivirus or a company rule: spawn throws at once, instead of telling it later
+it.runIf(process.platform === "win32")(
+  "goes on when Windows refuses to run PowerShell",
+  async () => {
+    const folder = await mkdtemp(path.join(tmpdir(), "r3e-career-"));
+    const command = path.join(folder, "blocked.exe");
+    await writeFile(command, "not a program");
+    const onError = vi.fn();
+    reader = createDamageReader({ layoutId: 1672, onError, command });
+    expect(() => reader!.start()).not.toThrow();
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(reader.damage()).toBeUndefined();
+    await rm(folder, { recursive: true, force: true });
+  },
 );
 
 it("goes on without PowerShell", async () => {

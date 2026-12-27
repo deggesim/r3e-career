@@ -50,13 +50,18 @@ const Terms = ({
             salary > 0 ? money(salary) : t("contracts.noSalary"),
           ],
           [t("contracts.repairShare"), percentText(i18n.language, repairShare)],
+          // Still shown once signed: it explains the money of the season
+          contract.price !== undefined && [
+            t("contracts.price"),
+            money(contract.price),
+          ],
         ]}
       />
     </>
   );
 };
 
-/** The price of a seat for sale, and whether the player can pay it. */
+/** The button of a seat for sale, and whether the player can pay it. */
 const Purchase = ({
   offer: { liveryId, price },
   balance,
@@ -70,7 +75,6 @@ const Purchase = ({
   const missing = price - balance;
   return (
     <>
-      <Facts items={[[t("contracts.price"), money(price)]]} />
       {missing > 0 && (
         <p id={`missing-${liveryId}`}>
           {t("contracts.tooExpensive", {

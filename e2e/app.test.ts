@@ -4,7 +4,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { _electron, type ElectronApplication } from "playwright-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { CareerEvent } from "../src/core/career";
+import { applyEvent, createCareer } from "../src/core/engine";
 import { gameDataText, raceResult, resultFileText } from "../src/core/fixtures";
+import { readCatalog } from "../src/core/gameData";
 import { CLIO_CUP } from "../src/core/series";
 import type { AppState } from "../src/shared/contracts";
 
@@ -178,3 +181,51 @@ it("plays a whole season through the screens", async () => {
   await press("Start season 2");
   await heading("Offers for season 2");
 }, 120_000);
+
+it("explains the price of a bought seat until the end of its season", async () => {
+  await useTestGame();
+  const catalog = readCatalog(gameDataText(CLIO_CUP.classId, 4), CLIO_CUP)!;
+  const career = createCareer(
+    {
+      createdAt: "2026-12-27T06:00:00.000Z",
+      seed: "seed",
+      driverName: "Ada",
+      seriesId: CLIO_CUP.id,
+      ownedTrackIds: catalog.tracks.map(({ id }) => id),
+      raceMinutes: 20,
+    },
+    catalog,
+  );
+  // The test game has one team: its seat gets a price here
+  const [offer] = career.season.offers;
+  career.season.offers = [{ ...offer!, price: 4000 }];
+  const { liveryId } = offer!;
+  const events: CareerEvent[] = [
+    { type: "contract-accepted", liveryId },
+    { type: "ai-level-set", level: 95 },
+    ...career.season.rounds.flatMap((_, round): CareerEvent[] => [
+      { type: "race-launched", round, atMs: 1 },
+      {
+        type: "result-accepted",
+        round,
+        report: raceResult([liveryId, 3 - liveryId], liveryId),
+      },
+    ]),
+  ];
+  await writeFile(
+    path.join(root, "user", "career.json"),
+    JSON.stringify(
+      events.reduce((now, event) => applyEvent(now, event, catalog), career),
+    ),
+  );
+
+  const window = await launch();
+  await window.getByRole("link", { name: "Contracts" }).click();
+  await window.getByText("Price of the seat").waitFor();
+  await window.getByText("€4,000").waitFor();
+  await window.getByRole("link", { name: "Season" }).click();
+  // 8 prizes of 2,500, no salary
+  await window.getByText("+€16,000").waitFor();
+  await window.getByText("Price of the seat").waitFor();
+  await window.getByText("-€4,000").waitFor();
+}, 60_000);

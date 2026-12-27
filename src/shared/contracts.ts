@@ -1,5 +1,6 @@
 import type { AiLevelSuggestion } from "../core/aiLevel";
 import type { CareerFile } from "../core/career";
+import type { Damage } from "../core/damage";
 import type { GameCatalog } from "../core/gameData";
 import type { Difference } from "../core/matchResult";
 import type { RaceReport } from "../core/raceReport";
@@ -29,7 +30,12 @@ export type CareerState =
       /** How the round awaiting a result was started. Not saved: after a restart it is `guided`. */
       launch?: "automatic" | "guided";
       /** A result that looks right but not entirely: the player decides. */
-      doubtfulResult?: { report: RaceReport; differences: Difference[] };
+      doubtfulResult?: {
+        report: RaceReport;
+        differences: Difference[];
+        /** Read before the question: the player may race again before the answer. */
+        damage?: Damage;
+      };
       /** Set until a save succeeds. The career is still in memory. */
       saveError?: string;
     };

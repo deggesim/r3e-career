@@ -26,6 +26,10 @@ const Summary = ({ state: { career } }: { state: ReadyState }) => {
           [t("season.target"), t("topTarget", { target: contract.target })],
           [t("season.trustAtEnd"), t("outOf100", { value: trust })],
           [t("season.reputation"), t("outOf100", { value: reputationAfter })],
+          contract.price !== undefined && [
+            t("contracts.price"),
+            money(-contract.price, true),
+          ],
           [
             t("money.earnings"),
             earnings === undefined ? "–" : money(earnings, true),

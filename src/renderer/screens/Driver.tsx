@@ -1,9 +1,13 @@
-import { texts } from "../../shared/texts";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import { positionText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import type { ScreenProps } from "../screen";
 import styles from "./Season.module.css";
 
-export const Driver = ({ state, onSend, onOpen }: ScreenProps) => {
+export const Driver = ({ state, onSend }: ScreenProps) => {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
   const { driverName, reputation, history, season } = state.career;
   const positions = history.map(({ finalPosition }) => finalPosition);
   const targetsMet = history.filter(
@@ -11,48 +15,51 @@ export const Driver = ({ state, onSend, onOpen }: ScreenProps) => {
   );
 
   const startNextSeason = async () => {
-    if (await onSend({ type: "start-next-season" })) onOpen("contracts");
+    if (await onSend({ type: "start-next-season" }))
+      void navigate("/contracts");
   };
 
   return (
     <>
       <h1>{driverName}</h1>
-      <Facts items={[[texts.driver.reputation, texts.outOf100(reputation)]]} />
-      <p>{texts.driver.reputationHelp}</p>
+      <Facts
+        items={[[t("driver.reputation"), t("outOf100", { value: reputation })]]}
+      />
+      <p>{t("driver.reputationHelp")}</p>
       <section className={styles.block}>
-        <h2>{texts.driver.totals}</h2>
+        <h2>{t("driver.totals")}</h2>
         <Facts
           items={[
-            [texts.driver.seasons, history.length],
+            [t("driver.seasons"), history.length],
             [
-              texts.driver.titles,
+              t("driver.titles"),
               positions.filter((position) => position === 1).length,
             ],
-            [texts.driver.targets, targetsMet.length],
+            [t("driver.targets"), targetsMet.length],
             [
-              texts.driver.best,
+              t("driver.best"),
               positions.length > 0
-                ? texts.position(Math.min(...positions))
-                : texts.driver.none,
+                ? positionText(t, Math.min(...positions))
+                : "–",
             ],
           ]}
         />
       </section>
       <section className={styles.block}>
-        <h2>{texts.driver.history}</h2>
+        <h2>{t("driver.history")}</h2>
         {history.length === 0 ? (
-          <p>{texts.driver.noHistory}</p>
+          <p>{t("driver.noHistory")}</p>
         ) : (
           <table>
             <thead>
               <tr>
-                <th scope="col">{texts.driver.season}</th>
-                <th scope="col">{texts.driver.team}</th>
-                <th scope="col">{texts.driver.level}</th>
-                <th scope="col">{texts.driver.target}</th>
-                <th scope="col">{texts.driver.result}</th>
-                <th scope="col">{texts.driver.trust}</th>
-                <th scope="col">{texts.driver.reputation}</th>
+                <th scope="col">{t("driver.season")}</th>
+                <th scope="col">{t("driver.team")}</th>
+                <th scope="col">{t("driver.level")}</th>
+                <th scope="col">{t("driver.target")}</th>
+                <th scope="col">{t("driver.result")}</th>
+                <th scope="col">{t("driver.trust")}</th>
+                <th scope="col">{t("driver.reputation")}</th>
               </tr>
             </thead>
             <tbody>
@@ -61,8 +68,8 @@ export const Driver = ({ state, onSend, onOpen }: ScreenProps) => {
                   <td>{past.number}</td>
                   <td>{past.contract.teamName}</td>
                   <td>{past.aiLevel}</td>
-                  <td>{texts.topTarget(past.contract.target)}</td>
-                  <td>{texts.position(past.finalPosition)}</td>
+                  <td>{t("topTarget", { target: past.contract.target })}</td>
+                  <td>{positionText(t, past.finalPosition)}</td>
                   <td>{past.trust}</td>
                   <td>{past.reputationAfter}</td>
                 </tr>
@@ -74,11 +81,11 @@ export const Driver = ({ state, onSend, onOpen }: ScreenProps) => {
       <div className="actions">
         {season.phase === "finished" && (
           <button className="primary" onClick={() => void startNextSeason()}>
-            {texts.home.nextSeason(season.number + 1)}
+            {t("home.nextSeason", { season: season.number + 1 })}
           </button>
         )}
-        <button onClick={() => onOpen("new-career")}>
-          {texts.driver.newCareer}
+        <button onClick={() => void navigate("/new-career")}>
+          {t("driver.newCareer")}
         </button>
       </div>
     </>

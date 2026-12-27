@@ -40,7 +40,7 @@ licences are already covered by others, so v1 leaves them out.
 | 7   | Fixed AI level for the season                                   | An adaptive level follows the player and hides progress                                    |
 | 8   | First matching result counts, no re-run after import            | Simplest honest rule. A restart inside the game leaves no trace, so it cannot be prevented |
 | 9   | One career at a time; starting a new one archives the old file  | No career list, no extra screens                                                           |
-| 10  | English interface, all texts in one file                        | Same audience as the Toolbox; a translation stays possible                                 |
+| 10  | Interface in de, en, es, fr, it (i18next), one file a language  | Follows the system language; the player can change it in the title bar                     |
 
 ## Scope
 
@@ -104,7 +104,7 @@ screens ◀── app:state ──────── careerHost ◀── result
 | --------------------------------- | ------------- | ---------------------------------------------------------------------------- |
 | Electron                          | 45.8          | No install script any more: `npm run dev` must call `install-electron` first |
 | electron-vite + Vite              | 6.0 + 8.4     |                                                                              |
-| React                             | 19.3          | No router and no state library: a few screens and one state object           |
+| React                             | 19.3          | React Router 8 for the screens; no state library: one state object           |
 | TypeScript                        | 6.0           | Not 7: `typescript-eslint` 8.77 supports versions below 6.1                  |
 | Vitest                            | 5.1           |                                                                              |
 | electron-updater, fast-xml-parser | 6.8, 5.12     | The only runtime dependencies. The second arrives with the AI level          |

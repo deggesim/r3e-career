@@ -55,7 +55,8 @@ const useTestGame = async () => {
   await mkdir(path.join(root, "user"));
   await writeFile(
     path.join(root, "user", "settings.json"),
-    JSON.stringify({ gameFolder: path.join(root, "game") }),
+    // The tests read English, whatever the language of the computer
+    JSON.stringify({ gameFolder: path.join(root, "game"), language: "en" }),
   );
 };
 
@@ -72,6 +73,12 @@ it("opens on a new career when the game is known", async () => {
       .locator('meta[http-equiv="Content-Security-Policy"]')
       .getAttribute("content"),
   ).toBe("default-src 'self'");
+
+  // The window has no frame: its own bar holds the buttons and the language
+  await window.getByRole("button", { name: "Close" }).waitFor();
+  await window.getByRole("button", { name: "Language: English" }).click();
+  await window.getByRole("button", { name: "Italiano" }).click();
+  await window.getByRole("heading", { name: "Inizia una carriera" }).waitFor();
 }, 60_000);
 
 it("plays a whole season through the screens", async () => {
@@ -150,7 +157,8 @@ it("plays a whole season through the screens", async () => {
   // Two headers, 8 rounds and 2 cars
   expect(await window.getByRole("row").count()).toBe(12);
 
-  await press("Driver");
+  await window.getByRole("link", { name: "Driver" }).click();
+  await heading("Ada");
   await window.getByRole("cell", { name: "North Team" }).waitFor();
   await press("Start season 2");
   await heading("Offers for season 2");

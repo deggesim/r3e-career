@@ -11,7 +11,6 @@ import electronUpdater from "electron-updater";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import type { AppCommand } from "../shared/contracts";
-import { texts } from "../shared/texts";
 import { createAppHost } from "./appHost";
 import { findSteamFolders } from "./gameFiles";
 import { launchRace } from "./launcher";
@@ -23,6 +22,8 @@ const createWindow = (): BrowserWindow => {
     minWidth: 720,
     minHeight: 520,
     backgroundColor: "#0e3b2c",
+    // The window draws its own title bar
+    frame: false,
     show: false,
     webPreferences: {
       preload: path.join(import.meta.dirname, "../preload/index.cjs"),
@@ -74,13 +75,13 @@ const start = async (): Promise<void> => {
       "aiadaptation.xml",
     ),
     findSteamFolders,
-    chooseFolder: () =>
-      choose({ title: texts.locate, properties: ["openDirectory"] }),
-    chooseResultFile: () =>
+    preferredLanguages: app.getPreferredSystemLanguages(),
+    chooseFolder: (title) => choose({ title, properties: ["openDirectory"] }),
+    chooseResultFile: (title, filterName) =>
       choose({
-        title: texts.importResult,
+        title,
         defaultPath: resultsFolder,
-        filters: [{ name: texts.resultFiles, extensions: ["txt", "json"] }],
+        filters: [{ name: filterName, extensions: ["txt", "json"] }],
         properties: ["openFile"],
       }),
     launch: async (address) =>
@@ -98,6 +99,13 @@ const start = async (): Promise<void> => {
   ipcMain.handle("app:command", (_event, command: AppCommand) =>
     host.handle(command),
   );
+
+  ipcMain.on("window:minimize", () => window.minimize());
+  ipcMain.on("window:toggle-maximize", () => {
+    if (window.isMaximized()) window.unmaximize();
+    else window.maximize();
+  });
+  ipcMain.on("window:close", () => window.close());
 
   app.on("second-instance", () => {
     if (window.isMinimized()) window.restore();

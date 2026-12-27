@@ -1,0 +1,218 @@
+{
+  "appName": "R3E Career",
+  "disclaimer": "Application non officielle, sans lien avec KW Studios.",
+  "loading": "Recherche de RaceRoom…",
+  "locate": "Indiquer RaceRoom…",
+  "wrongFolder": "RaceRoom n’est pas dans {{folder}}. Choisissez le dossier nommé « RaceRoom Racing Experience ».",
+  "searchAgain": "Rechercher à nouveau",
+  "importResult": "Importer un fichier…",
+  "resultFiles": "Résultats RaceRoom",
+  "unknownCommand": "Cette version de l’application ne peut pas le faire.",
+  "noCareer": "Aucune carrière n’est ouverte.",
+  "invalidCareer": "Saisissez un nom, vos circuits et la durée de la course en minutes.",
+  "missingLayouts_one": "Il vous manque {{count}} tracé pour commencer une carrière.",
+  "missingLayouts_other": "Il vous manque {{count}} tracés pour commencer une carrière.",
+  "noRaceWaiting": "Aucune course n’attend de résultat.",
+  "notAResult": "Ce fichier n’est pas un résultat de course RaceRoom.",
+  "unrelatedResult": "Ce résultat ne vient pas de la course que la carrière attend.",
+  "saveFailed": "La carrière n’a pas pu être enregistrée : {{reason}}",
+  "fromBackup": "La dernière sauvegarde était endommagée, sa copie de secours a donc été ouverte. La dernière modification peut manquer.",
+  "position": "P{{position}}",
+  "notClassified": "non classé",
+  "topTarget": "Top {{target}}",
+  "outOf100": "{{value}} / 100",
+  "unknownLayout": "Tracé {{layoutId}}",
+  "language": "Langue",
+  "window": {
+    "minimize": "Réduire",
+    "maximize": "Agrandir ou restaurer",
+    "close": "Fermer"
+  },
+  "imported": {
+    "title": "Résultat de course importé",
+    "body": "Manche {{round}} : {{position}}. Confiance {{change}}, désormais {{trust}}."
+  },
+  "falseStart": {
+    "title": "Course non comptée",
+    "body": "Vous avez quitté avant le premier tour : vous pouvez refaire cette manche."
+  },
+  "notFound": {
+    "title": "RaceRoom n’est pas là où Steam l’installe habituellement",
+    "help": "Choisissez le dossier nommé « RaceRoom Racing Experience ». Une seule fois suffit.",
+    "searched": "Dossiers déjà vérifiés",
+    "noSteam": "Steam est introuvable sur cet ordinateur."
+  },
+  "outdated": {
+    "title": "Ce RaceRoom n’a pas encore la {{series}}",
+    "help": "Mettez le jeu à jour dans Steam, puis relancez la recherche.",
+    "folder": "Installé dans"
+  },
+  "screens": {
+    "label": "Écrans",
+    "home": "Accueil",
+    "season": "Saison",
+    "contracts": "Contrats",
+    "driver": "Pilote"
+  },
+  "newCareer": {
+    "title": "Commencer une carrière",
+    "series": "{{series}} : {{cars}} voitures et {{teams}} équipes, lues dans votre RaceRoom.",
+    "problems": {
+      "career-too-new": "Votre carrière vient d’une version plus récente de l’application, elle n’a donc pas été ouverte. Mettez l’application à jour pour la continuer. En commencer une nouvelle la déplace dans les archives.",
+      "career-damaged": "Votre carrière et sa copie de secours sont endommagées, elles n’ont donc pas été ouvertes. Commencer une nouvelle carrière déplace la sauvegarde dans les archives."
+    },
+    "replaces": "Cela met fin à la carrière de {{driver}}. Son fichier part dans le dossier d’archives, mais l’application ne pourra plus l’ouvrir.",
+    "driverName": "Nom du pilote",
+    "raceMinutes": "Durée de la course en minutes",
+    "raceHelp": "La même pour toutes les courses de la carrière.",
+    "tracks": "Vos circuits",
+    "tracksHelp": "L’application ne voit pas ce que vous avez acheté dans RaceRoom. On ne court que sur les circuits cochés ici.",
+    "all": "Tout sélectionner",
+    "none": "Tout désélectionner",
+    "start": "Commencer la carrière",
+    "keep": "Garder la carrière actuelle"
+  },
+  "home": {
+    "offersTitle": "Saison {{season}} : choisissez une équipe",
+    "offers_one": "{{count}} équipe vous veut au volant.",
+    "offers_other": "{{count}} équipes vous veulent au volant.",
+    "seeOffers": "Voir les offres",
+    "levelTitle": "Réglez le niveau de l’IA",
+    "level": "C’est la dernière étape avant la première course de la saison.",
+    "setLevel": "Régler le niveau de l’IA",
+    "finishedTitle": "La saison {{season}} est terminée",
+    "finished": "Vous avez terminé le championnat P{{position}} avec {{team}}.",
+    "seeSummary": "Voir la saison",
+    "nextSeason": "Commencer la saison {{season}}",
+    "round": "Manche {{round}} sur {{rounds}}",
+    "sessions": "{{race}} minutes de course, après {{practice}} d’essais libres et {{qualifying}} de qualifications. Niveau de l’IA {{level}}.",
+    "race": "Courir",
+    "waiting": "En attente du résultat",
+    "starting": "Lancement de la course dans RaceRoom. Si le jeu est fermé, cela prend une à deux minutes.",
+    "automatic": "La course est dans RaceRoom. Le résultat arrive ici tout seul quand vous avez fini.",
+    "guided": "Si la course ne s’est pas lancée toute seule, réglez-la ainsi dans le menu de RaceRoom. Ou fermez RaceRoom, annulez et appuyez de nouveau sur Courir.",
+    "cancel": "Annuler",
+    "target": "Objectif de l’équipe",
+    "trust": "Confiance",
+    "renewal": "L’équipe propose un nouveau contrat à partir de {{trust}}.",
+    "standings": "Autour de vous au championnat",
+    "mail": "Courrier",
+    "noMail": "Pas encore de messages.",
+    "markRead": "Marquer comme lu"
+  },
+  "setup": {
+    "track": "Circuit",
+    "car": "Voiture",
+    "livery": "Livrée",
+    "level": "Niveau de l’IA",
+    "opponents": "Adversaires",
+    "practice": "Essais libres",
+    "qualifying": "Qualifications",
+    "race": "Course",
+    "minutes": "{{minutes}} minutes"
+  },
+  "doubtful": {
+    "title": "Est-ce la course que vous avez disputée pour l’équipe ?",
+    "differences": {
+      "livery": "La voiture n’était pas celle de votre contrat.",
+      "grid": "La grille ne comptait pas tous les engagés, une fois chacun."
+    },
+    "accept": "La compter",
+    "refuse": "L’ignorer"
+  },
+  "debrief": {
+    "title": "Manche {{round}} : votre résultat",
+    "result": "Résultat",
+    "trust": "Confiance",
+    "championship": "Championnat",
+    "unclassified": "Une course sans arrivée classée coûte toujours 10 points de confiance.",
+    "exact": "Exactement la place demandée par l’équipe.",
+    "better_one": "{{count}} place de mieux que l’objectif, P{{target}}.",
+    "better_other": "{{count}} places de mieux que l’objectif, P{{target}}.",
+    "worse_one": "{{count}} place de moins bien que l’objectif, P{{target}}.",
+    "worse_other": "{{count}} places de moins bien que l’objectif, P{{target}}.",
+    "limit": "Une course ne change jamais la confiance de plus de {{max}}.",
+    "same": "P{{after}}, comme avant",
+    "moved": "P{{before}} → P{{after}}"
+  },
+  "mail": {
+    "missed": "Il nous faut vous voir à l’arrivée. Une voiture non classée ne rapporte rien.",
+    "met": "P{{position}} : c’est pour cela que nous vous avons engagé.",
+    "notEnough": "P{{position}} ne suffit pas. Nous attendons le top {{target}}.",
+    "trust-low": "La confiance est tombée à {{trust}}. Si elle en reste là, nous ne proposerons pas de nouveau contrat.",
+    "season-summary": "Vous avez terminé la saison P{{position}}, avec un objectif de top {{target}}. Réputation {{change}}.",
+    "offers-open_one": "Le marché est ouvert : {{count}} offre pour vous.",
+    "offers-open_other": "Le marché est ouvert : {{count}} offres pour vous."
+  },
+  "mailFrom": {
+    "season": "Saison {{season}}",
+    "round": "Saison {{season}}, manche {{round}}"
+  },
+  "standings": {
+    "position": "Pos.",
+    "number": "Voiture",
+    "driver": "Pilote",
+    "team": "Équipe",
+    "points": "Points"
+  },
+  "season": {
+    "title": "Saison {{season}}",
+    "calendar": "Calendrier",
+    "round": "Manche",
+    "track": "Circuit",
+    "result": "Résultat",
+    "trust": "Confiance",
+    "next": "Prochaine",
+    "waiting": "En attente du résultat",
+    "standings": "Championnat",
+    "noStandings": "Le classement commence avec la première course.",
+    "summary": "Bilan",
+    "final": "Championnat",
+    "target": "Objectif",
+    "trustAtEnd": "Confiance",
+    "reputation": "Réputation",
+    "lowerLevel": "Même l’objectif le plus facile était hors de portée : le niveau de l’IA, {{level}}, était sans doute trop élevé pour vous. Choisissez-en un plus bas la saison prochaine."
+  },
+  "contracts": {
+    "offers": "Offres pour la saison {{season}}",
+    "choose": "Vous prenez le baquet du pilote indiqué pour toute la saison. Vous ne pouvez pas changer d’équipe avant la fin.",
+    "current": "Votre contrat",
+    "renewal": "Votre équipe actuelle",
+    "seatOf": "Baquet de {{driver}}",
+    "target": "Objectif",
+    "prestige": "Prestige",
+    "sign": "Signer avec {{team}}",
+    "level": "Niveau de l’IA",
+    "levelHelp": "De {{min}} à {{max}}. Vous pouvez le corriger jusqu’au deuxième résultat de la saison.",
+    "locked": "{{level}}, fixé jusqu’à la fin de la saison.",
+    "lastLevel": "La saison dernière, vous avez couru à {{level}}.",
+    "confirm": "Confirmer le niveau",
+    "suggestion": {
+      "calendar_one": "Conseillé : {{level}}, d’après vos meilleurs tours sur {{count}} tracé de cette saison.",
+      "calendar_other": "Conseillé : {{level}}, d’après vos meilleurs tours sur {{count}} tracés de cette saison.",
+      "class_one": "Conseillé : {{level}}, d’après vos meilleurs tours avec cette voiture sur {{count}} tracé.",
+      "class_other": "Conseillé : {{level}}, d’après vos meilleurs tours avec cette voiture sur {{count}} tracés.",
+      "any_one": "Conseillé : {{level}}, d’après vos meilleurs tours avec d’autres voitures, {{count}} combinaison voiture et tracé.",
+      "any_other": "Conseillé : {{level}}, d’après vos meilleurs tours avec d’autres voitures, {{count}} combinaisons voiture et tracé.",
+      "default": "Conseillé : {{level}}, comme point de départ. RaceRoom n’a pas encore de tours à vous à comparer avec l’IA."
+    }
+  },
+  "driver": {
+    "reputation": "Réputation",
+    "reputationHelp": "Elle change à la fin d’une saison. Plus elle est haute, meilleures sont les équipes qui appellent.",
+    "totals": "Bilan de carrière",
+    "seasons": "Saisons terminées",
+    "titles": "Titres",
+    "targets": "Objectifs atteints",
+    "best": "Meilleur championnat",
+    "history": "Saisons passées",
+    "noHistory": "Votre première saison est encore en cours.",
+    "season": "Saison",
+    "team": "Équipe",
+    "level": "Niveau de l’IA",
+    "result": "Résultat",
+    "target": "Objectif",
+    "trust": "Confiance",
+    "newCareer": "Commencer une nouvelle carrière…"
+  }
+}

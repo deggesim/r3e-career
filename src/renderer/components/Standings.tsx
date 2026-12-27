@@ -1,7 +1,7 @@
+import { useTranslation } from "react-i18next";
 import type { CareerFile } from "../../core/career";
 import type { GameCatalog } from "../../core/gameData";
 import { standingsOf } from "../../core/season";
-import { texts } from "../../shared/texts";
 import { seatOf } from "../lookup";
 import { Plate } from "./Plate";
 
@@ -16,6 +16,7 @@ type StandingsProps = {
 };
 
 export const Standings = ({ career, catalog, nearby }: StandingsProps) => {
+  const { t } = useTranslation();
   const { season, driverName } = career;
   const all = standingsOf(season);
   const own = all.findIndex(
@@ -35,11 +36,11 @@ export const Standings = ({ career, catalog, nearby }: StandingsProps) => {
     <table>
       <thead>
         <tr>
-          <th scope="col">{texts.standings.position}</th>
-          <th scope="col">{texts.standings.number}</th>
-          <th scope="col">{texts.standings.driver}</th>
-          <th scope="col">{texts.standings.team}</th>
-          <th scope="col">{texts.standings.points}</th>
+          <th scope="col">{t("standings.position")}</th>
+          <th scope="col">{t("standings.number")}</th>
+          <th scope="col">{t("standings.driver")}</th>
+          <th scope="col">{t("standings.team")}</th>
+          <th scope="col">{t("standings.points")}</th>
         </tr>
       </thead>
       <tbody>

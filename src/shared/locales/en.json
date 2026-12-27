@@ -1,0 +1,218 @@
+{
+  "appName": "R3E Career",
+  "disclaimer": "Unofficial app, not affiliated with KW Studios.",
+  "loading": "Looking for RaceRoom…",
+  "locate": "Locate RaceRoom…",
+  "wrongFolder": "RaceRoom is not in {{folder}}. Choose the folder named “RaceRoom Racing Experience”.",
+  "searchAgain": "Search again",
+  "importResult": "Import from file…",
+  "resultFiles": "RaceRoom results",
+  "unknownCommand": "This version of the app cannot do that.",
+  "noCareer": "There is no career open.",
+  "invalidCareer": "Enter a name, your tracks and a race length in minutes.",
+  "missingLayouts_one": "You need {{count}} more track layout to start a career.",
+  "missingLayouts_other": "You need {{count}} more track layouts to start a career.",
+  "noRaceWaiting": "No race is waiting for a result.",
+  "notAResult": "This file is not a RaceRoom race result.",
+  "unrelatedResult": "This result is not from the race the career is waiting for.",
+  "saveFailed": "The career could not be saved: {{reason}}",
+  "fromBackup": "The last save was damaged, so its backup was opened. The latest change may be missing.",
+  "position": "P{{position}}",
+  "notClassified": "not classified",
+  "topTarget": "Top {{target}}",
+  "outOf100": "{{value}} / 100",
+  "unknownLayout": "Layout {{layoutId}}",
+  "language": "Language",
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize or restore",
+    "close": "Close"
+  },
+  "imported": {
+    "title": "Race result imported",
+    "body": "Round {{round}}: {{position}}. Trust {{change}}, now {{trust}}."
+  },
+  "falseStart": {
+    "title": "Race not counted",
+    "body": "You left before the first lap: you can race this round again."
+  },
+  "notFound": {
+    "title": "RaceRoom is not where Steam usually puts it",
+    "help": "Choose the folder named “RaceRoom Racing Experience”. You only need to do this once.",
+    "searched": "Folders already checked",
+    "noSteam": "Steam was not found on this computer."
+  },
+  "outdated": {
+    "title": "This RaceRoom does not have the {{series}} yet",
+    "help": "Update the game in Steam, then search again.",
+    "folder": "Installed in"
+  },
+  "screens": {
+    "label": "Screens",
+    "home": "Home",
+    "season": "Season",
+    "contracts": "Contracts",
+    "driver": "Driver"
+  },
+  "newCareer": {
+    "title": "Start a career",
+    "series": "{{series}}: {{cars}} cars and {{teams}} teams, read from your RaceRoom.",
+    "problems": {
+      "career-too-new": "Your saved career comes from a newer version of this app, so it was not opened. Update the app to continue it. Starting a new career moves it to the archive.",
+      "career-damaged": "Your saved career and its backup are damaged, so they were not opened. Starting a new career moves the save to the archive."
+    },
+    "replaces": "This ends the career of {{driver}}. Its file moves to the archive folder, but the app cannot open it again.",
+    "driverName": "Driver name",
+    "raceMinutes": "Race length in minutes",
+    "raceHelp": "The same for every race of the career.",
+    "tracks": "Tracks you own",
+    "tracksHelp": "The app cannot see what you bought in RaceRoom. Races only take place on the tracks you tick here.",
+    "all": "Select all",
+    "none": "Select none",
+    "start": "Start the career",
+    "keep": "Keep the current career"
+  },
+  "home": {
+    "offersTitle": "Season {{season}}: choose a team",
+    "offers_one": "{{count}} team wants you in the car.",
+    "offers_other": "{{count}} teams want you in the car.",
+    "seeOffers": "See the offers",
+    "levelTitle": "Set the AI level",
+    "level": "It is the last step before the first race of the season.",
+    "setLevel": "Set the AI level",
+    "finishedTitle": "Season {{season}} is over",
+    "finished": "You finished P{{position}} in the championship with {{team}}.",
+    "seeSummary": "See the season",
+    "nextSeason": "Start season {{season}}",
+    "round": "Round {{round}} of {{rounds}}",
+    "sessions": "{{race}} minutes of race, after {{practice}} of practice and {{qualifying}} of qualifying. AI level {{level}}.",
+    "race": "Race",
+    "waiting": "Waiting for the result",
+    "starting": "Starting the race in RaceRoom. If the game is closed, this takes a minute or two.",
+    "automatic": "The race is in RaceRoom. The result arrives here by itself when you finish.",
+    "guided": "If the race did not start by itself, set it up in RaceRoom’s menu like this. Or close RaceRoom, cancel, and press Race again.",
+    "cancel": "Cancel",
+    "target": "Team target",
+    "trust": "Trust",
+    "renewal": "The team offers a new contract from {{trust}} up.",
+    "standings": "Around you in the championship",
+    "mail": "Mail",
+    "noMail": "No messages yet.",
+    "markRead": "Mark as read"
+  },
+  "setup": {
+    "track": "Track",
+    "car": "Car",
+    "livery": "Livery",
+    "level": "AI level",
+    "opponents": "Opponents",
+    "practice": "Practice",
+    "qualifying": "Qualifying",
+    "race": "Race",
+    "minutes": "{{minutes}} minutes"
+  },
+  "doubtful": {
+    "title": "Is this the race you drove for the team?",
+    "differences": {
+      "livery": "The car was not the one in your contract.",
+      "grid": "The grid was not the full entry list, once each."
+    },
+    "accept": "Count it",
+    "refuse": "Ignore it"
+  },
+  "debrief": {
+    "title": "Round {{round}}: your result",
+    "result": "Result",
+    "trust": "Trust",
+    "championship": "Championship",
+    "unclassified": "A race without a classified finish always costs 10 points of trust.",
+    "exact": "Exactly the place the team asked for.",
+    "better_one": "{{count}} place better than the target, P{{target}}.",
+    "better_other": "{{count}} places better than the target, P{{target}}.",
+    "worse_one": "{{count}} place worse than the target, P{{target}}.",
+    "worse_other": "{{count}} places worse than the target, P{{target}}.",
+    "limit": "One race never moves trust by more than {{max}}.",
+    "same": "P{{after}}, as before",
+    "moved": "P{{before}} → P{{after}}"
+  },
+  "mail": {
+    "missed": "We need you at the finish. A car that is not classified brings nothing home.",
+    "met": "P{{position}}: that is what we signed you for.",
+    "notEnough": "P{{position}} is not enough. We expect the top {{target}}.",
+    "trust-low": "Trust is down to {{trust}}. If it stays there, we will not offer you a new contract.",
+    "season-summary": "You finished the season P{{position}}, with a target of top {{target}}. Reputation {{change}}.",
+    "offers-open_one": "The market is open: {{count}} offer for you.",
+    "offers-open_other": "The market is open: {{count}} offers for you."
+  },
+  "mailFrom": {
+    "season": "Season {{season}}",
+    "round": "Season {{season}}, round {{round}}"
+  },
+  "standings": {
+    "position": "Pos.",
+    "number": "Car",
+    "driver": "Driver",
+    "team": "Team",
+    "points": "Points"
+  },
+  "season": {
+    "title": "Season {{season}}",
+    "calendar": "Calendar",
+    "round": "Round",
+    "track": "Track",
+    "result": "Result",
+    "trust": "Trust",
+    "next": "Next",
+    "waiting": "Waiting for the result",
+    "standings": "Championship",
+    "noStandings": "The standings start with the first race.",
+    "summary": "How it went",
+    "final": "Championship",
+    "target": "Target",
+    "trustAtEnd": "Trust",
+    "reputation": "Reputation",
+    "lowerLevel": "Even the easiest target was out of reach, so the AI level, {{level}}, was probably too high for you. Set a lower one next season."
+  },
+  "contracts": {
+    "offers": "Offers for season {{season}}",
+    "choose": "You take the seat of the driver named here, for the whole season. You cannot change team before it ends.",
+    "current": "Your contract",
+    "renewal": "Your current team",
+    "seatOf": "Seat of {{driver}}",
+    "target": "Target",
+    "prestige": "Prestige",
+    "sign": "Sign with {{team}}",
+    "level": "AI level",
+    "levelHelp": "From {{min}} to {{max}}. You can correct it until the second result of the season.",
+    "locked": "{{level}}, fixed until the end of the season.",
+    "lastLevel": "Last season you raced at {{level}}.",
+    "confirm": "Confirm the level",
+    "suggestion": {
+      "calendar_one": "Suggested: {{level}}, from your best laps on {{count}} layout of this season.",
+      "calendar_other": "Suggested: {{level}}, from your best laps on {{count}} layouts of this season.",
+      "class_one": "Suggested: {{level}}, from your best laps with this car on {{count}} layout.",
+      "class_other": "Suggested: {{level}}, from your best laps with this car on {{count}} layouts.",
+      "any_one": "Suggested: {{level}}, from your best laps with other cars, {{count}} combination of car and layout.",
+      "any_other": "Suggested: {{level}}, from your best laps with other cars, {{count}} combinations of car and layout.",
+      "default": "Suggested: {{level}}, a starting point. RaceRoom has no laps of yours to compare with the AI yet."
+    }
+  },
+  "driver": {
+    "reputation": "Reputation",
+    "reputationHelp": "It changes at the end of a season. The higher it is, the better the teams that call.",
+    "totals": "Career totals",
+    "seasons": "Seasons finished",
+    "titles": "Titles",
+    "targets": "Targets met",
+    "best": "Best championship",
+    "history": "Past seasons",
+    "noHistory": "Your first season is still running.",
+    "season": "Season",
+    "team": "Team",
+    "level": "AI level",
+    "result": "Result",
+    "target": "Target",
+    "trust": "Trust",
+    "newCareer": "Start a new career…"
+  }
+}

@@ -1,17 +1,23 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { isLanguage, type Language } from "../shared/i18n";
 
 export type Settings = {
   /** Only when the player had to choose it. */
   gameFolder?: string;
+  /** Only when the player chose it: until then the app follows the system. */
+  language?: Language;
 };
 
 /** Damaged or missing settings are not worth an error: the app can ask again. */
 export const loadSettings = async (file: string): Promise<Settings> => {
   try {
     const value: unknown = JSON.parse(await readFile(file, "utf8"));
-    const gameFolder = (value as Settings | null)?.gameFolder;
-    return typeof gameFolder === "string" ? { gameFolder } : {};
+    const { gameFolder, language } = (value ?? {}) as Record<string, unknown>;
+    return {
+      ...(typeof gameFolder === "string" && { gameFolder }),
+      ...(isLanguage(language) && { language }),
+    };
   } catch {
     return {};
   }
@@ -26,3 +32,10 @@ export const saveSettings = async (
   await writeFile(`${file}.tmp`, JSON.stringify(settings, null, 2));
   await rename(`${file}.tmp`, file);
 };
+
+/** Keeps the settings that `change` does not name. */
+export const updateSettings = async (
+  file: string,
+  change: Settings,
+): Promise<void> =>
+  saveSettings(file, { ...(await loadSettings(file)), ...change });

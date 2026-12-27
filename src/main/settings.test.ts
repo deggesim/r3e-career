@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { loadSettings, saveSettings } from "./settings";
+import { loadSettings, saveSettings, updateSettings } from "./settings";
 
 let folder: string;
 let file: string;
@@ -21,11 +21,20 @@ it("reads back what it saved and leaves no temporary file", async () => {
   expect(await readdir(folder)).toEqual(["settings.json"]);
 });
 
+it("changes one setting and keeps the others", async () => {
+  await saveSettings(file, { gameFolder: "game" });
+  await updateSettings(file, { language: "it" });
+  expect(await loadSettings(file)).toEqual({
+    gameFolder: "game",
+    language: "it",
+  });
+});
+
 it("starts empty when there is no file", async () => {
   expect(await loadSettings(file)).toEqual({});
 });
 
-it.each(["{", "null", "[]", '{"gameFolder":5}'])(
+it.each(["{", "null", "[]", '{"gameFolder":5}', '{"language":"xx"}'])(
   "ignores damaged settings: %s",
   async (text) => {
     await writeFile(file, text);

@@ -36,6 +36,7 @@ const createHost = (chosen?: string, chosenResult?: string) => {
     resultsFolder: results(),
     aiAdaptationFile: path.join(root, "aiadaptation.xml"),
     findSteamFolders: async () => [path.join(root, "steam")],
+    preferredLanguages: ["en-US"],
     chooseFolder: async () => chosen && path.join(root, chosen),
     chooseResultFile: async () => chosenResult,
     launch: async (address) => {
@@ -161,6 +162,33 @@ describe("app host: finding the game", () => {
     expect(await createHost().getState()).toMatchObject({
       status: "game-outdated",
     });
+  });
+});
+
+describe("app host: language", () => {
+  it("keeps the chosen language and the chosen folder", async () => {
+    await install("mine");
+    const host = createHost("mine");
+    expect(await host.getState()).toMatchObject({ language: "en" });
+    await send(host, { type: "set-language", language: "it" });
+    expect(states).toMatchObject([{ language: "it" }]);
+    // Saving the folder must not lose the language
+    await send(host, { type: "locate-game" });
+    const next = createHost();
+    expect(await next.getState()).toMatchObject({
+      language: "it",
+      status: "no-career",
+    });
+    expect(await next.handle({ type: "race" })).toEqual({
+      ok: false,
+      message: "Non c’è nessuna carriera aperta.",
+    });
+  });
+
+  it("refuses a language it does not speak", async () => {
+    const command = { type: "set-language", language: "xx" } as never;
+    expect(await createHost().handle(command)).toMatchObject({ ok: false });
+    expect(states).toEqual([]);
   });
 });
 

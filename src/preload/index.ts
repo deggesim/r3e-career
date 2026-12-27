@@ -10,6 +10,9 @@ const bridge: AppBridge = {
     ipcRenderer.on("app:state", forward);
     return () => ipcRenderer.removeListener("app:state", forward);
   },
+  minimizeWindow: () => ipcRenderer.send("window:minimize"),
+  toggleMaximizeWindow: () => ipcRenderer.send("window:toggle-maximize"),
+  closeWindow: () => ipcRenderer.send("window:close"),
 };
 
 contextBridge.exposeInMainWorld("app", bridge);

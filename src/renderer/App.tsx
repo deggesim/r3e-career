@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Route, Routes, useLocation } from "react-router";
 import type { AppState } from "../shared/contracts";
-import { texts } from "../shared/texts";
 import styles from "./App.module.css";
-import { MENU, type Screen, type Send } from "./screen";
+import { TitleBar } from "./components/TitleBar";
+import type { Send } from "./screen";
 import { Contracts } from "./screens/Contracts";
 import { Driver } from "./screens/Driver";
 import { GameProblem } from "./screens/GameProblem";
@@ -11,14 +13,33 @@ import { NewCareer } from "./screens/NewCareer";
 import { Season } from "./screens/Season";
 
 export const App = () => {
+  const { t, i18n } = useTranslation();
   const [state, setState] = useState<AppState>();
-  const [screen, setScreen] = useState<Screen>("home");
   const [error, setError] = useState<string>();
+  const { key } = useLocation();
+  const content = useRef<HTMLDivElement>(null);
+
+  // An error belongs to the screen where it happened
+  const [errorScreen, setErrorScreen] = useState(key);
+  if (errorScreen !== key) {
+    setErrorScreen(key);
+    setError(undefined);
+  }
 
   useEffect(() => {
-    void window.app.getState().then(setState);
-    return window.app.onState(setState);
-  }, []);
+    // scrollTo returns a promise in this Chromium: React would take it for a cleanup
+    content.current?.scrollTo(0, 0);
+  }, [key]);
+
+  useEffect(() => {
+    const show = (next: AppState) => {
+      void i18n.changeLanguage(next.language);
+      document.documentElement.lang = next.language;
+      setState(next);
+    };
+    void window.app.getState().then(show);
+    return window.app.onState(show);
+  }, [i18n]);
 
   const send: Send = async (command) => {
     setError(undefined);
@@ -27,80 +48,72 @@ export const App = () => {
     return result.ok;
   };
 
-  const open = (next: Screen) => {
-    setError(undefined);
-    setScreen(next);
-    window.scrollTo(0, 0);
-  };
-
   const ready = state?.status === "ready" ? state : undefined;
   const problems = [ready?.saveError, error].filter(Boolean);
 
   return (
     <div className={styles.frame}>
-      <header className={styles.header}>
-        <span className={styles.flag} aria-hidden="true" />
-        <span className={styles.name}>{texts.appName}</span>
-        {ready && (
-          <nav className={styles.menu} aria-label={texts.screens.label}>
-            {MENU.map((item) => (
-              <button
-                key={item}
-                aria-current={item === screen ? "page" : undefined}
-                onClick={() => open(item)}
-              >
-                {texts.screens[item]}
-              </button>
-            ))}
-          </nav>
-        )}
-      </header>
-      <main className={styles.main}>
-        {!state && <p>{texts.loading}</p>}
-        {(state?.status === "game-not-found" ||
-          state?.status === "game-outdated") && (
-          <GameProblem
-            state={state}
-            error={error}
-            onSend={(command) => void send(command)}
-          />
-        )}
-        {(ready || state?.status === "no-career") && problems.length > 0 && (
-          <p role="alert" className={styles.alert}>
-            {problems.join(" ")}
-          </p>
-        )}
-        {state?.status === "no-career" && (
-          <NewCareer
-            catalog={state.catalog}
-            problem={state.problem}
-            onSend={send}
-            onOpen={open}
-          />
-        )}
-        {ready?.fromBackup && screen === "home" && (
-          <p className="notice">{texts.fromBackup}</p>
-        )}
-        {ready && screen === "home" && (
-          <Home state={ready} onSend={send} onOpen={open} />
-        )}
-        {ready && screen === "season" && <Season state={ready} />}
-        {ready && screen === "contracts" && (
-          <Contracts state={ready} onSend={send} onOpen={open} />
-        )}
-        {ready && screen === "driver" && (
-          <Driver state={ready} onSend={send} onOpen={open} />
-        )}
-        {ready && screen === "new-career" && (
-          <NewCareer
-            catalog={ready.catalog}
-            current={ready.career}
-            onSend={send}
-            onOpen={open}
-          />
-        )}
-      </main>
-      <footer className={styles.footer}>{texts.disclaimer}</footer>
+      <TitleBar hasMenu={ready !== undefined} onSend={send} />
+      <div ref={content} className={styles.content}>
+        <main className={styles.main}>
+          {!state && <p>{t("loading")}</p>}
+          {(state?.status === "game-not-found" ||
+            state?.status === "game-outdated") && (
+            <GameProblem
+              state={state}
+              error={error}
+              onSend={(command) => void send(command)}
+            />
+          )}
+          {(ready || state?.status === "no-career") && problems.length > 0 && (
+            <p role="alert" className={styles.alert}>
+              {problems.join(" ")}
+            </p>
+          )}
+          {state?.status === "no-career" && (
+            <NewCareer
+              catalog={state.catalog}
+              problem={state.problem}
+              onSend={send}
+            />
+          )}
+          {ready && (
+            <Routes>
+              <Route
+                index
+                element={
+                  <>
+                    {ready.fromBackup && (
+                      <p className="notice">{t("fromBackup")}</p>
+                    )}
+                    <Home state={ready} onSend={send} />
+                  </>
+                }
+              />
+              <Route path="season" element={<Season state={ready} />} />
+              <Route
+                path="contracts"
+                element={<Contracts state={ready} onSend={send} />}
+              />
+              <Route
+                path="driver"
+                element={<Driver state={ready} onSend={send} />}
+              />
+              <Route
+                path="new-career"
+                element={
+                  <NewCareer
+                    catalog={ready.catalog}
+                    current={ready.career}
+                    onSend={send}
+                  />
+                }
+              />
+            </Routes>
+          )}
+        </main>
+        <footer className={styles.footer}>{t("disclaimer")}</footer>
+      </div>
     </div>
   );
 };

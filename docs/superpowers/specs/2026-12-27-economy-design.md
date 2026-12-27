@@ -1,7 +1,7 @@
 # Economy and repairs — Design
 
 **Date:** 2026-12-27
-**Status:** Approach chosen, document to be approved.
+**Status:** Approved and built. What is still to be tried in the game: see `docs/STATUS.md`.
 **Extends:** `2026-12-26-career-app-design.md`, which left money and car damage out of v1.
 
 ## Intent
@@ -26,7 +26,7 @@ cannot understand; a wrong charge when the damage could not be read.
 
 ## What the game tells us
 
-Tried on RaceRoom 0.9.9.43 on 27 December 2026, in one race against 19 AI cars.
+Tried on RaceRoom 0.9.9.43 on 27 December 2026, in two races against 19 AI cars.
 
 | Fact                                                                                        | How                                          |
 | ------------------------------------------------------------------------------------------- | -------------------------------------------- |
@@ -40,12 +40,11 @@ Tried on RaceRoom 0.9.9.43 on 27 December 2026, in one race against 19 AI cars.
 | Windows PowerShell 5.1, part of Windows, reads this memory with no added library            | The probe that recorded the race             |
 | A player who leaves has no race time. In a timed race the AI cars get made-up ones          | 240 races against the AI: see "First step"   |
 
-**Not known yet:** what the memory shows when the leader and then the player take the flag, and on the
-results screen; whether damage from qualifying stays in the race; what a pit stop does to the values; what
-a restart inside the game looks like; whether the suspension is ever damaged. The rules below are written
-to hold in every case, but the first of these must be recorded before they are built: see "Order of work".
+**Not known yet:** what a pit stop does to the values; what a restart inside the game looks like; whether
+the suspension is ever damaged (three hard hits left it intact). The rules below are written to hold in
+every case.
 
-The readings of that race, only where something changed. `game_mode` 3, `session_type` 2, `layout_id` 1672
+The readings of the first race, only where something changed. `game_mode` 3, `session_type` 2, `layout_id` 1672
 and `finish_status` 0 in all of them but the last, where every value is -1:
 
 | Time     | Phase | Lap | Engine | Transmission | Aerodynamics | Suspension |                |
@@ -57,6 +56,33 @@ and `finish_status` 0 in all of them but the last, where every value is -1:
 | 06:43:00 | 5     | 1   | 0.7168 | 0.9626       | 0            | 1          | Hard hit       |
 | 06:43:06 | 5     | 1   | 0.7168 | 0.9626       | 0            | 1          | Paused         |
 | 06:43:10 | -1    | -1  | -1     | -1           | -1           | -1         | Left the race  |
+
+The second race was driven to the flag, behind the leader, with the same mode, session and layout:
+
+| Time     | Phase | `finish_status` | Lap | Engine | Transmission | Aerodynamics | Suspension |                     |
+| -------- | ----- | --------------- | --- | ------ | ------------ | ------------ | ---------- | ------------------- |
+| 14:56:24 | 5     | 0               | 0   | 1      | 1            | 1            | 1          | Green flag          |
+| 15:01:31 | 5     | 0               | 5   | 1      | 0.9999       | 1            | 1          | Wear only           |
+| 15:02:16 | 6     | 0               | 5   | 1      | 0.9999       | 1            | 1          | The leader finishes |
+| 15:02:24 | 6     | 0               | 5   | 0.7791 | 0.9702       | 1            | 1          | Hit                 |
+| 15:02:35 | 6     | 1               | 6   | 0.7791 | 0.9702       | 1            | 1          | The player finishes |
+| 15:02:41 | -1    | -1              | -1  | -1     | -1           | -1           | -1         | Left the race       |
+
+- Nothing changed on the results screen until the race was left: phase 6 and `finish_status` 1.
+- The game wrote the result file at 15:02:33.7, about 1.7 seconds **before** `finish_status` became 1. The app
+  imports a file 2 to 4 seconds after its last write, so it has read the damage up to the line. A hit in
+  those 1.7 seconds after the line would still be charged, but the player can hardly cause one: the game's AI
+  drives the car on the cool-down lap (seen by the owner).
+- Another program that reads the memory (CrewChief here) keeps it alive after the game is closed, with
+  every value at -1. Those readings are ignored.
+
+The third race was a career race played with the app, with the probe running next to it. The app saved what
+the probe read in the race: engine 1, transmission 0.0935, aerodynamics 1, one hit.
+
+- **Return to garage repairs the car:** every part goes back to 1, in qualifying and in the race. A hit in
+  qualifying (engine 0) was gone before the race, and was not charged.
+- In the race, _Return to garage_ is a retirement: `finish_status` 2, still in phase 6. The parts are back
+  to 1 before the result is imported: only the sum of the drops keeps the damage.
 
 ## Approaches
 
@@ -181,7 +207,7 @@ A new `src/main/damageReader.ts` runs only while a round awaits its result, like
 starts and stops with it.
 
 - It starts one `powershell.exe` that reads the memory twice a second and writes one line each time. When
-  the game is closed it writes an empty line: if the app is gone, that write fails and the process ends.
+  the game is closed the line is empty. Windows ends the process with the app: tried by killing the app.
 - It opens and closes the memory at each reading. An open handle would keep it alive after the game.
 - It trusts the memory only if `version_major` is 3 and `all_drivers_offset` is 2008, the place worked out
   from the official header. After a game patch that moves the fields, the damage is simply not read.
@@ -201,7 +227,7 @@ What a reading means is decided by a pure function in `src/core/damage.ts`, test
 - **It counts** when it is a single race (`game_mode` 3), in the race session (`session_type` 2), with the
   green or the chequered flag (`session_phase` 5 or 6), on the round's layout, not a replay, and the four
   parts are 0 or more. The chequered flag counts because the leader may finish before the player.
-- **The player's finish** (`finish_status` 1) closes the count: later hits are free. Practice and
+- **The player's finish** (`finish_status` 1, shown just after the line) closes the count: later hits are free. Practice and
   qualifying cost nothing.
 - **The first reading that counts is the starting point.** Only later drops are damage, so whatever
   qualifying left on the car is free. A value that goes up is a repair: it becomes the new reference.
@@ -211,8 +237,8 @@ What a reading means is decided by a pure function in `src/core/damage.ts`, test
   earlier phase too, and the result is imported a few seconds after the finish.
 - Anything else is ignored and the total is kept, so leaving the race does not lose it.
 
-When a result is accepted, from the folder, from a file or after a doubt, the round takes the damage read
-since the launch. If no reading counted, it takes none. The damage is only in memory until then: an app
+When a result arrives, from the folder or from a file, the round takes the damage read since the launch. A
+doubtful result keeps what was read before the question: the player may race again before the answer. If no reading counted, it takes none. The damage is only in memory until then: an app
 closed before the import loses it.
 
 ## Data
@@ -271,7 +297,7 @@ you pay 50%.                             ─────────────
 - **Season:** a money column in the calendar, with the net of each race. The summary shows the earnings
   and, when a debt was cleared, says so.
 - After the last race of a season that ends in debt, Home shows the balance once cleared, 0, and says why.
-- **Driver:** the balance, and the earnings of each past season.
+- **Driver:** the balance, in the career totals, and the earnings of each past season.
 
 ## Testing
 
@@ -288,12 +314,12 @@ you pay 50%.                             ─────────────
 ## Order of work
 
 1. The rule for a race left before the end. For version 0.1.
-2. Reading the damage, saved in the round. Nothing on screen yet. **Before writing it,** record one race driven to
-   the flag, well behind the leader, waiting a few seconds on the results screen.
+2. Reading the damage, saved in the round. Nothing on screen yet. The race driven to the flag was recorded
+   after writing it, because the owner could not drive before: the rules held.
 3. Money, terms, paid seats and the migration.
 4. Screens and texts.
 
-Steps 2 to 4 are version 0.2. The old spec, `docs/STATUS.md` and `CLAUDE.md` follow the change that makes
+Steps 2 to 4 were planned for version 0.2; the owner then put them in 0.1. The old spec, `docs/STATUS.md` and `CLAUDE.md` follow the change that makes
 them wrong. `CLAUDE.md` says that lapped cars have no race time: true for the AI, not for a player who
 reaches the flag.
 
@@ -304,7 +330,8 @@ PowerShell (avoid `-EncodedCommand`: antivirus programs distrust it).
 
 ## Risks
 
-- **Few measures.** One hard hit and one light touch. If real repairs are far from the simulation, only
+- **Few measures.** Three hard hits, taken on purpose, and one light touch. Their repairs cost 5,000, 2,400
+  and 12,500, against an average of 3,700 in the simulation. If real repairs are far from the simulation, only
   the four prices change.
 - **Game patches** can move the fields: the check stops the reading, and the repairs become free until the
   offsets are updated.

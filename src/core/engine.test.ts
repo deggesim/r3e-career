@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { CareerEvent, CareerFile } from "./career";
+import type { Damage } from "./damage";
 import { applyEvent, createCareer } from "./engine";
 import { raceResult, testCatalog } from "./fixtures";
 import { createRng, shuffle } from "./random";
 import type { RaceReport } from "./raceReport";
-import { debriefsOf, nextRoundOf, standingsOf, trustOf } from "./season";
+import {
+  balanceOf,
+  debriefsOf,
+  nextRoundOf,
+  standingsOf,
+  trustOf,
+  wasDebtCleared,
+} from "./season";
 
 const LIVERIES = testCatalog.seats.map(({ liveryId }) => liveryId);
 
@@ -47,14 +55,23 @@ const finishAt = (career: CareerFile, position: number): RaceReport => {
   return raceResult(order, playerOf(career));
 };
 
-const race = (career: CareerFile, report: RaceReport): CareerFile => {
+const race = (
+  career: CareerFile,
+  report: RaceReport,
+  damage?: Damage,
+): CareerFile => {
   const round = nextRoundOf(career.season);
   return play(
     career,
     { type: "race-launched", round, atMs: 1000 },
-    { type: "result-accepted", round, report },
+    { type: "result-accepted", round, report, damage },
   );
 };
+
+const damageOf = (engine: number): Damage => ({
+  parts: { engine, transmission: 0, aerodynamics: 0, suspension: 0 },
+  hits: 1,
+});
 
 /** As in a timed race: only the player has no race time. */
 const leave = (career: CareerFile, laps: number): RaceReport => ({
@@ -64,11 +81,23 @@ const leave = (career: CareerFile, laps: number): RaceReport => ({
   ),
 });
 
-const playSeason = (career: CareerFile, position: number): CareerFile => {
+const playSeason = (
+  career: CareerFile,
+  position: number,
+  damage?: Damage,
+): CareerFile => {
   let current = career;
   while (current.season.phase === "racing")
-    current = race(current, finishAt(current, position));
+    current = race(current, finishAt(current, position), damage);
   return current;
+};
+
+/** The first offer, for a price. */
+const selling = (price: number): CareerFile => {
+  const career = newCareer();
+  const [offer, ...others] = career.season.offers;
+  const offers = [{ ...offer!, price }, ...others];
+  return { ...career, season: { ...career.season, offers } };
 };
 
 describe("a new career", () => {
@@ -96,7 +125,7 @@ describe("a race", () => {
       (current, position) => race(current, finishAt(current, position)),
       career,
     );
-    expect(debriefsOf(after.season)).toEqual([
+    expect(debriefsOf(after.season)).toMatchObject([
       { position: 7, trustChange: 3, trust: 53 },
       { position: 12, trustChange: -2, trust: 51 },
       { position: 1, trustChange: 8, trust: 59 },
@@ -138,12 +167,23 @@ describe("a race", () => {
     expect(nextRoundOf(after.season)).toBe(0);
   });
 
+  it("keeps the damage of a race that counts", () => {
+    const career = started();
+    const finished = race(career, finishAt(career, 5), damageOf(0.5));
+    expect(finished.season.rounds[0]?.damage).toEqual(damageOf(0.5));
+    const falseStart = race(career, leave(career, 0), damageOf(0.5));
+    expect(falseStart.season.rounds[0]).not.toHaveProperty("damage");
+    // Not read: the save must not say that the car was intact
+    const unread = race(career, finishAt(career, 5));
+    expect(JSON.stringify(unread.season.rounds[0])).not.toContain("damage");
+  });
+
   it.each([1, 9])(
     "counts as not classified when the player leaves after %i laps",
     (laps) => {
       const career = started();
       const after = race(career, leave(career, laps));
-      expect(debriefsOf(after.season)).toEqual([
+      expect(debriefsOf(after.season)).toMatchObject([
         { position: null, trustChange: -10, trust: 40 },
       ]);
       expect(after.messages[0]?.params).not.toHaveProperty("position");
@@ -200,6 +240,7 @@ describe("a season", () => {
         finalPosition: 1,
         trust: 100,
         reputationAfter: 45,
+        earnings: 32_000,
       },
     ]);
     expect(career.messages.at(-1)).toMatchObject({
@@ -236,6 +277,48 @@ it("keeps the reputation at 100 for a player who always wins", () => {
   expect(career.reputation).toBe(100);
 });
 
+describe("money", () => {
+  it("starts with 5,000 and grows with the season", () => {
+    expect(newCareer().balance).toBe(5000);
+    const career = playSeason(started(), 1);
+    // 8 salaries of 1,500 and 8 prizes of 2,500
+    expect(career.balance).toBe(37_000);
+    expect(balanceOf(career)).toBe(37_000);
+    expect(wasDebtCleared(career)).toBe(false);
+  });
+
+  it("clears a debt at the end of the season, and says so", () => {
+    const career = playSeason(started(), 12, damageOf(1));
+    // Each race: 1,500 of salary, half of an engine
+    expect(career.history[0]?.earnings).toBe(-28_000);
+    expect(career.balance).toBe(0);
+    expect(wasDebtCleared(career)).toBe(true);
+    const next = play(career, { type: "next-season-started" });
+    expect(balanceOf(next)).toBe(0);
+    expect(wasDebtCleared(next)).toBe(false);
+  });
+
+  it("sells a seat to a driver who can just pay it", () => {
+    const career = selling(5000);
+    const { liveryId } = career.season.offers[0]!;
+    const signed = play(career, { type: "contract-accepted", liveryId });
+    expect(balanceOf(signed)).toBe(0);
+  });
+
+  it("does not count a paid seat among the teams that want the driver", () => {
+    // A reputation of 45 after a won season: a team up to 85 sells a seat
+    const next = play(playSeason(started(), 1), {
+      type: "next-season-started",
+    });
+    const { offers } = next.season;
+    expect(offers.filter(({ price }) => price !== undefined)).toHaveLength(1);
+    expect(next.messages.at(-1)).toMatchObject({
+      kind: "offers-open",
+      params: { offers: offers.length - 1 },
+    });
+  });
+});
+
 describe("illegal events", () => {
   const report = raceResult(LIVERIES, 1);
   const launched = play(started(), {
@@ -253,6 +336,14 @@ describe("illegal events", () => {
       "a contract that is not on offer",
       newCareer(),
       { type: "contract-accepted", liveryId: 999 },
+    ],
+    [
+      "a seat that costs more than the driver has",
+      selling(5001),
+      {
+        type: "contract-accepted",
+        liveryId: selling(5001).season.offers[0]!.liveryId,
+      },
     ],
     [
       "a second contract",
@@ -338,7 +429,11 @@ it("stays consistent for hundreds of random careers", () => {
     const rng = createRng(`random career ${i}`);
     let career = newCareer(`career ${i}`);
     for (let season = 1; season <= 4; season++) {
-      const offer = shuffle(career.season.offers, rng)[0]!;
+      const balance = balanceOf(career);
+      expect(balance).toBeGreaterThanOrEqual(0);
+      const offer = shuffle(career.season.offers, rng).find(
+        ({ price = 0 }) => price <= balance,
+      )!;
       career = play(
         career,
         { type: "contract-accepted", liveryId: offer.liveryId },

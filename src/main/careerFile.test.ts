@@ -1,4 +1,11 @@
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -23,6 +30,10 @@ const career = (driverName = "Ada Berg"): CareerFile =>
   );
 
 const file = (name: string) => path.join(folder, name);
+
+/** As version 0.1 wrote it: no balance. JSON leaves out what is undefined. */
+const oldSave = (): string =>
+  JSON.stringify({ ...career("Old"), schemaVersion: 1, balance: undefined });
 
 beforeEach(async () => {
   folder = await mkdtemp(path.join(tmpdir(), "r3e-career-"));
@@ -86,12 +97,38 @@ describe("career file", () => {
     await saveCareer(folder, career());
     await writeFile(
       file("career.json"),
-      JSON.stringify({ ...career(), schemaVersion: 2 }),
+      JSON.stringify({ ...career(), schemaVersion: 3 }),
     );
     expect(await loadCareer(folder)).toEqual({
       kind: "too-new",
-      schemaVersion: 2,
+      schemaVersion: 3,
     });
+  });
+
+  it.each([
+    ["save", "career.json", false],
+    ["backup", "career.bak.json", true],
+  ])(
+    "opens a %s of version 1 and keeps a copy of it",
+    async (_, name, fromBackup) => {
+      await writeFile(file(name), oldSave());
+      const loaded = await loadCareer(folder);
+      expect(loaded).toEqual({
+        kind: "career",
+        career: career("Old"),
+        fromBackup,
+      });
+      if (loaded.kind !== "career") return;
+      expect(loaded.career).toMatchObject({ schemaVersion: 2, balance: 5000 });
+      expect(await readFile(file("career.v1.json"), "utf8")).toBe(oldSave());
+    },
+  );
+
+  it("opens a save of version 1 even when it cannot be copied", async () => {
+    await writeFile(file("career.json"), oldSave());
+    // A folder with the name of the copy makes the copy fail
+    await mkdir(file("career.v1.json"));
+    expect(await loadCareer(folder)).toMatchObject({ kind: "career" });
   });
 
   it("archives the save and its backup under the career's start", async () => {

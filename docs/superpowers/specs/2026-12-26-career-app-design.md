@@ -1,7 +1,8 @@
 # R3E Career — Design Spec
 
 **Date:** 2026-12-26
-**Status:** Milestones 1 to 4 are built. What was verified and what comes next is in `docs/STATUS.md`.
+**Status:** Milestones 1 to 4 are built. Money and car damage came later:
+`2026-12-27-economy-design.md`. What was verified and what comes next is in `docs/STATUS.md`.
 **Repository:** `deggesim/r3e-career`
 **Replaces:** `2026-12-25-career-mode-design.md` (career as a section of R3E Toolbox).
 

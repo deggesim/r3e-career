@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Damage } from "../core/damage";
 import { gameDataText, raceResult, resultFileText } from "../core/fixtures";
 import type { RaceReport } from "../core/raceReport";
 import { CLIO_CUP } from "../core/series";
@@ -14,6 +15,17 @@ let states: AppState[];
 let hosts: AppHost[];
 let launched: string[];
 let notified: string[];
+/** What each damage reader finds, in the order they are created. None: nothing was read. */
+let damages: (Damage | undefined)[];
+/** What the reader at work has found so far. */
+let found: Damage | undefined;
+/** The readers at work now, by layout. */
+let reading: number[];
+
+const DAMAGE: Damage = {
+  parts: { engine: 0.3, transmission: 0, aerodynamics: 1, suspension: 0 },
+  hits: 2,
+};
 
 const userData = () => path.join(root, "user");
 const results = () => path.join(root, "results");
@@ -42,6 +54,14 @@ const createHost = (chosen?: string, chosenResult?: string) => {
     launch: async (address) => {
       launched.push(address);
       return "automatic";
+    },
+    createDamageReader: (layoutId) => {
+      found = damages.shift();
+      return {
+        start: () => reading.push(layoutId),
+        stop: () => reading.splice(reading.indexOf(layoutId), 1),
+        damage: () => found,
+      };
     },
     notify: (title, body) => notified.push(`${title}: ${body}`),
     onState: (state) => states.push(state),
@@ -106,6 +126,8 @@ beforeEach(async () => {
   hosts = [];
   launched = [];
   notified = [];
+  damages = [];
+  reading = [];
 });
 
 afterEach(async () => {
@@ -209,6 +231,49 @@ describe("app host: career", () => {
     });
   });
 
+  it("saves the damage read during the race", async () => {
+    damages = [DAMAGE];
+    const { host, liveryId, layoutId } = await racing();
+    expect(reading).toEqual([layoutId]);
+    await writeResult("Race1.txt", win(layoutId, liveryId));
+    await becomes(host, "done");
+    expect((await roundOf(host)).damage).toEqual(DAMAGE);
+    expect(reading).toEqual([]);
+  });
+
+  it("saves a result without damage when nothing was read", async () => {
+    const { host, liveryId, layoutId } = await racing();
+    await writeResult("Race1.txt", win(layoutId, liveryId));
+    await becomes(host, "done");
+    const loaded = await loadCareer(userData());
+    if (loaded.kind !== "career") throw new Error(loaded.kind);
+    expect(loaded.career.season.rounds[0]).not.toHaveProperty("damage");
+  });
+
+  it("forgets the damage of a cancelled race", async () => {
+    damages = [DAMAGE, undefined];
+    const { host, liveryId, layoutId } = await racing();
+    await send(host, { type: "cancel-race" });
+    expect(reading).toEqual([]);
+    await send(host, { type: "race" });
+    await writeResult("Race1.txt", win(layoutId, liveryId));
+    await becomes(host, "done");
+    expect((await roundOf(host)).damage).toBeUndefined();
+  });
+
+  it("keeps the damage of a doubtful result while it waits", async () => {
+    damages = [DAMAGE];
+    const { host, liveryId, layoutId } = await racing();
+    await writeResult("Race1.txt", win(layoutId, 3 - liveryId));
+    await vi.waitFor(async () =>
+      expect((await ready(host)).doubtfulResult).toBeDefined(),
+    );
+    // The player has not seen the question yet, and crashes in another race
+    found = { ...DAMAGE, hits: 9 };
+    await send(host, { type: "resolve-doubtful-result", accept: true });
+    expect((await roundOf(host)).damage).toEqual(DAMAGE);
+  });
+
   it("finds a result written while the app was closed", async () => {
     const { host, liveryId, layoutId } = await racing();
     host.close();
@@ -216,6 +281,23 @@ describe("app host: career", () => {
     const next = createHost();
     expect(await ready(next)).toMatchObject({ launch: "guided" });
     await becomes(next, "done");
+  });
+
+  it("goes on with a race launched by version 0.1", async () => {
+    const { host, liveryId, layoutId } = await racing();
+    const { career } = await ready(host);
+    host.close();
+    await writeFile(
+      path.join(userData(), "career.json"),
+      JSON.stringify({ ...career, schemaVersion: 1, balance: undefined }),
+    );
+    const next = createHost();
+    await writeResult("Race1.txt", win(layoutId, liveryId));
+    await becomes(next, "done");
+    expect((await ready(next)).career).toMatchObject({
+      schemaVersion: 2,
+      balance: 5000,
+    });
   });
 
   it("lets a false start be raced again", async () => {
@@ -338,7 +420,7 @@ describe("app host: career", () => {
     await mkdir(userData(), { recursive: true });
     await writeFile(
       path.join(userData(), "career.json"),
-      '{"schemaVersion":2}',
+      '{"schemaVersion":3}',
     );
     expect(await createHost().getState()).toMatchObject({
       status: "no-career",

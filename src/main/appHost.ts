@@ -3,6 +3,7 @@ import path from "node:path";
 import { readAiSamples, suggestAiLevel, type AiSample } from "../core/aiLevel";
 import { missingLayouts } from "../core/calendar";
 import type { CareerEvent, CareerFile, Round } from "../core/career";
+import type { Damage } from "../core/damage";
 import { applyEvent, createCareer } from "../core/engine";
 import { readCatalog } from "../core/gameData";
 import { matchResult } from "../core/matchResult";
@@ -25,6 +26,7 @@ import {
 } from "../shared/i18n";
 import { positionText, signed } from "../shared/texts";
 import { archiveCareer, loadCareer, saveCareer } from "./careerFile";
+import type { DamageReader } from "./damageReader";
 import { findGame, readGameData } from "./gameFiles";
 import { createResultWatcher, type ResultWatcher } from "./resultWatcher";
 import { loadSettings, updateSettings } from "./settings";
@@ -45,6 +47,8 @@ type HostOptions = {
     filterName: string,
   ) => Promise<string | undefined>;
   launch: (address: string) => Promise<"automatic" | "guided">;
+  /** Reads the damage of the player's car in a race on this layout. */
+  createDamageReader: (layoutId: number) => DamageReader;
   notify: (title: string, body: string) => void;
   onState: (state: AppState) => void;
   now: () => number;
@@ -55,7 +59,7 @@ type HostOptions = {
 export type AppHost = {
   getState: () => Promise<AppState>;
   handle: (command: AppCommand) => Promise<CommandResult>;
-  /** Stops watching the results folder. */
+  /** Stops watching the results folder and the car. */
   close: () => void;
 };
 
@@ -77,6 +81,7 @@ export const createAppHost = ({
   chooseFolder,
   chooseResultFile,
   launch,
+  createDamageReader,
   notify,
   onState,
   now,
@@ -93,7 +98,14 @@ export const createAppHost = ({
     language: i18n.language as Language,
   });
   let samples: AiSample[] = [];
-  let watching: { watcher: ResultWatcher; sinceMs: number } | undefined;
+  let watching:
+    | { watcher: ResultWatcher; reader: DamageReader; sinceMs: number }
+    | undefined;
+  const stopWatching = () => {
+    watching?.watcher.stop();
+    watching?.reader.stop();
+    watching = undefined;
+  };
 
   const suggest = (career: CareerFile) =>
     suggestAiLevel(
@@ -143,16 +155,14 @@ export const createAppHost = ({
     };
   };
 
-  /** Watches the results folder only while a round awaits its result. */
+  /** Watches the results folder and the car only while a round awaits its result. */
   const syncWatcher = () => {
-    const sinceMs =
-      state.status === "ready"
-        ? awaitingRound(state.career)?.launchedAtMs
-        : undefined;
+    const round =
+      state.status === "ready" ? awaitingRound(state.career) : undefined;
+    const sinceMs = round?.launchedAtMs;
     if (watching?.sinceMs === sinceMs) return;
-    watching?.watcher.stop();
-    watching = undefined;
-    if (sinceMs === undefined) return;
+    stopWatching();
+    if (!round || sinceMs === undefined) return;
 
     const watcher = createResultWatcher({
       directory: resultsFolder,
@@ -172,8 +182,10 @@ export const createAppHost = ({
       onError: (error) => console.warn("Result watcher:", error.message),
     });
     console.log("Waiting for a result in", resultsFolder);
-    watching = { watcher, sinceMs };
+    const reader = createDamageReader(round.layoutId);
+    watching = { watcher, reader, sinceMs };
     watcher.start(watchIntervalMs);
+    reader.start();
   };
 
   const set = (next: CareerState) => {
@@ -225,12 +237,17 @@ export const createAppHost = ({
     return career;
   };
 
-  const accept = async (ready: ReadyState, report: RaceReport) => {
+  const accept = async (
+    ready: ReadyState,
+    report: RaceReport,
+    damage: Damage | undefined,
+  ) => {
     const round = nextRoundOf(ready.career.season);
     const { season } = await apply(ready, {
       type: "result-accepted",
       round,
       report,
+      damage,
     });
     if (season.rounds[round]?.status === "scheduled")
       return notify(t("falseStart.title"), t("falseStart.body"));
@@ -262,11 +279,12 @@ export const createAppHost = ({
       cars: state.catalog.seats.length,
     });
     if (match.kind === "unrelated") return fail(t("unrelatedResult"));
-    if (match.kind === "match") await accept(state, report);
+    const damage = watching?.reader.damage();
+    if (match.kind === "match") await accept(state, report, damage);
     else
       set({
         ...state,
-        doubtfulResult: { report, differences: match.differences },
+        doubtfulResult: { report, differences: match.differences, damage },
       });
     return OK;
   };
@@ -363,7 +381,8 @@ export const createAppHost = ({
         const { doubtfulResult } = state;
         if (!doubtfulResult) return fail(t("noRaceWaiting"));
         // shortcut: a refusal is not saved, so the file is asked again after a restart
-        if (command.accept) await accept(state, doubtfulResult.report);
+        if (command.accept)
+          await accept(state, doubtfulResult.report, doubtfulResult.damage);
         else set({ ...state, doubtfulResult: undefined });
         return OK;
       }
@@ -437,6 +456,6 @@ export const createAppHost = ({
     // The engine throws on an illegal step: the window gets an answer, the app never crashes
     handle: (command) =>
       handle(command).catch((error: Error) => fail(error.message)),
-    close: () => watching?.watcher.stop(),
+    close: stopWatching,
   };
 };

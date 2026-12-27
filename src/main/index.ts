@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import type { AppCommand } from "../shared/contracts";
 import { createAppHost } from "./appHost";
+import { createDamageReader } from "./damageReader";
 import { findSteamFolders } from "./gameFiles";
 import { launchRace } from "./launcher";
 
@@ -86,6 +87,13 @@ const start = async (): Promise<void> => {
       }),
     launch: async (address) =>
       testResults ? "guided" : launchRace(address, await findSteamFolders()),
+    createDamageReader: (layoutId) =>
+      testResults
+        ? { start: () => {}, stop: () => {}, damage: () => undefined }
+        : createDamageReader({
+            layoutId,
+            onError: (error) => console.warn("Damage reader:", error.message),
+          }),
     // It never takes the focus: the player may still be in the game
     notify: (title, body) => new Notification({ title, body }).show(),
     onState: (state) => {

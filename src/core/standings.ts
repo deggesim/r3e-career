@@ -1,6 +1,9 @@
 import type { RaceReport } from "./raceReport";
 
 const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+export const pointsFor = (position: number | null): number =>
+  position === null ? 0 : (POINTS[position - 1] ?? 0);
+
 /** A car is classified when it completed at least this share of the winner's laps. */
 const CLASSIFIED_SHARE = 0.75;
 
@@ -55,8 +58,7 @@ export const computeStandings = (
     .map((liveryId) => {
       const positions = results.map((result) => result.get(liveryId) ?? null);
       const points = positions.reduce<number>(
-        (total, position) =>
-          total + (position ? (POINTS[position - 1] ?? 0) : 0),
+        (total, position) => total + pointsFor(position),
         0,
       );
       return { liveryId, points, positions };

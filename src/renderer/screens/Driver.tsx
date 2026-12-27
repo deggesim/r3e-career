@@ -1,13 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { balanceOf } from "../../core/season";
 import { positionText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import type { ScreenProps } from "../screen";
+import { useMoney } from "../useMoney";
 import styles from "./Season.module.css";
 
 export const Driver = ({ state, onSend }: ScreenProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const money = useMoney();
   const { driverName, reputation, history, season } = state.career;
   const positions = history.map(({ finalPosition }) => finalPosition);
   const targetsMet = history.filter(
@@ -42,6 +45,7 @@ export const Driver = ({ state, onSend }: ScreenProps) => {
                 ? positionText(t, Math.min(...positions))
                 : "–",
             ],
+            [t("money.balance"), money(balanceOf(state.career))],
           ]}
         />
       </section>
@@ -50,7 +54,7 @@ export const Driver = ({ state, onSend }: ScreenProps) => {
         {history.length === 0 ? (
           <p>{t("driver.noHistory")}</p>
         ) : (
-          <table>
+          <table className={styles.dense}>
             <thead>
               <tr>
                 <th scope="col">{t("driver.season")}</th>
@@ -60,6 +64,7 @@ export const Driver = ({ state, onSend }: ScreenProps) => {
                 <th scope="col">{t("driver.result")}</th>
                 <th scope="col">{t("driver.trust")}</th>
                 <th scope="col">{t("driver.reputation")}</th>
+                <th scope="col">{t("money.earnings")}</th>
               </tr>
             </thead>
             <tbody>
@@ -72,6 +77,11 @@ export const Driver = ({ state, onSend }: ScreenProps) => {
                   <td>{positionText(t, past.finalPosition)}</td>
                   <td>{past.trust}</td>
                   <td>{past.reputationAfter}</td>
+                  <td>
+                    {past.earnings === undefined
+                      ? "–"
+                      : money(past.earnings, true)}
+                  </td>
                 </tr>
               ))}
             </tbody>

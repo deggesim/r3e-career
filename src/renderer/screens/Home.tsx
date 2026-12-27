@@ -1,10 +1,12 @@
-import type { Season } from "../../core/career";
-import { RENEWAL_TRUST } from "../../core/rules";
+import type { CareerFile } from "../../core/career";
+import { RENEWAL_TRUST, termsOf } from "../../core/rules";
 import {
+  balanceOf,
   debriefsOf,
   nextRoundOf,
   standingsOf,
   trustOf,
+  wasDebtCleared,
 } from "../../core/season";
 import { CLIO_CUP } from "../../core/series";
 import type { ReadyState } from "../../shared/contracts";
@@ -13,6 +15,7 @@ import { useNavigate } from "react-router";
 import {
   debriefReason,
   mailText,
+  percentText,
   positionText,
   signed,
 } from "../../shared/texts";
@@ -20,6 +23,7 @@ import { Facts } from "../components/Facts";
 import { Standings } from "../components/Standings";
 import { layoutOf, seatOf } from "../lookup";
 import type { ScreenProps } from "../screen";
+import { useMoney } from "../useMoney";
 import styles from "./Home.module.css";
 
 /** What to copy into RaceRoom's menu when the app could not start the race. */
@@ -146,7 +150,13 @@ const NextStep = ({ state, onSend }: ScreenProps) => {
     return (
       <>
         <h1>{t("home.offersTitle", { season: season.number })}</h1>
-        <p>{t("home.offers", { count: season.offers.length })}</p>
+        <p>
+          {t("home.offers", {
+            // A seat for sale is not a team that wants the driver
+            count: season.offers.filter(({ price }) => price === undefined)
+              .length,
+          })}
+        </p>
         <div className="actions">
           <button
             className="primary"
@@ -168,6 +178,7 @@ const NextStep = ({ state, onSend }: ScreenProps) => {
             team: contract.teamName,
           })}
         </p>
+        {wasDebtCleared(state.career) && <p>{t("money.debtCleared")}</p>}
         <div className="actions">
           <button
             className="primary"
@@ -201,13 +212,20 @@ const NextStep = ({ state, onSend }: ScreenProps) => {
 };
 
 /** What the last race changed, for a player who comes back from the game. */
-const LastResult = ({ season }: { season: Season }) => {
-  const { t } = useTranslation();
+const LastResult = ({ career }: { career: CareerFile }) => {
+  const { t, i18n } = useTranslation();
+  const money = useMoney();
+  const { season } = career;
   const debriefs = debriefsOf(season);
   const last = debriefs.at(-1);
   const { contract } = season;
   if (!last || !contract) return null;
-  const { position, trustChange, trust } = last;
+  const {
+    position,
+    trustChange,
+    trust,
+    money: { salary, prize, repairs },
+  } = last;
   const placeAfter = (races: number) =>
     standingsOf({ ...season, rounds: season.rounds.slice(0, races) }).findIndex(
       ({ liveryId }) => liveryId === contract.liveryId,
@@ -236,6 +254,27 @@ const LastResult = ({ season }: { season: Season }) => {
         ]}
       />
       <p>{debriefReason(t, contract.target, position, trustChange)}</p>
+      <Facts
+        items={[
+          [t("money.salary"), money(salary, true)],
+          [t("money.prize"), money(prize, true)],
+          repairs !== undefined && [
+            t("money.repairs"),
+            money(-repairs.paid, true),
+          ],
+          [t("money.balance"), money(balanceOf(career))],
+        ]}
+      />
+      {!repairs && <p>{t("money.notRead")}</p>}
+      {repairs && repairs.cost > 0 && (
+        <p>
+          {repairs.hits > 0 && `${t("money.hits", { count: repairs.hits })} `}
+          {t("money.share", {
+            cost: money(repairs.cost),
+            share: percentText(i18n.language, termsOf(contract).repairShare),
+          })}
+        </p>
+      )}
     </section>
   );
 };
@@ -283,6 +322,7 @@ const Mail = ({ state, onSend }: ScreenProps) => {
 
 export const Home = (props: ScreenProps) => {
   const { t } = useTranslation();
+  const money = useMoney();
   const { career, catalog } = props.state;
   const { season } = career;
   const hasResults = season.rounds.some(({ status }) => status === "done");
@@ -298,7 +338,7 @@ export const Home = (props: ScreenProps) => {
         ))}
       </div>
       <NextStep {...props} />
-      <LastResult season={season} />
+      <LastResult career={career} />
       {season.contract && (
         <section className={styles.block}>
           <h2>{season.contract.teamName}</h2>
@@ -309,6 +349,7 @@ export const Home = (props: ScreenProps) => {
                 t("topTarget", { target: season.contract.target }),
               ],
               [t("home.trust"), t("outOf100", { value: trustOf(season) })],
+              [t("money.balance"), money(balanceOf(career))],
             ]}
           />
           <p>{t("home.renewal", { trust: RENEWAL_TRUST })}</p>

@@ -1,3 +1,8 @@
 .block {
   margin-top: 2.5rem;
 }
+
+/* Eight columns: they must fit the smallest window in every language */
+.dense :is(th, td) {
+  padding-right: 0.5rem;
+}

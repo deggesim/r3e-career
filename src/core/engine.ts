@@ -7,6 +7,7 @@ import type {
   Season,
   SeasonSummary,
 } from "./career";
+import type { Damage } from "./damage";
 import type { GameCatalog } from "./gameData";
 import { seatPlayer } from "./matchResult";
 import { addNewTeams, drawOffers, drawPrestige } from "./offers";
@@ -19,10 +20,18 @@ import {
   isFalseStart,
   RENEWAL_TRUST,
   reputationChange,
+  START_BALANCE,
   START_REPUTATION,
   START_TRUST,
 } from "./rules";
-import { debriefsOf, nextRoundOf, standingsOf, trustOf } from "./season";
+import {
+  balanceOf,
+  debriefsOf,
+  earningsOf,
+  nextRoundOf,
+  standingsOf,
+  trustOf,
+} from "./season";
 
 export type NewCareer = Pick<
   CareerFile,
@@ -92,9 +101,10 @@ export const createCareer = (
   catalog: GameCatalog,
 ): CareerFile => {
   const career: Omit<CareerFile, "season"> = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     ...options,
     reputation: START_REPUTATION,
+    balance: START_BALANCE,
     teamPrestige: drawPrestige(catalog.seats, options.seed),
     history: [],
     messages: [],
@@ -133,10 +143,13 @@ const finishSeason = (career: CareerFile): CareerFile => {
     finalPosition,
     trust: trustOf(season),
     reputationAfter: reputation,
+    earnings: earningsOf(season),
   };
   return {
     ...career,
     reputation,
+    // Without this, a driver who crashes often in a weak team would never leave the debt
+    balance: Math.max(0, balanceOf(career)),
     season: { ...season, phase: "finished" },
     history: [...career.history, summary],
     messages: [
@@ -154,6 +167,7 @@ const acceptResult = (
   career: CareerFile,
   index: number,
   report: RaceReport,
+  damage: Damage | undefined,
 ): CareerFile => {
   const { contract } = career.season;
   if (!contract) return refuse("there is no contract");
@@ -172,6 +186,7 @@ const acceptResult = (
     status: "done",
     launchedAtMs: undefined,
     report: seated,
+    damage,
   });
   const debriefs = debriefsOf(season);
   const { position, trustChange, trust } = debriefs[index]!;
@@ -225,6 +240,8 @@ export const applyEvent = (
       );
       if (season.phase !== "offers" || !contract)
         return refuse("this contract is not on offer");
+      if (contract.price !== undefined && contract.price > balanceOf(career))
+        return refuse("the driver cannot pay this seat");
       return { ...career, season: { ...season, phase: "racing", contract } };
     }
     case "ai-level-set": {
@@ -264,7 +281,7 @@ export const applyEvent = (
       };
     case "result-accepted":
       requireNext(event.round, "awaiting-result");
-      return acceptResult(career, event.round, event.report);
+      return acceptResult(career, event.round, event.report, event.damage);
     case "next-season-started": {
       if (season.phase !== "finished")
         return refuse("the season is not finished");
@@ -275,7 +292,8 @@ export const applyEvent = (
       );
       const next = drawSeason({ ...career, teamPrestige }, catalog);
       const offersOpen = message(next.number, "offers-open", {
-        offers: next.offers.length,
+        // A seat for sale is not a team that wants the driver
+        offers: next.offers.filter(({ price }) => price === undefined).length,
       });
       return {
         ...career,

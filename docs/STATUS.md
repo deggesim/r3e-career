@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-27, end of milestone 4. Update this file when a milestone ends.
+**Updated:** 2026-12-27, milestone 5 built. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
 the result comes back by itself. The way it works was proved on the real game, and the whole career can
@@ -14,6 +14,7 @@ be played from the screens. Version 0.1 is not released yet: see "Next".
 | 2   | Core: all the rules                                 | Done, 106 unit tests                                          |
 | 3   | Host: saves, result watcher, launcher, notification | Done, 140 unit and 2 app tests. Tried on the real game        |
 | 4   | Interface: first playable version (0.1)             | Built, 141 unit and 2 app tests. Not tried on the real game   |
+| 5   | Economy: damage, salary, repairs, paid seats (0.1)  | Built, 203 unit and 3 app tests. One career race driven       |
 
 The app test plays a whole season through the screens, with result files it writes itself. The screens
 were also walked with the data of the installed game (29 cars, 76 tracks), without starting it.
@@ -39,11 +40,20 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 | The app starts the game and a race with practice and qualifying          | Played from `npm run dev`                                |
 | A finished race is imported, with the app open or at the next start      | Two races driven to the end                              |
 | A race left on the first lap can be run again                            | Two tries                                                |
+| The app reads and charges the damage of a race, and not of qualifying    | One career race, compared with a probe                   |
+| A save of version 1 opens and goes on                                    | A copy of a real career, played for one race             |
 | The Windows notification appears, in the installed app too               | `npm run dev` and the installed 0.0.1                    |
 | KW's public data has 6 Clio Cup liveries less than the installed game    | Compared the two files                                   |
 
+The damage of the car, read in three races on 27 December 2026, one of them to the flag: see
+`docs/superpowers/specs/2026-12-27-economy-design.md`, "What the game tells us".
+
 ## Not verified
 
+- **Damage with a pit stop or a restart inside the game, and to the suspension.** Never seen. A hit after
+  the finish cannot be tried: the game's AI drives the car on the cool-down lap.
+- **The amounts with a real player.** They come from simulated careers and from three real crashes, taken on
+  purpose.
 - **The screens during a real race.** They were tried with result files written by a script.
 - **Starting the game from the installed app.**
 - **The menu launcher when the game is slow.** It waits 3 seconds after the menu answers. It worked once.
@@ -66,20 +76,32 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
   missed harder target says nothing: the next offers come from weaker teams.
 - When a race is launched, the text "Waiting for the result" takes the place of the Race button. With
   _Cancel_ there, a double click on Race would cancel the race.
+- The damage is the sum of the drops, not the last value: a repair in the pits does not erase it. The
+  total survives the end of the race, because the result is imported a few seconds later. _Return to
+  garage_ repairs the car too, before the import.
+- Damage missing from a round means "not read", not "no damage": nothing is charged and Home says so.
+- A debt is cleared at the end of the season. Without it, simulated drivers who crash often in weak teams
+  never came out of it.
 - Targets (top 5, 10, 16) do not grow with the grid. Growing ones were tried on simulated careers: they
   push midfield players into teams whose target they then miss.
 
 ## Next: version 0.1
 
-The screens are built. These steps need the game or the owner of the repository:
+The economy is part of it: decided by the owner on 27 December 2026, so that the season by hand is driven
+once. These steps need the game or the owner of the repository:
 
-1. **By hand:** a full season, closing the app once during a race and leaving one race halfway, and one
-   race with the guided launcher (open RaceRoom from Steam first, so it runs without `-webdev`).
+1. **By hand:** a full season, closing the app once during a race and leaving one race halfway. In it, one
+   race with a pit stop and one restarted inside the game, to see what they do to the damage. One race with
+   the guided launcher (open RaceRoom from Steam first, so it runs without `-webdev`). If the real repairs
+   are far from the simulation, change only `PART_PRICES` in `src/core/rules.ts`.
 2. **Release:** `npm version minor` and `git push --follow-tags`, then publish the draft. It also tries
    the release workflow and, from the second release on, the automatic updates.
 
-Then the checkpoint of the spec: compare with RaceRoom's official career mode, announced for the first
-quarter of 2027, before adding more series and promotion between them. No milestone is planned after it.
+## After version 0.1
+
+Decided by the owner on 27 December 2026 without waiting for RaceRoom's official career mode:
+promotion between series (Clio Cup, BMW M2 Cup, Porsche Carrera Cup), life in the team, and a DTM series.
+None is designed yet.
 
 ## Real files to test with
 
@@ -92,6 +114,7 @@ ids of real players, so do not copy them into the repository.
 | `2026_12_26_07_02_02_Race1.txt` | Clio Cup, left on the first lap: a false start |
 | `2026_12_26_21_46_06_Race1.txt` | Clio Cup, timed race left on the first lap     |
 | `2026_12_27_06_41_13_Race1.txt` | Clio Cup, timed race left on the second lap    |
+| `2026_12_27_14_55_54_Race1.txt` | Clio Cup, timed race finished, player last     |
 | `2026_12_26_05_32_32_Race1.txt` | WTCR, left after 11 seconds                    |
 | `2026_12_26_06_08_24_Race1.txt` | WTCR, restarted inside the game: one file only |
 | `2026_12_19_11_26_16_Race1.txt` | Multiplayer, with lapped cars                  |

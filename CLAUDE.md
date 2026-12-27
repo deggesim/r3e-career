@@ -2,13 +2,16 @@
 
 Electron app that adds a single-player career to RaceRoom. Windows only.
 Read `docs/STATUS.md` first: what works, what was verified on the real game, what comes next.
-Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`.
+Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`, and
+`2026-12-27-economy-design.md` for damage and money.
 
 ## Structure
 
 - `src/core/`: pure rules. No Electron, Node, React, `Math.random()` or `Date.now()` (ESLint checks it).
-  `engine.ts` is the way in: `createCareer` and `applyEvent`. `season.ts` derives standings and trust.
+  `engine.ts` is the way in: `createCareer` and `applyEvent`. `season.ts` derives standings, trust and
+  money. `damage.ts` turns the readings of the game into damage.
 - `src/main/`: files, dialogs, game launch. `appHost.ts` owns the state; `index.ts` only wires Electron.
+  `damageReader.ts` reads the game's shared memory through PowerShell while a round awaits its result.
 - `src/preload/`: exposes `window.app` (`getState`, `send`, `onState`, and the window buttons).
 - `src/renderer/`: React. Shows the last state and sends commands, never paths, URLs or results.
   React Router (`MemoryRouter`) picks the screen; the screens that depend on the state (game missing, no
@@ -27,6 +30,11 @@ Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`.
   lap time. RaceRoom writes a result even when the player leaves the race: a player without a race time
   has left, one who finishes a lap down has it.
 - The `rrre://run` address is not documented. Change its values only after recording them from the menu.
+- The offsets in `damageReader.ts` come from `r3e.h` in `sector3studios/r3e-api`. The game writes one of
+  them itself: when it differs, a patch has moved the fields and the damage is not read. Work them out
+  again from the new header.
+- A new field in the save needs a new `schemaVersion` and a migration in `careerFile.ts`, unless it is
+  optional.
 - A car is identified by its livery id. A team is identified by its **name**: one car can have the team
   id of another team. Driver names and car numbers repeat, so they identify nothing.
 - Never assume the size of the grid: game updates add liveries (from 23 to 29 in December 2026).

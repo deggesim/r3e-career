@@ -8,11 +8,24 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import type { CareerFile } from "../core/career";
+import { START_BALANCE } from "../core/rules";
 
 const MAIN = "career.json";
 const BACKUP = "career.bak.json";
 const TEMPORARY = "career.tmp.json";
-const SCHEMA_VERSION = 1;
+const VERSION_1_COPY = "career.v1.json";
+const SCHEMA_VERSION = 2;
+
+/** Version 1 had no money. */
+type CareerFile1 = Omit<CareerFile, "schemaVersion" | "balance"> & {
+  schemaVersion: 1;
+};
+
+const fromVersion1 = (career: CareerFile1): CareerFile => ({
+  ...career,
+  schemaVersion: 2,
+  balance: START_BALANCE,
+});
 
 export type LoadedCareer =
   | { kind: "none" }
@@ -25,7 +38,7 @@ export type LoadedCareer =
 const isMissing = (error: unknown): boolean =>
   (error as NodeJS.ErrnoException).code === "ENOENT";
 
-/** The file as it is on disk, or why it cannot be used. */
+/** The career in a file, brought to today's version, or why it cannot be used. */
 const read = async (
   file: string,
 ): Promise<LoadedCareer | "missing" | "unreadable"> => {
@@ -35,16 +48,25 @@ const read = async (
   } catch (error) {
     return isMissing(error) ? "missing" : "unreadable";
   }
-  const { schemaVersion, season } = (value ?? {}) as Partial<CareerFile>;
+  const { schemaVersion, season } = (value ?? {}) as Partial<
+    CareerFile | CareerFile1
+  >;
   if (typeof schemaVersion === "number" && schemaVersion > SCHEMA_VERSION)
     return { kind: "too-new", schemaVersion };
   // shortcut: checks only the version and the season, the rest is trusted as this app wrote it
-  if (
-    schemaVersion !== SCHEMA_VERSION ||
-    typeof season !== "object" ||
-    season === null
-  )
-    return "unreadable";
+  if (typeof season !== "object" || season === null) return "unreadable";
+  if (schemaVersion === 1) {
+    // Not worth stopping for: the first save keeps the old file as the backup too
+    await copyFile(file, path.join(path.dirname(file), VERSION_1_COPY)).catch(
+      (error: Error) => console.warn("Copy of the old save:", error.message),
+    );
+    return {
+      kind: "career",
+      career: fromVersion1(value as CareerFile1),
+      fromBackup: false,
+    };
+  }
+  if (schemaVersion !== SCHEMA_VERSION) return "unreadable";
   return { kind: "career", career: value as CareerFile, fromBackup: false };
 };
 

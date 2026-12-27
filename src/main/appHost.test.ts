@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Damage } from "../core/damage";
 import { gameDataText, raceResult, resultFileText } from "../core/fixtures";
 import type { RaceReport } from "../core/raceReport";
 import { CLIO_CUP } from "../core/series";
@@ -14,6 +15,15 @@ let states: AppState[];
 let hosts: AppHost[];
 let launched: string[];
 let notified: string[];
+/** What each damage reader finds, in the order they are created. None: nothing was read. */
+let damages: (Damage | undefined)[];
+/** The readers at work now, by layout. */
+let reading: number[];
+
+const DAMAGE: Damage = {
+  parts: { engine: 0.3, transmission: 0, aerodynamics: 1, suspension: 0 },
+  hits: 2,
+};
 
 const userData = () => path.join(root, "user");
 const results = () => path.join(root, "results");
@@ -42,6 +52,14 @@ const createHost = (chosen?: string, chosenResult?: string) => {
     launch: async (address) => {
       launched.push(address);
       return "automatic";
+    },
+    createDamageReader: (layoutId) => {
+      const damage = damages.shift();
+      return {
+        start: () => reading.push(layoutId),
+        stop: () => reading.splice(reading.indexOf(layoutId), 1),
+        damage: () => damage,
+      };
     },
     notify: (title, body) => notified.push(`${title}: ${body}`),
     onState: (state) => states.push(state),
@@ -106,6 +124,8 @@ beforeEach(async () => {
   hosts = [];
   launched = [];
   notified = [];
+  damages = [];
+  reading = [];
 });
 
 afterEach(async () => {
@@ -207,6 +227,47 @@ describe("app host: career", () => {
         season: { rounds: [{ status: "done" }, {}, {}, {}, {}, {}, {}, {}] },
       },
     });
+  });
+
+  it("saves the damage read during the race", async () => {
+    damages = [DAMAGE];
+    const { host, liveryId, layoutId } = await racing();
+    expect(reading).toEqual([layoutId]);
+    await writeResult("Race1.txt", win(layoutId, liveryId));
+    await becomes(host, "done");
+    expect((await roundOf(host)).damage).toEqual(DAMAGE);
+    expect(reading).toEqual([]);
+  });
+
+  it("saves a result without damage when nothing was read", async () => {
+    const { host, liveryId, layoutId } = await racing();
+    await writeResult("Race1.txt", win(layoutId, liveryId));
+    await becomes(host, "done");
+    const loaded = await loadCareer(userData());
+    if (loaded.kind !== "career") throw new Error(loaded.kind);
+    expect(loaded.career.season.rounds[0]).not.toHaveProperty("damage");
+  });
+
+  it("forgets the damage of a cancelled race", async () => {
+    damages = [DAMAGE, undefined];
+    const { host, liveryId, layoutId } = await racing();
+    await send(host, { type: "cancel-race" });
+    expect(reading).toEqual([]);
+    await send(host, { type: "race" });
+    await writeResult("Race1.txt", win(layoutId, liveryId));
+    await becomes(host, "done");
+    expect((await roundOf(host)).damage).toBeUndefined();
+  });
+
+  it("keeps the damage while a doubtful result waits", async () => {
+    damages = [DAMAGE];
+    const { host, liveryId, layoutId } = await racing();
+    await writeResult("Race1.txt", win(layoutId, 3 - liveryId));
+    await vi.waitFor(async () =>
+      expect((await ready(host)).doubtfulResult).toBeDefined(),
+    );
+    await send(host, { type: "resolve-doubtful-result", accept: true });
+    expect((await roundOf(host)).damage).toEqual(DAMAGE);
   });
 
   it("finds a result written while the app was closed", async () => {

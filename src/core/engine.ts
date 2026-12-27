@@ -7,6 +7,7 @@ import type {
   Season,
   SeasonSummary,
 } from "./career";
+import type { Damage } from "./damage";
 import type { GameCatalog } from "./gameData";
 import { seatPlayer } from "./matchResult";
 import { addNewTeams, drawOffers, drawPrestige } from "./offers";
@@ -154,6 +155,7 @@ const acceptResult = (
   career: CareerFile,
   index: number,
   report: RaceReport,
+  damage: Damage | undefined,
 ): CareerFile => {
   const { contract } = career.season;
   if (!contract) return refuse("there is no contract");
@@ -172,6 +174,7 @@ const acceptResult = (
     status: "done",
     launchedAtMs: undefined,
     report: seated,
+    damage,
   });
   const debriefs = debriefsOf(season);
   const { position, trustChange, trust } = debriefs[index]!;
@@ -264,7 +267,7 @@ export const applyEvent = (
       };
     case "result-accepted":
       requireNext(event.round, "awaiting-result");
-      return acceptResult(career, event.round, event.report);
+      return acceptResult(career, event.round, event.report, event.damage);
     case "next-season-started": {
       if (season.phase !== "finished")
         return refuse("the season is not finished");

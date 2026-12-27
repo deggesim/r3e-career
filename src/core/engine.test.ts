@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CareerEvent, CareerFile } from "./career";
+import type { Damage } from "./damage";
 import { applyEvent, createCareer } from "./engine";
 import { raceResult, testCatalog } from "./fixtures";
 import { createRng, shuffle } from "./random";
@@ -47,14 +48,23 @@ const finishAt = (career: CareerFile, position: number): RaceReport => {
   return raceResult(order, playerOf(career));
 };
 
-const race = (career: CareerFile, report: RaceReport): CareerFile => {
+const race = (
+  career: CareerFile,
+  report: RaceReport,
+  damage?: Damage,
+): CareerFile => {
   const round = nextRoundOf(career.season);
   return play(
     career,
     { type: "race-launched", round, atMs: 1000 },
-    { type: "result-accepted", round, report },
+    { type: "result-accepted", round, report, damage },
   );
 };
+
+const damageOf = (engine: number): Damage => ({
+  parts: { engine, transmission: 0, aerodynamics: 0, suspension: 0 },
+  hits: 1,
+});
 
 /** As in a timed race: only the player has no race time. */
 const leave = (career: CareerFile, laps: number): RaceReport => ({
@@ -136,6 +146,17 @@ describe("a race", () => {
     });
     expect(after.messages).toEqual([]);
     expect(nextRoundOf(after.season)).toBe(0);
+  });
+
+  it("keeps the damage of a race that counts", () => {
+    const career = started();
+    const finished = race(career, finishAt(career, 5), damageOf(0.5));
+    expect(finished.season.rounds[0]?.damage).toEqual(damageOf(0.5));
+    const falseStart = race(career, leave(career, 0), damageOf(0.5));
+    expect(falseStart.season.rounds[0]).not.toHaveProperty("damage");
+    // Not read: the save must not say that the car was intact
+    const unread = race(career, finishAt(career, 5));
+    expect(JSON.stringify(unread.season.rounds[0])).not.toContain("damage");
   });
 
   it.each([1, 9])(

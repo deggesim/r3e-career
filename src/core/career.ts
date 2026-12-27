@@ -1,3 +1,4 @@
+import type { Damage } from "./damage";
 import type { RaceReport } from "./raceReport";
 
 /** A seat for one season: the livery decides team and car. */
@@ -16,6 +17,8 @@ export type Round = {
   /** Set while awaiting a result: older files are ignored. */
   launchedAtMs?: number;
   report?: RaceReport;
+  /** Of the player's car. Missing when it was not read: then nothing is charged. */
+  damage?: Damage;
 };
 
 export type Season = {
@@ -71,6 +74,11 @@ export type CareerEvent =
   | { type: "ai-level-set"; level: number }
   | { type: "race-launched"; round: number; atMs: number }
   | { type: "race-cancelled"; round: number }
-  | { type: "result-accepted"; round: number; report: RaceReport }
+  | {
+      type: "result-accepted";
+      round: number;
+      report: RaceReport;
+      damage?: Damage;
+    }
   | { type: "next-season-started" }
   | { type: "message-read"; messageId: string };

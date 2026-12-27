@@ -319,7 +319,7 @@ you pay 50%.                             ─────────────
 3. Money, terms, paid seats and the migration.
 4. Screens and texts.
 
-Steps 2 to 4 are version 0.2. The old spec, `docs/STATUS.md` and `CLAUDE.md` follow the change that makes
+Steps 2 to 4 were planned for version 0.2; the owner then put them in 0.1. The old spec, `docs/STATUS.md` and `CLAUDE.md` follow the change that makes
 them wrong. `CLAUDE.md` says that lapped cars have no race time: true for the AI, not for a player who
 reaches the flag.
 

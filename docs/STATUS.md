@@ -14,7 +14,7 @@ be played from the screens. Version 0.1 is not released yet: see "Next".
 | 2   | Core: all the rules                                 | Done, 106 unit tests                                          |
 | 3   | Host: saves, result watcher, launcher, notification | Done, 140 unit and 2 app tests. Tried on the real game        |
 | 4   | Interface: first playable version (0.1)             | Built, 141 unit and 2 app tests. Not tried on the real game   |
-| 5   | Economy: damage, salary, repairs, paid seats (0.2)  | Built, 202 unit and 3 app tests. Not tried on the real game   |
+| 5   | Economy: damage, salary, repairs, paid seats (0.1)  | Built, 203 unit and 3 app tests. One career race driven       |
 
 The app test plays a whole season through the screens, with result files it writes itself. The screens
 were also walked with the data of the installed game (29 cars, 76 tracks), without starting it.
@@ -87,19 +87,19 @@ The damage of the car, read in three races on 27 December 2026, one of them to t
 
 ## Next: version 0.1
 
-The screens are built. These steps need the game or the owner of the repository:
+The economy is part of it: decided by the owner on 27 December 2026, so that the season by hand is driven
+once. These steps need the game or the owner of the repository:
 
-1. **By hand:** a full season, closing the app once during a race and leaving one race halfway, and one
-   race with the guided launcher (open RaceRoom from Steam first, so it runs without `-webdev`).
+1. **By hand:** a full season, closing the app once during a race and leaving one race halfway. In it, one
+   race with a pit stop and one restarted inside the game, to see what they do to the damage. One race with
+   the guided launcher (open RaceRoom from Steam first, so it runs without `-webdev`). If the real repairs
+   are far from the simulation, change only `PART_PRICES` in `src/core/rules.ts`.
 2. **Release:** `npm version minor` and `git push --follow-tags`, then publish the draft. It also tries
    the release workflow and, from the second release on, the automatic updates.
 
-## Next: version 0.2
+## After version 0.1
 
-1. **By hand:** one career race clean, one with a pit stop, one restarted inside the game. If the real repairs are far from the simulation, change only
-   `PART_PRICES` in `src/core/rules.ts`.
-
-Then, decided by the owner on 27 December 2026 without waiting for RaceRoom's official career mode:
+Decided by the owner on 27 December 2026 without waiting for RaceRoom's official career mode:
 promotion between series (Clio Cup, BMW M2 Cup, Porsche Carrera Cup), life in the team, and a DTM series.
 None is designed yet.
 

@@ -9,6 +9,8 @@ export type LadderSeries = {
   name: string;
   /** In one winter at most one offer comes from each family, renewals aside. */
   family?: string;
+  /** Only on a series that differs from its level. */
+  minutes?: number;
 };
 
 /** Every career race has practice and qualifying: the save does not store their length. */
@@ -16,12 +18,18 @@ export const SESSIONS = { practiceMinutes: 10, qualifyingMinutes: 10 } as const;
 
 const rung =
   (level: Level, family?: string) =>
-  (id: string, classId: number, name: string): LadderSeries => ({
+  (
+    id: string,
+    classId: number,
+    name: string,
+    minutes?: number,
+  ): LadderSeries => ({
     id,
     classId,
     level,
     name,
     family,
+    minutes,
   });
 
 export const SERIES: LadderSeries[] = [
@@ -48,12 +56,12 @@ export const SERIES: LadderSeries[] = [
   rung(2, "audi-tt-cup")("audi-tt-cup-2016", 5726, "Audi Sport TT Cup 2016"),
   // Level 2
   rung(2)("touring-classics", 1712, "Touring Classics"),
-  rung(2)("truck-racing", 9989, "Truck Racing"),
+  rung(2)("truck-racing", 9989, "Truck Racing", 15),
   rung(2)("bmw-m235i-cup", 6344, "BMW M235i Racing Cup"),
   rung(2)("bmw-m2-cup", 10909, "BMW M2 Cup"),
   rung(2)("alpine-a110-cup", 13397, "Alpine A110 Cup"),
   rung(2)("cayman-gt4-trophy", 6648, "Cayman GT4 Trophy"),
-  rung(2)("gt4", 5825, "GT4"),
+  rung(2)("gt4", 5825, "GT4", 30),
   rung(2)("group-4", 7304, "Group 4"),
   rung(2)("tatuus-f4", 4867, "Tatuus F4 Cup"),
   // Level 3, family wtcc
@@ -66,24 +74,38 @@ export const SERIES: LadderSeries[] = [
     "carrera-cup-de-2019",
     7982,
     "Porsche Carrera Cup Deutschland 2019",
+    30,
   ),
   rung(3, "carrera-cup")(
     "carrera-cup-de-2023",
     12015,
     "Porsche Carrera Cup Deutschland 2023",
+    30,
   ),
   rung(3, "carrera-cup")(
     "carrera-cup-scandinavia",
     8165,
     "Porsche Carrera Cup Scandinavia",
+    30,
   ),
   rung(3, "carrera-cup")(
     "carrera-cup-na-2024",
     12969,
     "Porsche Carrera Cup North America 2024",
+    30,
   ),
-  rung(3, "carrera-cup")("porsche-991-gt3-cup", 6345, "Porsche 991.2 GT3 Cup"),
-  rung(3, "carrera-cup")("porsche-992-gt3-cup", 12302, "Porsche 992 GT3 Cup"),
+  rung(3, "carrera-cup")(
+    "porsche-991-gt3-cup",
+    6345,
+    "Porsche 991.2 GT3 Cup",
+    30,
+  ),
+  rung(3, "carrera-cup")(
+    "porsche-992-gt3-cup",
+    12302,
+    "Porsche 992 GT3 Cup",
+    30,
+  ),
   // Level 3, family historic-dtm
   rung(3, "historic-dtm")("dtm-1992", 3499, "DTM 1992"),
   // Level 3
@@ -101,18 +123,18 @@ export const SERIES: LadderSeries[] = [
   rung(4, "historic-dtm")("dtm-1995", 7075, "DTM 1995"),
   rung(4, "historic-dtm")("dtm-2002", 13264, "DTM 2002"),
   // Level 4, family dtm
-  rung(4, "dtm")("dtm-2021", 10396, "DTM 2021"),
-  rung(4, "dtm")("dtm-2023", 12196, "DTM 2023"),
-  rung(4, "dtm")("dtm-2024", 12770, "DTM 2024"),
-  rung(4, "dtm")("dtm-2025", 13136, "DTM 2025"),
-  rung(4, "dtm")("dtm-2026", 13571, "DTM 2026"),
+  rung(4, "dtm")("dtm-2021", 10396, "DTM 2021", 40),
+  rung(4, "dtm")("dtm-2023", 12196, "DTM 2023", 40),
+  rung(4, "dtm")("dtm-2024", 12770, "DTM 2024", 40),
+  rung(4, "dtm")("dtm-2025", 13136, "DTM 2025", 40),
+  rung(4, "dtm")("dtm-2026", 13571, "DTM 2026", 40),
   // Level 4, family gt-masters
-  rung(4, "gt-masters")("gt-masters-2013", 2922, "ADAC GT Masters 2013"),
-  rung(4, "gt-masters")("gt-masters-2014", 3375, "ADAC GT Masters 2014"),
-  rung(4, "gt-masters")("gt-masters-2015", 4516, "ADAC GT Masters 2015"),
-  rung(4, "gt-masters")("gt-masters-2018", 7278, "ADAC GT Masters 2018"),
-  rung(4, "gt-masters")("gt-masters-2020", 7767, "ADAC GT Masters 2020"),
-  rung(4, "gt-masters")("gt-masters-2021", 11566, "ADAC GT Masters 2021"),
+  rung(4, "gt-masters")("gt-masters-2013", 2922, "ADAC GT Masters 2013", 40),
+  rung(4, "gt-masters")("gt-masters-2014", 3375, "ADAC GT Masters 2014", 40),
+  rung(4, "gt-masters")("gt-masters-2015", 4516, "ADAC GT Masters 2015", 40),
+  rung(4, "gt-masters")("gt-masters-2018", 7278, "ADAC GT Masters 2018", 40),
+  rung(4, "gt-masters")("gt-masters-2020", 7767, "ADAC GT Masters 2020", 40),
+  rung(4, "gt-masters")("gt-masters-2021", 11566, "ADAC GT Masters 2021", 40),
   // Level 4
   rung(4)("gt3", 1703, "GT3"),
   rung(4)("gt1", 1687, "GT1"),
@@ -121,7 +143,7 @@ export const SERIES: LadderSeries[] = [
   rung(4)("gto-classics", 1713, "GTO Classics"),
   rung(4)("zonda-r-cup", 7110, "Zonda R Cup"),
   rung(4)("fr2", 4597, "FR2 Cup"),
-  rung(4)("p2", 1923, "P2"),
+  rung(4)("p2", 1923, "P2", 45),
   // Level 5, family dtm
   rung(5, "dtm")("dtm-2013", 1921, "DTM 2013"),
   rung(5, "dtm")("dtm-2014", 3086, "DTM 2014"),
@@ -129,12 +151,12 @@ export const SERIES: LadderSeries[] = [
   rung(5, "dtm")("dtm-2016", 5262, "DTM 2016"),
   rung(5, "dtm")("dtm-2020", 9205, "DTM 2020"),
   // Level 5
-  rung(5)("hypercars", 13129, "Hypercars"),
+  rung(5)("hypercars", 13129, "Hypercars", 50),
   rung(5)("mazda-dpi", 12003, "Mazda DPi"),
-  rung(5)("group-c", 4121, "Group C"),
-  rung(5)("fr-us", 5383, "FR US Cup"),
-  rung(5)("fr-x90", 7214, "FR X-90 Cup"),
-  rung(5)("fr-x22", 10050, "FR X-22 Cup"),
+  rung(5)("group-c", 4121, "Group C", 60),
+  rung(5)("fr-us", 5383, "FR US Cup", 30),
+  rung(5)("fr-x90", 7214, "FR X-90 Cup", 30),
+  rung(5)("fr-x22", 10050, "FR X-22 Cup", 30),
 ];
 
 export const seriesOf = (id: string): LadderSeries => {
@@ -142,3 +164,42 @@ export const seriesOf = (id: string): LadderSeries => {
   if (!series) throw new Error(`Unknown series: ${id}`);
   return series;
 };
+
+const LEVEL_MINUTES: Record<Level, number> = {
+  1: 15,
+  2: 20,
+  3: 20,
+  4: 30,
+  5: 45,
+};
+
+export const RACE_FORMATS = ["short", "normal", "long"] as const;
+export type RaceFormat = (typeof RACE_FORMATS)[number];
+
+const FORMAT_SHARE: Record<RaceFormat, number> = {
+  short: 0.5,
+  normal: 1,
+  long: 1.5,
+};
+
+/** To 5 minutes, halves up. */
+export const scaledMinutes = (minutes: number, format: RaceFormat): number =>
+  Math.round((minutes * FORMAT_SHARE[format]) / 5) * 5;
+
+export const isRaceMinutes = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= 1;
+
+/** A career without a format is older than the table: it keeps the length its player chose. */
+export const proposedMinutesOf = (
+  career: { raceFormat?: RaceFormat; raceMinutes: number },
+  seriesId: string,
+): number => {
+  if (career.raceFormat === undefined) return career.raceMinutes;
+  const { level, minutes } = seriesOf(seriesId);
+  return scaledMinutes(minutes ?? LEVEL_MINUTES[level], career.raceFormat);
+};
+
+export const raceMinutesOf = (
+  career: { raceMinutes: number },
+  championship: { raceMinutes?: number },
+): number => championship.raceMinutes ?? career.raceMinutes;

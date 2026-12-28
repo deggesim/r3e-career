@@ -2,6 +2,7 @@ import type { Damage } from "./damage";
 import type { Band } from "./ladder";
 import type { RaceReport } from "./raceReport";
 import type { Level } from "./series";
+import type { RaceFormat } from "./series";
 
 /** A seat in one championship: the livery decides team and car. */
 export type Contract = {
@@ -47,6 +48,8 @@ export type Championship = {
   /** Livery ids, the player's included. */
   grid: number[];
   aiLevel?: number;
+  /** Fixed when signed. Missing in older saves: see `raceMinutesOf`. */
+  raceMinutes?: number;
   rounds: Round[];
   /** Its rounds are then only those already raced. */
   withdrawn?: true;
@@ -88,6 +91,8 @@ export type Career = {
   ownedCarIds: number[];
   ownedTrackIds: number[];
   raceMinutes: number;
+  /** Scales the table of race lengths. Missing in older saves. */
+  raceFormat?: RaceFormat;
   /** From 0 to 100. Changes only at the end of a year. */
   reputation: number;
   /** Money at the start of the running year, in euros. `balanceOf` gives today's. */
@@ -104,7 +109,7 @@ export type Career = {
 export type CareerEvent =
   | {
       type: "contracts-signed";
-      seats: { seriesId: string; liveryId: number }[];
+      seats: { seriesId: string; liveryId: number; raceMinutes?: number }[];
     }
   | { type: "ai-level-set"; seriesId: string; level: number }
   | { type: "race-launched"; seriesId: string; round: number; atMs: number }

@@ -39,6 +39,7 @@ import {
   START_REPUTATION,
   START_TRUST,
 } from "./rules";
+import { isRaceMinutes, proposedMinutesOf } from "./series";
 import { drawWinter } from "./winter";
 
 export type NewCareer = Pick<
@@ -49,6 +50,7 @@ export type NewCareer = Pick<
   | "ownedCarIds"
   | "ownedTrackIds"
   | "raceMinutes"
+  | "raceFormat"
 >;
 
 export const MAX_CONTRACTS = 3;
@@ -114,7 +116,11 @@ export const startCareer = (
   );
 };
 
-type SeatChoice = { seriesId: string; liveryId: number };
+type SeatChoice = {
+  seriesId: string;
+  liveryId: number;
+  raceMinutes?: number;
+};
 
 const offerOf = ({ offers }: Year, { seriesId, liveryId }: SeatChoice): Offer =>
   offers.find(
@@ -343,12 +349,20 @@ export const applyCareerEvent = (
       if (year.phase !== "offers") return refuse("the winter is over");
       const problem = signingProblem(career, event.seats, catalog);
       if (problem) return refuse(`these seats cannot be signed: ${problem}`);
+      if (
+        event.seats.some(
+          ({ raceMinutes }) =>
+            raceMinutes !== undefined && !isRaceMinutes(raceMinutes),
+        )
+      )
+        return refuse("a race length is not a number of minutes");
       const championships = event.seats.map((seat): Championship => {
         const { seriesId, contract, grid, rounds } = offerOf(year, seat);
         return {
           seriesId,
           contract,
           grid,
+          raceMinutes: seat.raceMinutes ?? proposedMinutesOf(career, seriesId),
           rounds: rounds.map((round) => ({
             ...round,
             status: "scheduled",

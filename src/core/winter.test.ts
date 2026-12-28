@@ -467,6 +467,89 @@ describe("when no team is interested", () => {
   });
 });
 
+describe("an offer without a price", () => {
+  const nobody = lastYear();
+  const isFree = ({ contract }: Offer) => contract.price === undefined;
+  /** The Clio Cup, where the cars of some liveries are the only ones of their model. */
+  const withOwnCar = (liveryIds: number[], driverName?: string) => ({
+    ...careerCatalog,
+    series: careerCatalog.series.map(({ id, seats }) => ({
+      id,
+      seats: seats.map((seat) =>
+        liveryIds.includes(seat.liveryId)
+          ? { ...seat, carId: 1, driverName: driverName ?? seat.driverName }
+          : seat,
+      ),
+    })),
+  });
+  // At reputation 0 the reach is -5: Team 1 is for sale, and also the weakest
+  const poor = {
+    reputation: 0,
+    ownedCarIds: [1],
+    prestige: clioPrestige(10, 20, 30, 40, 50, 60, 70, 80),
+  };
+
+  it("is there every winter, before the seat for sale", () => {
+    const reputations = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 40, 60, 80, 100];
+    let both = 0;
+    for (const seed of SEEDS)
+      for (const reputation of reputations)
+        for (const last of [undefined, nobody]) {
+          const { offers } = winter({ seed, reputation, last });
+          expect(offers.some(isFree)).toBe(true);
+          expect(offers.length).toBeLessThanOrEqual(last ? MAX_OFFERS : 8);
+          if (reputation > 7 || offers.length === 1) continue;
+          both++;
+          expect(offers.map(isFree)).toEqual([true, false]);
+          const [free, forSale] = offers.map((offer) => seatOf(offer));
+          expect(free!.liveryId).not.toBe(forSale!.liveryId);
+        }
+    expect(both).toBeGreaterThan(0);
+  });
+
+  it("is the only seat the player can drive, even if it was for sale", () => {
+    for (const last of [undefined, nobody]) {
+      const { offers } = winter({ ...poor, last }, withOwnCar([1001]));
+      expect(offers.map(({ contract }) => contract.liveryId)).toEqual([1001]);
+      expect(offers.every(isFree)).toBe(true);
+    }
+  });
+
+  it("leaves the other seat of the team for sale, unless the driver is the same", () => {
+    const draw = (seed: string, driverName?: string) =>
+      winter(
+        { ...poor, seed, last: nobody },
+        withOwnCar([1001, 1002], driverName),
+      ).offers;
+    for (const seed of SEEDS.slice(0, 50)) {
+      const offers = draw(seed);
+      expect(offers.map(isFree)).toEqual([true, false]);
+      expect(offers.map(({ contract }) => contract.liveryId).sort()).toEqual([
+        1001, 1002,
+      ]);
+      expect(draw(seed, "Twin").map(isFree)).toEqual([true]);
+    }
+  });
+
+  it("gives equal teams the same chance, whatever their cars", () => {
+    // one car in Team 1, three in Team 2: by seat it would be 50 times in 200
+    const catalog = withOwnCar([1001, 1004, 1005, 1006]);
+    const first = SEEDS.filter(
+      (seed) =>
+        winter(
+          {
+            ...poor,
+            seed,
+            prestige: clioPrestige(90, 90, 95, 95, 95, 95, 95, 95),
+          },
+          catalog,
+        ).offers[0]?.contract.teamName === "Team 1",
+    );
+    expect(first.length).toBeGreaterThan(75);
+    expect(first.length).toBeLessThan(125);
+  });
+});
+
 describe("grids and dates", () => {
   const last = lastYear(raced("clio-cup", 1001), raced("mazda-mx5-cup", 2001));
 

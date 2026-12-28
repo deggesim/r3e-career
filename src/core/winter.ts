@@ -157,6 +157,15 @@ const drawSeats = (
         prestige: prestigeOf(seriesId, seat.teamName),
       }));
 
+  /** The livery, or its driver, already has an offer in the series. An empty name identifies nobody. */
+  const isTaken = ({ seriesId, seat }: Candidate): boolean =>
+    seatsOf(catalog, seriesId).some(
+      ({ liveryId, driverName }) =>
+        (liveryId === seat.liveryId ||
+          (driverName !== "" && driverName === seat.driverName)) &&
+        offers.some(({ contract }) => contract.liveryId === liveryId),
+    );
+
   /** The seats that can still be offered, in teams with prestige above `above` and up to `upTo`. */
   const seatsBetween = (
     seriesId: string,
@@ -168,32 +177,33 @@ const drawSeats = (
         !offer.isRenewal && familyOf(offer.seriesId) === familyOf(seriesId),
     );
     if (isFamilyUsed) return [];
-    const taken = seatsOf(catalog, seriesId).filter(({ liveryId }) =>
-      offers.some(({ contract }) => contract.liveryId === liveryId),
-    );
-    // An empty name identifies nobody
-    const isTaken = ({ liveryId, driverName }: CarSeat) =>
-      taken.some(
-        (seat) =>
-          seat.liveryId === liveryId ||
-          (driverName !== "" && seat.driverName === driverName),
-      );
     return ownedSeats(seriesId).filter(
-      ({ seat, prestige }) =>
-        prestige > above &&
-        prestige <= upTo &&
-        seat.teamName !== lastTeams.get(seriesId) &&
-        !isTaken(seat),
+      (candidate) =>
+        candidate.prestige > above &&
+        candidate.prestige <= upTo &&
+        candidate.seat.teamName !== lastTeams.get(seriesId) &&
+        !isTaken(candidate),
     );
   };
   const seatsWithinReach = (seriesId: string) =>
     seatsBetween(seriesId, -Infinity, reachIn(seriesId));
 
-  /** A seat of the most prestigious team, at random among equals. False if there is none. */
-  const offerBest = (candidates: Candidate[], isForSale = false): boolean => {
-    const [best] = shuffle(candidates, rng).sort(
-      (a, b) => b.prestige - a.prestige,
+  /** The seats of the most prestigious team, at random among equals. */
+  const bestTeam = (candidates: Candidate[]): Candidate[] => {
+    const teams = Map.groupBy(
+      candidates,
+      ({ seriesId, seat }) => `${seriesId}:${seat.teamName}`,
     );
+    return (
+      shuffle([...teams.values()], rng).sort(
+        ([a], [b]) => b!.prestige - a!.prestige,
+      )[0] ?? []
+    );
+  };
+
+  /** A seat of that team. False if there is none. */
+  const offerBest = (candidates: Candidate[], isForSale = false): boolean => {
+    const [best] = shuffle(bestTeam(candidates), rng);
     if (!best) return false;
     const { seriesId, seat, prestige } = best;
     const offer = seatFor(seriesId, seat.teamName, seat.liveryId);
@@ -246,10 +256,16 @@ const drawSeats = (
       .forEach((id) => offerBest(seatsWithinReach(id)));
   }
 
-  if (offers.length === 0) {
+  // Who cannot pay must have a seat too: the weakest team gives it, whatever the rules above
+  if (offers.every(({ contract }) => contract.price !== undefined)) {
     const seats = open.filter((id) => levelOf(id) === 1).flatMap(ownedSeats);
     const weakest = Math.min(...seats.map(({ prestige }) => prestige));
-    offerBest(seats.filter(({ prestige }) => prestige === weakest));
+    const team = bestTeam(seats.filter(({ prestige }) => prestige === weakest));
+    const others = team.filter((candidate) => !isTaken(candidate));
+    const forSale = offers.splice(0);
+    offerBest(others.length > 0 ? others : team);
+    // Without another seat in the team, the one for sale is now the free one
+    if (others.length > 0) offers.push(...forSale);
   }
   return offers;
 };

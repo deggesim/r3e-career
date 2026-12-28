@@ -244,8 +244,9 @@ regardless of call order or restarts.
 
 The level is suggested, then confirmed by the player on the season start screen.
 
-1. For each calendar layout with a fit and a player time, take the level whose predicted lap time
-   is closest to the player's.
+1. For each calendar layout with AI times and a player time, take the level whose predicted lap time
+   is closest to the player's. With a single level, or two close ones, one level is worth 0.47% of the
+   lap time (changed on 28 December 2026: a season at a fixed level leaves only one).
 2. If there are none: same class on any layout. Then: any class. Then: 90.
 3. The suggestion is the rounded median, between 80 and 120.
 

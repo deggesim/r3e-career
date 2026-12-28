@@ -53,6 +53,8 @@ RaceRoom 0.9.9.43 on Windows, 26 to 28 December 2026. What the app did was tried
 | The Windows notification appears, in the installed app too               | `npm run dev` and the installed 0.0.1                    |
 | KW's public data has 6 Clio Cup liveries less than the installed game    | Compared the two files                                   |
 | All 79 series and 76 tracks are in the installed game                    | `npm run game-check`, 28 December, game not started      |
+| One AI level is worth 0.47% of a lap: 0.6% under level 95, 0.3% above    | Clio Cup, levels 85, 95 and 105 on 2 tracks, 28 Dec 2026 |
+| Races at a fixed level are recorded in `aiadaptation.xml`                | Compared with the result files, 28 December 2026         |
 | Between two races the AI finishing order is close to random              | The owner's result files, 28 December                    |
 | The app opens the game, minimizes it, and shows it in the garage         | Packaged copy, 28 December: menu in 11 s, race in 8 s    |
 | A race loads while the game is minimized                                 | `npm run race-test` and the packaged copy, 28 December   |

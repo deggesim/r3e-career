@@ -79,18 +79,20 @@ export const readAiSamples = (xml: string): AiSample[] => {
 /** Two close levels say more about the driver than about the level. */
 const MIN_LEVEL_RANGE = 2;
 
-/** The AI level that laps like the player, from a straight line through the AI's times. */
+/**
+ * How much faster the AI laps with one more level, as a part of the lap time.
+ * shortcut: measured with one car on two tracks, and nearer 0.006 below level 95 and 0.003 above;
+ * measure other classes if the suggestions are far off.
+ */
+const TYPICAL_GAIN = 0.0047;
+
+/** The AI level that laps like the player, from a straight line through the AI's times or the typical gain. */
 export const matchingLevel = ({
   playerTime,
   ai,
 }: AiSample): number | undefined => {
   const levels = ai.map(({ level }) => level);
-  if (
-    !playerTime ||
-    ai.length < 2 ||
-    Math.max(...levels) - Math.min(...levels) < MIN_LEVEL_RANGE
-  )
-    return undefined;
+  if (!playerTime || ai.length === 0) return undefined;
 
   const mean = (values: number[]) =>
     values.reduce((total, value) => total + value, 0) / values.length;
@@ -100,7 +102,10 @@ export const matchingLevel = ({
     ai.map(({ level, time }) => (level - meanLevel) * (time - meanTime)),
   );
   const variance = mean(levels.map((level) => (level - meanLevel) ** 2));
-  const secondsPerLevel = covariance / variance;
+  const secondsPerLevel =
+    Math.max(...levels) - Math.min(...levels) < MIN_LEVEL_RANGE
+      ? -TYPICAL_GAIN * meanTime
+      : covariance / variance;
   // A higher level must be faster, or the samples are noise
   if (secondsPerLevel >= 0) return undefined;
   return clamp(

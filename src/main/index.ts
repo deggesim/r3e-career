@@ -85,8 +85,10 @@ const start = async (): Promise<void> => {
         filters: [{ name: filterName, extensions: ["txt", "json"] }],
         properties: ["openFile"],
       }),
-    launch: async (address) =>
-      testResults ? "guided" : launchRace(address, await findSteamFolders()),
+    launch: async (address, isWanted) =>
+      testResults
+        ? "guided"
+        : launchRace(address, await findSteamFolders(), isWanted),
     createDamageReader: (layoutId) =>
       testResults
         ? { start: () => {}, stop: () => {}, damage: () => undefined }

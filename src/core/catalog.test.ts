@@ -110,13 +110,20 @@ describe("readInstalledCars", () => {
   it("knows the car of every livery, also in a series too small for the career", () => {
     const seats = careerCatalog.series.flatMap(({ seats }) => seats);
     expect(readInstalledCars(careerGameText())).toEqual(
-      new Map(seats.map(({ liveryId, carId }) => [liveryId, carId])),
+      new Map(
+        seats.map(({ liveryId, carId, carName, number }) => [
+          liveryId,
+          { carId, carName, number },
+        ]),
+      ),
     );
     const small = JSON.stringify({
-      liveries: { "7": { Id: 7, Car: 70, Class: 1 } },
+      liveries: { "7": { Id: 7, Name: "#7", Car: 70, Class: 1 } },
       tracks: {},
     });
-    expect(readInstalledCars(small)).toEqual(new Map([[7, 70]]));
+    expect(readInstalledCars(small)).toEqual(
+      new Map([[7, { carId: 70, carName: "", number: "#7" }]]),
+    );
   });
 
   it("is empty for a text that is not the data file", () => {

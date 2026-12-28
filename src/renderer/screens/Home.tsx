@@ -32,7 +32,7 @@ import { Facts } from "../components/Facts";
 import { NextYear } from "../components/NextYear";
 import { OwnershipForm } from "../components/OwnershipForm";
 import { Standings } from "../components/Standings";
-import { layoutOf, seatOf } from "../lookup";
+import { layoutOf } from "../lookup";
 import type { ScreenProps } from "../screen";
 import { useAverage } from "../useAverage";
 import { useMoney } from "../useMoney";
@@ -43,13 +43,12 @@ type RaceProps = Omit<ScreenProps, "onSend"> & { race: RaceOfYear };
 /** What to copy into RaceRoom's menu when the app could not start the race. */
 const Checklist = ({
   race: { championship, round },
-  state: { career },
+  state: { career, checklist },
   catalog,
 }: RaceProps) => {
   const { t } = useTranslation();
-  const { seriesId, contract, grid, aiLevel } = championship;
+  const { seriesId, contract, aiLevel } = championship;
   const { track, layout } = layoutOf(catalog, round.layoutId, t);
-  const seat = seatOf(catalog, contract.liveryId);
   const minutes = (value: number) => t("setup.minutes", { minutes: value });
   return (
     <>
@@ -57,13 +56,13 @@ const Checklist = ({
         items={[
           [t("setup.track"), [track, layout].filter(Boolean).join(", ")],
           [t("setup.series"), seriesOf(seriesId).name],
-          seat !== undefined && [t("setup.car"), seat.carName],
+          !!checklist?.carName && [t("setup.car"), checklist.carName],
           [
             t("setup.livery"),
-            [seat?.number, contract.teamName].filter(Boolean).join(" "),
+            [checklist?.number, contract.teamName].filter(Boolean).join(" "),
           ],
           [t("setup.level"), aiLevel],
-          [t("setup.opponents"), grid.length - 1],
+          [t("setup.opponents"), checklist?.opponents],
           [t("setup.practice"), minutes(SESSIONS.practiceMinutes)],
           [t("setup.qualifying"), minutes(SESSIONS.qualifyingMinutes)],
           [t("setup.race"), minutes(career.raceMinutes)],

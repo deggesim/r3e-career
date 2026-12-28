@@ -36,6 +36,14 @@ export type CareerState =
       fromBackup?: boolean;
       /** How the round awaiting a result was started. Not saved: after a restart it is `guided`. */
       launch?: "automatic" | "guided";
+      /** What the player copies into the game's menu for the race that is waiting. */
+      checklist?: {
+        /** Only the rivals still in the game, as in the automatic launch. */
+        opponents: number;
+        /** Absent, like the number, when the livery has left the game. */
+        carName?: string;
+        number?: string;
+      };
       /** A result that looks right but not entirely: the player decides. */
       doubtfulResult?: {
         report: RaceReport;

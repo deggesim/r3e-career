@@ -297,6 +297,13 @@ it("plays a year of two championships through the screens", async () => {
   await waiting();
   // The test never starts the game: the player gets the checklist
   await text("If the race did not start by itself");
+  const { liveryId } = first.championship.contract;
+  for (const fact of [
+    /^Opponents\s*23$/,
+    new RegExp(`^Car\\s*Car ${CAR_OF.get(liveryId)}$`),
+    new RegExp(`^Livery\\s*#${liveryId} Team `),
+  ])
+    await window.locator("dl > div").filter({ hasText: fact }).waitFor();
   expect(
     await window.getByRole("button", { name: "Race", exact: true }).count(),
   ).toBe(0);

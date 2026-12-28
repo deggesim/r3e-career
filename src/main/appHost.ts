@@ -7,6 +7,7 @@ import {
   readCareerCatalog,
   readInstalledCars,
   type CareerCatalog,
+  type InstalledCar,
 } from "../core/catalog";
 import { debriefsOf, nextRaceOf, type RaceOfYear } from "../core/championship";
 import type { Damage } from "../core/damage";
@@ -51,7 +52,11 @@ type HostOptions = {
     title: string,
     filterName: string,
   ) => Promise<string | undefined>;
-  launch: (address: string) => Promise<"automatic" | "guided">;
+  /** Asks `isWanted` just before it sends the race: the player can cancel while the menu opens. */
+  launch: (
+    address: string,
+    isWanted: () => boolean,
+  ) => Promise<"automatic" | "guided">;
   /** Reads the damage of the player's car in a race on this layout. */
   createDamageReader: (layoutId: number) => DamageReader;
   notify: (title: string, body: string) => void;
@@ -135,9 +140,9 @@ const rivalsOf = ({ contract, grid }: Championship): number[] =>
 /** The player's car. When its livery left the game, only an earlier result knows it. */
 const carOf = (
   { contract: { liveryId }, rounds }: Championship,
-  installedCars: Map<number, number>,
+  installedCars: Map<number, InstalledCar>,
 ): number | undefined =>
-  installedCars.get(liveryId) ??
+  installedCars.get(liveryId)?.carId ??
   rounds
     .flatMap(({ report }) => report?.entries ?? [])
     .findLast((entry) => entry.liveryId === liveryId)?.carId;
@@ -171,9 +176,18 @@ export const createAppHost = ({
   /** Of the game in `state`. Empty when there is none. */
   let catalog: CareerCatalog = { series: [], tracks: [] };
   /** The car of each livery of the game, also of the series that the catalog leaves out. */
-  let installedCars = new Map<number, number>();
+  let installedCars = new Map<number, InstalledCar>();
   let catalogVersion = 0;
   let samples: AiSample[] = [];
+  /** Missing before the player's first races against the AI. When it cannot be read, the last laps stay. */
+  const readSamples = async () => {
+    const read = readAiSamples(
+      await readFile(aiAdaptationFile, "utf8").catch(() => ""),
+    );
+    if (read.length > 0) samples = read;
+  };
+  const installedRivalsOf = (championship: Championship): number[] =>
+    rivalsOf(championship).filter((id) => installedCars.has(id));
   let watching:
     | { watcher: ResultWatcher; reader: DamageReader; sinceMs: number }
     | undefined;
@@ -189,11 +203,16 @@ export const createAppHost = ({
     changed: Career,
   ): ReadyState => {
     const career = adaptToGame(changed, catalog);
+    const waiting = awaitingRace(career)?.championship;
+    const car = waiting && installedCars.get(waiting.contract.liveryId);
     return {
       ...base,
-      ...(awaitingRace(career)
-        ? {}
-        : { launch: undefined, doubtfulResult: undefined }),
+      ...(waiting ? {} : { launch: undefined, doubtfulResult: undefined }),
+      checklist: waiting && {
+        opponents: installedRivalsOf(waiting).length,
+        carName: car?.carName,
+        number: car?.number,
+      },
       status: "ready",
       catalogVersion,
       career,
@@ -229,10 +248,7 @@ export const createAppHost = ({
     if (catalog.series.length === 0)
       return { status: "game-outdated", gameFolder: game.folder };
 
-    // Missing before the player's first races against the AI
-    samples = readAiSamples(
-      await readFile(aiAdaptationFile, "utf8").catch(() => ""),
-    );
+    await readSamples();
     const base = { gameFolder: game.folder, catalogVersion };
     if (open) return readyWith({ ...open, ...base }, open.career);
     const loaded = await loadCareer(userDataFolder);
@@ -363,7 +379,6 @@ export const createAppHost = ({
 
     const { championship, round } = race;
     const { liveryId } = championship.contract;
-    const rivals = rivalsOf(championship);
     const match = matchResult(report, {
       layoutId: round.layoutId,
       // Its livery can leave the game during the first race: then the result itself knows the car
@@ -372,8 +387,8 @@ export const createAppHost = ({
         report.entries.find((entry) => entry.liveryId === liveryId)?.carId ??
         0,
       liveryId,
-      rivals,
-      installed: rivals.filter((id) => installedCars.has(id)),
+      rivals: rivalsOf(championship),
+      installed: installedRivalsOf(championship),
     });
     if (match.kind === "unrelated") return fail(t("unrelatedResult"));
     const damage = watching?.reader.damage();
@@ -394,9 +409,7 @@ export const createAppHost = ({
       const { championship, index: round } = next;
       const { seriesId, contract, aiLevel } = championship;
       const carId = carOf(championship, installedCars);
-      const opponents = rivalsOf(championship).filter((id) =>
-        installedCars.has(id),
-      );
+      const opponents = installedRivalsOf(championship);
       if (carId === undefined || opponents.length === 0)
         throw new Error(t("carLeftGame"));
       if (!hasLayout(catalog, next.round.layoutId))
@@ -424,12 +437,12 @@ export const createAppHost = ({
     });
 
     // Outside the queue: it can take minutes, and the player may cancel meanwhile
-    const mode = await launch(address).catch(() => "guided" as const);
+    const isWanted = () =>
+      state.status === "ready" &&
+      awaitingRace(state.career)?.round.launchedAtMs === atMs;
+    const mode = await launch(address, isWanted).catch(() => "guided" as const);
     await serial(async () => {
-      if (
-        state.status === "ready" &&
-        awaitingRace(state.career)?.round.launchedAtMs === atMs
-      )
+      if (state.status === "ready" && isWanted())
         set({ ...state, launch: mode });
     });
     return OK;
@@ -483,6 +496,8 @@ export const createAppHost = ({
       case "sign-contracts": {
         const { seats } = command;
         if (!isSeatList(seats)) return fail(t("unknownCommand"));
+        // The laps driven since the app started: the player chooses the AI level right after
+        await readSamples();
         await apply(state, { type: "contracts-signed", seats });
         return OK;
       }

@@ -63,6 +63,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - **A whole year in the game**, with two championships.
 - **A race with 24 cars imported by the app.** The one seen in the game was read outside the app.
 - **A series that drops under 16 liveries after a game update** during its championship. Only in tests.
+- **Racing on when the player's own livery has left the game.** The app still sends its id, with the car of
+  the last result. Only in tests.
 - **The guided launcher with chosen rivals.** It cannot ask for them one by one, so the result is doubtful.
 - **`npm run race-test` after its last changes:** reading the result again and checking the options.
 - **German, French and Spanish texts:** not read by native speakers.

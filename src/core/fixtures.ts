@@ -1,6 +1,7 @@
+import type { CareerCatalog } from "./catalog";
 import type { GameCatalog } from "./gameData";
 import type { RaceEntry, RaceReport } from "./raceReport";
-import { CLIO_CUP } from "./series";
+import { CLIO_CUP, seriesOf } from "./series";
 
 /** Invented content in the shape of RaceRoom's data file, for tests only. */
 export const gameDataText = (
@@ -87,6 +88,77 @@ export const testCatalog: GameCatalog = {
       { id: 201 + index * 2, name: "Short", maxCars: 30 },
     ],
   })),
+};
+
+/** The livery id before the first of each series. */
+const CAREER_SERIES = [
+  { id: "clio-cup", base: 1000 },
+  { id: "mazda-mx5-cup", base: 2000 },
+  { id: "porsche-944-turbo-cup", base: 3000 },
+  { id: "bmw-m2-cup", base: 4000 },
+  { id: "alpine-a110-cup", base: 5000 },
+];
+
+/** 5 series of 24 seats in 8 teams of 3, two cars a series, and the tracks of `testCatalog`. */
+export const careerCatalog: CareerCatalog = {
+  series: CAREER_SERIES.map(({ id, base }) => ({
+    id,
+    seats: Array.from({ length: 24 }, (_, index) => {
+      const liveryId = base + index + 1;
+      const carId = index < 12 ? base : base + 50;
+      return {
+        liveryId,
+        carId,
+        carName: `Car ${carId}`,
+        number: `#${liveryId}`,
+        teamName: `Team ${Math.floor(index / 3) + 1}`,
+        driverName: `Driver ${liveryId}`,
+      };
+    }),
+  })),
+  tracks: testCatalog.tracks,
+};
+
+/** `careerCatalog` in the shape of RaceRoom's data file. */
+export const careerGameText = (): string => {
+  const seats = careerCatalog.series.flatMap(({ id, seats }) =>
+    seats.map((seat) => ({ ...seat, classId: seriesOf(id).classId })),
+  );
+  return JSON.stringify({
+    cars: Object.fromEntries(
+      seats.map(({ carId, carName }) => [carId, { Id: carId, Name: carName }]),
+    ),
+    liveries: Object.fromEntries(
+      seats.map((seat) => {
+        const [Forename, Surname] = seat.driverName.split(" ");
+        return [
+          seat.liveryId,
+          {
+            Id: seat.liveryId,
+            Name: seat.number,
+            Car: seat.carId,
+            Class: seat.classId,
+            TeamName: seat.teamName,
+            drivers: [{ Forename, Surname }],
+          },
+        ];
+      }),
+    ),
+    tracks: Object.fromEntries(
+      careerCatalog.tracks.map((track) => [
+        track.id,
+        {
+          Id: track.id,
+          Name: track.name,
+          layouts: track.layouts.map((layout) => ({
+            Id: layout.id,
+            Name: layout.name,
+            MaxNumberOfVehicles: layout.maxCars,
+          })),
+        },
+      ]),
+    ),
+  });
 };
 
 /** A finished race of 10 laps, best livery first. Only the player has a user id. */

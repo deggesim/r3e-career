@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --dir src",
     "test:app": "install-electron && npm run build && vitest run --dir e2e",
+    "game-check": "vitest run --dir tools",
     "race-test": "node tools/race-test.ts",
     "installer": "npm run build && electron-builder --win --publish never"
   },

@@ -21,7 +21,7 @@ import {
   type Standing,
 } from "./standings";
 
-export type RaceMoney = {
+type RaceMoney = {
   salary: number;
   prize: number;
   /** Missing when the damage was not read: then nothing is charged. */
@@ -29,7 +29,7 @@ export type RaceMoney = {
   net: number;
 };
 
-export type Debrief = {
+type Debrief = {
   /** Null when not classified. */
   position: number | null;
   trustChange: number;
@@ -148,14 +148,14 @@ export const balanceOf = ({ balance, year }: Career): number =>
         balance,
       );
 
-export type NextRace = {
+export type RaceOfYear = {
   championship: Championship;
   index: number;
   round: Round;
 };
 
-/** The earliest race not done, in any championship. */
-export const nextRaceOf = ({ championships }: Year): NextRace | undefined =>
+/** By date. */
+const racesOf = (championships: Championship[]): RaceOfYear[] =>
   championships
     .flatMap((championship) =>
       championship.rounds.map((round, index) => ({
@@ -164,8 +164,17 @@ export const nextRaceOf = ({ championships }: Year): NextRace | undefined =>
         round,
       })),
     )
-    .filter(({ round }) => round.status !== "done")
-    .sort((a, b) => a.round.date.localeCompare(b.round.date))[0];
+    .sort((a, b) => a.round.date.localeCompare(b.round.date));
+
+/** The earliest race not done, in any championship. */
+export const nextRaceOf = ({ championships }: Year): RaceOfYear | undefined =>
+  racesOf(championships).find(({ round }) => round.status !== "done");
+
+/** The last race done, in any championship. */
+export const lastRaceOf = ({ championships }: Year): RaceOfYear | undefined =>
+  racesOf(championships)
+    .filter(({ round }) => round.status === "done")
+    .at(-1);
 
 /** The running year, or a past one. */
 export const yearOf = (

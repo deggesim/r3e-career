@@ -54,7 +54,7 @@ const readLibraries = async (steamFolder: string): Promise<string[]> => {
   return [steamFolder, ...listed];
 };
 
-export type GameSearch = {
+type GameSearch = {
   game?: { folder: string; dataText: string };
   searched: string[];
 };

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Route, Routes, useLocation } from "react-router";
+import type { CareerCatalog } from "../core/catalog";
 import type { AppState } from "../shared/contracts";
 import styles from "./App.module.css";
 import { TitleBar } from "./components/TitleBar";
@@ -42,6 +43,27 @@ export const App = () => {
     return window.app.onState(show);
   }, [i18n]);
 
+  const version =
+    state && "catalogVersion" in state ? state.catalogVersion : undefined;
+  const [loaded, setLoaded] = useState<{
+    version: number;
+    catalog: CareerCatalog;
+  }>();
+  useEffect(() => {
+    if (version === undefined) return;
+    let isCurrent = true;
+    void window.app.getCatalog().then((catalog) => {
+      if (isCurrent && catalog) setLoaded({ version, catalog });
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [version]);
+  const catalog =
+    version !== undefined && loaded?.version === version
+      ? loaded.catalog
+      : undefined;
+
   const send: Send = async (command) => {
     setError(undefined);
     const result = await window.app.send(command);
@@ -57,7 +79,9 @@ export const App = () => {
       <TitleBar hasMenu={ready !== undefined} onSend={send} />
       <div ref={content} className={styles.content}>
         <main className={styles.main}>
-          {!state && <p>{t("loading")}</p>}
+          {(!state || (version !== undefined && !catalog)) && (
+            <p>{t("loading")}</p>
+          )}
           {(state?.status === "game-not-found" ||
             state?.status === "game-outdated") && (
             <GameProblem
@@ -71,14 +95,14 @@ export const App = () => {
               {problems.join(" ")}
             </p>
           )}
-          {state?.status === "no-career" && (
+          {state?.status === "no-career" && catalog && (
             <NewCareer
-              catalog={state.catalog}
+              catalog={catalog}
               problem={state.problem}
               onSend={send}
             />
           )}
-          {ready && (
+          {ready && catalog && (
             <Routes>
               <Route
                 index
@@ -87,21 +111,23 @@ export const App = () => {
                     {ready.fromBackup && (
                       <p className="notice">{t("fromBackup")}</p>
                     )}
-                    <Home state={ready} onSend={send} />
+                    <Home state={ready} catalog={catalog} onSend={send} />
                   </>
                 }
               />
               <Route
-                path="season/:number?"
-                element={<Season state={ready} />}
+                path="season/:year?/:seriesId?"
+                element={<Season state={ready} catalog={catalog} />}
               />
               <Route
-                path="season/:number/race/:round"
-                element={<Race state={ready} />}
+                path="season/:year/:seriesId/race/:round"
+                element={<Race state={ready} catalog={catalog} />}
               />
               <Route
                 path="contracts"
-                element={<Contracts state={ready} onSend={send} />}
+                element={
+                  <Contracts state={ready} catalog={catalog} onSend={send} />
+                }
               />
               <Route
                 path="driver"
@@ -111,7 +137,7 @@ export const App = () => {
                 path="new-career"
                 element={
                   <NewCareer
-                    catalog={ready.catalog}
+                    catalog={catalog}
                     current={ready.career}
                     onSend={send}
                   />

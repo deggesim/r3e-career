@@ -4,10 +4,17 @@ import { careerCatalog, careerGameText } from "./fixtures";
 import { SERIES } from "./series";
 
 type Data = {
-  liveries: Record<string, { Class: number; TeamName: string }>;
+  liveries: Record<
+    string,
+    {
+      Class: number;
+      TeamName: string;
+      drivers: { Forename: string; Surname: string }[];
+    }
+  >;
   tracks: Record<
     string,
-    { layouts: { Name: string; MaxNumberOfVehicles: number }[] }
+    { Name: string; layouts: { Name: string; MaxNumberOfVehicles: number }[] }
   >;
 };
 
@@ -65,10 +72,36 @@ describe("readCareerCatalog", () => {
     expect(seatsOf(catalog, "bmw-m2-cup")[0]!.teamName).toBe("Team 1");
   });
 
-  it("refuses a text that is not RaceRoom's data", () => {
-    for (const text of ["", "{}", "[]"])
-      expect(readCareerCatalog(text, SERIES)).toBeNull();
+  it("writes the name of a driver who has only a surname, or none", () => {
+    const catalog = readChanged(({ liveries }) => {
+      liveries[1001]!.drivers = [{ Forename: "", Surname: "Costa" }];
+      liveries[1002]!.drivers = [];
+    });
+    expect(
+      seatsOf(catalog, "clio-cup")
+        .slice(0, 2)
+        .map(({ driverName }) => driverName),
+    ).toEqual(["Costa", ""]);
   });
+
+  it("lists the tracks by name", () => {
+    const catalog = readChanged(({ tracks }) => {
+      tracks["100"]!.Name = "Zeta Ring";
+    });
+    expect(catalog.tracks.at(-1)?.name).toBe("Zeta Ring");
+  });
+
+  it("accepts a file that starts with a byte order mark", () => {
+    const text = `\uFEFF${careerGameText()}`;
+    expect(readCareerCatalog(text, SERIES)).toEqual(careerCatalog);
+  });
+
+  it.each(["", "not json", "[]", "{}", '{"liveries":{},"tracks":{"1":{}}}'])(
+    "refuses %j",
+    (text) => {
+      expect(readCareerCatalog(text, SERIES)).toBeNull();
+    },
+  );
 });
 
 describe("readInstalledCars", () => {

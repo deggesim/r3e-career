@@ -14,14 +14,9 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs, promisify } from "node:util";
-import {
-  readCatalog,
-  type GameCatalog,
-  type Seat,
-} from "../src/core/gameData.ts";
+import { readCareerCatalog, type CarSeat } from "../src/core/catalog.ts";
 import { parseRaceReport, type RaceReport } from "../src/core/raceReport.ts";
 import { raceAddress } from "../src/core/raceSetup.ts";
-import { CLIO_CUP } from "../src/core/series.ts";
 import { findGame, findSteamFolders } from "../src/main/gameFiles.ts";
 import {
   evaluate,
@@ -43,7 +38,7 @@ const { values: options } = parseArgs({
     laps: { type: "string", default: "2" },
     ai: { type: "string" },
     livery: { type: "string" },
-    class: { type: "string", default: String(CLIO_CUP.classId) },
+    class: { type: "string", default: "14240" },
     rivals: { type: "string" },
     practice: { type: "string", default: "0" },
     qualifying: { type: "string", default: "0" },
@@ -73,7 +68,7 @@ const resultsFolder = async (): Promise<string> => {
 };
 
 /** "Ada Berg" is "A. Berg" on the game's screens. */
-const shortName = ({ driverName }: Seat): string => {
+const shortName = ({ driverName }: CarSeat): string => {
   const [first = "", ...rest] = driverName.split(" ");
   return rest.length > 0 ? `${first[0]}. ${rest.join(" ")}` : first;
 };
@@ -82,8 +77,12 @@ const listOr = (values: string[], none: string): string =>
   values.length > 0 ? values.join(", ") : none;
 
 /** `count` seats with different drivers, one a team as long as the class has teams left. */
-const chooseRivals = (seats: Seat[], mine: Seat, count: number): Seat[] => {
-  const chosen: Seat[] = [];
+const chooseRivals = (
+  seats: CarSeat[],
+  mine: CarSeat,
+  count: number,
+): CarSeat[] => {
+  const chosen: CarSeat[] = [];
   const drivers = new Set([mine.driverName]);
   const teams = new Set([mine.teamName]);
   for (const oneATeam of [true, false])
@@ -102,13 +101,13 @@ const chooseRivals = (seats: Seat[], mine: Seat, count: number): Seat[] => {
 /** `rivals` are the seats chosen for the race, absent when the game draws them. */
 const checkGrid = (
   rows: string[],
-  catalog: GameCatalog,
-  mine: Seat,
-  rivals?: Seat[],
+  seats: CarSeat[],
+  mine: CarSeat,
+  rivals?: CarSeat[],
 ): void => {
-  const count = (seat: Seat) =>
+  const count = (seat: CarSeat) =>
     rows.filter((row) => row.includes(` ${shortName(seat)} `)).length;
-  const others = rivals ?? catalog.seats.filter((seat) => seat !== mine);
+  const others = rivals ?? seats.filter((seat) => seat !== mine);
   console.log(`\nGrid: ${rows.length} cars`);
   console.log(
     `  rivals missing:         ${listOr(others.filter((seat) => count(seat) === 0).map(shortName), "none")}`,
@@ -119,7 +118,7 @@ const checkGrid = (
   if (rivals) {
     // A row shows a name, not a livery: namesakes of a chosen rival cannot be told apart
     const names = new Set(rivals.map(shortName));
-    const strangers = catalog.seats.filter(
+    const strangers = seats.filter(
       (seat) => seat !== mine && !names.has(shortName(seat)) && count(seat) > 0,
     );
     console.log(
@@ -137,9 +136,9 @@ const checkGrid = (
 const checkResult = (
   file: string,
   report: RaceReport | null,
-  catalog: GameCatalog,
-  mine: Seat,
-  rivals?: Seat[],
+  seats: CarSeat[],
+  mine: CarSeat,
+  rivals?: CarSeat[],
 ): void => {
   console.log(`\nResult file: ${file}`);
   if (!report)
@@ -153,9 +152,7 @@ const checkResult = (
     liveries.filter((livery, index) => liveries.indexOf(livery) !== index),
   );
   const renamed = entries.filter((entry) => {
-    const seat = catalog.seats.find(
-      ({ liveryId }) => liveryId === entry.liveryId,
-    );
+    const seat = seats.find(({ liveryId }) => liveryId === entry.liveryId);
     return seat !== mine && seat?.driverName !== entry.driverName;
   });
   const player = entries.findIndex((entry) => entry.liveryId === mine.liveryId);
@@ -205,26 +202,28 @@ const main = async (): Promise<void> => {
     throw new Error(
       "RaceRoom was not found. Set RACEROOM_FOLDER to its folder.",
     );
-  const series = { ...CLIO_CUP, classId: Number(options.class) };
-  const catalog = readCatalog(game.dataText, series);
-  const mine = catalog?.seats.find(
+  // Any class with enough cars, also one that the career does not use
+  const classId = Number(options.class);
+  const catalog = readCareerCatalog(game.dataText, [
+    { id: "race-test", classId, level: 1, name: "" },
+  ]);
+  const seats = catalog?.series[0]?.seats ?? [];
+  const mine = seats.find(
     (seat) => !options.livery || seat.liveryId === Number(options.livery),
   );
-  if (!catalog || !mine)
-    throw new Error("This RaceRoom has no such class, or not that livery.");
-  // The catalog does not keep the car of a seat: a class can have several
-  const { liveries } = JSON.parse(game.dataText.trim()) as {
-    liveries: Record<string, { Car: number }>;
-  };
+  if (!mine)
+    throw new Error(
+      "This RaceRoom has no such class with at least 16 cars, or not that livery.",
+    );
   const rivals =
     options.rivals === undefined
       ? undefined
-      : chooseRivals(catalog.seats, mine, Number(options.rivals));
-  const opponents = rivals?.length ?? catalog.seats.length - 1;
+      : chooseRivals(seats, mine, Number(options.rivals));
+  const opponents = rivals?.length ?? seats.length - 1;
 
   const address = raceAddress({
-    ...series,
-    carId: liveries[mine.liveryId]!.Car,
+    classId,
+    carId: mine.carId,
     layoutId: Number(options.layout),
     liveryId: mine.liveryId,
     aiLevel: options.ai ? Number(options.ai) : "adaptive",
@@ -269,7 +268,7 @@ const main = async (): Promise<void> => {
         .map((text) => text.replace(/\s+/g, " ").trim())
         .filter((text) => /^#\d+ /.test(text));
       if (rows.length > 0) {
-        checkGrid(rows, catalog, mine, rivals);
+        checkGrid(rows, seats, mine, rivals);
         gridChecked = true;
       } else if (!warned && Date.now() - startedAt > RACE_TIMEOUT_MS) {
         console.log(
@@ -293,7 +292,7 @@ const main = async (): Promise<void> => {
       const report = parseRaceReport(text);
       // Written at the start, before there is a result
       if (report?.entries.length === 0) continue;
-      checkResult(file, report, catalog, mine, rivals);
+      checkResult(file, report, seats, mine, rivals);
       console.log("\nStill watching. Press Ctrl+C to stop.");
     }
   }

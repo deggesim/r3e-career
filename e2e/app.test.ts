@@ -1,19 +1,39 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { _electron, type ElectronApplication } from "playwright-core";
+import {
+  _electron,
+  type ElectronApplication,
+  type Locator,
+  type Page,
+} from "playwright-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { CareerEvent } from "../src/core/career";
-import { applyEvent, createCareer } from "../src/core/engine";
-import { gameDataText, raceResult, resultFileText } from "../src/core/fixtures";
-import { readCatalog } from "../src/core/gameData";
-import { CLIO_CUP } from "../src/core/series";
+import { startCareer } from "../src/core/careerEngine";
+import { nextRaceOf, type RaceOfYear } from "../src/core/championship";
+import {
+  careerCatalog,
+  careerGameText,
+  raceResult,
+  resultFileText,
+} from "../src/core/fixtures";
+import { seriesOf } from "../src/core/series";
 import type { AppState } from "../src/shared/contracts";
+import { dateText } from "../src/shared/texts";
 
 const electronPath = createRequire(import.meta.url)(
   "electron",
 ) as unknown as string;
+
+const CLIO = "Renault Clio Cup";
+const MAZDA = "Mazda MX-5 Cup";
+/** On no grid of the two series above. */
+const STRANGER = 3001;
+const CAR_OF = new Map(
+  careerCatalog.series.flatMap(({ seats }) =>
+    seats.map(({ liveryId, carId }) => [liveryId, carId]),
+  ),
+);
 
 let root: string;
 let app: ElectronApplication | undefined;
@@ -34,11 +54,13 @@ const launch = async () => {
       ...(process.platform === "linux" ? ["--no-sandbox"] : []),
     ],
   });
-  // The pictures come from RaceRoom's site: the test never goes there, and only car 1 has one.
-  // Playwright's own route() does not see the requests of an Electron window.
+  // The pictures come from RaceRoom's site: the test never goes there, and only the cars of the
+  // Clio Cup have one. Playwright's own route() does not see the requests of an Electron window.
   await app.evaluate(({ protocol }) => {
     protocol.handle("https", ({ url }) =>
-      url === "https://game.raceroom.com/store/image_redirect?id=1&size=thumb"
+      /^https:\/\/game\.raceroom\.com\/store\/image_redirect\?id=10\d\d&size=thumb$/.test(
+        url,
+      )
         ? new Response(
             '<svg xmlns="http://www.w3.org/2000/svg" width="66" height="33"/>',
             { headers: { "content-type": "image/svg+xml" } },
@@ -51,13 +73,51 @@ const launch = async () => {
   return window;
 };
 
+/** What the player does and reads. */
+const screenOf = (window: Page) => ({
+  press: (name: string | RegExp) =>
+    window.getByRole("button", { name, exact: true }).click(),
+  heading: (name: string | RegExp) =>
+    window.getByRole("heading", { name }).waitFor(),
+  text: (text: string | RegExp) => window.getByText(text).first().waitFor(),
+  open: (name: string) =>
+    window.getByRole("link", { name, exact: true }).first().click(),
+});
+
+/** What the player cannot see: the ids that go in the result files. */
+const getCareer = async (window: Page) => {
+  const state = await window.evaluate(() =>
+    (
+      globalThis as unknown as { app: { getState: () => Promise<AppState> } }
+    ).app.getState(),
+  );
+  if (state.status !== "ready") throw new Error(`state is ${state.status}`);
+  return state.career;
+};
+
+/** Chooses two series and all the tracks. */
+const startWithTwoSeries = async (window: Page) => {
+  await window.getByLabel("Driver name").fill("Ada");
+  await window.getByRole("checkbox", { name: CLIO, exact: true }).check();
+  await window.getByRole("checkbox", { name: MAZDA, exact: true }).check();
+  await window
+    .getByRole("group", { name: "Tracks you own" })
+    .getByRole("button", { name: "Select all" })
+    .click();
+  await window.getByRole("button", { name: "Start the career" }).click();
+  await screenOf(window).heading(/: choose your championships$/);
+};
+
 beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), "r3e-career-app-"));
   const data = path.join(root, "game", "Game", "GameData", "General");
   await mkdir(data, { recursive: true });
+  await writeFile(path.join(data, "r3e-data.json"), careerGameText());
+  await mkdir(path.join(root, "user"));
   await writeFile(
-    path.join(data, "r3e-data.json"),
-    gameDataText(CLIO_CUP.classId, 4),
+    path.join(root, "user", "settings.json"),
+    // The tests read English, whatever the language of the computer
+    JSON.stringify({ gameFolder: path.join(root, "game"), language: "en" }),
   );
 });
 
@@ -66,22 +126,28 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true, maxRetries: 5 });
 });
 
-const useTestGame = async () => {
-  await mkdir(path.join(root, "user"));
-  await writeFile(
-    path.join(root, "user", "settings.json"),
-    // The tests read English, whatever the language of the computer
-    JSON.stringify({ gameFolder: path.join(root, "game"), language: "en" }),
-  );
-};
-
 it("opens on a new career when the game is known", async () => {
-  await useTestGame();
   const window = await launch();
-  await window.getByRole("heading", { name: "Start a career" }).waitFor();
+  const { press, heading, text } = screenOf(window);
+  await heading("Start a career");
   const start = window.getByRole("button", { name: "Start the career" });
   expect(await start.isDisabled()).toBe(true);
-  await window.getByText("You need 4 more track layouts").waitFor();
+  await text("Choose at least one car of a level 1 series.");
+  await text("A career needs 4 more track layouts.");
+
+  // One car of the two: the box of the series is mixed, and a click takes them all
+  const clio = window.getByRole("checkbox", { name: CLIO, exact: true });
+  await window.getByLabel(`${CLIO}: 0 of 2 cars`).click();
+  await window.getByRole("checkbox", { name: "Car 1050" }).check();
+  await window.getByLabel(`${CLIO}: 1 of 2 cars`).waitFor();
+  expect(
+    await clio.evaluate((box) => (box as HTMLInputElement).indeterminate),
+  ).toBe(true);
+  await clio.click();
+  await window.getByLabel(`${CLIO}: 2 of 2 cars`).waitFor();
+  await press("Select none: Level 1");
+  await window.getByLabel(`${CLIO}: 0 of 2 cars`).waitFor();
+
   // The dev policy is looser: it must never reach the built app
   expect(
     await window
@@ -96,99 +162,154 @@ it("opens on a new career when the game is known", async () => {
     app!.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()[0]!.isMaximized(),
     );
-  await window.getByRole("button", { name: "Maximize or restore" }).click();
+  await press("Maximize or restore");
   await vi.waitFor(async () => expect(await isMaximized()).toBe(true));
-  await window.getByRole("button", { name: "Maximize or restore" }).click();
+  await press("Maximize or restore");
   await vi.waitFor(async () => expect(await isMaximized()).toBe(false));
   await window.getByRole("button", { name: "Close" }).waitFor();
-  await window.getByRole("button", { name: "Language: English" }).click();
-  await window.getByRole("button", { name: "Italiano" }).click();
-  await window.getByRole("heading", { name: "Inizia una carriera" }).waitFor();
+  await press("Language: English");
+  await press("Italiano");
+  await heading("Inizia una carriera");
 }, 60_000);
 
-it("plays a whole season through the screens", async () => {
-  await useTestGame();
+it("plays a year of two championships through the screens", async () => {
   const window = await launch();
-  const press = (name: string | RegExp) =>
-    window.getByRole("button", { name }).click();
-  const heading = (name: string | RegExp) =>
-    window.getByRole("heading", { name }).waitFor();
-  /** What the player cannot see: the ids that go in the result file. */
-  const getSeason = async () => {
-    const state = await window.evaluate(() =>
-      (
-        globalThis as unknown as { app: { getState: () => Promise<AppState> } }
-      ).app.getState(),
-    );
-    if (state.status !== "ready") throw new Error(`state is ${state.status}`);
-    return state.career.season;
-  };
+  const { press, heading, text, open } = screenOf(window);
   const results = path.join(root, "UserData", "Log", "Results");
   await mkdir(results, { recursive: true });
-  /** Test data has two cars, 1 and 2. */
-  const finishRace = async (round: number, drivenLivery: number) => {
-    const { rounds } = await getSeason();
+  /** The player wins against the grid, with the `rivals` given instead of it if any. */
+  const finishRace = async (
+    { championship, index, round }: RaceOfYear,
+    changeRivals = (rivals: number[]) => rivals,
+  ) => {
+    const { seriesId, contract, grid } = championship;
+    const { liveryId } = contract;
+    const order = [
+      liveryId,
+      ...changeRivals(grid.filter((id) => id !== liveryId)),
+    ];
+    const cars = order.map((id) => [id, { carId: CAR_OF.get(id) }]);
+    const report = raceResult(order, liveryId, Object.fromEntries(cars));
+    // Nobody set a time in the first qualifying
+    if (index > 0) report.entries[0]!.qualifyingMs = 89_500;
     await writeFile(
-      path.join(results, `${round}_Race1.txt`),
-      resultFileText({
-        ...raceResult([drivenLivery, 3 - drivenLivery], drivenLivery, {
-          // Nobody set a time in the first qualifying
-          [drivenLivery]: { qualifyingMs: round > 1 ? 89_500 : undefined },
-        }),
-        layoutId: rounds[round - 1]!.layoutId,
-      }),
+      path.join(results, `${seriesId}_${index}_Race1.txt`),
+      resultFileText({ ...report, layoutId: round.layoutId }),
     );
   };
 
-  await window.getByLabel("Driver name").fill("Ada");
-  await press("Select all");
-  await press("Start the career");
-
-  await heading("Season 1: choose a team");
+  await heading("Start a career");
+  await startWithTwoSeries(window);
+  // The first year depends on the day of the test
+  const { number: year } = (await getCareer(window)).year;
+  await heading(`${year}: choose your championships`);
   await press("See the offers");
-  await window.getByText("Salary per race").waitFor();
-  await window.getByText("€1,500").waitFor();
-  await press("Sign with North Team");
-  await window.getByLabel("AI level").fill("95");
-  await press("Confirm the level");
 
-  const { contract } = await getSeason();
-  const own = contract!.liveryId;
+  await heading(`Offers for ${year}`);
+  await heading("Level 1");
+  const offers = window.getByRole("main").getByRole("listitem");
+  const datesIn = (offer: Locator) =>
+    offer
+      .locator("time")
+      .evaluateAll((times) =>
+        (times as HTMLTimeElement[]).map(({ dateTime }) => dateTime),
+      );
+  expect(await offers.count()).toBe(2);
+  for (const offer of await offers.all())
+    expect(await datesIn(offer)).toHaveLength(8);
+  await text("On average in the top 16");
+  await text("Salary per race");
+  await text("€1,500");
+  const sign = window.getByRole("button", { name: "Sign", exact: true });
+  expect(await sign.isDisabled()).toBe(true);
+  await window.getByRole("checkbox", { name: CLIO }).check();
+  await text("1 of 3 seats");
+  await window.getByRole("checkbox", { name: MAZDA }).check();
+  await text("2 of 3 seats");
+  await sign.click();
 
-  await window.getByText("Round 1 of 8").waitFor();
+  await heading("Your contracts");
+  for (const name of [CLIO, MAZDA]) {
+    const contract = window.getByRole("region", { name });
+    await contract.getByLabel("AI level").fill("95");
+    await contract.getByRole("button", { name: "Confirm the level" }).click();
+    if (name === CLIO)
+      // On to the next championship without a level
+      await vi.waitFor(async () =>
+        expect(
+          await window
+            .getByRole("region", { name: MAZDA })
+            .getByLabel("AI level")
+            .evaluate((input) => input === document.activeElement),
+        ).toBe(true),
+      );
+  }
+
+  /** The next race, once Home shows its date and series. */
+  const nextRace = async () => {
+    const race = nextRaceOf((await getCareer(window)).year)!;
+    const { name } = seriesOf(race.championship.seriesId);
+    await text(
+      `${name} · Round ${race.index + 1} of 8 · ${dateText("en", race.round.date, "long")}`,
+    );
+    return { ...race, title: `${name}, round ${race.index + 1}: your result` };
+  };
+  const waiting = () => text("Waiting for the result");
+  const isDoubtful = window.getByRole("heading", {
+    name: "Is this the race you drove for the team?",
+  });
+
+  const first = await nextRace();
+  expect(first.round.date).toBe(
+    (await getCareer(window)).year.championships
+      .flatMap(({ rounds }) => rounds.map(({ date }) => date))
+      .sort()[0],
+  );
   await press("Race");
-  await window.getByText("Waiting for the result").waitFor();
+  await waiting();
   // The test never starts the game: the player gets the checklist
-  await window.getByText("If the race did not start by itself").waitFor();
+  await text("If the race did not start by itself");
+  expect(
+    await window.getByRole("button", { name: "Race", exact: true }).count(),
+  ).toBe(0);
   await press("Cancel");
   await press("Race");
   // A file older than the start of the race would be ignored
-  await window.getByText("Waiting for the result").waitFor();
-
-  // The other car: the player decides
-  await finishRace(1, 3 - own);
-  await heading("Is this the race you drove for the team?");
+  await waiting();
+  await finishRace(first, (rivals) => [...rivals.slice(0, -1), STRANGER]);
+  await isDoubtful.waitFor();
   await press("Count it");
-  await heading("Round 1: your result");
-  await window.getByText("P1: that is what we signed you for.").waitFor();
+  await heading(first.title);
+  await text("P1: that is what we signed you for.");
   // The test never reads a real game. 5,000, the salary and the prize of a win
-  await window.getByText("The damage was not read").waitFor();
-  await window.getByText("€9,000").first().waitFor();
+  await text("The damage was not read");
+  await text("€9,000");
   await press("Mark as read");
 
-  for (let round = 2; round <= 8; round++) {
-    await window.getByText(`Round ${round} of 8`).waitFor();
+  for (let race = 2; race <= 16; race++) {
+    const next = await nextRace();
     await press("Race");
-    await window.getByText("Waiting for the result").waitFor();
-    await finishRace(round, own);
-    await heading(`Round ${round}: your result`);
+    await waiting();
+    await finishRace(next);
+    // The question of the first race was the only one
+    await window
+      .getByRole("heading", { name: next.title })
+      .or(isDoubtful)
+      .waitFor();
+    expect(await isDoubtful.count()).toBe(0);
   }
 
-  await heading("Season 1 is over");
-  await press("See the season");
+  await heading(`${year} is over`);
+  await press("See the year");
+  await open(CLIO);
   await heading("How it went");
-  // Two headers, 8 rounds and 2 cars
-  expect(await window.getByRole("row").count()).toBe(12);
+  await text("On average in the top 16");
+  await text("1.0, target met");
+  // Two headers, 8 rounds and 24 cars. The stranger raced in the championship of the first race
+  const rows = first.championship.seriesId === "clio-cup" ? 35 : 34;
+  await vi.waitFor(async () =>
+    expect(await window.getByRole("row").count()).toBe(rows),
+  );
 
   /** A race opened from the calendar: the rows of its three tables. */
   const openRace = async (round: number) => {
@@ -198,7 +319,7 @@ it("plays a whole season through the screens", async () => {
       .getByRole("link")
       .nth(round - 1)
       .click();
-    await window.getByText(`Season 1 / Round ${round}`).waitFor();
+    await text(`${year} · ${CLIO} / Round ${round}`);
     return Promise.all(
       ["Finishing order", "Best laps", "Qualifying"].map((name) =>
         window
@@ -213,86 +334,114 @@ it("plays a whole season through the screens", async () => {
   expect(finish).toMatch(/Ada\s+15:00\.000[^]+\+1\.000/);
   expect(laps).toMatch(/1:30\.000[^]+\+0\.000/);
   expect(qualifying).toMatch(/Ada\s+1:29\.500$/);
-
-  // A picture that is missing leaves its space, not a broken image
-  await vi.waitFor(async () => {
-    const pictures = await window
-      .locator("table img")
-      .evaluateAll((images) =>
-        (images as HTMLImageElement[]).map((image) => [
-          new URL(image.src).searchParams.get("id"),
-          image.naturalWidth > 0,
-          getComputedStyle(image).visibility,
-        ]),
-      );
-    expect(pictures).toContainEqual(["1", true, "visible"]);
-    expect(pictures).toContainEqual(["2", false, "hidden"]);
-  });
-
-  await window.getByRole("link", { name: "Season 1", exact: true }).click();
+  await open(`${year} · ${CLIO}`);
   await heading("How it went");
   // Nobody set a time in the first qualifying
   expect((await openRace(1))[2]).toBe("");
-  await window.getByText("No times in this race.").waitFor();
+  await text("No times in this race.");
 
-  await window.getByRole("link", { name: "Driver" }).click();
-  await heading("Ada");
-  await window.getByRole("cell", { name: "North Team" }).waitFor();
-  await window.getByText("€37,000").waitFor();
-  await window.getByRole("cell", { name: "+€32,000" }).waitFor();
-  await press("Start season 2");
-  await heading("Offers for season 2");
-
-  await window.getByRole("link", { name: "Driver" }).click();
-  await window.getByRole("link", { name: "Season 1" }).click();
-  await heading("Season 1");
-  expect((await openRace(8))[0]).toContain("15:00.000");
-}, 120_000);
-
-it("explains the price of a bought seat until the end of its season", async () => {
-  await useTestGame();
-  const catalog = readCatalog(gameDataText(CLIO_CUP.classId, 4), CLIO_CUP)!;
-  const career = createCareer(
-    {
-      createdAt: "2026-12-27T06:00:00.000Z",
-      seed: "seed",
-      driverName: "Ada",
-      seriesId: CLIO_CUP.id,
-      ownedTrackIds: catalog.tracks.map(({ id }) => id),
-      raceMinutes: 20,
-    },
-    catalog,
+  // A picture that is missing leaves its space, not a broken image
+  const pictures = () =>
+    window
+      .locator("table img")
+      .evaluateAll((images) =>
+        (images as HTMLImageElement[]).map(
+          (image) =>
+            `${image.naturalWidth > 0} ${getComputedStyle(image).visibility}`,
+        ),
+      );
+  await vi.waitFor(async () =>
+    expect(await pictures()).toContain("true visible"),
   );
-  // The test game has one team: its seat gets a price here
-  const [offer] = career.season.offers;
-  career.season.offers = [{ ...offer!, price: 4000 }];
-  const { liveryId } = offer!;
-  const events: CareerEvent[] = [
-    { type: "contract-accepted", liveryId },
-    { type: "ai-level-set", level: 95 },
-    ...career.season.rounds.flatMap((_, round): CareerEvent[] => [
-      { type: "race-launched", round, atMs: 1 },
-      {
-        type: "result-accepted",
-        round,
-        report: raceResult([liveryId, 3 - liveryId], liveryId),
-      },
-    ]),
-  ];
+  await open("Season");
+  await open(MAZDA);
+  await vi.waitFor(async () =>
+    expect(await pictures()).toContain("false hidden"),
+  );
+
+  await open("Driver");
+  await heading("Ada");
+  // 5,000 and 16 wins with their salary
+  await text("€69,000");
+  await window.getByRole("cell", { name: "+€32,000" }).first().waitFor();
+  await press(`Start ${year + 1}`);
+
+  await heading(`Offers for ${year + 1}`);
+  await window.getByText("Your current team").nth(1).waitFor();
+  const renewals = offers.filter({ hasText: "Your current team" });
+  expect(await renewals.count()).toBe(2);
+  for (const renewal of await renewals.all())
+    await renewal.getByRole("checkbox").check();
+  await text("2 of 3 seats");
+  expect(await sign.isEnabled()).toBe(true);
+
+  // A past year opens from the list of the driver
+  await open("Driver");
+  await open(CLIO);
+  await heading("How it went");
+  expect((await openRace(8))[0]).toContain("15:00.000");
+}, 180_000);
+
+it("archives a career of an older version when a new one starts", async () => {
   await writeFile(
     path.join(root, "user", "career.json"),
-    JSON.stringify(
-      events.reduce((now, event) => applyEvent(now, event, catalog), career),
-    ),
+    JSON.stringify({ schemaVersion: 2, season: { number: 1 } }),
   );
+  const window = await launch();
+  const { heading, text } = screenOf(window);
+  await heading("Start a career");
+  await text(/comes from an older version of this app/);
+  await startWithTwoSeries(window);
+  expect(await readdir(path.join(root, "user", "archive"))).toHaveLength(1);
+}, 60_000);
+
+it("asks again for the tracks that a game update took, and says why a seat cannot be added", async () => {
+  const career = startCareer(
+    {
+      createdAt: "2026-12-28T06:00:00.000Z",
+      seed: "seed",
+      driverName: "Ada",
+      ownedCarIds: careerCatalog.series.flatMap(({ seats }) =>
+        seats.map(({ carId }) => carId),
+      ),
+      ownedTrackIds: careerCatalog.tracks.map(({ id }) => id),
+      raceMinutes: 20,
+    },
+    careerCatalog,
+  );
+  // Three level 1 series: the second races on the days of the first, the third costs too much
+  const [first, clash, dear] = career.year.offers;
+  clash!.turn = first!.turn;
+  dear!.contract.price = 6000;
+  first!.rounds[0]!.layoutId = 9999;
+  await writeFile(
+    path.join(root, "user", "career.json"),
+    JSON.stringify({ ...career, ownedTrackIds: [9999] }),
+  );
+  const nameOf = (offer = first) => seriesOf(offer!.seriesId).name;
 
   const window = await launch();
-  await window.getByRole("link", { name: "Contracts" }).click();
-  await window.getByText("Price of the seat").waitFor();
-  await window.getByText("€4,000").waitFor();
-  await window.getByRole("link", { name: "Season" }).click();
-  // 8 prizes of 2,500, no salary
-  await window.getByText("+€16,000").waitFor();
-  await window.getByText("Price of the seat").waitFor();
-  await window.getByText("-€4,000").waitFor();
+  const { press, heading, text } = screenOf(window);
+  await heading("Update your cars and tracks");
+  const save = window.getByRole("button", { name: "Save" });
+  expect(await save.isDisabled()).toBe(true);
+  await text("A career needs 4 more track layouts.");
+  await window
+    .getByRole("group", { name: "Tracks you own" })
+    .getByRole("button", { name: "Select all" })
+    .click();
+  await save.click();
+  await press("See the offers");
+
+  const seat = (offer = first) =>
+    window.getByRole("checkbox", { name: nameOf(offer) });
+  await text("Price of the seat");
+  await text("You have €5,000: €1,000 short.");
+  expect(await seat(dear).isDisabled()).toBe(true);
+  await seat().check();
+  await text(`Same dates as ${nameOf()}`);
+  expect(await seat(clash).isDisabled()).toBe(true);
+  // A ticked seat can always be left
+  await seat().uncheck();
+  expect(await seat(clash).isEnabled()).toBe(true);
 }, 60_000);

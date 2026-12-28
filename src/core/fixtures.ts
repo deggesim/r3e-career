@@ -1,94 +1,6 @@
 import type { CareerCatalog } from "./catalog";
-import type { GameCatalog } from "./gameData";
 import type { RaceEntry, RaceReport } from "./raceReport";
-import { CLIO_CUP, seriesOf } from "./series";
-
-/** Invented content in the shape of RaceRoom's data file, for tests only. */
-export const gameDataText = (
-  classId = CLIO_CUP.classId,
-  /** Tracks 100, 101… with layouts 200, 201…: a career needs at least 4 layouts. */
-  extraTracks = 0,
-): string =>
-  JSON.stringify({
-    liveries: {
-      "1": {
-        Id: 1,
-        Name: "#7",
-        Class: classId,
-        Team: 50,
-        TeamName: "North Team",
-        drivers: [{ Forename: "Ada", Surname: "Berg" }],
-      },
-      "2": {
-        Id: 2,
-        Name: "#8",
-        Class: classId,
-        Team: 52,
-        TeamName: "North Team",
-        drivers: [{ Forename: "", Surname: "Costa" }],
-      },
-      "3": {
-        Id: 3,
-        Name: "#9",
-        Class: 999,
-        Team: 51,
-        TeamName: "Other Team",
-        drivers: [],
-      },
-    },
-    tracks: {
-      ...Object.fromEntries(
-        Array.from({ length: extraTracks }, (_, index) => [
-          100 + index,
-          {
-            Id: 100 + index,
-            Name: `Track ${index}`,
-            layouts: [
-              {
-                Id: 200 + index,
-                Name: "Long",
-                Track: 100 + index,
-                MaxNumberOfVehicles: 30,
-              },
-            ],
-          },
-        ]),
-      ),
-      "20": {
-        Id: 20,
-        Name: "Zeta Ring",
-        layouts: [
-          { Id: 21, Name: "Grand Prix", Track: 20, MaxNumberOfVehicles: 30 },
-        ],
-      },
-      "10": {
-        Id: 10,
-        Name: "Alpha Park",
-        layouts: [
-          { Id: 11, Name: "Short", Track: 10, MaxNumberOfVehicles: 16 },
-        ],
-      },
-    },
-  });
-
-/** 12 seats in 4 teams of 3 cars, and 10 tracks with 2 layouts each. */
-export const testCatalog: GameCatalog = {
-  seriesName: CLIO_CUP.name,
-  seats: Array.from({ length: 12 }, (_, index) => ({
-    liveryId: index + 1,
-    number: `#${index + 1}`,
-    teamName: `Team ${Math.floor(index / 3) + 1}`,
-    driverName: `Driver ${index + 1}`,
-  })),
-  tracks: Array.from({ length: 10 }, (_, index) => ({
-    id: 100 + index,
-    name: `Track ${index}`,
-    layouts: [
-      { id: 200 + index * 2, name: "Long", maxCars: 30 },
-      { id: 201 + index * 2, name: "Short", maxCars: 30 },
-    ],
-  })),
-};
+import { seriesOf } from "./series";
 
 /** The livery id before the first of each series. */
 const CAREER_SERIES = [
@@ -99,7 +11,7 @@ const CAREER_SERIES = [
   { id: "alpine-a110-cup", base: 5000 },
 ];
 
-/** 5 series of 24 seats in 8 teams of 3, two cars a series, and the tracks of `testCatalog`. */
+/** Invented content, for tests only: 5 series of 24 seats in 8 teams of 3, two cars a series, and 10 tracks. */
 export const careerCatalog: CareerCatalog = {
   series: CAREER_SERIES.map(({ id, base }) => ({
     id,
@@ -116,7 +28,14 @@ export const careerCatalog: CareerCatalog = {
       };
     }),
   })),
-  tracks: testCatalog.tracks,
+  tracks: Array.from({ length: 10 }, (_, index) => ({
+    id: 100 + index,
+    name: `Track ${index}`,
+    layouts: [
+      { id: 200 + index * 2, name: "Long", maxCars: 30 },
+      { id: 201 + index * 2, name: "Short", maxCars: 30 },
+    ],
+  })),
 };
 
 /** `careerCatalog` in the shape of RaceRoom's data file. */
@@ -170,7 +89,7 @@ export const raceResult = (
   layoutId: 200,
   entries: order.map((liveryId, index) => ({
     liveryId,
-    carId: CLIO_CUP.carId,
+    carId: 1000,
     driverName: `Driver ${liveryId}`,
     userId: liveryId === playerLiveryId ? 42 : undefined,
     laps: 10,

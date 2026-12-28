@@ -1,7 +1,7 @@
 import type { LadderSeries } from "./series";
 
 /** The parts of RaceRoom's r3e-data.json that the career uses. */
-export type GameData = {
+type GameData = {
   cars?: Record<string, { Name: string }>;
   liveries: Record<string, Livery>;
   tracks: Record<string, Track>;
@@ -49,7 +49,7 @@ export type CareerCatalog = {
 };
 
 export const MAX_GRID = 24;
-export const MIN_SEATS = 16;
+const MIN_SEATS = 16;
 
 /** Motorcycle layouts and ovals: none of the ladder's cars has business there. */
 const EXCLUDED_LAYOUTS = /moto|speedway|^oval$/i;
@@ -66,7 +66,7 @@ const isGameData = (value: unknown): value is GameData =>
   );
 
 /** Returns null if the text is not RaceRoom's data file. */
-export const parseGameData = (text: string): GameData | null => {
+const parseGameData = (text: string): GameData | null => {
   let data: unknown;
   try {
     // trim() also removes a byte order mark, which JSON.parse rejects
@@ -77,22 +77,23 @@ export const parseGameData = (text: string): GameData | null => {
   return isGameData(data) ? data : null;
 };
 
-export const driverName = (livery: Livery): string =>
+const driverName = (livery: Livery): string =>
   [livery.drivers?.[0]?.Forename, livery.drivers?.[0]?.Surname]
     .filter(Boolean)
     .join(" ");
 
-/** The layouts that pass `suits`, by track name. Tracks left without layouts are dropped. */
-export const readTracks = (
-  data: GameData,
-  suits: (name: string, maxCars: number) => boolean,
-): CatalogTrack[] =>
+/** By name. Tracks left without layouts are dropped. */
+const readTracks = (data: GameData): CatalogTrack[] =>
   Object.values(data.tracks)
     .map((track) => ({
       id: track.Id,
       name: track.Name,
       layouts: track.layouts
-        .filter((layout) => suits(layout.Name, layout.MaxNumberOfVehicles))
+        .filter(
+          (layout) =>
+            layout.MaxNumberOfVehicles >= MAX_GRID &&
+            !EXCLUDED_LAYOUTS.test(layout.Name),
+        )
         .map((layout) => ({
           id: layout.Id,
           name: layout.Name,
@@ -130,10 +131,7 @@ export const readCareerCatalog = (
     series: ladder
       .map(({ id, classId }) => ({ id, seats: readSeats(data, classId) }))
       .filter(({ seats }) => seats.length >= MIN_SEATS),
-    tracks: readTracks(
-      data,
-      (name, maxCars) => maxCars >= MAX_GRID && !EXCLUDED_LAYOUTS.test(name),
-    ),
+    tracks: readTracks(data),
   };
 };
 

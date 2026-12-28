@@ -1,4 +1,4 @@
-import type { CatalogTrack } from "./gameData";
+import type { CatalogTrack } from "./catalog";
 import { shuffle, type Rng } from "./random";
 import { MIN_LAYOUTS, ROUNDS } from "./rules";
 
@@ -30,7 +30,7 @@ export const drawCalendar = (
   rng: Rng,
 ): number[] => {
   if (missingLayouts(tracks, ownedTrackIds) > 0)
-    throw new Error("Not enough layouts for a season.");
+    throw new Error("Not enough layouts for a championship.");
   const layoutsByTrack = ownedTracks(tracks, ownedTrackIds).map((track) =>
     shuffle(track.layouts, rng).map(({ id }) => id),
   );

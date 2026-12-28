@@ -9,6 +9,7 @@ import {
   isAiTooStrong,
   isClosed,
   isTargetMet,
+  lastRaceOf,
   nextRaceOf,
   reputationGainOf,
   standingsOf,
@@ -134,6 +135,26 @@ describe("the next race", () => {
       status: "awaiting-result",
     };
     expect(nextRaceOf(year([championship([awaiting])]))?.round).toBe(awaiting);
+  });
+});
+
+describe("the last race", () => {
+  it("is the latest done, whatever the championship", () => {
+    const a = championship([
+      raced(1, undefined, "2027-03-07"),
+      raced(2, undefined, "2027-04-11"),
+    ]);
+    const b = championship(
+      [raced(3, undefined, "2027-03-14"), scheduled("2027-04-18")],
+      {},
+      { seriesId: "mazda-mx5-cup" },
+    );
+    expect(lastRaceOf(year([a, b]))).toEqual({
+      championship: a,
+      index: 1,
+      round: a.rounds[1],
+    });
+    expect(lastRaceOf(year([]))).toBeUndefined();
   });
 });
 

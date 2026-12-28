@@ -16,11 +16,7 @@ export const GameProblem = ({ state, error, onSend }: GameProblemProps) => {
 
   return (
     <section className={styles.problem}>
-      <h1>
-        {missing
-          ? t("notFound.title")
-          : t("outdated.title", { series: state.seriesName })}
-      </h1>
+      <h1>{t(missing ? "notFound.title" : "outdated.title")}</h1>
       <p>{t(missing ? "notFound.help" : "outdated.help")}</p>
       <div className="actions">
         {missing && (

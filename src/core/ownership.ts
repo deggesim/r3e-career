@@ -6,6 +6,17 @@ import { seriesOf } from "./series";
 
 export type Owned = Pick<Career, "ownedCarIds" | "ownedTrackIds">;
 
+/** A career starts from level 1. */
+export const hasFirstCar = (
+  ownedCarIds: number[],
+  { series }: CareerCatalog,
+): boolean =>
+  series.some(
+    ({ id, seats }) =>
+      seriesOf(id).level === 1 &&
+      seats.some(({ carId }) => ownedCarIds.includes(carId)),
+  );
+
 /** Why a career cannot go on with only this: nothing to race, or no seat to offer. */
 export const ownershipProblem = (
   { ownedCarIds, ownedTrackIds }: Owned,
@@ -13,12 +24,9 @@ export const ownershipProblem = (
 ): string | undefined => {
   if (missingLayouts(catalog.tracks, ownedTrackIds) > 0)
     return "not enough layouts are owned";
-  const hasFirstCar = catalog.series.some(
-    ({ id, seats }) =>
-      seriesOf(id).level === 1 &&
-      seats.some(({ carId }) => ownedCarIds.includes(carId)),
-  );
-  return hasFirstCar ? undefined : "no level 1 car is owned";
+  return hasFirstCar(ownedCarIds, catalog)
+    ? undefined
+    : "no level 1 car is owned";
 };
 
 /** False also when the game no longer has the livery. */

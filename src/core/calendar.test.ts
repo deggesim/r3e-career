@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { drawCalendar, missingLayouts } from "./calendar";
-import { testCatalog } from "./fixtures";
+import { careerCatalog } from "./fixtures";
 import { createRng } from "./random";
 
-const { tracks } = testCatalog;
+const { tracks } = careerCatalog;
 const trackOf = (layoutId: number) =>
   tracks.find((track) => track.layouts.some(({ id }) => id === layoutId))?.id;
 const draw = (ownedTrackIds: number[], key = "calendar") =>

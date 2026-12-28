@@ -14,6 +14,11 @@
   font: 600 1.375rem var(--font-display);
 }
 
+.date {
+  margin: 0.25rem 0 0;
+  color: var(--moss);
+}
+
 /* Side by side as far as they fit: two in the smallest window, three in the usual one */
 .tables {
   display: grid;

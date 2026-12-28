@@ -1,11 +1,12 @@
+import type { CareerCatalog } from "../../core/catalog";
 import type { TFunction } from "i18next";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router";
 import { fastestMarks, resultMarks, type RaceMark } from "../../core/raceMarks";
-import { seasonOf } from "../../core/season";
-import type { ReadyState } from "../../shared/contracts";
-import { gapText, timeText } from "../../shared/texts";
+import { yearOf } from "../../core/championship";
+import { seriesOf } from "../../core/series";
+import { dateText, gapText, timeText } from "../../shared/texts";
 import { Car } from "../components/Car";
 import { Picture } from "../components/Picture";
 import { layoutOf, seatOf } from "../lookup";
@@ -23,18 +24,14 @@ const timeOf = (
 
 type TimesProps = {
   title: string;
-  state: ReadyState;
+  catalog: CareerCatalog;
+  driverName: string;
   marks: RaceMark[];
   /** Says who is not classified: it means nothing for a fast lap. */
   isFinish?: boolean;
 };
 
-const Times = ({
-  title,
-  state: { career, catalog },
-  marks,
-  isFinish,
-}: TimesProps) => {
+const Times = ({ title, catalog, driverName, marks, isFinish }: TimesProps) => {
   const { t } = useTranslation();
   const titleId = useId();
   return (
@@ -63,7 +60,7 @@ const Times = ({
                   </td>
                   <td>
                     {isPlayer
-                      ? career.driverName
+                      ? driverName
                       : (seat?.driverName ?? entry.driverName)}
                     <div className={styles.time}>
                       {isFinish && !isClassified
@@ -81,48 +78,59 @@ const Times = ({
   );
 };
 
-/** One finished race, of any season. */
-export const Race = ({ state }: Pick<ScreenProps, "state">) => {
-  const { t } = useTranslation();
+/** One finished race, of any year. */
+export const Race = ({
+  state: { career },
+  catalog,
+}: Omit<ScreenProps, "onSend">) => {
+  const { t, i18n } = useTranslation();
   const params = useParams();
-  const number = Number(params.number);
-  const round = Number(params.round);
-  const season = seasonOf(state.career, number);
-  const report = season?.rounds[round - 1]?.report;
-  if (!season?.contract || !report) return <Navigate to="/season" replace />;
+  const year = Number(params.year);
+  const number = Number(params.round);
+  const championship = yearOf(career, year)?.championships.find(
+    ({ seriesId }) => seriesId === params.seriesId,
+  );
+  const round = championship?.rounds[number - 1];
+  if (!championship || !round?.report) return <Navigate to="/season" replace />;
 
-  const { liveryId } = season.contract;
-  const { track, layout } = layoutOf(state.catalog, report.layoutId, t);
+  const { report, date } = round;
+  const { seriesId, contract } = championship;
+  const { liveryId } = contract;
+  const { track, layout } = layoutOf(catalog, report.layoutId, t);
+  const shared = { catalog, driverName: career.driverName };
   return (
     <>
       <p className={styles.path}>
-        <Link to={`/season/${number}`}>
-          {t("season.title", { season: number })}
+        <Link to={`/season/${year}/${seriesId}`}>
+          {`${year} · ${seriesOf(seriesId).name}`}
         </Link>
-        {` / ${t("season.round")} ${round}`}
+        {` / ${t("season.round")} ${number}`}
       </p>
       <div className={styles.track}>
         <Picture id={report.layoutId} kind="track" />
         <div>
           <h1>{track}</h1>
           <p className={styles.layout}>{layout}</p>
+          <p className={styles.date}>
+            <time dateTime={date}>{dateText(i18n.language, date, "long")}</time>
+          </p>
         </div>
       </div>
       <div className={styles.tables}>
         <Times
           title={t("race.finish")}
-          state={state}
+          {...shared}
           marks={resultMarks(report, liveryId)}
           isFinish
         />
         <Times
           title={t("race.bestLaps")}
-          state={state}
+          {...shared}
           marks={fastestMarks(report, liveryId, "bestLapMs")}
         />
         <Times
           title={t("race.qualifying")}
-          state={state}
+          {...shared}
           marks={fastestMarks(report, liveryId, "qualifyingMs")}
         />
       </div>

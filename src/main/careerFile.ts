@@ -7,38 +7,27 @@ import {
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
-import type { CareerFile } from "../core/career";
-import { START_BALANCE } from "../core/rules";
+import type { Career } from "../core/careerYear";
 
 const MAIN = "career.json";
 const BACKUP = "career.bak.json";
 const TEMPORARY = "career.tmp.json";
-const VERSION_1_COPY = "career.v1.json";
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
-/** Version 1 had no money. */
-type CareerFile1 = Omit<CareerFile, "schemaVersion" | "balance"> & {
-  schemaVersion: 1;
-};
-
-const fromVersion1 = (career: CareerFile1): CareerFile => ({
-  ...career,
-  schemaVersion: 2,
-  balance: START_BALANCE,
-});
-
-export type LoadedCareer =
+type LoadedCareer =
   | { kind: "none" }
-  | { kind: "career"; career: CareerFile; fromBackup: boolean }
+  | { kind: "career"; career: Career; fromBackup: boolean }
   /** Written by a newer version of the app: never write over it. */
   | { kind: "too-new"; schemaVersion: number }
+  /** Version 1 or 2, a single championship at a time: it cannot be turned into this version. */
+  | { kind: "too-old"; schemaVersion: number }
   /** Neither the save nor its backup can be read. */
   | { kind: "damaged" };
 
 const isMissing = (error: unknown): boolean =>
   (error as NodeJS.ErrnoException).code === "ENOENT";
 
-/** The career in a file, brought to today's version, or why it cannot be used. */
+/** The career in a file, or why it cannot be used. */
 const read = async (
   file: string,
 ): Promise<LoadedCareer | "missing" | "unreadable"> => {
@@ -48,26 +37,22 @@ const read = async (
   } catch (error) {
     return isMissing(error) ? "missing" : "unreadable";
   }
-  const { schemaVersion, season } = (value ?? {}) as Partial<
-    CareerFile | CareerFile1
-  >;
+  const { schemaVersion, year } = (value ?? {}) as {
+    schemaVersion?: unknown;
+    year?: unknown;
+  };
   if (typeof schemaVersion === "number" && schemaVersion > SCHEMA_VERSION)
     return { kind: "too-new", schemaVersion };
-  // shortcut: checks only the version and the season, the rest is trusted as this app wrote it
-  if (typeof season !== "object" || season === null) return "unreadable";
-  if (schemaVersion === 1) {
-    // Not worth stopping for: the first save keeps the old file as the backup too
-    await copyFile(file, path.join(path.dirname(file), VERSION_1_COPY)).catch(
-      (error: Error) => console.warn("Copy of the old save:", error.message),
-    );
-    return {
-      kind: "career",
-      career: fromVersion1(value as CareerFile1),
-      fromBackup: false,
-    };
-  }
-  if (schemaVersion !== SCHEMA_VERSION) return "unreadable";
-  return { kind: "career", career: value as CareerFile, fromBackup: false };
+  if (schemaVersion === 1 || schemaVersion === 2)
+    return { kind: "too-old", schemaVersion };
+  // shortcut: checks only the version and the year, the rest is trusted as this app wrote it
+  if (
+    schemaVersion !== SCHEMA_VERSION ||
+    typeof year !== "object" ||
+    year === null
+  )
+    return "unreadable";
+  return { kind: "career", career: value as Career, fromBackup: false };
 };
 
 /** The save in `folder`, or its backup when the save cannot be read. */
@@ -89,7 +74,7 @@ export const loadCareer = async (folder: string): Promise<LoadedCareer> => {
  */
 export const saveCareer = async (
   folder: string,
-  career: CareerFile,
+  career: Career,
 ): Promise<void> => {
   await mkdir(folder, { recursive: true });
   await writeFile(path.join(folder, TEMPORARY), JSON.stringify(career));

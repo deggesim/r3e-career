@@ -1,18 +1,23 @@
-import type { CareerFile } from "../../core/career";
-import { RENEWAL_TRUST, termsOf } from "../../core/rules";
+import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router";
+import type { Championship } from "../../core/careerYear";
 import {
   balanceOf,
   debriefsOf,
-  nextRoundOf,
+  finalPositionOf,
+  isClosed,
+  lastRaceOf,
+  nextRaceOf,
   standingsOf,
   trustOf,
-  wasDebtCleared,
-} from "../../core/season";
-import { CLIO_CUP } from "../../core/series";
+  type RaceOfYear,
+} from "../../core/championship";
+import { termsOf } from "../../core/ladder";
+import { RENEWAL_TRUST, ROUNDS } from "../../core/rules";
+import { seriesOf, SESSIONS } from "../../core/series";
 import type { ReadyState } from "../../shared/contracts";
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
 import {
+  dateText,
   debriefReason,
   mailText,
   percentText,
@@ -20,38 +25,47 @@ import {
   signed,
 } from "../../shared/texts";
 import { Facts } from "../components/Facts";
+import { OwnershipForm } from "../components/OwnershipForm";
 import { Standings } from "../components/Standings";
 import { layoutOf, seatOf } from "../lookup";
 import type { ScreenProps } from "../screen";
+import { useAverage } from "../useAverage";
 import { useMoney } from "../useMoney";
 import styles from "./Home.module.css";
 
+type RaceProps = Omit<ScreenProps, "onSend"> & { race: RaceOfYear };
+
 /** What to copy into RaceRoom's menu when the app could not start the race. */
-const Checklist = ({ state: { career, catalog } }: { state: ReadyState }) => {
+const Checklist = ({
+  race: { championship, round },
+  state: { career },
+  catalog,
+}: RaceProps) => {
   const { t } = useTranslation();
-  const { season, raceMinutes } = career;
-  const { contract } = season;
-  const round = season.rounds[nextRoundOf(season)];
-  if (!contract || !round) return null;
+  const { seriesId, contract, grid, aiLevel } = championship;
   const { track, layout } = layoutOf(catalog, round.layoutId, t);
-  const number = seatOf(catalog, contract.liveryId)?.number;
+  const seat = seatOf(catalog, contract.liveryId);
   const minutes = (value: number) => t("setup.minutes", { minutes: value });
   return (
-    <Facts
-      items={[
-        [t("setup.track"), [track, layout].filter(Boolean).join(", ")],
-        [t("setup.car"), catalog.seriesName],
-        [
-          t("setup.livery"),
-          [number, contract.teamName].filter(Boolean).join(" "),
-        ],
-        [t("setup.level"), season.aiLevel],
-        [t("setup.opponents"), catalog.seats.length - 1],
-        [t("setup.practice"), minutes(CLIO_CUP.practiceMinutes)],
-        [t("setup.qualifying"), minutes(CLIO_CUP.qualifyingMinutes)],
-        [t("setup.race"), minutes(raceMinutes)],
-      ]}
-    />
+    <>
+      <Facts
+        items={[
+          [t("setup.track"), [track, layout].filter(Boolean).join(", ")],
+          [t("setup.series"), seriesOf(seriesId).name],
+          seat !== undefined && [t("setup.car"), seat.carName],
+          [
+            t("setup.livery"),
+            [seat?.number, contract.teamName].filter(Boolean).join(" "),
+          ],
+          [t("setup.level"), aiLevel],
+          [t("setup.opponents"), grid.length - 1],
+          [t("setup.practice"), minutes(SESSIONS.practiceMinutes)],
+          [t("setup.qualifying"), minutes(SESSIONS.qualifyingMinutes)],
+          [t("setup.race"), minutes(career.raceMinutes)],
+        ]}
+      />
+      <p>{t("setup.rivals")}</p>
+    </>
   );
 };
 
@@ -77,31 +91,37 @@ const DoubtfulResult = ({
   );
 };
 
-const NextRace = ({ state, onSend }: ScreenProps) => {
-  const { t } = useTranslation();
-  const { career, catalog, launch, doubtfulResult } = state;
-  const { season, raceMinutes } = career;
-  const index = nextRoundOf(season);
-  const round = season.rounds[index];
-  if (!round || season.aiLevel === undefined) return null;
+const NextRace = ({
+  race,
+  state,
+  catalog,
+  onSend,
+}: RaceProps & ScreenProps) => {
+  const { t, i18n } = useTranslation();
+  const { career, launch, doubtfulResult } = state;
+  const { championship, index, round } = race;
   const { track, layout } = layoutOf(catalog, round.layoutId, t);
 
   return (
     <>
       <p className={styles.round}>
-        {t("home.round", {
-          round: index + 1,
-          rounds: season.rounds.length,
-        })}
+        {[
+          seriesOf(championship.seriesId).name,
+          t("home.round", {
+            round: index + 1,
+            rounds: championship.rounds.length,
+          }),
+          dateText(i18n.language, round.date, "long"),
+        ].join(" · ")}
       </p>
       <h1>{track}</h1>
       <p className={styles.layout}>{layout}</p>
       <p>
         {t("home.sessions", {
-          race: raceMinutes,
-          practice: CLIO_CUP.practiceMinutes,
-          qualifying: CLIO_CUP.qualifyingMinutes,
-          level: season.aiLevel,
+          race: career.raceMinutes,
+          practice: SESSIONS.practiceMinutes,
+          qualifying: SESSIONS.qualifyingMinutes,
+          level: championship.aiLevel,
         })}
       </p>
       {round.status === "scheduled" ? (
@@ -126,7 +146,9 @@ const NextRace = ({ state, onSend }: ScreenProps) => {
             />
           )}
           <p>{t(`home.${launch ?? "starting"}`)}</p>
-          {launch === "guided" && <Checklist state={state} />}
+          {launch === "guided" && (
+            <Checklist race={race} state={state} catalog={catalog} />
+          )}
           <div className="actions">
             <button onClick={() => void onSend({ type: "import-result-file" })}>
               {t("importResult")}
@@ -142,19 +164,30 @@ const NextRace = ({ state, onSend }: ScreenProps) => {
 };
 
 /** The one thing to do now. */
-const NextStep = ({ state, onSend }: ScreenProps) => {
+const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { season, history } = state.career;
-  if (season.phase === "offers")
+  const { year } = state.career;
+  const { number, phase } = year;
+  const race = nextRaceOf(year);
+  if (state.needsOwnership)
     return (
       <>
-        <h1>{t("home.offersTitle", { season: season.number })}</h1>
+        <h1>{t("home.updateTitle")}</h1>
+        <p>{t("home.updateHelp")}</p>
+        <OwnershipForm state={state} catalog={catalog} onSend={onSend} />
+      </>
+    );
+  if (phase === "offers")
+    return (
+      <>
+        <h1>{t("home.offersTitle", { year: number })}</h1>
         <p>
           {t("home.offers", {
             // A seat for sale is not a team that wants the driver
-            count: season.offers.filter(({ price }) => price === undefined)
-              .length,
+            count: year.offers.filter(
+              ({ contract }) => contract.price === undefined,
+            ).length,
           })}
         </p>
         <div className="actions">
@@ -167,24 +200,18 @@ const NextStep = ({ state, onSend }: ScreenProps) => {
         </div>
       </>
     );
-  if (season.phase === "finished") {
-    const { finalPosition, contract } = history.at(-1)!;
+  if (!race) {
+    const startNextYear = async () => {
+      if (await onSend({ type: "start-next-year" }))
+        void navigate("/contracts");
+    };
     return (
       <>
-        <h1>{t("home.finishedTitle", { season: season.number })}</h1>
-        <p>
-          {t("home.finished", {
-            position: finalPosition,
-            team: contract.teamName,
-          })}
-        </p>
-        {wasDebtCleared(state.career) && <p>{t("money.debtCleared")}</p>}
+        <h1>{t("home.finishedTitle", { year: number })}</h1>
+        {year.result?.debtCleared && <p>{t("money.debtCleared")}</p>}
         <div className="actions">
-          <button
-            className="primary"
-            onClick={() => void onSend({ type: "start-next-season" })}
-          >
-            {t("home.nextSeason", { season: season.number + 1 })}
+          <button className="primary" onClick={() => void startNextYear()}>
+            {t("home.nextYear", { year: number + 1 })}
           </button>
           <button onClick={() => void navigate("/season")}>
             {t("home.seeSummary")}
@@ -193,9 +220,12 @@ const NextStep = ({ state, onSend }: ScreenProps) => {
       </>
     );
   }
-  if (season.aiLevel === undefined)
+  if (race.championship.aiLevel === undefined)
     return (
       <>
+        <p className={styles.round}>
+          {seriesOf(race.championship.seriesId).name}
+        </p>
         <h1>{t("home.levelTitle")}</h1>
         <p>{t("home.level")}</p>
         <div className="actions">
@@ -208,29 +238,33 @@ const NextStep = ({ state, onSend }: ScreenProps) => {
         </div>
       </>
     );
-  return <NextRace state={state} onSend={onSend} />;
+  return (
+    <NextRace race={race} state={state} catalog={catalog} onSend={onSend} />
+  );
 };
 
 /** What the last race changed, for a player who comes back from the game. */
-const LastResult = ({ career }: { career: CareerFile }) => {
+const LastResult = ({
+  race: { championship, index },
+  balance,
+}: {
+  race: RaceOfYear;
+  balance: number;
+}) => {
   const { t, i18n } = useTranslation();
   const money = useMoney();
-  const { season } = career;
-  const debriefs = debriefsOf(season);
-  const last = debriefs.at(-1);
-  const { contract } = season;
-  if (!last || !contract) return null;
+  const { seriesId, contract, rounds } = championship;
   const {
     position,
     trustChange,
     trust,
     money: { salary, prize, repairs },
-  } = last;
+  } = debriefsOf(championship)[index]!;
   const placeAfter = (races: number) =>
-    standingsOf({ ...season, rounds: season.rounds.slice(0, races) }).findIndex(
+    standingsOf({ ...championship, rounds: rounds.slice(0, races) }).findIndex(
       ({ liveryId }) => liveryId === contract.liveryId,
     ) + 1;
-  const now = placeAfter(debriefs.length);
+  const now = placeAfter(index + 1);
   const movedFrom = (before: number) =>
     t(before === now ? "debrief.same" : "debrief.moved", {
       before,
@@ -239,7 +273,12 @@ const LastResult = ({ career }: { career: CareerFile }) => {
 
   return (
     <section className={styles.block}>
-      <h2>{t("debrief.title", { round: debriefs.length })}</h2>
+      <h2>
+        {t("debrief.title", {
+          series: seriesOf(seriesId).name,
+          round: index + 1,
+        })}
+      </h2>
       <Facts
         items={[
           [t("debrief.result"), positionText(t, position)],
@@ -247,9 +286,7 @@ const LastResult = ({ career }: { career: CareerFile }) => {
           [
             t("debrief.championship"),
             // Before the first race there were no standings
-            debriefs.length === 1
-              ? positionText(t, now)
-              : movedFrom(placeAfter(debriefs.length - 1)),
+            index === 0 ? positionText(t, now) : movedFrom(placeAfter(index)),
           ],
         ]}
       />
@@ -262,7 +299,7 @@ const LastResult = ({ career }: { career: CareerFile }) => {
             t("money.repairs"),
             money(-repairs.paid, true),
           ],
-          [t("money.balance"), money(balanceOf(career))],
+          [t("money.balance"), money(balance)],
         ]}
       />
       {!repairs && <p>{t("money.notRead")}</p>}
@@ -279,12 +316,54 @@ const LastResult = ({ career }: { career: CareerFile }) => {
   );
 };
 
-const Mail = ({ state, onSend }: ScreenProps) => {
-  const { t } = useTranslation();
-  const { messages, season } = state.career;
-  // Old seasons leave the list once read
+const ChampionshipBlock = ({
+  championship,
+  year,
+}: {
+  championship: Championship;
+  year: number;
+}) => {
+  const { t, i18n } = useTranslation();
+  const average = useAverage();
+  const { seriesId, contract, rounds } = championship;
+  const next = rounds.find(({ status }) => status !== "done");
+  const hasResults = rounds.some(({ status }) => status === "done");
+  return (
+    <li>
+      <h3>
+        <Link to={`/season/${year}/${seriesId}`}>
+          {seriesOf(seriesId).name}
+        </Link>
+      </h3>
+      <p>{contract.teamName}</p>
+      <Facts
+        items={[
+          [
+            t("debrief.championship"),
+            hasResults ? positionText(t, finalPositionOf(championship)) : "–",
+          ],
+          [t("home.trust"), t("outOf100", { value: trustOf(championship) })],
+          next !== undefined && [
+            t("home.nextRace"),
+            dateText(i18n.language, next.date, "short"),
+          ],
+          isClosed(championship) && [
+            t("season.average"),
+            average(championship),
+          ],
+          [t("home.target"), t("averageTarget", { target: contract.target })],
+        ]}
+      />
+    </li>
+  );
+};
+
+const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
+  const { t, i18n } = useTranslation();
+  const { messages, year } = state.career;
+  // Past years leave the list once read
   const shown = messages
-    .filter((message) => !message.read || message.season === season.number)
+    .filter((message) => !message.read || message.year === year.number)
     .toReversed();
   return (
     <section className={styles.block}>
@@ -292,16 +371,20 @@ const Mail = ({ state, onSend }: ScreenProps) => {
       {shown.length === 0 && <p>{t("home.noMail")}</p>}
       <ul className={styles.mail}>
         {shown.map((message) => {
-          const { id, read, season: number, round } = message;
+          const { id, read, seriesId, round } = message;
           return (
             <li key={id}>
               <p className={styles.from}>
-                {round === undefined
-                  ? t("mailFrom.season", { season: number })
-                  : t("mailFrom.round", { season: number, round: round + 1 })}
+                {[
+                  message.year,
+                  seriesId && seriesOf(seriesId).name,
+                  round !== undefined && `${t("season.round")} ${round + 1}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
               <p className={read ? undefined : styles.unread}>
-                {mailText(t, message)}
+                {mailText(t, i18n.language, message)}
               </p>
               {!read && (
                 <button
@@ -323,46 +406,53 @@ const Mail = ({ state, onSend }: ScreenProps) => {
 export const Home = (props: ScreenProps) => {
   const { t } = useTranslation();
   const money = useMoney();
-  const { career, catalog } = props.state;
-  const { season } = career;
-  const hasResults = season.rounds.some(({ status }) => status === "done");
+  const { career } = props.state;
+  const { number, championships } = career.year;
+  const balance = balanceOf(career);
+  const last = lastRaceOf(career.year);
+  const shown = nextRaceOf(career.year)?.championship ?? last?.championship;
 
   return (
     <>
       <div className={styles.flag} aria-hidden="true">
-        {season.rounds.map(({ status }, index) => (
+        {Array.from({ length: ROUNDS }, (_, index) => (
           <span
             key={index}
-            className={`${styles.column} ${status === "done" ? styles.done : ""}`}
+            className={`${styles.column} ${shown?.rounds[index]?.status === "done" ? styles.done : ""}`}
           />
         ))}
       </div>
       <NextStep {...props} />
-      <LastResult career={career} />
-      {season.contract && (
+      {last && <LastResult race={last} balance={balance} />}
+      {championships.length > 0 && (
         <section className={styles.block}>
-          <h2>{season.contract.teamName}</h2>
-          <Facts
-            items={[
-              [
-                t("home.target"),
-                t("topTarget", { target: season.contract.target }),
-              ],
-              [t("home.trust"), t("outOf100", { value: trustOf(season) })],
-              [t("money.balance"), money(balanceOf(career))],
-            ]}
-          />
+          <h2>{t("championships")}</h2>
+          <ul className={styles.championships}>
+            {championships.map((championship) => (
+              <ChampionshipBlock
+                key={championship.seriesId}
+                championship={championship}
+                year={number}
+              />
+            ))}
+          </ul>
           <p>{t("home.renewal", { trust: RENEWAL_TRUST })}</p>
+          {/* The last result shows it too */}
+          {!last && <Facts items={[[t("money.balance"), money(balance)]]} />}
         </section>
       )}
       <div className={styles.columns}>
-        {hasResults && (
+        {last && (
           <section className={styles.block}>
-            <h2>{t("home.standings")}</h2>
+            <h2>
+              {t("home.standings", {
+                series: seriesOf(last.championship.seriesId).name,
+              })}
+            </h2>
             <Standings
-              season={season}
+              championship={last.championship}
               driverName={career.driverName}
-              catalog={catalog}
+              catalog={props.catalog}
               nearby
             />
           </section>

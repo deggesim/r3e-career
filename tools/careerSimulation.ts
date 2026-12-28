@@ -43,7 +43,7 @@ const HIT = {
  * championship. Measured between two real races: a correlation of 0 to 0.15 in one-make series,
  * 0.3 to 0.5 with several makes.
  */
-export type Rivals = "EQUAL" | "MIXED";
+type Rivals = "EQUAL" | "MIXED";
 /** Of the race, against a strength that spreads by 1. It gives a correlation of about 0.4. */
 const RACE_NOISE = 1.15;
 

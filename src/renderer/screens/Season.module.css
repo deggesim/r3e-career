@@ -2,6 +2,37 @@
   margin-top: 2.5rem;
 }
 
+.year {
+  margin: 0 0 0.25rem;
+  color: var(--moss);
+}
+
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: 1rem;
+}
+
+.others a {
+  padding-bottom: 0.2rem;
+  border-bottom: 3px solid transparent;
+  font: 600 1rem var(--font-display);
+  text-decoration: none;
+}
+
+.others a:hover {
+  border-bottom-color: var(--line);
+}
+
+.others a[aria-current] {
+  border-bottom-color: var(--flag-yellow);
+}
+
+.date {
+  white-space: nowrap;
+}
+
 .track {
   display: flex;
   align-items: center;
@@ -23,7 +54,7 @@
   content: "";
 }
 
-/* Eight columns: they must fit the smallest window in every language */
+/* Many columns: they must fit the smallest window in every language */
 .dense :is(th, td) {
   padding-right: 0.5rem;
 }

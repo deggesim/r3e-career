@@ -9,9 +9,7 @@
   "resultFiles": "Risultati di RaceRoom",
   "unknownCommand": "Questa versione dell’app non può farlo.",
   "noCareer": "Non c’è nessuna carriera aperta.",
-  "invalidCareer": "Inserisci un nome, i tuoi circuiti e la durata della gara in minuti.",
-  "missingLayouts_one": "Per iniziare una carriera serve ancora {{count}} tracciato.",
-  "missingLayouts_other": "Per iniziare una carriera servono ancora {{count}} tracciati.",
+  "invalidCareer": "Inserisci un nome, le tue auto, i tuoi circuiti e la durata della gara in minuti.",
   "moreLayouts_one": "Alla carriera serve ancora {{count}} tracciato.",
   "moreLayouts_other": "Alla carriera servono ancora {{count}} tracciati.",
   "noFirstCar": "Scegli almeno un’auto di una serie di livello 1.",
@@ -24,7 +22,11 @@
   "fromBackup": "L’ultimo salvataggio era danneggiato, quindi è stata aperta la copia di riserva. L’ultima modifica potrebbe mancare.",
   "position": "P{{position}}",
   "notClassified": "non classificato",
-  "topTarget": "Primi {{target}}",
+  "averageTarget": "In media nei primi {{target}}",
+  "averageMet": "{{average}}, obiettivo raggiunto",
+  "averageMissed": "{{average}}, obiettivo mancato",
+  "level": "Livello {{level}}",
+  "championships": "Campionati",
   "outOf100": "{{value}} / 100",
   "unknownLayout": "Tracciato {{layoutId}}",
   "language": "Lingua",
@@ -35,8 +37,7 @@
   },
   "imported": {
     "title": "Risultato della gara importato",
-    "body": "Gara {{round}}: {{position}}. Fiducia {{change}}, ora {{trust}}.",
-    "inSeries": "{{series}}, gara {{round}}: {{position}}. Fiducia {{change}}, ora {{trust}}."
+    "body": "{{series}}, gara {{round}}: {{position}}. Fiducia {{change}}, ora {{trust}}."
   },
   "falseStart": {
     "title": "Gara non conteggiata",
@@ -49,7 +50,7 @@
     "noSteam": "Steam non è stato trovato su questo computer."
   },
   "outdated": {
-    "title": "Questo RaceRoom non ha ancora la {{series}}",
+    "title": "Questo RaceRoom non ha nessuna delle serie della carriera",
     "help": "Aggiorna il gioco in Steam, poi cerca di nuovo.",
     "folder": "Installato in"
   },
@@ -62,34 +63,41 @@
   },
   "newCareer": {
     "title": "Inizia una carriera",
-    "series": "{{series}}: {{cars}} auto e {{teams}} squadre, lette dal tuo RaceRoom.",
     "problems": {
       "career-too-new": "La carriera salvata viene da una versione più recente dell’app, quindi non è stata aperta. Aggiorna l’app per continuarla. Iniziando una nuova carriera viene spostata nell’archivio.",
+      "career-too-old": "La carriera salvata viene da una versione più vecchia dell’app, con un solo campionato alla volta, quindi qui non può continuare. Iniziando una nuova carriera viene spostata nell’archivio.",
       "career-damaged": "La carriera salvata e la sua copia di riserva sono danneggiate, quindi non sono state aperte. Iniziando una nuova carriera il salvataggio viene spostato nell’archivio."
     },
     "replaces": "Così termina la carriera di {{driver}}. Il file viene spostato nella cartella di archivio, ma l’app non potrà riaprirlo.",
     "driverName": "Nome del pilota",
     "raceMinutes": "Durata della gara in minuti",
     "raceHelp": "La stessa per tutte le gare della carriera.",
-    "tracks": "Circuiti che possiedi",
-    "tracksHelp": "L’app non può vedere cosa hai comprato in RaceRoom. Si corre solo sui circuiti spuntati qui.",
-    "all": "Seleziona tutti",
-    "none": "Deseleziona tutti",
     "start": "Inizia la carriera",
     "keep": "Tieni la carriera attuale"
   },
+  "owned": {
+    "cars": "Auto che possiedi",
+    "carsHelp": "L’app non può vedere cosa hai comprato in RaceRoom. Le squadre ti offrono solo le auto spuntate qui. Una carriera parte dal livello 1.",
+    "count": "{{owned}} auto su {{total}}",
+    "tracks": "Circuiti che possiedi",
+    "tracksHelp": "Si corre solo sui circuiti spuntati qui. Se sono pochi, gli stessi tornano più spesso.",
+    "all": "Seleziona tutto",
+    "none": "Deseleziona tutto",
+    "save": "Salva"
+  },
   "home": {
-    "offersTitle": "Stagione {{season}}: scegli una squadra",
+    "offersTitle": "{{year}}: scegli i tuoi campionati",
     "offers_one": "{{count}} squadra ti vuole al volante.",
     "offers_other": "{{count}} squadre ti vogliono al volante.",
     "seeOffers": "Vedi le offerte",
     "levelTitle": "Imposta il livello IA",
-    "level": "È l’ultimo passo prima della prima gara della stagione.",
+    "level": "È l’ultimo passo prima della prima gara del campionato.",
     "setLevel": "Imposta il livello IA",
-    "finishedTitle": "La stagione {{season}} è finita",
-    "finished": "Hai chiuso il campionato in P{{position}} con {{team}}.",
-    "seeSummary": "Vedi la stagione",
-    "nextSeason": "Inizia la stagione {{season}}",
+    "updateTitle": "Aggiorna le tue auto e i tuoi circuiti",
+    "updateHelp": "Il tuo RaceRoom non ha più un circuito o un’auto che serve a questa carriera. Spunta quello che possiedi ora e la carriera va avanti.",
+    "finishedTitle": "Il {{year}} è finito",
+    "seeSummary": "Vedi l’anno",
+    "nextYear": "Inizia il {{year}}",
     "round": "Gara {{round}} di {{rounds}}",
     "sessions": "{{race}} minuti di gara, dopo {{practice}} di prove libere e {{qualifying}} di qualifica. Livello IA {{level}}.",
     "race": "Corri",
@@ -100,18 +108,21 @@
     "cancel": "Annulla",
     "target": "Obiettivo della squadra",
     "trust": "Fiducia",
-    "renewal": "La squadra offre il rinnovo da {{trust}} in su.",
-    "standings": "Intorno a te in campionato",
+    "nextRace": "Prossima gara",
+    "renewal": "Una squadra offre il rinnovo da {{trust}} di fiducia in su.",
+    "standings": "{{series}}: intorno a te",
     "mail": "Posta",
     "noMail": "Ancora nessun messaggio.",
     "markRead": "Segna come letto"
   },
   "setup": {
     "track": "Circuito",
+    "series": "Classe",
     "car": "Auto",
     "livery": "Livrea",
     "level": "Livello IA",
     "opponents": "Avversari",
+    "rivals": "Il menu non può copiare gli avversari di questo campionato. Se sono diversi, l’app te lo chiede prima di contare il risultato.",
     "practice": "Prove libere",
     "qualifying": "Qualifica",
     "race": "Gara",
@@ -121,13 +132,13 @@
     "title": "È la gara che hai corso per la squadra?",
     "differences": {
       "livery": "L’auto non era quella del tuo contratto.",
-      "grid": "In griglia non c’erano tutti gli iscritti, una volta ciascuno."
+      "grid": "Gli avversari non erano quelli di questo campionato, una volta ciascuno."
     },
     "accept": "Conta",
     "refuse": "Ignora"
   },
   "debrief": {
-    "title": "Gara {{round}}: il tuo risultato",
+    "title": "{{series}}, gara {{round}}: il tuo risultato",
     "result": "Risultato",
     "trust": "Fiducia",
     "championship": "Campionato",
@@ -152,20 +163,17 @@
     "hits_other": "{{count}} urti.",
     "share": "Le riparazioni costano {{cost}}: ne paghi il {{share}}.",
     "notRead": "I danni non sono stati letti, quindi non paghi nulla. Tieni aperta l’app mentre corri.",
-    "debtCleared": "Hai chiuso la stagione in debito: è stato cancellato e riparti da zero."
+    "debtCleared": "Hai chiuso l’anno in debito: è stato cancellato e riparti da zero."
   },
   "mail": {
     "missed": "Ci serve che tu arrivi al traguardo. Un’auto non classificata non porta a casa nulla.",
     "met": "P{{position}}: è per questo che ti abbiamo ingaggiato.",
     "notEnough": "P{{position}} non basta. Ci aspettiamo i primi {{target}}.",
     "trust-low": "La fiducia è scesa a {{trust}}. Se resta così, non ti offriremo un nuovo contratto.",
-    "season-summary": "Hai chiuso la stagione in P{{position}}, con l’obiettivo dei primi {{target}}. Reputazione {{change}}.",
+    "championship-closed": "Il campionato è finito: P{{position}}, con un piazzamento medio di {{average}}. Ti avevamo chiesto i primi {{target}} in media.",
+    "year-summary": "L’anno è finito. Reputazione {{change}}, ora {{reputation}}.",
     "offers-open_one": "Il mercato è aperto: {{count}} offerta per te.",
     "offers-open_other": "Il mercato è aperto: {{count}} offerte per te."
-  },
-  "mailFrom": {
-    "season": "Stagione {{season}}",
-    "round": "Stagione {{season}}, gara {{round}}"
   },
   "standings": {
     "position": "Pos.",
@@ -175,9 +183,9 @@
     "points": "Punti"
   },
   "season": {
-    "title": "Stagione {{season}}",
     "calendar": "Calendario",
     "round": "Gara",
+    "date": "Data",
     "track": "Circuito",
     "result": "Risultato",
     "trust": "Fiducia",
@@ -185,12 +193,14 @@
     "waiting": "In attesa del risultato",
     "standings": "Campionato",
     "noStandings": "La classifica parte con la prima gara.",
+    "none": "Nel {{year}} non c’è nessun campionato.",
     "summary": "Com’è andata",
     "final": "Campionato",
+    "average": "Piazzamento medio",
     "target": "Obiettivo",
     "trustAtEnd": "Fiducia",
     "reputation": "Reputazione",
-    "lowerLevel": "Anche l’obiettivo più facile era fuori portata, quindi il livello IA, {{level}}, era probabilmente troppo alto per te. La prossima stagione impostane uno più basso."
+    "lowerLevel": "Anche l’obiettivo più facile era fuori portata, quindi il livello IA, {{level}}, era probabilmente troppo alto per te. L’anno prossimo impostane uno più basso."
   },
   "race": {
     "finish": "Ordine di arrivo",
@@ -201,29 +211,35 @@
     "noTimes": "Nessun tempo in questa gara."
   },
   "contracts": {
-    "offers": "Offerte per la stagione {{season}}",
-    "choose": "Prendi il sedile del pilota indicato, per tutta la stagione. Non puoi cambiare squadra prima della fine.",
-    "current": "Il tuo contratto",
+    "offers": "Offerte per il {{year}}",
+    "choose": "Scegli da 1 a {{max}} sedili, poi firmali insieme. Prendi il sedile del pilota indicato per tutto l’anno. I campionati con le stesse date si escludono a vicenda.",
+    "current": "I tuoi contratti",
     "renewal": "La tua squadra attuale",
     "seatOf": "Sedile di {{driver}}",
     "target": "Obiettivo",
     "prestige": "Prestigio",
-    "sign": "Firma con {{team}}",
+    "sign": "Firma",
     "salary": "Stipendio a gara",
     "noSalary": "nessuno",
     "repairShare": "La tua quota di riparazioni",
     "paid": "Il denaro lo porti tu",
     "price": "Prezzo del sedile",
-    "buy": "Compra il sedile",
+    "dates": "Date delle gare",
+    "seats": "{{chosen}} sedili su {{max}}",
+    "total": "Da pagare alla firma: {{total}}",
+    "tooMany": "Hai già scelto {{max}} sedili",
+    "sameSeries": "Hai già scelto un sedile in questa serie",
+    "sameDates": "Stesse date di {{series}}",
+    "notOwned": "Non possiedi quest’auto",
     "tooExpensive": "Hai {{balance}}: ti mancano {{missing}}.",
     "level": "Livello IA",
-    "levelHelp": "Da {{min}} a {{max}}. Puoi correggerlo fino al secondo risultato della stagione.",
-    "locked": "{{level}}, fisso fino alla fine della stagione.",
-    "lastLevel": "La scorsa stagione hai corso a {{level}}.",
+    "levelHelp": "Da {{min}} a {{max}}. Puoi correggerlo fino al secondo risultato del campionato.",
+    "locked": "{{level}}, fisso fino alla fine del campionato.",
+    "lastLevel": "L’ultima volta in questa serie hai corso a {{level}}.",
     "confirm": "Conferma il livello",
     "suggestion": {
-      "calendar_one": "Consigliato: {{level}}, dai tuoi giri migliori su {{count}} tracciato di questa stagione.",
-      "calendar_other": "Consigliato: {{level}}, dai tuoi giri migliori su {{count}} tracciati di questa stagione.",
+      "calendar_one": "Consigliato: {{level}}, dai tuoi giri migliori su {{count}} tracciato di questo campionato.",
+      "calendar_other": "Consigliato: {{level}}, dai tuoi giri migliori su {{count}} tracciati di questo campionato.",
       "class_one": "Consigliato: {{level}}, dai tuoi giri migliori con questa auto su {{count}} tracciato.",
       "class_other": "Consigliato: {{level}}, dai tuoi giri migliori con questa auto su {{count}} tracciati.",
       "any_one": "Consigliato: {{level}}, dai tuoi giri migliori con altre auto, {{count}} combinazione di auto e tracciato.",
@@ -233,19 +249,19 @@
   },
   "driver": {
     "reputation": "Reputazione",
-    "reputationHelp": "Cambia alla fine di una stagione. Più è alta, migliori sono le squadre che chiamano.",
+    "reputationHelp": "Cambia alla fine di un anno. Più è alta, migliori sono le squadre che chiamano.",
     "totals": "Totali in carriera",
-    "seasons": "Stagioni concluse",
+    "years": "Anni conclusi",
     "titles": "Titoli",
     "targets": "Obiettivi raggiunti",
     "best": "Miglior campionato",
-    "history": "Stagioni passate",
-    "noHistory": "La tua prima stagione è ancora in corso.",
-    "season": "Stagione",
+    "history": "Anni passati",
+    "noHistory": "Il tuo primo anno è ancora in corso.",
+    "year": "Anno",
+    "series": "Campionato",
     "team": "Squadra",
     "level": "Livello IA",
     "result": "Risultato",
-    "target": "Obiettivo",
     "trust": "Fiducia",
     "newCareer": "Inizia una nuova carriera…"
   }

@@ -1,15 +1,13 @@
 import { useState, type FormEvent } from "react";
-import type { Contract } from "../../core/career";
-import {
-  AI_LEVEL,
-  AI_LEVEL_LOCK,
-  RENEWAL_TRUST,
-  termsOf,
-} from "../../core/rules";
-import { balanceOf, debriefsOf } from "../../core/season";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { percentText } from "../../shared/texts";
+import { MAX_CONTRACTS, signingProblem } from "../../core/careerEngine";
+import type { Championship, Offer } from "../../core/careerYear";
+import { balanceOf, debriefsOf, isClosed } from "../../core/championship";
+import { termsOf } from "../../core/ladder";
+import { AI_LEVEL, AI_LEVEL_LOCK } from "../../core/rules";
+import { seriesOf } from "../../core/series";
+import { dateText, percentText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import { Plate } from "../components/Plate";
 import { seatOf } from "../lookup";
@@ -17,32 +15,51 @@ import type { ScreenProps } from "../screen";
 import { useMoney } from "../useMoney";
 import styles from "./Contracts.module.css";
 
-/** The team, the seat, what the team expects and what it pays. */
-const Terms = ({
-  contract,
-  state: { career, catalog },
-}: {
-  contract: Contract;
-  state: ScreenProps["state"];
-}) => {
-  const { t, i18n } = useTranslation();
-  const money = useMoney();
+type TermsProps = Omit<ScreenProps, "onSend"> & {
+  item: Offer | Championship;
+};
+
+/** The team and the seat. */
+const Seat = ({ item: { contract }, catalog }: TermsProps) => {
+  const { t } = useTranslation();
   const seat = seatOf(catalog, contract.liveryId);
-  const { salary, repairShare } = termsOf(contract);
   return (
     <>
-      <h2 className={styles.team}>
+      <p className={styles.team}>
         <Plate number={seat?.number} />
         {contract.teamName}
-      </h2>
-      {seat && <p>{t("contracts.seatOf", { driver: seat.driverName })}</p>}
+      </p>
+      {seat && (
+        <p className={styles.detail}>
+          {seat.carName}
+          <br />
+          {t("contracts.seatOf", { driver: seat.driverName })}
+        </p>
+      )}
+    </>
+  );
+};
+
+/** What the team expects, what it pays, and when the races are. */
+const Terms = ({
+  item: { seriesId, contract, rounds },
+  state: { career },
+}: TermsProps) => {
+  const { t, i18n } = useTranslation();
+  const money = useMoney();
+  const { salary, repairShare } = termsOf(contract);
+  return (
+    <div className={styles.terms}>
       <Facts
         items={[
-          [t("contracts.target"), t("topTarget", { target: contract.target })],
+          [
+            t("contracts.target"),
+            t("averageTarget", { target: contract.target }),
+          ],
           [
             t("contracts.prestige"),
             t("outOf100", {
-              value: career.teamPrestige[contract.teamName] ?? 0,
+              value: career.prestige[seriesId]?.[contract.teamName] ?? 0,
             }),
           ],
           [
@@ -50,147 +67,220 @@ const Terms = ({
             salary > 0 ? money(salary) : t("contracts.noSalary"),
           ],
           [t("contracts.repairShare"), percentText(i18n.language, repairShare)],
-          // Still shown once signed: it explains the money of the season
+          // Still shown once signed: it explains the money of the year
           contract.price !== undefined && [
             t("contracts.price"),
             money(contract.price),
           ],
         ]}
       />
-    </>
-  );
-};
-
-/** The button of a seat for sale, and whether the player can pay it. */
-const Purchase = ({
-  offer: { liveryId, price },
-  balance,
-  onSend,
-}: Pick<ScreenProps, "onSend"> & {
-  offer: Contract & { price: number };
-  balance: number;
-}) => {
-  const { t } = useTranslation();
-  const money = useMoney();
-  const missing = price - balance;
-  return (
-    <>
-      {missing > 0 && (
-        <p id={`missing-${liveryId}`}>
-          {t("contracts.tooExpensive", {
-            balance: money(balance),
-            missing: money(missing),
-          })}
-        </p>
-      )}
-      <div className="actions">
-        <button
-          disabled={missing > 0}
-          aria-describedby={missing > 0 ? `missing-${liveryId}` : undefined}
-          onClick={() => void onSend({ type: "accept-contract", liveryId })}
-        >
-          {t("contracts.buy")}
-        </button>
-      </div>
-    </>
-  );
-};
-
-const Offers = ({ state, onSend }: ScreenProps) => {
-  const { t } = useTranslation();
-  const money = useMoney();
-  const balance = balanceOf(state.career);
-  const { season, history } = state.career;
-  const last = history.at(-1);
-  const isRenewal = ({ teamName }: Contract) =>
-    last !== undefined &&
-    last.trust >= RENEWAL_TRUST &&
-    last.contract.teamName === teamName;
-
-  return (
-    <section>
-      <h1>{t("contracts.offers", { season: season.number })}</h1>
-      <p>{t("contracts.choose")}</p>
-      <Facts items={[[t("money.balance"), money(balance)]]} />
-      <ul className={styles.offers}>
-        {season.offers.map((offer) => (
-          <li key={offer.liveryId} className={styles.offer}>
-            {isRenewal(offer) && <p>{t("contracts.renewal")}</p>}
-            {offer.price !== undefined && <p>{t("contracts.paid")}</p>}
-            <Terms contract={offer} state={state} />
-            {offer.price === undefined ? (
-              <div className="actions">
-                <button
-                  className="primary"
-                  onClick={() =>
-                    void onSend({
-                      type: "accept-contract",
-                      liveryId: offer.liveryId,
-                    })
-                  }
-                >
-                  {t("contracts.sign", { team: offer.teamName })}
-                </button>
-              </div>
-            ) : (
-              <Purchase
-                offer={{ ...offer, price: offer.price }}
-                balance={balance}
-                onSend={onSend}
-              />
-            )}
-          </li>
+      <p className={styles.dates}>
+        <span>{t("contracts.dates")}</span>
+        {rounds.map(({ date }) => (
+          <time key={date} dateTime={date}>
+            {dateText(i18n.language, date, "short")}
+          </time>
         ))}
-      </ul>
-    </section>
+      </p>
+    </div>
   );
 };
 
-const AiLevel = ({ state, onSend }: ScreenProps) => {
+const Offers = ({ state, catalog, onSend }: ScreenProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { season, history } = state.career;
-  const { suggestedAiLevel } = state;
-  const [level, setLevel] = useState(
-    String(season.aiLevel ?? suggestedAiLevel.level),
+  const money = useMoney();
+  const { career } = state;
+  const { number: year, offers } = career.year;
+  const balance = balanceOf(career);
+  const [chosenIds, setChosenIds] = useState<number[]>([]);
+  // The offers can be drawn again while this screen is open
+  const chosen = offers.filter(({ contract }) =>
+    chosenIds.includes(contract.liveryId),
   );
-  const isFirstTime = season.aiLevel === undefined;
-  const last = history.findLast(({ number }) => number < season.number);
+  const levels = [...new Set(offers.map(({ contract }) => contract.level))];
+
+  const seatsIn = (seats: Offer[]) =>
+    seats.map(({ seriesId, contract: { liveryId } }) => ({
+      seriesId,
+      liveryId,
+    }));
+  const priceOf = (seats: Offer[]) =>
+    seats.reduce((total, { contract }) => total + (contract.price ?? 0), 0);
+
+  /** Why `offer` cannot join the others. */
+  const reasonFor = (offer: Offer): string | undefined => {
+    const others = chosen.filter((each) => each !== offer);
+    const together = [...others, offer];
+    switch (signingProblem(career, seatsIn(together), catalog)) {
+      case "too-many":
+        return t("contracts.tooMany", { max: MAX_CONTRACTS });
+      case "same-series":
+        return t("contracts.sameSeries");
+      case "same-dates": {
+        const clash = others.find(({ turn }) => turn === offer.turn);
+        return t("contracts.sameDates", {
+          series: clash && seriesOf(clash.seriesId).name,
+        });
+      }
+      case "not-owned":
+        return t("contracts.notOwned");
+      case "too-expensive":
+        return t("contracts.tooExpensive", {
+          balance: money(balance),
+          missing: money(priceOf(together) - balance),
+        });
+      default:
+        return undefined;
+    }
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    // Back to the top: the page becomes the list of the contracts
+    if (await onSend({ type: "sign-contracts", seats: seatsIn(chosen) }))
+      void navigate("/contracts", { replace: true });
+  };
+
+  return (
+    <form onSubmit={(event) => void submit(event)}>
+      <h1>{t("contracts.offers", { year })}</h1>
+      <p>{t("contracts.choose", { max: MAX_CONTRACTS })}</p>
+      <Facts items={[[t("money.balance"), money(balance)]]} />
+      {levels.sort().map((level) => (
+        <section key={level} className={styles.level}>
+          <h2>{t("level", { level })}</h2>
+          <ul className={styles.offers}>
+            {offers
+              .filter(({ contract }) => contract.level === level)
+              .map((offer) => {
+                const { liveryId, price } = offer.contract;
+                const isChosen = chosen.includes(offer);
+                const reason = reasonFor(offer);
+                const reasonId = `reason-${liveryId}`;
+                return (
+                  <li
+                    key={liveryId}
+                    className={`${styles.offer} ${isChosen ? styles.chosen : ""}`}
+                  >
+                    <div>
+                      <label className={styles.pick}>
+                        <input
+                          type="checkbox"
+                          checked={isChosen}
+                          disabled={!isChosen && reason !== undefined}
+                          aria-label={`${seriesOf(offer.seriesId).name}, ${offer.contract.teamName}`}
+                          aria-describedby={reason && reasonId}
+                          onChange={() =>
+                            setChosenIds(
+                              isChosen
+                                ? chosenIds.filter((id) => id !== liveryId)
+                                : [...chosenIds, liveryId],
+                            )
+                          }
+                        />
+                        {seriesOf(offer.seriesId).name}
+                      </label>
+                      <Seat item={offer} state={state} catalog={catalog} />
+                      {offer.isRenewal && (
+                        <p className={styles.note}>{t("contracts.renewal")}</p>
+                      )}
+                      {price !== undefined && (
+                        <p className={styles.note}>{t("contracts.paid")}</p>
+                      )}
+                      {reason && (
+                        <p id={reasonId} className={styles.reason}>
+                          {reason}
+                        </p>
+                      )}
+                    </div>
+                    <Terms item={offer} state={state} catalog={catalog} />
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      ))}
+      <div className={styles.sign}>
+        <p role="status">
+          {t("contracts.seats", { chosen: chosen.length, max: MAX_CONTRACTS })}
+          {priceOf(chosen) > 0 &&
+            ` · ${t("contracts.total", { total: money(priceOf(chosen)) })}`}
+        </p>
+        <button
+          className="primary"
+          disabled={
+            signingProblem(career, seatsIn(chosen), catalog) !== undefined
+          }
+        >
+          {t("contracts.sign")}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+const levelInputId = (seriesId: string) => `level-${seriesId}`;
+
+const AiLevel = ({
+  championship,
+  state,
+  onSend,
+}: Pick<ScreenProps, "state" | "onSend"> & { championship: Championship }) => {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { year, history } = state.career;
+  const { seriesId, aiLevel } = championship;
+  const suggested = state.suggestedAiLevels[seriesId]!;
+  const [level, setLevel] = useState(String(aiLevel ?? suggested.level));
+  const isFirstTime = aiLevel === undefined;
+  const last = history
+    .flatMap(({ championships }) => championships)
+    .findLast((past) => past.seriesId === seriesId)?.aiLevel;
 
   if (
-    season.aiLevel !== undefined &&
-    (season.phase !== "racing" || debriefsOf(season).length >= AI_LEVEL_LOCK)
+    aiLevel !== undefined &&
+    (isClosed(championship) || debriefsOf(championship).length >= AI_LEVEL_LOCK)
   )
-    return <p>{t("contracts.locked", { level: season.aiLevel })}</p>;
+    return <p>{t("contracts.locked", { level: aiLevel })}</p>;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const accepted = await onSend({
       type: "set-ai-level",
+      seriesId,
       level: Number(level),
     });
-    if (accepted && isFirstTime) void navigate("/");
+    if (!accepted || !isFirstTime) return;
+    const next = year.championships.find(
+      (each) => each !== championship && each.aiLevel === undefined,
+    );
+    // The focus also brings it into view
+    if (next) document.getElementById(levelInputId(next.seriesId))?.focus();
+    else void navigate("/");
   };
 
+  const helpId = `help-${seriesId}`;
   return (
     <>
       <p>
-        {t(`contracts.suggestion.${suggestedAiLevel.source}`, {
-          level: suggestedAiLevel.level,
-          count: suggestedAiLevel.samples,
+        {t(`contracts.suggestion.${suggested.source}`, {
+          level: suggested.level,
+          count: suggested.samples,
         })}
       </p>
-      {last && <p>{t("contracts.lastLevel", { level: last.aiLevel })}</p>}
-      <p id="level-help">{t("contracts.levelHelp", AI_LEVEL)}</p>
+      {last !== undefined && <p>{t("contracts.lastLevel", { level: last })}</p>}
+      <p id={helpId}>{t("contracts.levelHelp", AI_LEVEL)}</p>
       <form className={styles.form} onSubmit={(event) => void submit(event)}>
         <input
+          id={levelInputId(seriesId)}
           type="number"
           required
           min={AI_LEVEL.min}
           max={AI_LEVEL.max}
           value={level}
           aria-label={t("contracts.level")}
-          aria-describedby="level-help"
+          aria-describedby={helpId}
           onChange={(event) => setLevel(event.target.value)}
         />
         <button className={isFirstTime ? "primary" : undefined}>
@@ -201,22 +291,40 @@ const AiLevel = ({ state, onSend }: ScreenProps) => {
   );
 };
 
-export const Contracts = (props: ScreenProps) => {
+export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
   const { t } = useTranslation();
-  const { contract } = props.state.career.season;
-  if (!contract) return <Offers {...props} />;
+  const { phase, number: year, championships } = state.career.year;
+  if (phase === "offers")
+    return <Offers state={state} catalog={catalog} onSend={onSend} />;
   return (
-    <section>
+    <>
       <h1>{t("contracts.current")}</h1>
-      <div className={styles.offers}>
-        <div className={styles.offer}>
-          <Terms contract={contract} state={props.state} />
-        </div>
-      </div>
-      <section className={styles.level}>
-        <h2>{t("contracts.level")}</h2>
-        <AiLevel {...props} />
-      </section>
-    </section>
+      {championships.length === 0 && <p>{t("season.none", { year })}</p>}
+      {championships.map((championship) => {
+        const { seriesId } = championship;
+        const titleId = `contract-${seriesId}`;
+        return (
+          <section
+            key={seriesId}
+            aria-labelledby={titleId}
+            className={styles.contract}
+          >
+            <div className={styles.columns}>
+              <div>
+                <h2 id={titleId}>{seriesOf(seriesId).name}</h2>
+                <Seat item={championship} state={state} catalog={catalog} />
+              </div>
+              <Terms item={championship} state={state} catalog={catalog} />
+            </div>
+            <h3>{t("contracts.level")}</h3>
+            <AiLevel
+              championship={championship}
+              state={state}
+              onSend={onSend}
+            />
+          </section>
+        );
+      })}
+    </>
   );
 };

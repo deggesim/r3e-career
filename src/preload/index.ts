@@ -3,6 +3,7 @@ import type { AppBridge, AppState } from "../shared/contracts";
 
 const bridge: AppBridge = {
   getState: () => ipcRenderer.invoke("app:getState"),
+  getCatalog: () => ipcRenderer.invoke("app:getCatalog"),
   send: (command) => ipcRenderer.invoke("app:command", command),
   onState: (listener) => {
     const forward = (_event: IpcRendererEvent, state: AppState) =>

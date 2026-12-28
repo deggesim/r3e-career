@@ -1,59 +1,70 @@
 import { useTranslation } from "react-i18next";
-import { AI_LEVEL, isAiTooStrong } from "../../core/rules";
+import { Link, useParams } from "react-router";
+import type { Championship, Year } from "../../core/careerYear";
 import {
   debriefsOf,
-  nextRoundOf,
-  seasonOf,
-  wasDebtCleared,
-} from "../../core/season";
-import { Link, useParams } from "react-router";
-import type { CareerFile } from "../../core/career";
-import { positionText, signed } from "../../shared/texts";
+  earningsOf,
+  finalPositionOf,
+  isAiTooStrong,
+  isClosed,
+  nextRaceOf,
+  trustOf,
+  yearOf,
+} from "../../core/championship";
+import { AI_LEVEL } from "../../core/rules";
+import { seriesOf } from "../../core/series";
+import { dateText, positionText, signed } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import { Picture } from "../components/Picture";
 import { Standings } from "../components/Standings";
 import { layoutOf } from "../lookup";
 import type { ScreenProps } from "../screen";
+import { useAverage } from "../useAverage";
 import { useMoney } from "../useMoney";
 import styles from "./Season.module.css";
 
 const Summary = ({
-  career,
-  number,
+  championship,
+  year: { result },
+  isRunningYear,
 }: {
-  career: CareerFile;
-  number: number;
+  championship: Championship;
+  year: Year;
+  isRunningYear: boolean;
 }) => {
   const { t } = useTranslation();
   const money = useMoney();
-  const summary = career.history.find((past) => past.number === number);
-  if (!summary) return null;
-  // What to do next is said only of the season that has just finished
-  const isLast = number === career.season.number;
-  const { contract, aiLevel, finalPosition, trust, reputationAfter, earnings } =
-    summary;
+  const average = useAverage();
+  const { contract, aiLevel } = championship;
   return (
     <section className={styles.block}>
       <h2>{t("season.summary")}</h2>
       <Facts
         items={[
-          [t("season.final"), positionText(t, finalPosition)],
-          [t("season.target"), t("topTarget", { target: contract.target })],
-          [t("season.trustAtEnd"), t("outOf100", { value: trust })],
-          [t("season.reputation"), t("outOf100", { value: reputationAfter })],
+          [t("season.final"), positionText(t, finalPositionOf(championship))],
+          [t("season.average"), average(championship)],
+          [t("season.target"), t("averageTarget", { target: contract.target })],
+          [
+            t("season.trustAtEnd"),
+            t("outOf100", { value: trustOf(championship) }),
+          ],
+          // It moves only when the last championship of the year is over
+          result !== undefined && [
+            t("season.reputation"),
+            t("outOf100", { value: result.reputation }),
+          ],
           contract.price !== undefined && [
             t("contracts.price"),
             money(-contract.price, true),
           ],
-          [
-            t("money.earnings"),
-            earnings === undefined ? "–" : money(earnings, true),
-          ],
+          [t("money.earnings"), money(earningsOf(championship), true)],
         ]}
       />
-      {isLast && wasDebtCleared(career) && <p>{t("money.debtCleared")}</p>}
-      {isLast &&
-        isAiTooStrong(contract.target, finalPosition) &&
+      {/* What to do next is said only of the running year */}
+      {isRunningYear && result?.debtCleared && <p>{t("money.debtCleared")}</p>}
+      {isRunningYear &&
+        isAiTooStrong(championship) &&
+        aiLevel !== undefined &&
         aiLevel > AI_LEVEL.min && (
           <p>{t("season.lowerLevel", { level: aiLevel })}</p>
         )}
@@ -61,26 +72,63 @@ const Summary = ({
   );
 };
 
-/** The running season, or the finished one in the address. */
-export const Season = ({ state }: Pick<ScreenProps, "state">) => {
-  const { t } = useTranslation();
+/** One championship: of the year in the address or of the running one. */
+export const Season = ({
+  state: { career },
+  catalog,
+}: Omit<ScreenProps, "onSend">) => {
+  const { t, i18n } = useTranslation();
   const money = useMoney();
-  const { career, catalog } = state;
-  const { number } = useParams();
-  const season = seasonOf(career, Number(number)) ?? career.season;
-  const debriefs = debriefsOf(season);
-  const next = nextRoundOf(season);
+  const params = useParams();
+  const year = yearOf(career, Number(params.year)) ?? career.year;
+  const { number, championships } = year;
+  const championship =
+    championships.find(({ seriesId }) => seriesId === params.seriesId) ??
+    nextRaceOf(year)?.championship ??
+    championships[0];
+  if (!championship)
+    return (
+      <>
+        <h1>{number}</h1>
+        <p>{t("season.none", { year: number })}</p>
+      </>
+    );
+
+  const { seriesId, rounds } = championship;
+  const debriefs = debriefsOf(championship);
+  const next = rounds.findIndex(({ status }) => status !== "done");
 
   return (
     <>
-      <h1>{t("season.title", { season: season.number })}</h1>
-      <Summary career={career} number={season.number} />
+      <p className={styles.year}>{number}</p>
+      <h1>{seriesOf(seriesId).name}</h1>
+      {championships.length > 1 && (
+        <nav className={styles.others} aria-label={t("championships")}>
+          {championships.map((each) => (
+            <Link
+              key={each.seriesId}
+              to={`/season/${number}/${each.seriesId}`}
+              aria-current={each === championship ? "page" : undefined}
+            >
+              {seriesOf(each.seriesId).name}
+            </Link>
+          ))}
+        </nav>
+      )}
+      {isClosed(championship) && (
+        <Summary
+          championship={championship}
+          year={year}
+          isRunningYear={year === career.year}
+        />
+      )}
       <section className={styles.block}>
         <h2>{t("season.calendar")}</h2>
         <table className={styles.calendar}>
           <thead>
             <tr>
               <th scope="col">{t("season.round")}</th>
+              <th scope="col">{t("season.date")}</th>
               <th scope="col">{t("season.track")}</th>
               <th scope="col">{t("season.result")}</th>
               <th scope="col">{t("season.trust")}</th>
@@ -88,18 +136,23 @@ export const Season = ({ state }: Pick<ScreenProps, "state">) => {
             </tr>
           </thead>
           <tbody>
-            {season.rounds.map(({ layoutId, status }, index) => {
+            {rounds.map(({ layoutId, date, status }, index) => {
               const { track, layout } = layoutOf(catalog, layoutId, t);
               const name = [track, layout].filter(Boolean).join(", ");
               const debrief = debriefs[index];
               return (
                 <tr key={index} aria-current={index === next || undefined}>
                   <td>{index + 1}</td>
+                  <td className={styles.date}>
+                    {dateText(i18n.language, date, "short")}
+                  </td>
                   <td>
                     <div className={styles.track}>
                       <Picture id={layoutId} kind="track" />
                       {debrief ? (
-                        <Link to={`/season/${season.number}/race/${index + 1}`}>
+                        <Link
+                          to={`/season/${number}/${seriesId}/race/${index + 1}`}
+                        >
                           {name}
                         </Link>
                       ) : (
@@ -126,7 +179,7 @@ export const Season = ({ state }: Pick<ScreenProps, "state">) => {
         <h2>{t("season.standings")}</h2>
         {debriefs.length > 0 ? (
           <Standings
-            season={season}
+            championship={championship}
             driverName={career.driverName}
             catalog={catalog}
           />

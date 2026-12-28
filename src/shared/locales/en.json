@@ -9,9 +9,7 @@
   "resultFiles": "RaceRoom results",
   "unknownCommand": "This version of the app cannot do that.",
   "noCareer": "There is no career open.",
-  "invalidCareer": "Enter a name, your tracks and a race length in minutes.",
-  "missingLayouts_one": "You need {{count}} more track layout to start a career.",
-  "missingLayouts_other": "You need {{count}} more track layouts to start a career.",
+  "invalidCareer": "Enter a name, your cars and tracks, and a race length in minutes.",
   "moreLayouts_one": "A career needs {{count}} more track layout.",
   "moreLayouts_other": "A career needs {{count}} more track layouts.",
   "noFirstCar": "Choose at least one car of a level 1 series.",
@@ -24,7 +22,11 @@
   "fromBackup": "The last save was damaged, so its backup was opened. The latest change may be missing.",
   "position": "P{{position}}",
   "notClassified": "not classified",
-  "topTarget": "Top {{target}}",
+  "averageTarget": "On average in the top {{target}}",
+  "averageMet": "{{average}}, target met",
+  "averageMissed": "{{average}}, target missed",
+  "level": "Level {{level}}",
+  "championships": "Championships",
   "outOf100": "{{value}} / 100",
   "unknownLayout": "Layout {{layoutId}}",
   "language": "Language",
@@ -35,8 +37,7 @@
   },
   "imported": {
     "title": "Race result imported",
-    "body": "Round {{round}}: {{position}}. Trust {{change}}, now {{trust}}.",
-    "inSeries": "{{series}}, round {{round}}: {{position}}. Trust {{change}}, now {{trust}}."
+    "body": "{{series}}, round {{round}}: {{position}}. Trust {{change}}, now {{trust}}."
   },
   "falseStart": {
     "title": "Race not counted",
@@ -49,7 +50,7 @@
     "noSteam": "Steam was not found on this computer."
   },
   "outdated": {
-    "title": "This RaceRoom does not have the {{series}} yet",
+    "title": "This RaceRoom has none of the career’s series",
     "help": "Update the game in Steam, then search again.",
     "folder": "Installed in"
   },
@@ -62,34 +63,41 @@
   },
   "newCareer": {
     "title": "Start a career",
-    "series": "{{series}}: {{cars}} cars and {{teams}} teams, read from your RaceRoom.",
     "problems": {
       "career-too-new": "Your saved career comes from a newer version of this app, so it was not opened. Update the app to continue it. Starting a new career moves it to the archive.",
+      "career-too-old": "Your saved career comes from an older version of this app, with one championship at a time, so it cannot go on here. Starting a new career moves it to the archive.",
       "career-damaged": "Your saved career and its backup are damaged, so they were not opened. Starting a new career moves the save to the archive."
     },
     "replaces": "This ends the career of {{driver}}. Its file moves to the archive folder, but the app cannot open it again.",
     "driverName": "Driver name",
     "raceMinutes": "Race length in minutes",
     "raceHelp": "The same for every race of the career.",
-    "tracks": "Tracks you own",
-    "tracksHelp": "The app cannot see what you bought in RaceRoom. Races only take place on the tracks you tick here.",
-    "all": "Select all",
-    "none": "Select none",
     "start": "Start the career",
     "keep": "Keep the current career"
   },
+  "owned": {
+    "cars": "Cars you own",
+    "carsHelp": "The app cannot see what you bought in RaceRoom. Teams only offer you the cars you tick here. A career starts from level 1.",
+    "count": "{{owned}} of {{total}} cars",
+    "tracks": "Tracks you own",
+    "tracksHelp": "Races only take place on the tracks you tick here. With few of them, the same ones come back more often.",
+    "all": "Select all",
+    "none": "Select none",
+    "save": "Save"
+  },
   "home": {
-    "offersTitle": "Season {{season}}: choose a team",
+    "offersTitle": "{{year}}: choose your championships",
     "offers_one": "{{count}} team wants you in the car.",
     "offers_other": "{{count}} teams want you in the car.",
     "seeOffers": "See the offers",
     "levelTitle": "Set the AI level",
-    "level": "It is the last step before the first race of the season.",
+    "level": "It is the last step before the first race of the championship.",
     "setLevel": "Set the AI level",
-    "finishedTitle": "Season {{season}} is over",
-    "finished": "You finished P{{position}} in the championship with {{team}}.",
-    "seeSummary": "See the season",
-    "nextSeason": "Start season {{season}}",
+    "updateTitle": "Update your cars and tracks",
+    "updateHelp": "Your RaceRoom no longer has a track or a car that this career needs. Tick what you own now and the career goes on.",
+    "finishedTitle": "{{year}} is over",
+    "seeSummary": "See the year",
+    "nextYear": "Start {{year}}",
     "round": "Round {{round}} of {{rounds}}",
     "sessions": "{{race}} minutes of race, after {{practice}} of practice and {{qualifying}} of qualifying. AI level {{level}}.",
     "race": "Race",
@@ -100,18 +108,21 @@
     "cancel": "Cancel",
     "target": "Team target",
     "trust": "Trust",
-    "renewal": "The team offers a new contract from {{trust}} up.",
-    "standings": "Around you in the championship",
+    "nextRace": "Next race",
+    "renewal": "A team offers a new contract from a trust of {{trust}} up.",
+    "standings": "{{series}}: around you",
     "mail": "Mail",
     "noMail": "No messages yet.",
     "markRead": "Mark as read"
   },
   "setup": {
     "track": "Track",
+    "series": "Class",
     "car": "Car",
     "livery": "Livery",
     "level": "AI level",
     "opponents": "Opponents",
+    "rivals": "The menu cannot copy the rivals of this championship. If they differ, the app asks you before it counts the result.",
     "practice": "Practice",
     "qualifying": "Qualifying",
     "race": "Race",
@@ -121,13 +132,13 @@
     "title": "Is this the race you drove for the team?",
     "differences": {
       "livery": "The car was not the one in your contract.",
-      "grid": "The grid was not the full entry list, once each."
+      "grid": "The rivals were not those of this championship, once each."
     },
     "accept": "Count it",
     "refuse": "Ignore it"
   },
   "debrief": {
-    "title": "Round {{round}}: your result",
+    "title": "{{series}}, round {{round}}: your result",
     "result": "Result",
     "trust": "Trust",
     "championship": "Championship",
@@ -152,20 +163,17 @@
     "hits_other": "{{count}} hits.",
     "share": "The repairs cost {{cost}}: you pay {{share}}.",
     "notRead": "The damage was not read, so you pay nothing. Keep the app open while you race.",
-    "debtCleared": "You ended the season in debt: it was cleared, and you start again from zero."
+    "debtCleared": "You ended the year in debt: it was cleared, and you start again from zero."
   },
   "mail": {
     "missed": "We need you at the finish. A car that is not classified brings nothing home.",
     "met": "P{{position}}: that is what we signed you for.",
     "notEnough": "P{{position}} is not enough. We expect the top {{target}}.",
     "trust-low": "Trust is down to {{trust}}. If it stays there, we will not offer you a new contract.",
-    "season-summary": "You finished the season P{{position}}, with a target of top {{target}}. Reputation {{change}}.",
+    "championship-closed": "The championship is over: P{{position}}, with an average place of {{average}}. We asked for the top {{target}} on average.",
+    "year-summary": "The year is over. Reputation {{change}}, now {{reputation}}.",
     "offers-open_one": "The market is open: {{count}} offer for you.",
     "offers-open_other": "The market is open: {{count}} offers for you."
-  },
-  "mailFrom": {
-    "season": "Season {{season}}",
-    "round": "Season {{season}}, round {{round}}"
   },
   "standings": {
     "position": "Pos.",
@@ -175,9 +183,9 @@
     "points": "Points"
   },
   "season": {
-    "title": "Season {{season}}",
     "calendar": "Calendar",
     "round": "Round",
+    "date": "Date",
     "track": "Track",
     "result": "Result",
     "trust": "Trust",
@@ -185,12 +193,14 @@
     "waiting": "Waiting for the result",
     "standings": "Championship",
     "noStandings": "The standings start with the first race.",
+    "none": "There is no championship in {{year}}.",
     "summary": "How it went",
     "final": "Championship",
+    "average": "Average place",
     "target": "Target",
     "trustAtEnd": "Trust",
     "reputation": "Reputation",
-    "lowerLevel": "Even the easiest target was out of reach, so the AI level, {{level}}, was probably too high for you. Set a lower one next season."
+    "lowerLevel": "Even the easiest target was out of reach, so the AI level, {{level}}, was probably too high for you. Set a lower one next year."
   },
   "race": {
     "finish": "Finishing order",
@@ -201,29 +211,35 @@
     "noTimes": "No times in this race."
   },
   "contracts": {
-    "offers": "Offers for season {{season}}",
-    "choose": "You take the seat of the driver named here, for the whole season. You cannot change team before it ends.",
-    "current": "Your contract",
+    "offers": "Offers for {{year}}",
+    "choose": "Choose from 1 to {{max}} seats, then sign them together. You take the seat of the driver named here for the whole year. Championships with the same dates exclude each other.",
+    "current": "Your contracts",
     "renewal": "Your current team",
     "seatOf": "Seat of {{driver}}",
     "target": "Target",
     "prestige": "Prestige",
-    "sign": "Sign with {{team}}",
+    "sign": "Sign",
     "salary": "Salary per race",
     "noSalary": "none",
     "repairShare": "Your share of repairs",
     "paid": "You bring the money",
     "price": "Price of the seat",
-    "buy": "Buy the seat",
+    "dates": "Race dates",
+    "seats": "{{chosen}} of {{max}} seats",
+    "total": "To pay when signing: {{total}}",
+    "tooMany": "You have already chosen {{max}} seats",
+    "sameSeries": "You have already chosen a seat in this series",
+    "sameDates": "Same dates as {{series}}",
+    "notOwned": "You do not own this car",
     "tooExpensive": "You have {{balance}}: {{missing}} short.",
     "level": "AI level",
-    "levelHelp": "From {{min}} to {{max}}. You can correct it until the second result of the season.",
-    "locked": "{{level}}, fixed until the end of the season.",
-    "lastLevel": "Last season you raced at {{level}}.",
+    "levelHelp": "From {{min}} to {{max}}. You can correct it until the second result of the championship.",
+    "locked": "{{level}}, fixed until the end of the championship.",
+    "lastLevel": "The last time in this series you raced at {{level}}.",
     "confirm": "Confirm the level",
     "suggestion": {
-      "calendar_one": "Suggested: {{level}}, from your best laps on {{count}} layout of this season.",
-      "calendar_other": "Suggested: {{level}}, from your best laps on {{count}} layouts of this season.",
+      "calendar_one": "Suggested: {{level}}, from your best laps on {{count}} layout of this championship.",
+      "calendar_other": "Suggested: {{level}}, from your best laps on {{count}} layouts of this championship.",
       "class_one": "Suggested: {{level}}, from your best laps with this car on {{count}} layout.",
       "class_other": "Suggested: {{level}}, from your best laps with this car on {{count}} layouts.",
       "any_one": "Suggested: {{level}}, from your best laps with other cars, {{count}} combination of car and layout.",
@@ -233,19 +249,19 @@
   },
   "driver": {
     "reputation": "Reputation",
-    "reputationHelp": "It changes at the end of a season. The higher it is, the better the teams that call.",
+    "reputationHelp": "It changes at the end of a year. The higher it is, the better the teams that call.",
     "totals": "Career totals",
-    "seasons": "Seasons finished",
+    "years": "Years finished",
     "titles": "Titles",
     "targets": "Targets met",
     "best": "Best championship",
-    "history": "Past seasons",
-    "noHistory": "Your first season is still running.",
-    "season": "Season",
+    "history": "Past years",
+    "noHistory": "Your first year is still running.",
+    "year": "Year",
+    "series": "Championship",
     "team": "Team",
     "level": "AI level",
     "result": "Result",
-    "target": "Target",
     "trust": "Trust",
     "newCareer": "Start a new career…"
   }

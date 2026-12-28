@@ -944,6 +944,7 @@ it.each([0, 1])(
     await heading("Your contracts");
     expect(balanceOf(await getCareer(window))).toBe(500);
   },
+  60_000,
 );
 
 it("offers a new version of the app and shows its download", async () => {

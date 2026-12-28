@@ -1,3 +1,10 @@
+## [0.5.1](https://github.com/deggesim/r3e-career/compare/v0.5.0...v0.5.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* suggest an AI level from tracks raced at one level only ([#15](https://github.com/deggesim/r3e-career/issues/15)) ([c589382](https://github.com/deggesim/r3e-career/commit/c589382cbfc643539c442b2aa8335927f0ac7fc2))
+
 # [0.5.0](https://github.com/deggesim/r3e-career/compare/v0.4.0...v0.5.0) (2026-12-28)
 
 

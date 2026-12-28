@@ -1,3 +1,10 @@
+# [0.6.0](https://github.com/deggesim/r3e-career/compare/v0.5.1...v0.6.0) (2026-12-28)
+
+
+### Features
+
+* race length by level and series ([#16](https://github.com/deggesim/r3e-career/issues/16)) ([898fb30](https://github.com/deggesim/r3e-career/commit/898fb30ae16eec2e65931cd26df066cd64a4b891))
+
 ## [0.5.1](https://github.com/deggesim/r3e-career/compare/v0.5.0...v0.5.1) (2026-12-28)
 
 

@@ -126,6 +126,7 @@ export const App = () => {
             <NewCareer
               catalog={catalog}
               problem={state.problem}
+              ownedImport={state.ownedImport}
               onSend={send}
             />
           )}
@@ -174,6 +175,7 @@ export const App = () => {
                   <NewCareer
                     catalog={catalog}
                     current={ready.career}
+                    ownedImport={state?.ownedImport}
                     onSend={send}
                   />
                 }

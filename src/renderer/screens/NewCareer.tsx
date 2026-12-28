@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Career } from "../../core/careerYear";
 import type { CareerCatalog } from "../../core/catalog";
 import type { AppState } from "../../shared/contracts";
@@ -18,24 +18,53 @@ type NewCareerProps = {
   problem?: Extract<AppState, { status: "no-career" }>["problem"];
   /** The career that the new one replaces: its choices fill the form. */
   current?: Career;
+  ownedImport?: AppState["ownedImport"];
   onSend: Send;
 };
 
-export const NewCareer = ({
+type Imported = Extract<
+  NonNullable<AppState["ownedImport"]>,
+  { status: "done" }
+>;
+
+type CareerFormProps = Pick<
+  NewCareerProps,
+  "catalog" | "current" | "onSend"
+> & {
+  imported?: Imported;
+};
+
+const KeepCareer = ({ onSend }: Pick<NewCareerProps, "onSend">) => {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const keep = () => {
+    void onSend({ type: "cancel-import" });
+    void navigate("/driver");
+  };
+  return (
+    <button type="button" onClick={keep}>
+      {t("newCareer.keep")}
+    </button>
+  );
+};
+
+const CareerForm = ({
   catalog,
-  problem,
   current,
+  imported,
   onSend,
-}: NewCareerProps) => {
+}: CareerFormProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [driverName, setDriverName] = useState(current?.driverName ?? "");
   const [raceMinutes, setRaceMinutes] = useState(
     String(current?.raceMinutes ?? RACE_MINUTES),
   );
-  const [ownedCarIds, setOwnedCarIds] = useState(current?.ownedCarIds ?? []);
+  const [ownedCarIds, setOwnedCarIds] = useState(
+    imported?.ownedCarIds ?? current?.ownedCarIds ?? [],
+  );
   const [ownedTrackIds, setOwnedTrackIds] = useState(
-    current?.ownedTrackIds ?? [],
+    imported?.ownedTrackIds ?? current?.ownedTrackIds ?? [],
   );
   const missing = missingTexts({ ownedCarIds, ownedTrackIds }, catalog, t);
 
@@ -51,15 +80,24 @@ export const NewCareer = ({
     if (created) void navigate("/");
   };
 
+  const isShort =
+    imported &&
+    (imported.cars.read < imported.cars.declared ||
+      imported.tracks.read < imported.tracks.declared);
+
   return (
-    <section>
-      <h1>{t("newCareer.title")}</h1>
-      {problem && (
-        <p className="notice">{t(`newCareer.problems.${problem}`)}</p>
-      )}
-      {current && (
+    <>
+      {imported && (
         <p className="notice">
-          {t("newCareer.replaces", { driver: current.driverName })}
+          {t("import.done", {
+            cars: imported.cars.read,
+            tracks: imported.tracks.read,
+          })}{" "}
+          {isShort &&
+            t("import.short", {
+              cars: imported.cars.declared,
+              tracks: imported.tracks.declared,
+            })}
         </p>
       )}
       <form className={styles.form} onSubmit={(event) => void submit(event)}>
@@ -106,14 +144,96 @@ export const NewCareer = ({
             <button className="primary" disabled={missing.length > 0}>
               {t("newCareer.start")}
             </button>
-            {current && (
-              <button type="button" onClick={() => void navigate("/driver")}>
-                {t("newCareer.keep")}
-              </button>
-            )}
+            {current && <KeepCareer onSend={onSend} />}
           </div>
         </div>
       </form>
+    </>
+  );
+};
+
+/** First what the player owns, read from RaceRoom or ticked by hand, then the career. */
+export const NewCareer = ({
+  catalog,
+  problem,
+  current,
+  ownedImport,
+  onSend,
+}: NewCareerProps) => {
+  const { t } = useTranslation();
+  const [isByHand, setIsByHand] = useState(false);
+  const imported = ownedImport?.status === "done" ? ownedImport : undefined;
+  const isRunning = ownedImport?.status === "running";
+  const step = imported || isByHand ? "career" : isRunning ? "reading" : "ask";
+
+  // The buttons of a step disappear with it: the focus goes to the title, not to the start of the page
+  const title = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(step);
+  useEffect(() => {
+    if (shown.current !== step) title.current?.focus();
+    shown.current = step;
+  }, [step]);
+
+  return (
+    <section>
+      <h1 ref={title} tabIndex={-1}>
+        {t("newCareer.title")}
+      </h1>
+      {problem && (
+        <p className="notice">{t(`newCareer.problems.${problem}`)}</p>
+      )}
+      {current && (
+        <p className="notice">
+          {t("newCareer.replaces", { driver: current.driverName })}
+        </p>
+      )}
+      {step === "career" ? (
+        <CareerForm
+          catalog={catalog}
+          current={current}
+          imported={imported}
+          onSend={onSend}
+        />
+      ) : (
+        <div className={styles.form}>
+          <h2>{t("import.title")}</h2>
+          {step === "reading" ? (
+            <p role="status">{t("import.reading")}</p>
+          ) : (
+            <p className={styles.help}>{t("import.help")}</p>
+          )}
+          {ownedImport?.status === "failed" && (
+            <p role="alert" className="notice">
+              {t(`import.failed.${ownedImport.reason}`)}
+            </p>
+          )}
+          <div className="actions">
+            {step === "reading" ? (
+              <button onClick={() => void onSend({ type: "cancel-import" })}>
+                {t("import.cancel")}
+              </button>
+            ) : (
+              <>
+                <button
+                  className="primary"
+                  onClick={() => void onSend({ type: "import-owned" })}
+                >
+                  {t("import.start")}
+                </button>
+                <button
+                  onClick={() => {
+                    void onSend({ type: "cancel-import" });
+                    setIsByHand(true);
+                  }}
+                >
+                  {t("import.manual")}
+                </button>
+              </>
+            )}
+            {current && <KeepCareer onSend={onSend} />}
+          </div>
+        </div>
+      )}
     </section>
   );
 };

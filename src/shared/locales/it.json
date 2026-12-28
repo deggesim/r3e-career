@@ -17,7 +17,19 @@
   "trackLeftGame": "Il gioco non ha più il circuito di questa gara. Aggiorna le tue auto e i tuoi circuiti per andare avanti.",
   "import": {
     "raceWaiting": "Prima termina o annulla la gara.",
-    "running": "Aspetta l'importazione da RaceRoom, oppure annullala."
+    "running": "Aspetta l'importazione da RaceRoom, oppure annullala.",
+    "title": "Cosa possiedi in RaceRoom?",
+    "help": "L'app può leggere le tue auto e i tuoi tracciati dal menu del gioco. Se RaceRoom è chiuso lo avvia, e può volerci qualche minuto.",
+    "start": "Importa da RaceRoom",
+    "manual": "Scelgo a mano",
+    "reading": "Lettura da RaceRoom in corso. Non usare il menu del gioco.",
+    "cancel": "Annulla",
+    "done": "Letti da RaceRoom: {{cars}} auto e {{tracks}} tracciati. Controlla le spunte.",
+    "short": "RaceRoom elenca {{cars}} auto e {{tracks}} tracciati: spunta a mano quelli che mancano.",
+    "failed": {
+      "no-menu": "Il menu di RaceRoom non ha risposto. Se il gioco è aperto, chiudilo e riprova.",
+      "unreadable": "Non è stato possibile leggere l'elenco di ciò che possiedi. Riprova, oppure scegli a mano."
+    }
   },
   "noRaceWaiting": "Nessuna gara è in attesa di un risultato.",
   "notAResult": "Questo file non è il risultato di una gara di RaceRoom.",
@@ -92,7 +104,7 @@
   },
   "owned": {
     "cars": "Auto che possiedi",
-    "carsHelp": "L’app non può vedere cosa hai comprato in RaceRoom. Le squadre ti offrono solo le auto spuntate qui. Una carriera parte dal livello 1.",
+    "carsHelp": "Le squadre ti offrono solo le auto spuntate qui. Una carriera parte dal livello 1.",
     "count": "{{owned}} auto su {{total}}",
     "tracks": "Circuiti che possiedi",
     "tracksHelp": "Si corre solo sui circuiti spuntati qui. Se sono pochi, gli stessi tornano più spesso.",

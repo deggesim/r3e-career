@@ -42,12 +42,13 @@ let root: string;
 let app: ElectronApplication | undefined;
 
 /** Starts the built app with its own settings folder, away from the real one. */
-const launch = async () => {
+const launch = async (extraEnv: Record<string, string> = {}) => {
   app = await _electron.launch({
     env: {
       ...(process.env as Record<string, string>),
       // Keeps the test away from the player's results, and the game closed
       R3E_CAREER_RESULTS: path.join(root, "UserData", "Log", "Results"),
+      ...extraEnv,
     },
     executablePath: electronPath,
     // GitHub's Linux machines do not allow Chromium's sandbox
@@ -117,6 +118,7 @@ const send = async (window: Page, command: AppCommand) =>
 
 /** Chooses two series and all the tracks. */
 const startWithTwoSeries = async (window: Page) => {
+  await screenOf(window).press("Choose by hand");
   await window.getByLabel("Driver name").fill("Ada");
   await window.getByRole("checkbox", { name: CLIO, exact: true }).check();
   await window.getByRole("checkbox", { name: MAZDA, exact: true }).check();
@@ -150,6 +152,8 @@ it("opens on a new career when the game is known", async () => {
   const window = await launch();
   const { press, heading, text } = screenOf(window);
   await heading("Start a career");
+  await press("Choose by hand");
+  await expectFocusOn(window.getByRole("heading", { level: 1 }));
   const start = window.getByRole("button", { name: "Start the career" });
   expect(await start.isDisabled()).toBe(true);
   await text("Choose at least one car of a level 1 series.");
@@ -190,6 +194,42 @@ it("opens on a new career when the game is known", async () => {
   await press("Language: English");
   await press("Italiano");
   await heading("Inizia una carriera");
+}, 60_000);
+
+it("starts from what RaceRoom says the player owns", async () => {
+  const [seat] = careerCatalog.series.find(
+    ({ id }) => id === "clio-cup",
+  )!.seats;
+  const tracks = careerCatalog.tracks.slice(0, 4);
+  const file = path.join(root, "owned.json");
+  await writeFile(
+    file,
+    JSON.stringify({
+      cars: {
+        declared: 2,
+        pictures: [`local://images/1/carlivery_image_${seat!.liveryId}.webp`],
+      },
+      tracks: {
+        declared: 4,
+        pictures: tracks.map(
+          ({ id }) =>
+            `local://images/${id}/track_fullsizesignatureimage_${id}.webp`,
+        ),
+      },
+    }),
+  );
+  const window = await launch({ R3E_CAREER_OWNED: file });
+  const { press, text } = screenOf(window);
+  await press("Import from RaceRoom");
+  await text("Read from RaceRoom: 1 cars and 4 tracks.");
+  await text("RaceRoom lists 2 cars and 4 tracks");
+  await window.getByLabel(`${CLIO}: 1 of 2 cars`).waitFor();
+  await window.getByLabel("Driver name").fill("Ada");
+  await press("Start the career");
+  await screenOf(window).heading(/: choose your championships$/);
+  expect((await getCareer(window)).ownedTrackIds).toEqual(
+    tracks.map(({ id }) => id),
+  );
 }, 60_000);
 
 it("plays a year of two championships through the screens", async () => {

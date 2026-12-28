@@ -17,7 +17,19 @@
   "trackLeftGame": "Die Strecke dieses Rennens ist nicht mehr im Spiel. Aktualisiere deine Autos und Strecken, um weiterzumachen.",
   "import": {
     "raceWaiting": "Beende zuerst das Rennen oder brich es ab.",
-    "running": "Warte auf den Import aus RaceRoom oder brich ihn ab."
+    "running": "Warte auf den Import aus RaceRoom oder brich ihn ab.",
+    "title": "Was besitzt du in RaceRoom?",
+    "help": "Die App kann deine Autos und Strecken aus dem Menü des Spiels lesen. Ist RaceRoom geschlossen, startet sie es; das kann ein paar Minuten dauern.",
+    "start": "Aus RaceRoom importieren",
+    "manual": "Von Hand wählen",
+    "reading": "Lese aus RaceRoom. Benutze das Menü des Spiels nicht.",
+    "cancel": "Abbrechen",
+    "done": "Aus RaceRoom gelesen: {{cars}} Autos und {{tracks}} Strecken. Prüfe die Häkchen.",
+    "short": "RaceRoom führt {{cars}} Autos und {{tracks}} Strecken auf: Setze die fehlenden Häkchen von Hand.",
+    "failed": {
+      "no-menu": "Das Menü von RaceRoom hat nicht geantwortet. Falls das Spiel läuft, schließe es und versuche es erneut.",
+      "unreadable": "Die Liste deiner Inhalte konnte nicht gelesen werden. Versuche es erneut oder wähle von Hand."
+    }
   },
   "noRaceWaiting": "Kein Rennen wartet auf ein Ergebnis.",
   "notAResult": "Diese Datei ist kein Rennergebnis von RaceRoom.",
@@ -92,7 +104,7 @@
   },
   "owned": {
     "cars": "Deine Autos",
-    "carsHelp": "Die App sieht nicht, was du in RaceRoom gekauft hast. Teams bieten dir nur die hier angehakten Autos an. Eine Karriere beginnt auf Stufe 1.",
+    "carsHelp": "Teams bieten dir nur die hier angehakten Autos an. Eine Karriere beginnt auf Stufe 1.",
     "count": "{{owned}} von {{total}} Autos",
     "tracks": "Deine Strecken",
     "tracksHelp": "Gefahren wird nur auf den hier angehakten Strecken. Sind es wenige, kommen dieselben öfter wieder.",

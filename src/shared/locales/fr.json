@@ -17,7 +17,19 @@
   "trackLeftGame": "Le tracé de cette course n’est plus dans le jeu. Mettez à jour vos voitures et vos circuits pour continuer.",
   "import": {
     "raceWaiting": "Terminez ou annulez d'abord la course.",
-    "running": "Attendez l'importation depuis RaceRoom, ou annulez-la."
+    "running": "Attendez l'importation depuis RaceRoom, ou annulez-la.",
+    "title": "Que possédez-vous dans RaceRoom ?",
+    "help": "L'application peut lire vos voitures et vos circuits dans le menu du jeu. Elle démarre RaceRoom s'il est fermé, ce qui peut prendre quelques minutes.",
+    "start": "Importer depuis RaceRoom",
+    "manual": "Choisir à la main",
+    "reading": "Lecture depuis RaceRoom. N'utilisez pas le menu du jeu.",
+    "cancel": "Annuler",
+    "done": "Lus depuis RaceRoom : {{cars}} voitures et {{tracks}} circuits. Vérifiez les cases.",
+    "short": "RaceRoom annonce {{cars}} voitures et {{tracks}} circuits : cochez à la main ceux qui manquent.",
+    "failed": {
+      "no-menu": "Le menu de RaceRoom n'a pas répondu. Si le jeu est ouvert, fermez-le et réessayez.",
+      "unreadable": "La liste de vos contenus n'a pas pu être lue. Réessayez ou choisissez à la main."
+    }
   },
   "noRaceWaiting": "Aucune course n’attend de résultat.",
   "notAResult": "Ce fichier n’est pas un résultat de course RaceRoom.",
@@ -92,7 +104,7 @@
   },
   "owned": {
     "cars": "Vos voitures",
-    "carsHelp": "L’application ne voit pas ce que vous avez acheté dans RaceRoom. Les équipes ne vous proposent que les voitures cochées ici. Une carrière commence au niveau 1.",
+    "carsHelp": "Les équipes ne vous proposent que les voitures cochées ici. Une carrière commence au niveau 1.",
     "count": "{{owned}} voitures sur {{total}}",
     "tracks": "Vos circuits",
     "tracksHelp": "On ne court que sur les circuits cochés ici. S’il y en a peu, les mêmes reviennent plus souvent.",

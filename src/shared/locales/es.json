@@ -17,7 +17,19 @@
   "trackLeftGame": "El juego ya no tiene el trazado de esta carrera. Actualiza tus coches y circuitos para continuar.",
   "import": {
     "raceWaiting": "Primero termina o cancela la carrera.",
-    "running": "Espera a la importación desde RaceRoom o cancélala."
+    "running": "Espera a la importación desde RaceRoom o cancélala.",
+    "title": "¿Qué tienes en RaceRoom?",
+    "help": "La aplicación puede leer tus coches y circuitos desde el menú del juego. Si RaceRoom está cerrado, lo abre, y puede tardar unos minutos.",
+    "start": "Importar desde RaceRoom",
+    "manual": "Elegir a mano",
+    "reading": "Leyendo desde RaceRoom. No uses el menú del juego.",
+    "cancel": "Cancelar",
+    "done": "Leídos de RaceRoom: {{cars}} coches y {{tracks}} circuitos. Revisa las casillas.",
+    "short": "RaceRoom indica {{cars}} coches y {{tracks}} circuitos: marca a mano los que faltan.",
+    "failed": {
+      "no-menu": "El menú de RaceRoom no respondió. Si el juego está abierto, ciérralo e inténtalo de nuevo.",
+      "unreadable": "No se pudo leer la lista de lo que tienes. Inténtalo de nuevo o elige a mano."
+    }
   },
   "noRaceWaiting": "Ninguna carrera espera un resultado.",
   "notAResult": "Este archivo no es el resultado de una carrera de RaceRoom.",
@@ -92,7 +104,7 @@
   },
   "owned": {
     "cars": "Coches que tienes",
-    "carsHelp": "La aplicación no puede ver lo que has comprado en RaceRoom. Los equipos solo te ofrecen los coches que marques aquí. Una trayectoria empieza en el nivel 1.",
+    "carsHelp": "Los equipos solo te ofrecen los coches que marques aquí. Una trayectoria empieza en el nivel 1.",
     "count": "{{owned}} de {{total}} coches",
     "tracks": "Circuitos que tienes",
     "tracksHelp": "Solo se corre en los circuitos que marques aquí. Si son pocos, los mismos se repiten más a menudo.",

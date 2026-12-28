@@ -37,6 +37,8 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-27-many-se
   has left, one who finishes a lap down has it.
 - The `rrre://run` address is not documented. Change its values only after recording them from the menu
   (the list of rival liveries was read in the menu's code).
+- What the player owns has no API: `ownedImporter.ts` reads the owned content page in the game's menu and
+  takes the ids from the addresses of the pictures. Try it again when RaceRoom changes its site.
 - The app chooses the grid and sends it as a list of liveries; one that left the game is left out.
 - Series ids are written in the saves: never change one.
 - A season is judged by the average race place: the AI rivals are nearly equal.

@@ -17,7 +17,19 @@
   "trackLeftGame": "The game no longer has the track of this race. Update your cars and tracks to go on.",
   "import": {
     "raceWaiting": "Finish or cancel the race first.",
-    "running": "Wait for the import from RaceRoom, or cancel it."
+    "running": "Wait for the import from RaceRoom, or cancel it.",
+    "title": "What do you own in RaceRoom?",
+    "help": "The app can read your cars and tracks from the game's menu. It starts RaceRoom if it is closed, and can take a few minutes.",
+    "start": "Import from RaceRoom",
+    "manual": "Choose by hand",
+    "reading": "Reading from RaceRoom. Do not use the game's menu.",
+    "cancel": "Cancel",
+    "done": "Read from RaceRoom: {{cars}} cars and {{tracks}} tracks. Check the ticks.",
+    "short": "RaceRoom lists {{cars}} cars and {{tracks}} tracks: tick by hand the ones that are missing.",
+    "failed": {
+      "no-menu": "RaceRoom's menu did not answer. If the game is open, close it and try again.",
+      "unreadable": "The list of what you own could not be read. Try again, or choose by hand."
+    }
   },
   "noRaceWaiting": "No race is waiting for a result.",
   "notAResult": "This file is not a RaceRoom race result.",
@@ -92,7 +104,7 @@
   },
   "owned": {
     "cars": "Cars you own",
-    "carsHelp": "The app cannot see what you bought in RaceRoom. Teams only offer you the cars you tick here. A career starts from level 1.",
+    "carsHelp": "Teams only offer you the cars you tick here. A career starts from level 1.",
     "count": "{{owned}} of {{total}} cars",
     "tracks": "Tracks you own",
     "tracksHelp": "Races only take place on the tracks you tick here. With few of them, the same ones come back more often.",

@@ -293,8 +293,8 @@
   "garage": {
     "title": "Garaje",
     "added": "Los coches y circuitos nuevos cuentan a partir del próximo invierno.",
-    "offersOpen": "Las ofertas de este invierno ya están abiertas: añadir coches no las cambia.",
+    "offersOpen": "Las ofertas de este invierno ya están abiertas: añadir coches no las cambia. Si para tus coches no queda ninguna oferta sin precio, se sortean ofertas nuevas.",
     "carRemoved": "Si quitas un coche, no llegan más ofertas para él. Los contratos ya firmados no cambian.",
-    "trackRemoved": "Si quitas un circuito, las carreras que quedan allí pasan a otro de tus circuitos, en las mismas fechas."
+    "trackRemoved": "Si quitas un circuito, las carreras que quedan allí pasan a otro de tus circuitos, en las mismas fechas. Una carrera que ya espera su resultado se queda en su circuito."
   }
 }

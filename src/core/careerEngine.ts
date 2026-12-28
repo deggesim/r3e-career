@@ -13,6 +13,7 @@ import {
   balanceOf,
   debriefsOf,
   finalPositionOf,
+  hasResult,
   isClosed,
   nextRaceOf,
   reputationGainOf,
@@ -398,14 +399,13 @@ export const applyCareerEvent = (
       const championship = requireChampionship(event.seriesId);
       if (nextRaceOf(year)?.round.status === "awaiting-result")
         return refuse("a race awaits its result");
-      const rounds = championship.rounds.filter(
-        ({ status }) => status === "done",
-      );
-      if (rounds.length > 0)
+      if (hasResult(championship))
         return finishIfOver(
           withChampionship(career, {
             ...championship,
-            rounds,
+            rounds: championship.rounds.filter(
+              ({ status }) => status === "done",
+            ),
             withdrawn: true,
           }),
         );

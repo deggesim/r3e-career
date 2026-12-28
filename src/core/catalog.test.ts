@@ -65,10 +65,12 @@ describe("readCareerCatalog", () => {
     const catalog = readChanged(({ liveries }) => {
       for (const livery of Object.values(liveries))
         if (livery.Class === 14240) livery.TeamName = "Works";
+      liveries[1001]!.drivers = [];
     });
     const seats = seatsOf(catalog, "clio-cup");
     expect(seats).toHaveLength(24);
-    for (const seat of seats) expect(seat.teamName).toBe(seat.driverName);
+    for (const seat of seats)
+      expect(seat.teamName).toBe(seat.driverName || "#1001");
     expect(seatsOf(catalog, "bmw-m2-cup")[0]!.teamName).toBe("Team 1");
   });
 

@@ -293,8 +293,8 @@
   "garage": {
     "title": "Garage",
     "added": "New cars and tracks count from the next winter.",
-    "offersOpen": "The offers of this winter are already open: adding cars does not change them.",
+    "offersOpen": "The offers of this winter are already open: adding cars does not change them. If no offer without a price is left for your cars, new offers are drawn.",
     "carRemoved": "If you remove a car, no new offers come for it. Contracts already signed do not change.",
-    "trackRemoved": "If you remove a track, the races still to run there move to another of your tracks, on the same dates."
+    "trackRemoved": "If you remove a track, the races still to run there move to another of your tracks, on the same dates. A race already waiting for its result stays on its track."
   }
 }

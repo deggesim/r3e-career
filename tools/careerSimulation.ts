@@ -159,7 +159,10 @@ const seatsIn = (offers: Offer[]) =>
 const freeIn = (offers: Offer[]) =>
   offers.filter(({ contract }) => contract.price === undefined);
 
-/** Highest level first, then the best band. It never buys. */
+/**
+ * Highest level first, then the best band, which stands in for the team's prestige. It never
+ * buys.
+ */
 const chooseSeats = (
   career: Career,
   most: number,
@@ -361,21 +364,23 @@ const tableOf = (title: string, summary: Summary): string =>
   ].join("\n");
 
 /** By usual place: "To check by simulation" of the spec. */
-const WISHES: Record<number, (summary: Summary) => void> = {
-  3: ({ levels }) => {
+const WISHES = {
+  3: ({ levels }: Summary) => {
     const { openYear } = levels[4]!;
     expect(openYear, "year level 5 opens").toBeGreaterThanOrEqual(5);
     expect(openYear, "year level 5 opens").toBeLessThanOrEqual(8);
   },
-  10: ({ levels }) =>
+  // Nothing wished: its rows are there to be read
+  6: () => {},
+  10: ({ levels }: Summary) =>
     expect(levels[2]!.openYear, "year level 3 opens").toBeLessThan(NEVER),
-  16: ({ finalLevel }) =>
+  16: ({ finalLevel }: Summary) =>
     expect(finalLevel, "level at the end").toBeLessThanOrEqual(2),
-};
+} satisfies Record<number, (summary: Summary) => void>;
 
 /** One row for each file: Vitest runs files in parallel, not the tests of one file. */
 export const simulateRow = (
-  usualPlace: number,
+  usualPlace: keyof typeof WISHES,
   championships: number,
   rivals: Rivals,
 ): void => {
@@ -393,6 +398,6 @@ export const simulateRow = (
     for (const { level, racedYears, debts } of summary.levels)
       if (racedYears > 0)
         expect(debts, `years in debt at level ${level}`).toBeLessThan(0.5);
-    WISHES[usualPlace]?.(summary);
+    WISHES[usualPlace](summary);
   });
 };

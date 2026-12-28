@@ -1,7 +1,7 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { MAX_CONTRACTS, signingProblem } from "../../core/careerEngine";
 import type { Championship, Offer } from "../../core/careerYear";
 import {
@@ -102,6 +102,11 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
   const { number: year, offers } = career.year;
   const balance = balanceOf(career);
   const [chosenIds, setChosenIds] = useState<number[]>([]);
+  const title = useRef<HTMLHeadingElement>(null);
+  const location = useLocation().state as { focusHeading?: boolean } | null;
+  useEffect(() => {
+    if (location?.focusHeading) title.current?.focus();
+  }, [location]);
   // The offers can be drawn again while this screen is open
   const chosen = offers.filter(({ contract }) =>
     chosenIds.includes(contract.liveryId),
@@ -152,7 +157,9 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
 
   return (
     <form onSubmit={(event) => void submit(event)}>
-      <h1>{t("contracts.offers", { year })}</h1>
+      <h1 ref={title} tabIndex={-1}>
+        {t("contracts.offers", { year })}
+      </h1>
       <p>{t("contracts.choose", { max: MAX_CONTRACTS })}</p>
       <Facts items={[[t("money.balance"), money(balance)]]} />
       {levels.sort().map((level) => (

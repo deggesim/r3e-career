@@ -7,6 +7,7 @@
  * If RaceRoom is closed, it is started through Steam. If it is open without -webdev, close it first.
  * Options, after "--": --layout 1672  --laps 2  --ai 96  --livery <id>
  * --class 14240  --rivals <n> (chosen liveries)  --practice <min>  --qualifying <min>
+ * Every value is a whole number. A --class other than the default needs --rivals.
  * It changes no file. Stop it with Ctrl+C.
  */
 import { execFile } from "node:child_process";
@@ -26,6 +27,7 @@ import {
   startRace,
 } from "../src/main/launcher.ts";
 
+const CLIO_CLASS = "14240";
 // It took 12 seconds on 26 December 2026
 const RACE_TIMEOUT_MS = 60_000;
 const run = promisify(execFile);
@@ -38,12 +40,22 @@ const { values: options } = parseArgs({
     laps: { type: "string", default: "2" },
     ai: { type: "string" },
     livery: { type: "string" },
-    class: { type: "string", default: "14240" },
+    class: { type: "string", default: CLIO_CLASS },
     rivals: { type: "string" },
     practice: { type: "string", default: "0" },
     qualifying: { type: "string", default: "0" },
   },
 });
+
+/** A mistyped option must stop the script before it starts the game. */
+const checkOptions = (): void => {
+  for (const [name, value] of Object.entries(options))
+    if (!/^\d+$/.test(value))
+      throw new Error(`--${name} needs a whole number, not "${value}".`);
+  // Without chosen rivals the game would be asked for the whole class
+  if (options.class !== CLIO_CLASS && options.rivals === undefined)
+    throw new Error("--class needs --rivals.");
+};
 
 const resultsFolder = async (): Promise<string> => {
   const documents =
@@ -196,6 +208,7 @@ const checkResult = (
 };
 
 const main = async (): Promise<void> => {
+  checkOptions();
   const steamFolders = await findSteamFolders();
   const { game } = await findGame(steamFolders, process.env.RACEROOM_FOLDER);
   if (!game)

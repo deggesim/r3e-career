@@ -293,8 +293,8 @@
   "garage": {
     "title": "Garage",
     "added": "Neue Autos und Strecken zählen ab dem nächsten Winter.",
-    "offersOpen": "Die Angebote dieses Winters stehen schon fest: Neue Autos ändern sie nicht.",
+    "offersOpen": "Die Angebote dieses Winters stehen schon fest: Neue Autos ändern sie nicht. Bleibt für deine Autos kein Angebot ohne Preis, werden neue Angebote ausgelost.",
     "carRemoved": "Wenn du ein Auto entfernst, kommen dafür keine neuen Angebote. Unterschriebene Verträge ändern sich nicht.",
-    "trackRemoved": "Wenn du eine Strecke entfernst, wechseln die noch ausstehenden Rennen dort auf eine andere deiner Strecken, an denselben Terminen."
+    "trackRemoved": "Wenn du eine Strecke entfernst, wechseln die noch ausstehenden Rennen dort auf eine andere deiner Strecken, an denselben Terminen. Ein Rennen, das schon auf sein Ergebnis wartet, bleibt auf seiner Strecke."
   }
 }

@@ -47,9 +47,8 @@ export const raceAddress = (setup: RaceSetup): string => {
     MandatoryPitStopsEnabled: false,
     MinimumPitStopDuration: 0,
     MoodName: "random",
-    NumberOfOpponents: Array.isArray(setup.opponents)
-      ? rivals.length
-      : setup.opponents,
+    NumberOfOpponents:
+      typeof setup.opponents === "number" ? setup.opponents : rivals.length,
     OpponentCarLiveryFilter: rivals,
     PracticeSessionLength: setup.practiceMinutes,
     // 0 in both recordings: the length alone says whether there is a qualifying

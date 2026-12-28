@@ -293,8 +293,8 @@
   "garage": {
     "title": "Garage",
     "added": "Les nouvelles voitures et les nouveaux circuits comptent à partir du prochain hiver.",
-    "offersOpen": "Les offres de cet hiver sont déjà ouvertes : ajouter des voitures ne les change pas.",
+    "offersOpen": "Les offres de cet hiver sont déjà ouvertes : ajouter des voitures ne les change pas. S’il ne reste aucune offre sans prix pour vos voitures, de nouvelles offres sont tirées au sort.",
     "carRemoved": "Si vous retirez une voiture, plus aucune offre n’arrive pour elle. Les contrats déjà signés ne changent pas.",
-    "trackRemoved": "Si vous retirez un circuit, les courses qui restent à y disputer passent sur un autre de vos circuits, aux mêmes dates."
+    "trackRemoved": "Si vous retirez un circuit, les courses qui restent à y disputer passent sur un autre de vos circuits, aux mêmes dates. Une course qui attend déjà son résultat reste sur son circuit."
   }
 }

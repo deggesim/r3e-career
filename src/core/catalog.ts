@@ -116,7 +116,10 @@ const readSeats = (data: GameData, classId: number): CarSeat[] => {
     }));
   // With a single team there would be no strong and weak seats: each driver is a team
   return new Set(seats.map((seat) => seat.teamName)).size === 1
-    ? seats.map((seat) => ({ ...seat, teamName: seat.driverName }))
+    ? seats.map((seat) => ({
+        ...seat,
+        teamName: seat.driverName || seat.number,
+      }))
     : seats;
 };
 

@@ -15,7 +15,12 @@ export const NextYear = ({
   const navigate = useNavigate();
   const { t } = useTranslation();
   const start = async () => {
-    if (await onSend({ type: "start-next-year" })) void navigate("/contracts");
+    if (await onSend({ type: "start-next-year" }))
+      // The button goes away: the offers screen takes the focus
+      void navigate("/contracts", {
+        replace: true,
+        state: { focusHeading: true },
+      });
   };
   return (
     <>

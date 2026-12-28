@@ -16,7 +16,7 @@ export const drawGrid = (
   for (const { liveryId, driverName } of [...first, ...shuffle(others, rng)]) {
     if (grid.length === MAX_GRID) break;
     if (drivers.has(driverName)) continue;
-    // an empty name identifies nobody, so it is never taken
+    // an empty name identifies nobody, so it blocks no other seat
     if (driverName) drivers.add(driverName);
     grid.push(liveryId);
   }
@@ -24,9 +24,6 @@ export const drawGrid = (
 };
 
 /** How many cars that grid will have. The target is written before the grid is drawn. */
-export const gridSizeOf = (seats: CarSeat[]): number => {
-  const names = seats.map((seat) => seat.driverName);
-  const unnamed = names.filter((name) => !name).length;
-  const named = new Set(names.filter(Boolean)).size;
-  return Math.min(MAX_GRID, named + unnamed);
-};
+export const gridSizeOf = (seats: CarSeat[]): number =>
+  // Which drivers are drawn changes with the draw, how many does not
+  drawGrid(seats, [], () => 0).length;

@@ -510,6 +510,9 @@ it("plays a year of two championships through the screens", async () => {
   await press(`Start ${year + 1}`);
 
   await heading(`Offers for ${year + 1}`);
+  await expectFocusOn(
+    window.getByRole("heading", { name: `Offers for ${year + 1}` }),
+  );
   await window.getByText("Your current team").nth(1).waitFor();
   const renewals = offers.filter({ hasText: "Your current team" });
   expect(await renewals.count()).toBe(2);
@@ -754,5 +757,9 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   await open("Home");
   await heading(`${career.year.number} is over`);
   await press(`Start ${career.year.number + 1}`);
-  await heading(`Offers for ${career.year.number + 1}`);
+  await expectFocusOn(
+    window.getByRole("heading", {
+      name: `Offers for ${career.year.number + 1}`,
+    }),
+  );
 }, 60_000);

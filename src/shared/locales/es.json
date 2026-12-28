@@ -13,7 +13,7 @@
   "moreLayouts_one": "A la trayectoria le falta {{count}} trazado.",
   "moreLayouts_other": "A la trayectoria le faltan {{count}} trazados.",
   "noFirstCar": "Elige al menos un coche de una serie de nivel 1.",
-  "carLeftGame": "Tu coche o todos tus rivales ya no están en el juego, así que esta carrera no puede empezar. Retírate del campeonato para continuar.",
+  "carLeftGame": "Tu coche o todos tus rivales ya no están en el juego, así que esta carrera no puede empezar. Retírate del campeonato, en Contratos, para continuar.",
   "trackLeftGame": "El juego ya no tiene el trazado de esta carrera. Actualiza tus coches y circuitos para continuar.",
   "noRaceWaiting": "Ninguna carrera espera un resultado.",
   "notAResult": "Este archivo no es el resultado de una carrera de RaceRoom.",
@@ -83,7 +83,8 @@
     "tracksHelp": "Solo se corre en los circuitos que marques aquí. Si son pocos, los mismos se repiten más a menudo.",
     "all": "Seleccionar todo",
     "none": "No seleccionar nada",
-    "save": "Guardar"
+    "save": "Guardar",
+    "saved": "Guardado."
   },
   "home": {
     "offersTitle": "{{year}}: elige tus campeonatos",
@@ -97,6 +98,8 @@
     "updateHelp": "Tu RaceRoom ya no tiene un circuito o un coche que esta trayectoria necesita. Marca lo que tienes ahora y la trayectoria continúa.",
     "finishedTitle": "{{year}} ha terminado",
     "seeSummary": "Ver el año",
+    "bought": "¿Has comprado coches o circuitos?",
+    "updateGarage": "Actualízalos antes de las nuevas ofertas",
     "nextYear": "Empezar {{year}}",
     "round": "Carrera {{round}} de {{rounds}}",
     "sessions": "{{race}} minutos de carrera, tras {{practice}} de entrenamientos y {{qualifying}} de clasificación. Nivel de la IA {{level}}.",
@@ -253,11 +256,19 @@
       "any_one": "Sugerido: {{level}}, según tus mejores vueltas con otros coches, {{count}} combinación de coche y trazado.",
       "any_other": "Sugerido: {{level}}, según tus mejores vueltas con otros coches, {{count}} combinaciones de coche y trazado.",
       "default": "Sugerido: {{level}}, como punto de partida. RaceRoom aún no tiene vueltas tuyas para comparar con la IA."
-    }
+    },
+    "withdraw": "Retirarse…",
+    "withdrawTitle": "¿Retirarte de {{series}}?",
+    "withdrawFree": "Todavía no tienes ningún resultado, así que no cuesta nada.",
+    "withdrawRefund": "Recuperas los {{price}} que pagaste por el asiento.",
+    "withdrawCost": "Al final del año cuenta como {{points}} puntos de reputación perdidos. El equipo no te ofrecerá renovar y no recuperas dinero.",
+    "withdrawNow": "Retirarse",
+    "stay": "Quedarse",
+    "withdrawWaiting": "No puedes retirarte mientras una carrera espera su resultado."
   },
   "driver": {
     "reputation": "Reputación",
-    "reputationHelp": "Cambia al final de un año. Cuanto más alta, mejores son los equipos que llaman.",
+    "reputationHelp": "Al final de cada año cambia según tu puesto medio en las carreras frente al objetivo de cada equipo. Cuanto más alta, mejores son los equipos que llaman.",
     "totals": "Totales de la trayectoria",
     "years": "Años terminados",
     "titles": "Títulos",
@@ -271,6 +282,19 @@
     "level": "Nivel de la IA",
     "result": "Resultado",
     "trust": "Confianza",
-    "newCareer": "Empezar una trayectoria nueva…"
+    "newCareer": "Empezar una trayectoria nueva…",
+    "levels": "Niveles",
+    "open": "Abierto",
+    "opensAt": "Se abre con {{reputation}} de reputación",
+    "noCar": "No tienes ningún coche de este nivel.",
+    "addCar": "Actualizar el garaje",
+    "garage": "Garaje: tus coches y circuitos"
+  },
+  "garage": {
+    "title": "Garaje",
+    "added": "Los coches y circuitos nuevos cuentan a partir del próximo invierno.",
+    "offersOpen": "Las ofertas de este invierno ya están abiertas: añadir coches no las cambia.",
+    "carRemoved": "Si quitas un coche, no llegan más ofertas para él. Los contratos ya firmados no cambian.",
+    "trackRemoved": "Si quitas un circuito, las carreras que quedan allí pasan a otro de tus circuitos, en las mismas fechas."
   }
 }

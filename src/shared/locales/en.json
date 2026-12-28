@@ -13,7 +13,7 @@
   "moreLayouts_one": "A career needs {{count}} more track layout.",
   "moreLayouts_other": "A career needs {{count}} more track layouts.",
   "noFirstCar": "Choose at least one car of a level 1 series.",
-  "carLeftGame": "The game no longer has your car or any of your rivals, so this race cannot start. Withdraw from the championship to go on.",
+  "carLeftGame": "The game no longer has your car or any of your rivals, so this race cannot start. Withdraw from the championship, in Contracts, to go on.",
   "trackLeftGame": "The game no longer has the track of this race. Update your cars and tracks to go on.",
   "noRaceWaiting": "No race is waiting for a result.",
   "notAResult": "This file is not a RaceRoom race result.",
@@ -83,7 +83,8 @@
     "tracksHelp": "Races only take place on the tracks you tick here. With few of them, the same ones come back more often.",
     "all": "Select all",
     "none": "Select none",
-    "save": "Save"
+    "save": "Save",
+    "saved": "Saved."
   },
   "home": {
     "offersTitle": "{{year}}: choose your championships",
@@ -97,6 +98,8 @@
     "updateHelp": "Your RaceRoom no longer has a track or a car that this career needs. Tick what you own now and the career goes on.",
     "finishedTitle": "{{year}} is over",
     "seeSummary": "See the year",
+    "bought": "Did you buy cars or tracks?",
+    "updateGarage": "Update them before the new offers",
     "nextYear": "Start {{year}}",
     "round": "Round {{round}} of {{rounds}}",
     "sessions": "{{race}} minutes of race, after {{practice}} of practice and {{qualifying}} of qualifying. AI level {{level}}.",
@@ -253,11 +256,19 @@
       "any_one": "Suggested: {{level}}, from your best laps with other cars, {{count}} combination of car and layout.",
       "any_other": "Suggested: {{level}}, from your best laps with other cars, {{count}} combinations of car and layout.",
       "default": "Suggested: {{level}}, a starting point. RaceRoom has no laps of yours to compare with the AI yet."
-    }
+    },
+    "withdraw": "Withdraw…",
+    "withdrawTitle": "Withdraw from {{series}}?",
+    "withdrawFree": "You have no result in it yet, so it costs nothing.",
+    "withdrawRefund": "You get back the {{price}} paid for the seat.",
+    "withdrawCost": "At the end of the year it counts as {{points}} points of reputation lost. The team will not offer you a new contract, and you get no money back.",
+    "withdrawNow": "Withdraw",
+    "stay": "Stay",
+    "withdrawWaiting": "You cannot withdraw while a race waits for its result."
   },
   "driver": {
     "reputation": "Reputation",
-    "reputationHelp": "It changes at the end of a year. The higher it is, the better the teams that call.",
+    "reputationHelp": "At the end of each year it moves by how your average place in the races compares with the target of each team. The higher it is, the better the teams that call.",
     "totals": "Career totals",
     "years": "Years finished",
     "titles": "Titles",
@@ -271,6 +282,19 @@
     "level": "AI level",
     "result": "Result",
     "trust": "Trust",
-    "newCareer": "Start a new career…"
+    "newCareer": "Start a new career…",
+    "levels": "Levels",
+    "open": "Open",
+    "opensAt": "Opens at {{reputation}} of reputation",
+    "noCar": "You own no car of this level.",
+    "addCar": "Update the garage",
+    "garage": "Garage: your cars and tracks"
+  },
+  "garage": {
+    "title": "Garage",
+    "added": "New cars and tracks count from the next winter.",
+    "offersOpen": "The offers of this winter are already open: adding cars does not change them.",
+    "carRemoved": "If you remove a car, no new offers come for it. Contracts already signed do not change.",
+    "trackRemoved": "If you remove a track, the races still to run there move to another of your tracks, on the same dates."
   }
 }

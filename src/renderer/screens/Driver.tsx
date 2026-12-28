@@ -7,23 +7,25 @@ import {
   isTargetMet,
   trustOf,
 } from "../../core/championship";
-import { seriesOf } from "../../core/series";
+import { isOpen, LEVELS } from "../../core/ladder";
+import { ownsCarOf } from "../../core/ownership";
+import { ALL_LEVELS, seriesOf } from "../../core/series";
 import { positionText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
+import { NextYear } from "../components/NextYear";
 import type { ScreenProps } from "../screen";
 import { useAverage } from "../useAverage";
 import { useMoney } from "../useMoney";
+import ownStyles from "./Driver.module.css";
 import styles from "./Season.module.css";
 
-export const Driver = ({
-  state: { career },
-  onSend,
-}: Omit<ScreenProps, "catalog">) => {
+export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const money = useMoney();
   const average = useAverage();
-  const { driverName, reputation, history, year } = career;
+  const { career } = state;
+  const { driverName, reputation, history, year, ownedCarIds } = career;
   const years = [...history, ...(year.phase === "finished" ? [year] : [])];
   // Leaving halfway gives neither a title nor a target
   const complete = years
@@ -31,9 +33,11 @@ export const Driver = ({
     .filter(({ withdrawn }) => !withdrawn);
   const positions = complete.map(finalPositionOf);
 
-  const startNextYear = async () => {
-    if (await onSend({ type: "start-next-year" })) void navigate("/contracts");
-  };
+  const newCareer = (
+    <button onClick={() => void navigate("/new-career")}>
+      {t("driver.newCareer")}
+    </button>
+  );
 
   return (
     <>
@@ -42,6 +46,34 @@ export const Driver = ({
         items={[[t("driver.reputation"), t("outOf100", { value: reputation })]]}
       />
       <p>{t("driver.reputationHelp")}</p>
+      <section className={styles.block} aria-labelledby="levels">
+        <h2 id="levels">{t("driver.levels")}</h2>
+        <ul className={ownStyles.levels}>
+          {ALL_LEVELS.map((level) => (
+            <li key={level}>
+              <span className={ownStyles.name}>{t("level", { level })}</span>
+              {isOpen(level, reputation) ? (
+                <div>
+                  <p>{t("driver.open")}</p>
+                  {!ownsCarOf(level, ownedCarIds, catalog) && (
+                    <p>
+                      {t("driver.noCar")}{" "}
+                      <Link to="/garage">{t("driver.addCar")}</Link>
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className={ownStyles.closed}>
+                  {t("driver.opensAt", { reputation: LEVELS[level].opensAt })}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p>
+          <Link to="/garage">{t("driver.garage")}</Link>
+        </p>
+      </section>
       <section className={styles.block}>
         <h2>{t("driver.totals")}</h2>
         <Facts
@@ -121,16 +153,13 @@ export const Driver = ({
           </table>
         )}
       </section>
-      <div className="actions">
-        {year.phase === "finished" && (
-          <button className="primary" onClick={() => void startNextYear()}>
-            {t("home.nextYear", { year: year.number + 1 })}
-          </button>
-        )}
-        <button onClick={() => void navigate("/new-career")}>
-          {t("driver.newCareer")}
-        </button>
-      </div>
+      {year.phase === "finished" ? (
+        <NextYear state={state} onSend={onSend}>
+          {newCareer}
+        </NextYear>
+      ) : (
+        <div className="actions">{newCareer}</div>
+      )}
     </>
   );
 };

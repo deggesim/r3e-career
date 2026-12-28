@@ -29,6 +29,7 @@ import {
   signed,
 } from "../../shared/texts";
 import { Facts } from "../components/Facts";
+import { NextYear } from "../components/NextYear";
 import { OwnershipForm } from "../components/OwnershipForm";
 import { Standings } from "../components/Standings";
 import { layoutOf, seatOf } from "../lookup";
@@ -201,26 +202,18 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
         </div>
       </>
     );
-  if (!race) {
-    const startNextYear = async () => {
-      if (await onSend({ type: "start-next-year" }))
-        void navigate("/contracts");
-    };
+  if (!race)
     return (
       <>
         <h1>{t("home.finishedTitle", { year: number })}</h1>
         {year.result?.debtCleared && <p>{t("money.debtCleared")}</p>}
-        <div className="actions">
-          <button className="primary" onClick={() => void startNextYear()}>
-            {t("home.nextYear", { year: number + 1 })}
-          </button>
+        <NextYear state={state} onSend={onSend}>
           <button onClick={() => void navigate("/season")}>
             {t("home.seeSummary")}
           </button>
-        </div>
+        </NextYear>
       </>
     );
-  }
   if (race.championship.aiLevel === undefined)
     return (
       <>

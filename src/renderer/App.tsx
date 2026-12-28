@@ -8,6 +8,7 @@ import { TitleBar } from "./components/TitleBar";
 import type { Send } from "./screen";
 import { Contracts } from "./screens/Contracts";
 import { Driver } from "./screens/Driver";
+import { Garage } from "./screens/Garage";
 import { GameProblem } from "./screens/GameProblem";
 import { Home } from "./screens/Home";
 import { NewCareer } from "./screens/NewCareer";
@@ -143,7 +144,15 @@ export const App = () => {
               />
               <Route
                 path="driver"
-                element={<Driver state={ready} onSend={send} />}
+                element={
+                  <Driver state={ready} catalog={catalog} onSend={send} />
+                }
+              />
+              <Route
+                path="garage"
+                element={
+                  <Garage state={ready} catalog={catalog} onSend={send} />
+                }
               />
               <Route
                 path="new-career"

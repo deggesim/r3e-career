@@ -1,4 +1,5 @@
-export type Level = 1 | 2 | 3 | 4 | 5;
+export const ALL_LEVELS = [1, 2, 3, 4, 5] as const;
+export type Level = (typeof ALL_LEVELS)[number];
 
 export type LadderSeries = {
   /** Written in the save file: never change it. */

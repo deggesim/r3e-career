@@ -13,7 +13,7 @@
   "moreLayouts_one": "Alla carriera serve ancora {{count}} tracciato.",
   "moreLayouts_other": "Alla carriera servono ancora {{count}} tracciati.",
   "noFirstCar": "Scegli almeno un’auto di una serie di livello 1.",
-  "carLeftGame": "La tua auto o tutti i tuoi avversari non sono più nel gioco, quindi questa gara non può partire. Ritirati dal campionato per andare avanti.",
+  "carLeftGame": "La tua auto o tutti i tuoi avversari non sono più nel gioco, quindi questa gara non può partire. Ritirati dal campionato, in Contratti, per andare avanti.",
   "trackLeftGame": "Il gioco non ha più il circuito di questa gara. Aggiorna le tue auto e i tuoi circuiti per andare avanti.",
   "noRaceWaiting": "Nessuna gara è in attesa di un risultato.",
   "notAResult": "Questo file non è il risultato di una gara di RaceRoom.",
@@ -83,7 +83,8 @@
     "tracksHelp": "Si corre solo sui circuiti spuntati qui. Se sono pochi, gli stessi tornano più spesso.",
     "all": "Seleziona tutto",
     "none": "Deseleziona tutto",
-    "save": "Salva"
+    "save": "Salva",
+    "saved": "Salvato."
   },
   "home": {
     "offersTitle": "{{year}}: scegli i tuoi campionati",
@@ -97,6 +98,8 @@
     "updateHelp": "Il tuo RaceRoom non ha più un circuito o un’auto che serve a questa carriera. Spunta quello che possiedi ora e la carriera va avanti.",
     "finishedTitle": "Il {{year}} è finito",
     "seeSummary": "Vedi l’anno",
+    "bought": "Hai comprato auto o circuiti?",
+    "updateGarage": "Aggiornali prima delle nuove offerte",
     "nextYear": "Inizia il {{year}}",
     "round": "Gara {{round}} di {{rounds}}",
     "sessions": "{{race}} minuti di gara, dopo {{practice}} di prove libere e {{qualifying}} di qualifica. Livello IA {{level}}.",
@@ -253,11 +256,19 @@
       "any_one": "Consigliato: {{level}}, dai tuoi giri migliori con altre auto, {{count}} combinazione di auto e tracciato.",
       "any_other": "Consigliato: {{level}}, dai tuoi giri migliori con altre auto, {{count}} combinazioni di auto e tracciato.",
       "default": "Consigliato: {{level}}, un punto di partenza. RaceRoom non ha ancora tuoi giri da confrontare con l’IA."
-    }
+    },
+    "withdraw": "Ritirati…",
+    "withdrawTitle": "Vuoi ritirarti da {{series}}?",
+    "withdrawFree": "Non hai ancora nessun risultato, quindi non costa nulla.",
+    "withdrawRefund": "Riavrai i {{price}} pagati per il sedile.",
+    "withdrawCost": "Alla fine dell’anno conta come {{points}} punti di reputazione persi. La squadra non ti offrirà il rinnovo e non riavrai denaro.",
+    "withdrawNow": "Ritirati",
+    "stay": "Resta",
+    "withdrawWaiting": "Non puoi ritirarti mentre una gara aspetta il risultato."
   },
   "driver": {
     "reputation": "Reputazione",
-    "reputationHelp": "Cambia alla fine di un anno. Più è alta, migliori sono le squadre che chiamano.",
+    "reputationHelp": "Alla fine di ogni anno cambia in base al tuo piazzamento medio nelle gare rispetto all’obiettivo di ogni squadra. Più è alta, migliori sono le squadre che chiamano.",
     "totals": "Totali in carriera",
     "years": "Anni conclusi",
     "titles": "Titoli",
@@ -271,6 +282,19 @@
     "level": "Livello IA",
     "result": "Risultato",
     "trust": "Fiducia",
-    "newCareer": "Inizia una nuova carriera…"
+    "newCareer": "Inizia una nuova carriera…",
+    "levels": "Livelli",
+    "open": "Aperto",
+    "opensAt": "Si apre a {{reputation}} di reputazione",
+    "noCar": "Non possiedi nessuna auto di questo livello.",
+    "addCar": "Aggiorna il garage",
+    "garage": "Garage: le tue auto e i tuoi circuiti"
+  },
+  "garage": {
+    "title": "Garage",
+    "added": "Le auto e i circuiti nuovi contano dal prossimo inverno.",
+    "offersOpen": "Le offerte di questo inverno sono già aperte: aggiungere auto non le cambia.",
+    "carRemoved": "Se togli un’auto, non arrivano più nuove offerte per guidarla. I contratti già firmati non cambiano.",
+    "trackRemoved": "Se togli un circuito, le gare ancora da correre lì passano a un altro dei tuoi circuiti, nelle stesse date."
   }
 }

@@ -17,14 +17,13 @@ import { raceResult } from "../src/core/fixtures";
 import { isOpen, type Band } from "../src/core/ladder";
 import type { RaceReport } from "../src/core/raceReport";
 import { createRng, shuffle, type Rng } from "../src/core/random";
-import { SERIES, type Level } from "../src/core/series";
+import { ALL_LEVELS, SERIES, type Level } from "../src/core/series";
 import { findGame, findSteamFolders } from "../src/main/gameFiles";
 
 const CAREERS = 500;
 const YEARS = 10;
 /** The year of a level that never opens. */
 const NEVER = YEARS + 1;
-const LEVELS: Level[] = [1, 2, 3, 4, 5];
 
 /** Of all races, left after one lap. */
 const LEFT = 0.06;
@@ -284,7 +283,7 @@ const percent = (share: number): string =>
   Number.isNaN(share) ? "-" : `${(share * 100).toFixed(1)}%`;
 
 const topLevel = ({ reputation }: YearSummary): Level =>
-  LEVELS.findLast((level) => isOpen(level, reputation))!;
+  ALL_LEVELS.findLast((level) => isOpen(level, reputation))!;
 
 /** How many times a level that was open at the end of a year is closed at the end of the next. */
 const closingsIn = (years: YearSummary[]): number =>
@@ -294,7 +293,7 @@ const closingsIn = (years: YearSummary[]): number =>
 const summarize = (careers: YearSummary[][]) => {
   const all = careers.flat();
   const last = careers.map((years) => years.at(-1)!);
-  const levels = LEVELS.map((level) => {
+  const levels = ALL_LEVELS.map((level) => {
     const opened = careers.map((years) => {
       const index = years.findIndex(({ reputation }) =>
         isOpen(level, reputation),

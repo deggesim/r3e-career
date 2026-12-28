@@ -2,7 +2,7 @@ import type { TFunction } from "i18next";
 import { missingLayouts } from "../core/calendar";
 import type { CareerMessage } from "../core/careerYear";
 import type { CareerCatalog } from "../core/catalog";
-import { hasFirstCar, type Owned } from "../core/ownership";
+import { ownsCarOf, type Owned } from "../core/ownership";
 
 /** The sentences that need some logic. Every word is in `locales/`. */
 
@@ -78,7 +78,7 @@ export const missingTexts = (
 ): string[] => {
   const count = missingLayouts(catalog.tracks, ownedTrackIds);
   return [
-    ...(hasFirstCar(ownedCarIds, catalog) ? [] : [t("noFirstCar")]),
+    ...(ownsCarOf(1, ownedCarIds, catalog) ? [] : [t("noFirstCar")]),
     ...(count > 0 ? [t("moreLayouts", { count })] : []),
   ];
 };

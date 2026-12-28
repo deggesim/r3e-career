@@ -116,6 +116,21 @@
   margin: 0;
 }
 
+/* The card around it has its own space */
+.contract .question {
+  margin-bottom: 0;
+}
+
+.contract .question h3 {
+  margin: 0;
+}
+
+.waiting {
+  align-self: center;
+  margin: 0;
+  color: var(--moss);
+}
+
 .form {
   display: flex;
   align-items: center;

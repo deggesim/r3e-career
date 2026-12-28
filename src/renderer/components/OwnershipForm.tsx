@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import type { Owned } from "../../core/ownership";
 import { missingTexts } from "../../shared/texts";
 import type { ScreenProps } from "../screen";
 import { CarPicker } from "./CarPicker";
@@ -18,13 +19,19 @@ export const OwnershipForm = ({
   const [ownedTrackIds, setOwnedTrackIds] = useState(career.ownedTrackIds);
   const missing = missingTexts({ ownedCarIds, ownedTrackIds }, catalog, t);
 
-  const submit = (event: FormEvent) => {
+  const [saved, setSaved] = useState<Owned>();
+  // Every change makes a new list
+  const isSaved =
+    saved?.ownedCarIds === ownedCarIds && saved.ownedTrackIds === ownedTrackIds;
+
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    void onSend({ type: "change-ownership", ownedCarIds, ownedTrackIds });
+    const owned = { ownedCarIds, ownedTrackIds };
+    if (await onSend({ type: "change-ownership", ...owned })) setSaved(owned);
   };
 
   return (
-    <form className={styles.form} onSubmit={submit}>
+    <form className={styles.form} onSubmit={(event) => void submit(event)}>
       <CarPicker
         catalog={catalog}
         owned={ownedCarIds}
@@ -41,6 +48,9 @@ export const OwnershipForm = ({
           <button className="primary" disabled={missing.length > 0}>
             {t("owned.save")}
           </button>
+          <p role="status" className={styles.saved}>
+            {isSaved && t("owned.saved")}
+          </p>
         </div>
       </div>
     </form>

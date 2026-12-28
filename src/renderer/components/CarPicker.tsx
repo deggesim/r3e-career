@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import type { CareerCatalog, CatalogSeries } from "../../core/catalog";
-import { seriesOf, type Level } from "../../core/series";
+import { ALL_LEVELS, seriesOf } from "../../core/series";
 import styles from "./Picker.module.css";
 
 export type PickerProps = {
@@ -9,8 +9,6 @@ export type PickerProps = {
   owned: number[];
   onChange: (owned: number[]) => void;
 };
-
-const LEVELS: Level[] = [1, 2, 3, 4, 5];
 
 type Car = { id: number; name: string };
 
@@ -88,7 +86,7 @@ export const CarPicker = memo(({ catalog, owned, onChange }: PickerProps) => {
         <h2>{t("owned.cars")}</h2>
       </legend>
       <p className={styles.help}>{t("owned.carsHelp")}</p>
-      {LEVELS.map((level) => {
+      {ALL_LEVELS.map((level) => {
         const rows = catalog.series
           .filter(({ id }) => seriesOf(id).level === level)
           .map((series) => ({ id: series.id, cars: carsOf(series) }));

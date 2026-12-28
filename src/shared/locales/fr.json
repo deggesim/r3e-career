@@ -13,7 +13,7 @@
   "moreLayouts_one": "Il manque {{count}} tracé pour la carrière.",
   "moreLayouts_other": "Il manque {{count}} tracés pour la carrière.",
   "noFirstCar": "Choisissez au moins une voiture d’une série de niveau 1.",
-  "carLeftGame": "Votre voiture ou tous vos adversaires ne sont plus dans le jeu : cette course ne peut pas démarrer. Retirez-vous du championnat pour continuer.",
+  "carLeftGame": "Votre voiture ou tous vos adversaires ne sont plus dans le jeu : cette course ne peut pas démarrer. Retirez-vous du championnat, dans Contrats, pour continuer.",
   "trackLeftGame": "Le tracé de cette course n’est plus dans le jeu. Mettez à jour vos voitures et vos circuits pour continuer.",
   "noRaceWaiting": "Aucune course n’attend de résultat.",
   "notAResult": "Ce fichier n’est pas un résultat de course RaceRoom.",
@@ -83,7 +83,8 @@
     "tracksHelp": "On ne court que sur les circuits cochés ici. S’il y en a peu, les mêmes reviennent plus souvent.",
     "all": "Tout sélectionner",
     "none": "Tout désélectionner",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "saved": "Enregistré."
   },
   "home": {
     "offersTitle": "{{year}} : choisissez vos championnats",
@@ -97,6 +98,8 @@
     "updateHelp": "Votre RaceRoom n’a plus un circuit ou une voiture nécessaire à cette carrière. Cochez ce que vous possédez maintenant et la carrière continue.",
     "finishedTitle": "{{year}} est terminé",
     "seeSummary": "Voir l’année",
+    "bought": "Avez-vous acheté des voitures ou des circuits ?",
+    "updateGarage": "Mettez-les à jour avant les nouvelles offres",
     "nextYear": "Commencer {{year}}",
     "round": "Manche {{round}} sur {{rounds}}",
     "sessions": "{{race}} minutes de course, après {{practice}} d’essais libres et {{qualifying}} de qualifications. Niveau de l’IA {{level}}.",
@@ -253,11 +256,19 @@
       "any_one": "Conseillé : {{level}}, d’après vos meilleurs tours avec d’autres voitures, {{count}} combinaison voiture et tracé.",
       "any_other": "Conseillé : {{level}}, d’après vos meilleurs tours avec d’autres voitures, {{count}} combinaisons voiture et tracé.",
       "default": "Conseillé : {{level}}, comme point de départ. RaceRoom n’a pas encore de tours à vous à comparer avec l’IA."
-    }
+    },
+    "withdraw": "Se retirer…",
+    "withdrawTitle": "Vous retirer de {{series}} ?",
+    "withdrawFree": "Vous n’y avez encore aucun résultat : cela ne coûte rien.",
+    "withdrawRefund": "Vous récupérez les {{price}} payés pour le baquet.",
+    "withdrawCost": "À la fin de l’année, cela compte comme {{points}} points de réputation perdus. L’équipe ne vous proposera pas de nouveau contrat et vous ne récupérez pas d’argent.",
+    "withdrawNow": "Se retirer",
+    "stay": "Rester",
+    "withdrawWaiting": "Vous ne pouvez pas vous retirer tant qu’une course attend son résultat."
   },
   "driver": {
     "reputation": "Réputation",
-    "reputationHelp": "Elle change à la fin d’une année. Plus elle est haute, meilleures sont les équipes qui appellent.",
+    "reputationHelp": "À la fin de chaque année, elle change selon votre place moyenne en course par rapport à l’objectif de chaque équipe. Plus elle est haute, meilleures sont les équipes qui appellent.",
     "totals": "Bilan de carrière",
     "years": "Années terminées",
     "titles": "Titres",
@@ -271,6 +282,19 @@
     "level": "Niveau de l’IA",
     "result": "Résultat",
     "trust": "Confiance",
-    "newCareer": "Commencer une nouvelle carrière…"
+    "newCareer": "Commencer une nouvelle carrière…",
+    "levels": "Niveaux",
+    "open": "Ouvert",
+    "opensAt": "S’ouvre à {{reputation}} de réputation",
+    "noCar": "Vous ne possédez aucune voiture de ce niveau.",
+    "addCar": "Mettre à jour le garage",
+    "garage": "Garage : vos voitures et vos circuits"
+  },
+  "garage": {
+    "title": "Garage",
+    "added": "Les nouvelles voitures et les nouveaux circuits comptent à partir du prochain hiver.",
+    "offersOpen": "Les offres de cet hiver sont déjà ouvertes : ajouter des voitures ne les change pas.",
+    "carRemoved": "Si vous retirez une voiture, plus aucune offre n’arrive pour elle. Les contrats déjà signés ne changent pas.",
+    "trackRemoved": "Si vous retirez un circuit, les courses qui restent à y disputer passent sur un autre de vos circuits, aux mêmes dates."
   }
 }

@@ -2,18 +2,19 @@ import { missingLayouts, ownedTracks } from "./calendar";
 import type { Career, Offer, Round } from "./careerYear";
 import { seatsOf, type CareerCatalog } from "./catalog";
 import { createRng, shuffle } from "./random";
-import { seriesOf } from "./series";
+import { seriesOf, type Level } from "./series";
 
 export type Owned = Pick<Career, "ownedCarIds" | "ownedTrackIds">;
 
-/** A career starts from level 1. */
-export const hasFirstCar = (
+/** A career starts only with a car of level 1. */
+export const ownsCarOf = (
+  level: Level,
   ownedCarIds: number[],
   { series }: CareerCatalog,
 ): boolean =>
   series.some(
     ({ id, seats }) =>
-      seriesOf(id).level === 1 &&
+      seriesOf(id).level === level &&
       seats.some(({ carId }) => ownedCarIds.includes(carId)),
   );
 
@@ -24,7 +25,7 @@ export const ownershipProblem = (
 ): string | undefined => {
   if (missingLayouts(catalog.tracks, ownedTrackIds) > 0)
     return "not enough layouts are owned";
-  return hasFirstCar(ownedCarIds, catalog)
+  return ownsCarOf(1, ownedCarIds, catalog)
     ? undefined
     : "no level 1 car is owned";
 };

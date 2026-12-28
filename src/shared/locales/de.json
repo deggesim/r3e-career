@@ -13,7 +13,7 @@
   "moreLayouts_one": "Für die Karriere fehlt noch {{count}} Streckenlayout.",
   "moreLayouts_other": "Für die Karriere fehlen noch {{count}} Streckenlayouts.",
   "noFirstCar": "Wähle mindestens ein Auto einer Serie der Stufe 1.",
-  "carLeftGame": "Dein Auto oder alle deine Gegner sind nicht mehr im Spiel, deshalb kann dieses Rennen nicht starten. Zieh dich aus der Meisterschaft zurück, um weiterzumachen.",
+  "carLeftGame": "Dein Auto oder alle deine Gegner sind nicht mehr im Spiel, deshalb kann dieses Rennen nicht starten. Steig unter „Verträge“ aus der Meisterschaft aus, um weiterzumachen.",
   "trackLeftGame": "Die Strecke dieses Rennens ist nicht mehr im Spiel. Aktualisiere deine Autos und Strecken, um weiterzumachen.",
   "noRaceWaiting": "Kein Rennen wartet auf ein Ergebnis.",
   "notAResult": "Diese Datei ist kein Rennergebnis von RaceRoom.",
@@ -83,7 +83,8 @@
     "tracksHelp": "Gefahren wird nur auf den hier angehakten Strecken. Sind es wenige, kommen dieselben öfter wieder.",
     "all": "Alle auswählen",
     "none": "Keine auswählen",
-    "save": "Speichern"
+    "save": "Speichern",
+    "saved": "Gespeichert."
   },
   "home": {
     "offersTitle": "{{year}}: wähle deine Meisterschaften",
@@ -97,6 +98,8 @@
     "updateHelp": "In deinem RaceRoom fehlt jetzt eine Strecke oder ein Auto, das diese Karriere braucht. Hake an, was du jetzt besitzt, und die Karriere geht weiter.",
     "finishedTitle": "{{year}} ist vorbei",
     "seeSummary": "Jahr ansehen",
+    "bought": "Hast du Autos oder Strecken gekauft?",
+    "updateGarage": "Trag sie vor den neuen Angeboten ein",
     "nextYear": "{{year}} starten",
     "round": "Lauf {{round}} von {{rounds}}",
     "sessions": "{{race}} Minuten Rennen nach {{practice}} Minuten Training und {{qualifying}} Minuten Qualifying. KI-Stärke {{level}}.",
@@ -253,11 +256,19 @@
       "any_one": "Vorschlag: {{level}}, aus deinen besten Runden mit anderen Autos, {{count}} Kombination aus Auto und Layout.",
       "any_other": "Vorschlag: {{level}}, aus deinen besten Runden mit anderen Autos, {{count}} Kombinationen aus Auto und Layout.",
       "default": "Vorschlag: {{level}}, als Startwert. RaceRoom hat noch keine Runden von dir zum Vergleich mit der KI."
-    }
+    },
+    "withdraw": "Aussteigen…",
+    "withdrawTitle": "Aus {{series}} aussteigen?",
+    "withdrawFree": "Du hast dort noch kein Ergebnis, also kostet es nichts.",
+    "withdrawRefund": "Die {{price}} für das Cockpit bekommst du zurück.",
+    "withdrawCost": "Am Ende des Jahres zählt es als {{points}} verlorene Punkte Ansehen. Das Team bietet dir keinen neuen Vertrag an, und du bekommst kein Geld zurück.",
+    "withdrawNow": "Aussteigen",
+    "stay": "Bleiben",
+    "withdrawWaiting": "Solange ein Rennen auf sein Ergebnis wartet, kannst du nicht aussteigen."
   },
   "driver": {
     "reputation": "Ansehen",
-    "reputationHelp": "Es ändert sich am Ende eines Jahres. Je höher es ist, desto besser die Teams, die anrufen.",
+    "reputationHelp": "Es ändert sich am Ende jedes Jahres, je nachdem, wie dein Platz im Schnitt der Rennen zum Ziel jedes Teams steht. Je höher es ist, desto besser die Teams, die anrufen.",
     "totals": "Karrierebilanz",
     "years": "Beendete Jahre",
     "titles": "Titel",
@@ -271,6 +282,19 @@
     "level": "KI-Stärke",
     "result": "Ergebnis",
     "trust": "Vertrauen",
-    "newCareer": "Neue Karriere starten…"
+    "newCareer": "Neue Karriere starten…",
+    "levels": "Stufen",
+    "open": "Offen",
+    "opensAt": "Öffnet ab {{reputation}} Ansehen",
+    "noCar": "Du besitzt kein Auto dieser Stufe.",
+    "addCar": "Garage aktualisieren",
+    "garage": "Garage: deine Autos und Strecken"
+  },
+  "garage": {
+    "title": "Garage",
+    "added": "Neue Autos und Strecken zählen ab dem nächsten Winter.",
+    "offersOpen": "Die Angebote dieses Winters stehen schon fest: Neue Autos ändern sie nicht.",
+    "carRemoved": "Wenn du ein Auto entfernst, kommen dafür keine neuen Angebote. Unterschriebene Verträge ändern sich nicht.",
+    "trackRemoved": "Wenn du eine Strecke entfernst, wechseln die noch ausstehenden Rennen dort auf eine andere deiner Strecken, an denselben Terminen."
   }
 }

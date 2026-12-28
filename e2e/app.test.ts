@@ -12,6 +12,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { startCareer } from "../src/core/careerEngine";
 import type { Championship, Year } from "../src/core/careerYear";
 import { nextRaceOf, type RaceOfYear } from "../src/core/championship";
+import { LEVELS, WITHDRAWAL_COST } from "../src/core/ladder";
 import {
   careerCatalog,
   careerGameText,
@@ -28,6 +29,7 @@ const electronPath = createRequire(import.meta.url)(
 
 const CLIO = "Renault Clio Cup";
 const MAZDA = "Mazda MX-5 Cup";
+const PORSCHE = "Porsche 944 Turbo Cup";
 /** On no grid of the two series above. */
 const STRANGER = 3001;
 const CAR_OF = new Map(
@@ -104,7 +106,7 @@ const getCareer = async (window: Page) => {
   return state.career;
 };
 
-/** For what no screen can do yet, or takes long there. */
+/** For what takes long on the screens. */
 const send = async (window: Page, command: AppCommand) =>
   expect(
     await window.evaluate(
@@ -482,6 +484,29 @@ it("plays a year of two championships through the screens", async () => {
   // 5,000 and 16 wins with their salary
   await text("€69,000");
   await window.getByRole("cell", { name: "+€32,000" }).first().waitFor();
+  // The wins of the year opened level 2, where the player has no car
+  const { reputation } = await getCareer(window);
+  const level = (number: number) =>
+    window
+      .getByRole("region", { name: "Levels" })
+      .getByRole("listitem")
+      .filter({ hasText: `Level ${number}` });
+  expect(reputation).toBeGreaterThanOrEqual(LEVELS[2].opensAt);
+  await level(2).getByText("Open", { exact: true }).waitFor();
+  await level(2).getByText("You own no car of this level.").waitFor();
+  expect(await level(1).getByRole("link").count()).toBe(0);
+  await level(2).getByRole("link").click();
+  await heading("Garage");
+
+  // A car bought now is in the new offers
+  await open("Home");
+  await open("Update them before the new offers");
+  await heading("Garage");
+  await window.getByRole("checkbox", { name: PORSCHE, exact: true }).check();
+  await press("Save");
+  await text("Saved.");
+  await heading("Garage");
+  await open("Contracts");
   await press(`Start ${year + 1}`);
 
   await heading(`Offers for ${year + 1}`);
@@ -490,23 +515,59 @@ it("plays a year of two championships through the screens", async () => {
   expect(await renewals.count()).toBe(2);
   for (const renewal of await renewals.all())
     await renewal.getByRole("checkbox").check();
-  await text("2 of 3 seats");
-  expect(await sign.isEnabled()).toBe(true);
-
-  // Leaving a championship keeps the race it had, and both screens say it
+  await window.getByRole("checkbox", { name: PORSCHE }).check();
+  await text("3 of 3 seats");
   await sign.click();
   await heading("Your contracts");
+
+  // Before its first result a championship is left for nothing, and disappears
+  const contractOf = (name: string) => window.getByRole("region", { name });
+  const withdraw = (name: string) =>
+    contractOf(name).getByRole("button", { name: "Withdraw…" });
+  const question = (name: string) =>
+    window.getByRole("group", { name: `Withdraw from ${name}?` });
+  await withdraw(PORSCHE).click();
+  await expectFocusOn(question(PORSCHE));
+  await question(PORSCHE).getByText("so it costs nothing").waitFor();
+  await press("Stay");
+  await expectFocusOn(withdraw(PORSCHE));
+  expect(await question(PORSCHE).count()).toBe(0);
+  await withdraw(PORSCHE).click();
+  await press("Withdraw");
+  await contractOf(PORSCHE).waitFor({ state: "detached" });
+  await expectFocusOn(window.getByRole("heading", { name: "Your contracts" }));
+
   for (const seriesId of ["clio-cup", "mazda-mx5-cup"])
     await send(window, { type: "set-ai-level", seriesId, level: 95 });
   await open("Home");
   const left = await nextRace();
+  expect(await rowsOf("Championships").count()).toBe(2);
   await press("Race");
   await waiting();
+  await open("Contracts");
+  for (const name of [CLIO, MAZDA]) {
+    await contractOf(name)
+      .getByText("You cannot withdraw while a race waits for its result.")
+      .waitFor();
+    expect(await withdraw(name).isDisabled()).toBe(true);
+  }
+  await open("Home");
   await finishRace(left);
   await heading(left.title);
+
+  // Afterwards it has a cost, and keeps the race it had: all the screens say it
   const { seriesId } = left.championship;
   const { name: leftName } = seriesOf(seriesId);
-  await send(window, { type: "withdraw", seriesId });
+  await open("Contracts");
+  await withdraw(leftName).click();
+  await question(leftName)
+    .getByText(`${WITHDRAWAL_COST} points of reputation`)
+    .waitFor();
+  await press("Withdraw");
+  await contractOf(leftName).getByText("Withdrawn").waitFor();
+  expect(await withdraw(leftName).count()).toBe(0);
+  await open("Home");
+  await nextRace();
   await rowsOf("Championships")
     .filter({ hasText: leftName })
     .getByRole("cell", { name: "Withdrawn" })
@@ -519,6 +580,28 @@ it("plays a year of two championships through the screens", async () => {
   await text(`You withdrew from ${leftName}`);
   expect(await rowsOf("Calendar").count()).toBe(1);
   expect(await window.getByText("target met").count()).toBe(0);
+
+  // The races on a track that the player removes move to another, on the same dates
+  await filter.getByRole("link", { name: "All" }).click();
+  await heading("Calendar");
+  const { layoutId } = nextRaceOf((await getCareer(window)).year)!.round;
+  const { name: track } = careerCatalog.tracks.find(({ layouts }) =>
+    layouts.some(({ id }) => id === layoutId),
+  )!;
+  const dates = await datesOf("Calendar");
+  const racesThere = rowsOf("Calendar")
+    .filter({ hasNot: window.getByRole("link") })
+    .filter({ hasText: `${track}, ` });
+  expect(await racesThere.count()).toBeGreaterThan(0);
+  await open("Driver");
+  await open("Garage: your cars and tracks");
+  await window.getByRole("checkbox", { name: track, exact: true }).uncheck();
+  await press("Save");
+  await text("Saved.");
+  await open("Season");
+  await heading("Calendar");
+  expect(await datesOf("Calendar")).toEqual(dates);
+  expect(await racesThere.count()).toBe(0);
 
   // A past year opens from the list of the driver
   await open("Driver");
@@ -606,6 +689,38 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   await text("Price of the seat");
   await text("You have €5,000: €1,000 short.");
   expect(await seat(dear).isDisabled()).toBe(true);
+
+  // A car removed in winter leaves its offer in the list, closed
+  await open("Driver");
+  const levels = window
+    .getByRole("region", { name: "Levels" })
+    .getByRole("listitem");
+  await levels.first().waitFor();
+  expect(await levels.count()).toBe(5);
+  expect(await levels.nth(0).innerText()).toMatch(/^Level 1\s+Open$/);
+  expect(await levels.nth(1).innerText()).toMatch(
+    new RegExp(`^Level 2\\s+Opens at ${LEVELS[2].opensAt} of reputation$`),
+  );
+  await open("Garage: your cars and tracks");
+  await text("The offers of this winter are already open");
+  await press("Select none: Level 1");
+  await text("Choose at least one car of a level 1 series.");
+  expect(await save.isDisabled()).toBe(true);
+  await press("Select all: Level 1");
+  const dearCar = window.getByRole("checkbox", {
+    name: nameOf(dear),
+    exact: true,
+  });
+  await dearCar.uncheck();
+  await save.click();
+  await text("Saved.");
+  // A change after saving is not saved yet
+  await dearCar.check();
+  await window.getByText("Saved.").waitFor({ state: "detached" });
+  await open("Contracts");
+  await text("You do not own this car");
+  expect(await seat(dear).isDisabled()).toBe(true);
+
   await seat().check();
   await text(`Same dates as ${nameOf()}`);
   expect(await seat(clash).isDisabled()).toBe(true);
@@ -626,4 +741,18 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   await open(nameOf());
   await heading("How it went");
   await text("Price of the seat-€3,000");
+
+  // Out of the only championship before its first race: the price comes back and the year is over
+  await open("Contracts");
+  await press("Withdraw…");
+  await text("You get back the €2,000 paid for the seat.");
+  await press("Withdraw");
+  await heading(`${career.year.number} is over`);
+  await text(`There is no championship in ${career.year.number}.`);
+  await open("Driver");
+  await text("€5,000");
+  await open("Home");
+  await heading(`${career.year.number} is over`);
+  await press(`Start ${career.year.number + 1}`);
+  await heading(`Offers for ${career.year.number + 1}`);
 }, 60_000);

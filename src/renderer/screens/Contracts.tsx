@@ -1,14 +1,22 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { MAX_CONTRACTS, signingProblem } from "../../core/careerEngine";
 import type { Championship, Offer } from "../../core/careerYear";
-import { balanceOf, debriefsOf, isClosed } from "../../core/championship";
-import { termsOf } from "../../core/ladder";
+import {
+  balanceOf,
+  debriefsOf,
+  hasResult,
+  isClosed,
+  nextRaceOf,
+} from "../../core/championship";
+import { termsOf, WITHDRAWAL_COST } from "../../core/ladder";
 import { AI_LEVEL, AI_LEVEL_LOCK } from "../../core/rules";
 import { seriesOf } from "../../core/series";
 import { dateText, percentText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
+import { NextYear } from "../components/NextYear";
 import { Plate } from "../components/Plate";
 import { seatOf } from "../lookup";
 import type { ScreenProps } from "../screen";
@@ -302,15 +310,104 @@ const AiLevel = ({
   );
 };
 
+/** Asks in the page, with the cost, before the player leaves a championship. */
+const Withdraw = ({
+  championship,
+  state: { career },
+  onSend,
+  onDone,
+}: Pick<ScreenProps, "state" | "onSend"> & {
+  championship: Championship;
+  onDone: () => void;
+}) => {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const [isAsking, setIsAsking] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const question = useRef<HTMLDivElement>(null);
+  const {
+    seriesId,
+    contract: { price },
+  } = championship;
+  const isWaiting = nextRaceOf(career.year)?.round.status === "awaiting-result";
+
+  const ask = (next: boolean) => {
+    flushSync(() => setIsAsking(next));
+    (next ? question : button).current?.focus();
+  };
+  const withdraw = async () => {
+    if (await onSend({ type: "withdraw", seriesId })) onDone();
+  };
+
+  if (!isAsking) {
+    const reasonId = `withdraw-${seriesId}`;
+    return (
+      <div className="actions">
+        <button
+          ref={button}
+          disabled={isWaiting}
+          aria-describedby={isWaiting ? reasonId : undefined}
+          onClick={() => ask(true)}
+        >
+          {t("contracts.withdraw")}
+        </button>
+        {isWaiting && (
+          <p id={reasonId} className={styles.waiting}>
+            {t("contracts.withdrawWaiting")}
+          </p>
+        )}
+      </div>
+    );
+  }
+  const titleId = `question-${seriesId}`;
+  return (
+    <div
+      ref={question}
+      role="group"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      className={`notice ${styles.question}`}
+    >
+      <h3 id={titleId}>
+        {t("contracts.withdrawTitle", { series: seriesOf(seriesId).name })}
+      </h3>
+      {hasResult(championship) ? (
+        <p>{t("contracts.withdrawCost", { points: WITHDRAWAL_COST })}</p>
+      ) : (
+        <p>
+          {t("contracts.withdrawFree")}
+          {price !== undefined &&
+            ` ${t("contracts.withdrawRefund", { price: money(price) })}`}
+        </p>
+      )}
+      <div className="actions">
+        <button onClick={() => void withdraw()}>
+          {t("contracts.withdrawNow")}
+        </button>
+        <button onClick={() => ask(false)}>{t("contracts.stay")}</button>
+      </div>
+    </div>
+  );
+};
+
 export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
   const { t } = useTranslation();
+  const title = useRef<HTMLHeadingElement>(null);
   const { phase, number: year, championships } = state.career.year;
   if (phase === "offers")
     return <Offers state={state} catalog={catalog} onSend={onSend} />;
   return (
     <>
-      <h1>{t("contracts.current")}</h1>
+      <h1 ref={title} tabIndex={-1}>
+        {t("contracts.current")}
+      </h1>
       {championships.length === 0 && <p>{t("season.none", { year })}</p>}
+      {phase === "finished" && (
+        <section className="notice">
+          <h2>{t("home.finishedTitle", { year })}</h2>
+          <NextYear state={state} onSend={onSend} />
+        </section>
+      )}
       {championships.map((championship) => {
         const { seriesId } = championship;
         const titleId = `contract-${seriesId}`;
@@ -327,12 +424,27 @@ export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
               </div>
               <Terms item={championship} state={state} catalog={catalog} />
             </div>
-            <h3>{t("contracts.level")}</h3>
-            <AiLevel
-              championship={championship}
-              state={state}
-              onSend={onSend}
-            />
+            {championship.withdrawn ? (
+              <h3>{t("home.withdrawn")}</h3>
+            ) : (
+              <>
+                <h3>{t("contracts.level")}</h3>
+                <AiLevel
+                  championship={championship}
+                  state={state}
+                  onSend={onSend}
+                />
+              </>
+            )}
+            {!isClosed(championship) && (
+              <Withdraw
+                championship={championship}
+                state={state}
+                onSend={onSend}
+                // The button is gone with the championship
+                onDone={() => title.current?.focus()}
+              />
+            )}
           </section>
         );
       })}

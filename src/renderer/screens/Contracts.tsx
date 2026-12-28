@@ -222,6 +222,10 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
                             required
                             min={1}
                             value={lengthOf(offer)}
+                            // Enter would sign every ticked seat
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter") event.preventDefault();
+                            }}
                             onChange={(event) =>
                               setTyped({
                                 ...typed,

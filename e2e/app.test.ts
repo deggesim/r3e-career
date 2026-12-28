@@ -292,6 +292,10 @@ it("plays a year of two championships through the screens", async () => {
   await window.getByRole("checkbox", { name: MAZDA }).uncheck();
   await window.getByRole("checkbox", { name: MAZDA }).check();
   expect(await lengths.last().inputValue()).toBe("12");
+  // Enter confirms a number: it must not sign the contracts
+  await lengths.last().press("Enter");
+  await window.waitForTimeout(500);
+  await heading(/Offers for/);
   await sign.click();
 
   await heading("Your contracts");

@@ -132,7 +132,8 @@ The app cannot read what was bought. The new career screen asks, as it already d
 - A career needs at least one owned car of level 1 and, as today, 4 suitable layouts.
 - Cars and tracks can be changed at any time from the Driver screen.
   - **Added:** used from the next draw. The screen that closes the year reminds the player to update them
-    **before** opening the winter, when offers, grids and calendars are drawn. Offers are never drawn again.
+    **before** opening the winter, when offers, grids and calendars are drawn. For the only case in which
+    offers are drawn again, see "Offers".
   - **Car removed:** its open offers can no longer be signed. A championship already signed goes on, or the
     player withdraws from it.
   - **Track removed:** the rounds still to be raced there get another owned layout, with the same dates.
@@ -162,6 +163,7 @@ Everything is drawn with `createRng`, with the series id and the year in the pur
 ### Offers
 
 One offer is one seat: series, team, livery, target, dates, salary, share of repairs, and a price if it is for sale.
+The target is shown as "on average in the top N": see "The average place".
 
 **First winter:** one offer from each level 1 series the player owns, up to 8. The limit of 6 starts from the second.
 
@@ -176,6 +178,9 @@ One offer is one seat: series, team, livery, target, dates, salary, share of rep
 - Steps 2 and 5 choose the best team within reach that has an owned car.
 - A step that finds nothing is skipped. If the list is empty, the weakest team of an owned level 1 series offers a seat.
 - One contract at most for each series.
+- Every winter has at least one offer without a price.
+- A team never sells a seat while it offers a free one in the same series.
+- Offers are drawn again only when a change of cars leaves no free offer that can be signed.
 
 **Signing:** the player ticks 1 to 3 offers and confirms once. A seat whose turn is taken is disabled, with the
 name of the championship it clashes with. The seats for sale must be covered by the balance all together. The
@@ -191,7 +196,7 @@ class and the layouts of that championship. It locks after 2 results of that cha
   result. It is the way out when the game refuses a car. Before the first result it costs nothing, and the price
   of a bought seat comes back. Later it counts as -10 of reputation, with no renewal and no money back. Its other
   rounds are dropped, and no result is invented.
-- A championship closes with its last race: final position, message, no wait for the others.
+- A championship closes with its last race: final position, average place, message, no wait for the others.
 - The year closes when every championship is closed or withdrawn. One left before its first result does not
   count in the average of the reputation. Then reputation moves, a debt is cleared, and the
   player starts the next winter.
@@ -218,27 +223,45 @@ At the start of winter each series that can make an offer gets its grid for the 
 
 ## Rules that change
 
+### The average place
+
+**Decided by the owner on 28 December 2026,** with the numbers of "Prestige and reach". Before, the final position in the
+championship judged the season.
+
+- The team's target means "on average in the top N": the mean of the places in the races, not rounded, is not
+  above N. A race not classified counts as the last place, the number of cars on the grid.
+- Reputation: `clamp(round(2 × (target − average place)), −10, +15)`, plus 10 for the title. The title is
+  still the first place in the standings.
+- "The AI was too strong" means that a championship raced to the end missed the target of a weak team.
+- Trust, salaries, points and standings do not change.
+
+**Why:** the AI rivals are nearly equal. Between two races with the same grid, the finishing orders of the AI cars
+have a correlation of 0 to 0.15 in one-make series and of 0.3 to 0.5 with several makes, measured on the owner's result files on
+28 December 2026. Equal rivals share the points evenly, so in simulated championships of 24 cars a driver who usually finishes
+10th ended 20th in the standings, and lost reputation every year even in the weakest team.
+
 ### Prestige and reach
 
 - Prestige keeps its range, 10 to 95 spread evenly, but for each series: a team in two series has two values.
   It still decides target, salary and share of the repairs.
 - **Targets on small grids:** with fewer than 24 cars the target becomes `round(target × cars / 24)`. With 16 cars, top
-  16, 10 and 5 become top 11, 7 and 3: otherwise "top 16" could not be missed. Salary and share of the
+  16, 10 and 5 become top 11, 7 and 3: otherwise "on average in the top 16" could not be missed. Salary and share of the
   repairs follow the team's band (weak, middle, strong), which the contract now stores, not the number.
 - Reputation stays one number from 0 to 100 and starts at 20.
 
 | Level | Opens at reputation | Can raise reputation up to | Money |
 | ----- | ------------------- | -------------------------- | ----- |
-| 1     | always              | 45                         | × 1   |
-| 2     | 30                  | 55                         | × 1.5 |
-| 3     | 40                  | 70                         | × 2   |
+| 1     | always              | 37                         | × 1   |
+| 2     | 30                  | 54                         | × 1.5 |
+| 3     | 38                  | 60                         | × 2   |
 | 4     | 55                  | 85                         | × 3   |
-| 5     | 70                  | 100                        | × 4   |
+| 5     | 82                  | 100                        | × 4   |
 
 - **Reach:** a team wants the player when `prestige <= 35 + 2 × (reputation - opening)`, with 20 as the opening
-  of level 1. A level that has just opened offers its weak teams; 30 points later, its best.
+  of level 1. A level that has just opened offers its weak teams; 30 points later, its best. Level 5 has only 18
+  points left, so there the reach grows faster, by 60 / 18 a point, and is 95 at reputation 100.
 - A level closes again if reputation drops below its opening. A renewal is still offered.
-- **At the end of the year** each championship gives today's `reputationChange`. A gain stops at the ceiling of its
+- **At the end of the year** each championship gives the change of "The average place". A gain stops at the ceiling of its
   level, and never lowers a reputation already above it. Reputation moves by the average of the
   championships, rounded: more championships bring more money and more variety, not a faster climb.
 
@@ -251,14 +274,48 @@ At the start of winter each series that can make an offer gets its grid for the 
 ### To check by simulation before building the screens
 
 500 careers for each profile, 10 years, with 1 and with 3 championships a year, as in the economy spec. "Reaches"
-means that the level is open, in the median career. Wanted:
+means that the level is open at the end of a year, in the median career. The player finishes around the same place
+at every level: a stronger player raises the AI level instead. `npm run game-check` runs it. Wanted:
 
 - a driver who usually finishes 3rd reaches level 5 in 5 to 8 years, one who finishes 10th reaches level 3;
 - one who finishes 16th always has at least one offer, and normally stays in levels 1 and 2;
 - at every level a debt is possible but is not the normal result.
 
 If a wish fails, change only the openings, the ceilings, the reach and the money multipliers, and write the new
-numbers here. If that is not enough, go back to the owner before touching `reputationChange` or the targets.
+numbers here. If that is not enough, go back to the owner before touching the change of reputation or the targets.
+
+**Done on 28 December 2026: every wish passes.** With the final position no numbers could satisfy the 10th place, so
+the average place was tried and approved. Two kinds of rivals, and the wishes must hold with both: EQUAL ones are
+shuffled in each race; MIXED ones have a hidden strength for each championship, with a correlation of 0.4 between two races.
+
+| Usual place | Championships | Rivals | Levels 2, 3, 4, 5 open in year | Open level 5 | One free offer | Years in debt, level 1 / above | Balance after 10 years |
+| ----------- | ------------- | ------ | ------------------------------ | ------------ | -------------- | ------------------------------ | ---------------------- |
+| 3rd         | 1             | EQUAL  | 1, 2, 3, 5                     | 100%         | 0.0%           | 0.2% / 0.0%                    | 1,091,000              |
+| 3rd         | 1             | MIXED  | 1, 2, 3, 5                     | 100%         | 0.0%           | 0.4% / 0.0%                    | 1,034,000              |
+| 3rd         | 3             | EQUAL  | 1, 2, 4, 7                     | 99%          | 0.0%           | 0.0% / 0.0%                    | 1,996,000              |
+| 3rd         | 3             | MIXED  | 1, 2, 4, 8                     | 92%          | 0.0%           | 0.0% / 0.0%                    | 1,900,000              |
+| 6th         | 1             | EQUAL  | 1, 2, 4, 7                     | 83%          | 0.0%           | 0.4% / 0.0%                    | 659,000                |
+| 6th         | 1             | MIXED  | 1, 2, 4, –                     | 19%          | 0.0%           | 1.0% / 0.0%                    | 572,000                |
+| 6th         | 3             | EQUAL  | 1, 2, 5, –                     | 26%          | 0.0%           | 0.0% / 0.0%                    | 1,337,000              |
+| 6th         | 3             | MIXED  | 1, 2, 5, –                     | 3%           | 0.0%           | 0.0% / 0.0%                    | 1,229,000              |
+| 10th        | 1             | EQUAL  | 1, 5, –, –                     | 0%           | 0.0%           | 1.4% / 0.6%                    | 210,000                |
+| 10th        | 1             | MIXED  | 1, 4, –, –                     | 0%           | 0.0%           | 0.8% / 1.1%                    | 210,000                |
+| 10th        | 3             | EQUAL  | 1, 4, –, –                     | 0%           | 0.0%           | 1.7% / 0.1%                    | 584,000                |
+| 10th        | 3             | MIXED  | 1, 4, –, –                     | 0%           | 0.0%           | 0.8% / 0.0%                    | 580,000                |
+| 16th        | 1             | EQUAL  | –, –, –, –                     | 0%           | 8.0%           | 2.8% / –                       | 34,000                 |
+| 16th        | 1             | MIXED  | –, –, –, –                     | 0%           | 8.7%           | 2.4% / –                       | 31,000                 |
+| 16th        | 3             | EQUAL  | –, –, –, –                     | 0%           | 0.9%           | 1.4% / –                       | 80,000                 |
+| 16th        | 3             | MIXED  | –, –, –, –                     | 0%           | 0.6%           | 1.4% / –                       | 78,000                 |
+
+Medians of 500 careers. A dash is a level that does not open in 10 years. "One free offer" is the share of winters with
+only one offer without a price; the 10th place and better always have at least 5. The simulated driver never buys a seat.
+
+**Known limits**
+
+- Money piles up without a use: about 2 million for a 3rd place driver with 3 championships a year.
+- The margins of the 3rd place are thin: with 1 championship and EQUAL rivals the median reputation after year 4 is 81, and level 5
+  opens at 82; with 3 championships and MIXED rivals it opens in year 8, the last one wanted.
+- Debts are rare above level 1: 1.1% of the years at most.
 
 ## Data
 
@@ -331,9 +388,9 @@ type Championship = {
 **Contracts, in winter:** offers with a tick, grouped by level.
 
 ```text
- [x] Clio Cup      Team A   top 16   1,500 a race   7 Mar, 11 Apr, …
- [ ] MX-5 Cup      Team B   top 10   2,500 a race   14 Mar, 4 Apr, …
- [–] Porsche 944   Team C   top 16   1,500 a race   Same dates as Clio Cup
+ [x] Clio Cup      Team A   on average in the top 16   1,500 a race   7 Mar, 11 Apr, …
+ [ ] MX-5 Cup      Team B   on average in the top 10   2,500 a race   14 Mar, 4 Apr, …
+ [–] Porsche 944   Team C   on average in the top 16   1,500 a race   Same dates as Clio Cup
                                                      1 of 3 seats   [ Sign ]
 ```
 

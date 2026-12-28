@@ -19,6 +19,7 @@ import { seriesOf } from "../../core/series";
 import { dateText, positionText, signed } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import { Picture } from "../components/Picture";
+import { Sponsor } from "../components/Sponsor";
 import { Standings } from "../components/Standings";
 import { layoutOf } from "../lookup";
 import type { ScreenProps } from "../screen";
@@ -141,6 +142,7 @@ export const Season = ({
           isRunningYear={year === career.year}
         />
       )}
+      {chosen && <Sponsor championship={chosen} />}
       <section className={styles.block}>
         {chosen && <h2 id={titleId}>{t("season.calendar")}</h2>}
         <table

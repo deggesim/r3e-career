@@ -202,7 +202,37 @@
     "hits_other": "{{count}} golpes.",
     "share": "Las reparaciones cuestan {{cost}}: pagas el {{share}}.",
     "notRead": "Los daños no se leyeron, así que no pagas nada. Deja la app abierta mientras corres.",
-    "debtCleared": "Terminaste el año con una deuda: se ha cancelado y vuelves a empezar de cero."
+    "debtCleared": "Terminaste el año con una deuda: se ha cancelado y vuelves a empezar de cero.",
+    "beforeCosts": "Saldo antes de los gastos personales",
+    "livingCosts": "Gastos personales",
+    "livingCostsRule": "Cada año gastas el {{share}} de lo que tienes por encima de {{above}}.",
+    "livingCostsNow": "Gastos personales si el año acabara hoy"
+  },
+  "sponsor": {
+    "title": "Patrocinador",
+    "choose": "Patrocinador (opcional, uno al año)",
+    "championship": "Campeonato patrocinado",
+    "none": "Sin patrocinador",
+    "names": {
+      "reliability": "Kelthram",
+      "clean": "Dromvaska",
+      "results": "Ostrellon"
+    },
+    "goal": "Objetivo",
+    "goals": {
+      "reliability": "Clasificado en todas las carreras",
+      "clean": "Como máximo {{max}} golpes en el campeonato"
+    },
+    "soFar": "Hasta ahora",
+    "advanceLabel": "Anticipo",
+    "rule": "Recibes el importe ahora y otra vez si lo consigues. Si fallas, devuelves el doble.",
+    "advance": "Del patrocinador: {{amount}}",
+    "hits": "{{hits}} golpes de {{max}}",
+    "unclassified": "Carreras sin clasificar: {{races}}",
+    "met": "Objetivo cumplido: {{amount}} más.",
+    "missed": "Objetivo fallido: devolviste {{amount}}.",
+    "withdrawFree": "El anticipo del patrocinador se devuelve.",
+    "withdrawCost": "También devuelves {{amount}} al patrocinador."
   },
   "mail": {
     "missed": "Necesitamos que llegues a la meta. Un coche sin clasificar no trae nada a casa.",

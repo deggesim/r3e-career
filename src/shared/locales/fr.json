@@ -202,7 +202,37 @@
     "hits_other": "{{count}} chocs.",
     "share": "Les réparations coûtent {{cost}} : vous en payez {{share}}.",
     "notRead": "Les dégâts n’ont pas été lus, vous ne payez donc rien. Laissez l’app ouverte pendant la course.",
-    "debtCleared": "Vous avez terminé l’année avec une dette : elle est effacée et vous repartez de zéro."
+    "debtCleared": "Vous avez terminé l’année avec une dette : elle est effacée et vous repartez de zéro.",
+    "beforeCosts": "Solde avant les dépenses personnelles",
+    "livingCosts": "Dépenses personnelles",
+    "livingCostsRule": "Chaque année, vous dépensez {{share}} de ce que vous avez au-delà de {{above}}.",
+    "livingCostsNow": "Dépenses personnelles si l’année finissait aujourd’hui"
+  },
+  "sponsor": {
+    "title": "Sponsor",
+    "choose": "Sponsor (facultatif, un par an)",
+    "championship": "Championnat sponsorisé",
+    "none": "Aucun sponsor",
+    "names": {
+      "reliability": "Kelthram",
+      "clean": "Dromvaska",
+      "results": "Ostrellon"
+    },
+    "goal": "Objectif",
+    "goals": {
+      "reliability": "Classé à toutes les courses",
+      "clean": "Au plus {{max}} chocs dans le championnat"
+    },
+    "soFar": "Jusqu’ici",
+    "advanceLabel": "Avance",
+    "rule": "Vous recevez le montant maintenant, et encore une fois si vous réussissez. Sinon, vous rendez le double.",
+    "advance": "Du sponsor : {{amount}}",
+    "hits": "{{hits}} chocs sur {{max}}",
+    "unclassified": "Courses non classées : {{races}}",
+    "met": "Objectif atteint : {{amount}} de plus.",
+    "missed": "Objectif manqué : vous avez rendu {{amount}}.",
+    "withdrawFree": "L’avance du sponsor est rendue.",
+    "withdrawCost": "Vous rendez aussi {{amount}} au sponsor."
   },
   "mail": {
     "missed": "Il nous faut vous voir à l’arrivée. Une voiture non classée ne rapporte rien.",

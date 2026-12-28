@@ -202,7 +202,37 @@
     "hits_other": "{{count}} Treffer.",
     "share": "Die Reparaturen kosten {{cost}}: Du zahlst {{share}}.",
     "notRead": "Der Schaden wurde nicht gelesen, du zahlst also nichts. Lass die App offen, während du fährst.",
-    "debtCleared": "Du hast das Jahr mit Schulden beendet: Sie wurden gestrichen, du fängst wieder bei null an."
+    "debtCleared": "Du hast das Jahr mit Schulden beendet: Sie wurden gestrichen, du fängst wieder bei null an.",
+    "beforeCosts": "Kontostand vor den Lebenskosten",
+    "livingCosts": "Lebenskosten",
+    "livingCostsRule": "Jedes Jahr gibst du {{share}} von dem aus, was du über {{above}} hast.",
+    "livingCostsNow": "Lebenskosten, wenn das Jahr heute endete"
+  },
+  "sponsor": {
+    "title": "Sponsor",
+    "choose": "Sponsor (freiwillig, einer pro Jahr)",
+    "championship": "Gesponserte Meisterschaft",
+    "none": "Kein Sponsor",
+    "names": {
+      "reliability": "Kelthram",
+      "clean": "Dromvaska",
+      "results": "Ostrellon"
+    },
+    "goal": "Ziel",
+    "goals": {
+      "reliability": "In jedem Rennen gewertet",
+      "clean": "Höchstens {{max}} Treffer in der Meisterschaft"
+    },
+    "soFar": "Bisher",
+    "advanceLabel": "Vorschuss",
+    "rule": "Du bekommst den Betrag jetzt und noch einmal, wenn du es schaffst. Schaffst du es nicht, zahlst du das Doppelte zurück.",
+    "advance": "Vom Sponsor: {{amount}}",
+    "hits": "{{hits}} Treffer von {{max}}",
+    "unclassified": "Rennen ohne Wertung: {{races}}",
+    "met": "Ziel erreicht: noch einmal {{amount}}.",
+    "missed": "Ziel verfehlt: Du hast {{amount}} zurückgezahlt.",
+    "withdrawFree": "Der Vorschuss des Sponsors geht zurück.",
+    "withdrawCost": "Du zahlst auch {{amount}} an den Sponsor zurück."
   },
   "mail": {
     "missed": "Wir brauchen dich im Ziel. Ein nicht gewertetes Auto bringt nichts nach Hause.",

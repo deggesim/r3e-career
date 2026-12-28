@@ -85,7 +85,7 @@ button:disabled {
 }
 
 /* :where() lets a screen set its own width */
-:where(input:not([type="checkbox"]), select) {
+:where(input:not([type="checkbox"], [type="radio"]), select) {
   width: 20rem;
   max-width: 100%;
   padding: 0.55rem 0.7rem;
@@ -96,7 +96,7 @@ button:disabled {
   font: 1rem var(--font-text);
 }
 
-input[type="checkbox"] {
+input:is([type="checkbox"], [type="radio"]) {
   flex: none;
   width: 1.1rem;
   height: 1.1rem;

@@ -2,7 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
-import { MAX_CONTRACTS, signingProblem } from "../../core/careerEngine";
+import {
+  canBeSigned,
+  MAX_CONTRACTS,
+  signingProblem,
+} from "../../core/careerEngine";
 import type { Championship, Offer } from "../../core/careerYear";
 import {
   balanceOf,
@@ -11,16 +15,24 @@ import {
   isClosed,
   nextRaceOf,
 } from "../../core/championship";
-import { termsOf, WITHDRAWAL_COST } from "../../core/ladder";
+import {
+  SPONSOR_GOALS,
+  sponsorAmountOf,
+  termsOf,
+  WITHDRAWAL_COST,
+  type SponsorGoal,
+} from "../../core/ladder";
 import { AI_LEVEL, AI_LEVEL_LOCK } from "../../core/rules";
 import { proposedMinutesOf, raceMinutesOf, seriesOf } from "../../core/series";
 import { dateText, percentText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import { NextYear } from "../components/NextYear";
 import { Plate } from "../components/Plate";
+import { Sponsor } from "../components/Sponsor";
 import { seatOf } from "../lookup";
 import type { ScreenProps } from "../screen";
 import { useMoney } from "../useMoney";
+import { useSponsorGoal } from "../useSponsorGoal";
 import styles from "./Contracts.module.css";
 
 type TermsProps = Omit<ScreenProps, "onSend"> & {
@@ -96,6 +108,88 @@ const Terms = ({
   );
 };
 
+type SponsorChoice = { goal?: SponsorGoal; liveryId?: number };
+
+/** The seat chosen for the sponsor. If it is no longer there, the first one. */
+const sponsoredIn = (seats: Offer[], { liveryId }: SponsorChoice) =>
+  seats.find(({ contract }) => contract.liveryId === liveryId) ?? seats[0];
+
+/** The one sponsor of the year, for one of the ticked seats. */
+const SponsorPicker = ({
+  seats,
+  choice,
+  onChange,
+}: {
+  seats: Offer[];
+  choice: SponsorChoice;
+  onChange: (choice: SponsorChoice) => void;
+}) => {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const goalText = useSponsorGoal();
+  const sponsored = sponsoredIn(seats, choice);
+  if (!sponsored) return null;
+  const { contract } = sponsored;
+  const { liveryId } = contract;
+  return (
+    <fieldset
+      className={styles.sponsor}
+      // Enter would sign every ticked seat
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.preventDefault();
+      }}
+    >
+      <legend>{t("sponsor.choose")}</legend>
+      <p>{t("sponsor.rule")}</p>
+      {seats.length > 1 && (
+        <label className={styles.length}>
+          {t("sponsor.championship")}
+          <select
+            value={liveryId}
+            onChange={(event) =>
+              onChange({ ...choice, liveryId: Number(event.target.value) })
+            }
+          >
+            {seats.map((offer) => (
+              <option
+                key={offer.contract.liveryId}
+                value={offer.contract.liveryId}
+              >
+                {seriesOf(offer.seriesId).name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label className={styles.goal}>
+        <input
+          type="radio"
+          name="sponsor"
+          checked={choice.goal === undefined}
+          onChange={() => onChange({ liveryId })}
+        />
+        {t("sponsor.none")}
+      </label>
+      {SPONSOR_GOALS.map((goal) => (
+        <label key={goal} className={styles.goal}>
+          <input
+            type="radio"
+            name="sponsor"
+            checked={choice.goal === goal}
+            // The seat too: another one ticked later must not take the sponsor away
+            onChange={() => onChange({ goal, liveryId })}
+          />
+          <span>
+            <strong>{t(`sponsor.names.${goal}`)}</strong>
+            {` · ${goalText(contract, goal)}`}
+          </span>
+          <span>{money(sponsorAmountOf(contract, goal))}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+};
+
 const Offers = ({ state, catalog, onSend }: ScreenProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -104,6 +198,7 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
   const { number: year, offers } = career.year;
   const balance = balanceOf(career);
   const [chosenIds, setChosenIds] = useState<number[]>([]);
+  const [sponsor, setSponsor] = useState<SponsorChoice>({});
   /** What the player typed, by livery: it stays when the seat is unticked. */
   const [typed, setTyped] = useState<Record<number, string>>({});
   const lengthOf = ({ seriesId, contract: { liveryId } }: Offer): string =>
@@ -119,25 +214,39 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
   );
   const levels = [...new Set(offers.map(({ contract }) => contract.level))];
 
-  const seatsIn = (seats: Offer[]) =>
-    seats.map(({ seriesId, contract: { liveryId } }) => ({
-      seriesId,
-      liveryId,
+  const seatsIn = (seats: Offer[]) => {
+    const sponsored = sponsoredIn(seats, sponsor);
+    return seats.map((offer) => ({
+      seriesId: offer.seriesId,
+      liveryId: offer.contract.liveryId,
+      sponsor: offer === sponsored ? sponsor.goal : undefined,
     }));
+  };
+  const advanceOf = (seats: Offer[]) => {
+    const sponsored = sponsoredIn(seats, sponsor);
+    return sponsored && sponsor.goal
+      ? sponsorAmountOf(sponsored.contract, sponsor.goal)
+      : 0;
+  };
   const priceOf = (seats: Offer[]) =>
     seats.reduce((total, { contract }) => total + (contract.price ?? 0), 0);
 
+  const withOthers = (offer: Offer) => [
+    ...chosen.filter((each) => each !== offer),
+    offer,
+  ];
   /** Why `offer` cannot join the others. */
   const reasonFor = (offer: Offer): string | undefined => {
-    const others = chosen.filter((each) => each !== offer);
-    const together = [...others, offer];
+    const together = withOthers(offer);
     switch (signingProblem(career, seatsIn(together), catalog)) {
       case "too-many":
         return t("contracts.tooMany", { max: MAX_CONTRACTS });
       case "same-series":
         return t("contracts.sameSeries");
       case "same-dates": {
-        const clash = others.find(({ turn }) => turn === offer.turn);
+        const clash = chosen.find(
+          (each) => each !== offer && each.turn === offer.turn,
+        );
         return t("contracts.sameDates", {
           series: clash && seriesOf(clash.seriesId).name,
         });
@@ -147,7 +256,7 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
       case "too-expensive":
         return t("contracts.tooExpensive", {
           balance: money(balance),
-          missing: money(priceOf(together) - balance),
+          missing: money(priceOf(together) - balance - advanceOf(together)),
         });
       default:
         return undefined;
@@ -156,10 +265,9 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const seats = chosen.map((offer) => ({
-      seriesId: offer.seriesId,
-      liveryId: offer.contract.liveryId,
-      raceMinutes: Number(lengthOf(offer)),
+    const seats = seatsIn(chosen).map((seat, i) => ({
+      ...seat,
+      raceMinutes: Number(lengthOf(chosen[i]!)),
     }));
     // Back to the top: the page becomes the list of the contracts
     if (await onSend({ type: "sign-contracts", seats }))
@@ -194,7 +302,15 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
                         <input
                           type="checkbox"
                           checked={isChosen}
-                          disabled={!isChosen && reason !== undefined}
+                          // Open too when only a sponsor can pay for it
+                          disabled={
+                            !isChosen &&
+                            !canBeSigned(
+                              career,
+                              seatsIn(withOthers(offer)),
+                              catalog,
+                            )
+                          }
                           aria-label={`${seriesOf(offer.seriesId).name}, ${offer.contract.teamName}`}
                           aria-describedby={reason && reasonId}
                           onChange={() =>
@@ -253,11 +369,14 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
           </ul>
         </section>
       ))}
+      <SponsorPicker seats={chosen} choice={sponsor} onChange={setSponsor} />
       <div className={styles.sign}>
         <p role="status">
           {t("contracts.seats", { chosen: chosen.length, max: MAX_CONTRACTS })}
           {priceOf(chosen) > 0 &&
             ` · ${t("contracts.total", { total: money(priceOf(chosen)) })}`}
+          {advanceOf(chosen) > 0 &&
+            ` · ${t("sponsor.advance", { amount: money(advanceOf(chosen)) })}`}
         </p>
         <button
           className="primary"
@@ -371,7 +490,9 @@ const Withdraw = ({
   const question = useRef<HTMLDivElement>(null);
   const {
     seriesId,
+    contract,
     contract: { price },
+    sponsor,
   } = championship;
   const isWaiting = nextRaceOf(career.year)?.round.status === "awaiting-result";
 
@@ -416,12 +537,17 @@ const Withdraw = ({
         {t("contracts.withdrawTitle", { series: seriesOf(seriesId).name })}
       </h3>
       {hasResult(championship) ? (
-        <p>{t("contracts.withdrawCost", { points: WITHDRAWAL_COST })}</p>
+        <p>
+          {t("contracts.withdrawCost", { points: WITHDRAWAL_COST })}
+          {sponsor &&
+            ` ${t("sponsor.withdrawCost", { amount: money(2 * sponsorAmountOf(contract, sponsor)) })}`}
+        </p>
       ) : (
         <p>
           {t("contracts.withdrawFree")}
           {price !== undefined &&
             ` ${t("contracts.withdrawRefund", { price: money(price) })}`}
+          {sponsor && ` ${t("sponsor.withdrawFree")}`}
         </p>
       )}
       <div className="actions">
@@ -474,6 +600,7 @@ export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
                 minutes={raceMinutesOf(career, championship)}
               />
             </div>
+            <Sponsor championship={championship} />
             {championship.withdrawn ? (
               <h3>{t("home.withdrawn")}</h3>
             ) : (

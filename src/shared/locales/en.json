@@ -202,7 +202,37 @@
     "hits_other": "{{count}} hits.",
     "share": "The repairs cost {{cost}}: you pay {{share}}.",
     "notRead": "The damage was not read, so you pay nothing. Keep the app open while you race.",
-    "debtCleared": "You ended the year in debt: it was cleared, and you start again from zero."
+    "debtCleared": "You ended the year in debt: it was cleared, and you start again from zero.",
+    "beforeCosts": "Balance before living costs",
+    "livingCosts": "Living costs",
+    "livingCostsRule": "Each year you spend {{share}} of what you have above {{above}}.",
+    "livingCostsNow": "Living costs if the year ended today"
+  },
+  "sponsor": {
+    "title": "Sponsor",
+    "choose": "Sponsor (optional, one a year)",
+    "championship": "Championship to sponsor",
+    "none": "No sponsor",
+    "names": {
+      "reliability": "Kelthram",
+      "clean": "Dromvaska",
+      "results": "Ostrellon"
+    },
+    "goal": "Goal",
+    "goals": {
+      "reliability": "Classified in every race",
+      "clean": "At most {{max}} hits in the championship"
+    },
+    "soFar": "So far",
+    "advanceLabel": "Advance",
+    "rule": "You get the amount now, and again if you make it. If you miss, you give back twice as much.",
+    "advance": "From the sponsor: {{amount}}",
+    "hits": "{{hits}} hits of {{max}}",
+    "unclassified": "Races not classified: {{races}}",
+    "met": "Goal met: {{amount}} more.",
+    "missed": "Goal missed: you gave back {{amount}}.",
+    "withdrawFree": "The advance of the sponsor goes back.",
+    "withdrawCost": "You also give back {{amount}} to the sponsor."
   },
   "mail": {
     "missed": "We need you at the finish. A car that is not classified brings nothing home.",

@@ -3,6 +3,7 @@ import type { Career } from "../core/careerYear";
 import type { CareerCatalog } from "../core/catalog";
 import type { Damage } from "../core/damage";
 import type { Difference } from "../core/matchResult";
+import type { OwnedContent } from "../core/ownedContent";
 import type { RaceReport } from "../core/raceReport";
 import type { Language } from "./i18n";
 
@@ -14,7 +15,15 @@ export type AppState = CareerState & {
   language: Language;
   /** A new version of the app. `percent` is there from when the player asks for it. */
   update?: { version: string; percent?: number };
+  /** What the player owns, read from RaceRoom before a new career. */
+  ownedImport?:
+    | { status: "running" }
+    | ({ status: "done" } & OwnedContent)
+    | { status: "failed"; reason: ImportFailure };
 };
+
+/** `no-menu`: RaceRoom's menu did not answer. `unreadable`: it did, without the lists. */
+export type ImportFailure = "no-menu" | "unreadable";
 
 export type CareerState =
   | { status: "game-not-found"; searched: string[] }
@@ -81,6 +90,9 @@ export type AppCommand =
       ownedCarIds: number[];
       ownedTrackIds: number[];
     }
+  | { type: "import-owned" }
+  /** Also forgets a finished import. */
+  | { type: "cancel-import" }
   | { type: "race" }
   | { type: "cancel-race" }
   | { type: "import-result-file" }

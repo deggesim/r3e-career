@@ -55,11 +55,17 @@ RaceRoom 0.9.9.43 on Windows, 26 to 28 December 2026. What the app did was tried
 | All 79 series and 76 tracks are in the installed game                    | `npm run game-check`, 28 December, game not started      |
 | Between two races the AI finishing order is close to random              | The owner's result files, 28 December                    |
 
+The import of owned content, tried on 28 December 2026 with the game open and in English: 129 of the 130
+cars that the page declares and 65 of 65 tracks, in 28 seconds, with the menu back where it was. The career
+uses 126 of those cars and 64 of those tracks.
+
 The damage of the car, read in five races on 27 December 2026, three of them to the flag: see
 `docs/superpowers/specs/2026-12-27-economy-design.md`, "What the game tells us".
 
 ## Not verified
 
+- **The import of owned content** with the game closed, from the installed app, and with a menu not in
+  English. Which of the 130 cars has no picture is not known.
 - **A whole year in the game**, with two championships.
 - **A race with 24 cars imported by the app.** The one seen in the game was read outside the app.
 - **A series that drops under 16 liveries after a game update** during its championship. Only in tests.

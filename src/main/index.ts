@@ -9,12 +9,14 @@ import {
 } from "electron";
 import electronUpdater, { type ProgressInfo } from "electron-updater";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { AppCommand } from "../shared/contracts";
 import { createAppHost } from "./appHost";
 import { createDamageReader } from "./damageReader";
 import { findSteamFolders } from "./gameFiles";
-import { launchRace } from "./launcher";
+import { evaluate, launchRace, openMenu } from "./launcher";
+import { readOwnedPictures, type ImportOutcome } from "./ownedImporter";
 
 const { autoUpdater } = electronUpdater;
 
@@ -91,6 +93,22 @@ const start = async (): Promise<void> => {
       testResults
         ? "guided"
         : launchRace(address, await findSteamFolders(), isWanted),
+    readOwnedPictures: async (isWanted) => {
+      if (!testResults)
+        return readOwnedPictures(
+          {
+            open: async () => openMenu(await findSteamFolders()),
+            evaluate,
+            sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+          },
+          isWanted,
+        );
+      // The automated test writes what the menu would give
+      const file = process.env.R3E_CAREER_OWNED;
+      return file
+        ? (JSON.parse(await readFile(file, "utf8")) as ImportOutcome)
+        : { failure: "no-menu" };
+    },
     createDamageReader: (layoutId) =>
       testResults
         ? { start: () => {}, stop: () => {}, damage: () => undefined }

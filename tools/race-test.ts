@@ -20,10 +20,10 @@ import { parseRaceReport, type RaceReport } from "../src/core/raceReport.ts";
 import { raceAddress } from "../src/core/raceSetup.ts";
 import { findGame, findSteamFolders } from "../src/main/gameFiles.ts";
 import {
+  createLauncher,
   evaluate,
   listPages,
   MENU,
-  openMenu,
   startRace,
 } from "../src/main/launcher.ts";
 
@@ -253,7 +253,7 @@ const main = async (): Promise<void> => {
   console.log(
     "Opening RaceRoom's menu. If the game is closed, Steam starts it: this can take a few minutes.",
   );
-  const menu = await openMenu(steamFolders);
+  const menu = await createLauncher(async () => steamFolders).openMenu();
   const startedAt = Date.now();
   await startRace(menu, address);
   console.log(

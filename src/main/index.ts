@@ -15,7 +15,7 @@ import type { AppCommand } from "../shared/contracts";
 import { createAppHost } from "./appHost";
 import { createDamageReader } from "./damageReader";
 import { findSteamFolders } from "./gameFiles";
-import { evaluate, launchRace, openMenu } from "./launcher";
+import { createLauncher, evaluate } from "./launcher";
 import { readOwnedPictures, type ImportOutcome } from "./ownedImporter";
 
 const { autoUpdater } = electronUpdater;
@@ -69,6 +69,7 @@ const start = async (): Promise<void> => {
   const choose = async (options: OpenDialogOptions) =>
     (await dialog.showOpenDialog(window, options)).filePaths[0];
 
+  const launcher = createLauncher(findSteamFolders);
   const host = createAppHost({
     userDataFolder: app.getPath("userData"),
     resultsFolder,
@@ -90,14 +91,12 @@ const start = async (): Promise<void> => {
         properties: ["openFile"],
       }),
     launch: async (address, isWanted) =>
-      testResults
-        ? "guided"
-        : launchRace(address, await findSteamFolders(), isWanted),
+      testResults ? "guided" : launcher.launchRace(address, isWanted),
     readOwnedPictures: async (isWanted) => {
       if (!testResults)
         return readOwnedPictures(
           {
-            open: async () => openMenu(await findSteamFolders()),
+            open: launcher.openMenu,
             evaluate,
             sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
           },
@@ -159,6 +158,10 @@ const start = async (): Promise<void> => {
     await window.loadFile(
       path.join(import.meta.dirname, "../renderer/index.html"),
     );
+
+  // Not in development, which restarts often, nor in the automated tests
+  if (app.isPackaged && (await host.getState()).status !== "game-not-found")
+    void launcher.prepareGame();
 
   // The player decides: nothing is downloaded before
   autoUpdater.autoDownload = false;

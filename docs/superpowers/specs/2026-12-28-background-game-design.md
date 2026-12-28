@@ -13,13 +13,13 @@ Automobilista 2, is the owner's reference.
 One try on 28 December 2026, on the owner's PC: RaceRoom 0.9.9.43 open with `-webdev`, `windowMode` 1 in
 `graphics_options.xml`, 3440x1440.
 
-| Fact                                                               | How                                          |
-| ------------------------------------------------------------------ | -------------------------------------------- |
-| The menu answers and its timers keep their pace while minimized    | Read through the debugger                    |
-| A race sent while minimized loads in about 9 seconds               | `npm run race-test -- --rivals 11`           |
-| The game stays minimized after loading and waits in the garage     | Watched for a minute                         |
-| `ShowWindowAsync` and `SetForegroundWindow` bring it back at once  | From PowerShell, not from the app            |
-| Minimized at the menu it uses 1 GB of memory, 15% GPU, 0.24 cores  | Windows counters, one reading                |
+| Fact                                                              | How                                |
+| ----------------------------------------------------------------- | ---------------------------------- |
+| The menu answers and its timers keep their pace while minimized   | Read through the debugger          |
+| A race sent while minimized loads in about 9 seconds              | `npm run race-test -- --rivals 11` |
+| The game stays minimized after loading and waits in the garage    | Watched for a minute               |
+| `ShowWindowAsync` and `SetForegroundWindow` bring it back at once | From PowerShell, not from the app  |
+| Minimized at the menu it uses 1 GB of memory, 15% GPU, 0.24 cores | Windows counters, one reading      |
 
 ## Behaviour
 

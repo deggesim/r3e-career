@@ -69,7 +69,7 @@ describe("mailText", () => {
       "P16: that is what we signed you for.",
     );
     expect(write("race-comment", { position: 17, target: 16 })).toBe(
-      "P17 is not enough. We expect the top 16.",
+      "P17 is not enough. We expect the top 16 on average.",
     );
   });
 

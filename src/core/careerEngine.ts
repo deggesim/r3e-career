@@ -16,6 +16,7 @@ import {
   isClosed,
   nextRaceOf,
   reputationGainOf,
+  teamOffersOf,
 } from "./championship";
 import type { Damage } from "./damage";
 import { reputationAfter } from "./ladder";
@@ -90,11 +91,6 @@ const openWinter = (
     year: { number, phase: "offers", offers, championships: [] },
   };
 };
-
-/** A seat for sale is not a team that wants the driver. */
-const offersParams = ({ offers }: Year): CareerMessage["params"] => ({
-  offers: offers.filter(({ contract }) => contract.price === undefined).length,
-});
 
 export const startCareer = (
   options: NewCareer,
@@ -303,7 +299,7 @@ const changeOwnership = (
     ...again,
     messages: again.messages.map((item) =>
       item.kind === "offers-open" && item.year === year.number
-        ? { ...item, params: offersParams(again.year) }
+        ? { ...item, params: { offers: teamOffersOf(again.year) } }
         : item,
     ),
   };
@@ -427,11 +423,9 @@ export const applyCareerEvent = (
       if (year.phase !== "finished") return refuse("the year is not finished");
       const history = [...career.history, { ...year, offers: [] }];
       const next = openWinter({ ...career, history }, year.number + 1, catalog);
-      const offersOpen = message(
-        next.year.number,
-        "offers-open",
-        offersParams(next.year),
-      );
+      const offersOpen = message(next.year.number, "offers-open", {
+        offers: teamOffersOf(next.year),
+      });
       return { ...next, messages: [...next.messages, offersOpen] };
     }
     case "message-read":

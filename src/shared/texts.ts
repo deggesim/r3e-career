@@ -1,5 +1,8 @@
 import type { TFunction } from "i18next";
+import { missingLayouts } from "../core/calendar";
 import type { CareerMessage } from "../core/careerYear";
+import type { CareerCatalog } from "../core/catalog";
+import { hasFirstCar, type Owned } from "../core/ownership";
 
 /** The sentences that need some logic. Every word is in `locales/`. */
 
@@ -66,6 +69,19 @@ export const gapText = (ms: number) => {
 
 export const positionText = (t: TFunction, position: number | null) =>
   position === null ? t("notClassified") : t("position", { position });
+
+/** What the player must still own before a career can go on. */
+export const missingTexts = (
+  { ownedCarIds, ownedTrackIds }: Owned,
+  catalog: CareerCatalog,
+  t: TFunction,
+): string[] => {
+  const count = missingLayouts(catalog.tracks, ownedTrackIds);
+  return [
+    ...(hasFirstCar(ownedCarIds, catalog) ? [] : [t("noFirstCar")]),
+    ...(count > 0 ? [t("moreLayouts", { count })] : []),
+  ];
+};
 
 /** Why a race moved the trust of the team. */
 export const debriefReason = (

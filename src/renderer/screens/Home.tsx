@@ -9,6 +9,7 @@ import {
   lastRaceOf,
   nextRaceOf,
   standingsOf,
+  teamOffersOf,
   trustOf,
   type RaceOfYear,
 } from "../../core/championship";
@@ -184,10 +185,7 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
         <h1>{t("home.offersTitle", { year: number })}</h1>
         <p>
           {t("home.offers", {
-            // A seat for sale is not a team that wants the driver
-            count: year.offers.filter(
-              ({ contract }) => contract.price === undefined,
-            ).length,
+            count: teamOffersOf(year),
           })}
         </p>
         <div className="actions">

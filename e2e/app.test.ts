@@ -10,6 +10,7 @@ import {
 } from "playwright-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { startCareer } from "../src/core/careerEngine";
+import type { Championship, Year } from "../src/core/careerYear";
 import { nextRaceOf, type RaceOfYear } from "../src/core/championship";
 import {
   careerCatalog,
@@ -83,6 +84,13 @@ const screenOf = (window: Page) => ({
   open: (name: string) =>
     window.getByRole("link", { name, exact: true }).first().click(),
 });
+
+/** The second click comes while the command of the first is at work: it must not show an error. */
+const clickTwice = (button: Locator) =>
+  button.evaluate((element) => {
+    (element as HTMLElement).click();
+    (element as HTMLElement).click();
+  });
 
 /** What the player cannot see: the ids that go in the result files. */
 const getCareer = async (window: Page) => {
@@ -226,9 +234,10 @@ it("plays a year of two championships through the screens", async () => {
   await text("1 of 3 seats");
   await window.getByRole("checkbox", { name: MAZDA }).check();
   await text("2 of 3 seats");
-  await sign.click();
+  await clickTwice(sign);
 
   await heading("Your contracts");
+  expect(await window.getByRole("alert").count()).toBe(0);
   for (const name of [CLIO, MAZDA]) {
     const contract = window.getByRole("region", { name });
     await contract.getByLabel("AI level").fill("95");
@@ -244,6 +253,19 @@ it("plays a year of two championships through the screens", async () => {
         ).toBe(true),
       );
   }
+
+  // A level already saved has nothing to confirm; a correction says that it was saved
+  await open("Contracts");
+  const clio = window.getByRole("region", { name: CLIO });
+  const confirm = clio.getByRole("button", { name: "Confirm the level" });
+  await confirm.waitFor();
+  expect(await confirm.isDisabled()).toBe(true);
+  await clio.getByLabel("AI level").fill("96");
+  await confirm.click();
+  await clio.getByRole("status").getByText("Saved: 96.").waitFor();
+  expect(await confirm.isDisabled()).toBe(true);
+  expect(await window.getByRole("alert").count()).toBe(0);
+  await open("Home");
 
   /** The next race, once Home shows its date and series. */
   const nextRace = async () => {
@@ -273,11 +295,13 @@ it("plays a year of two championships through the screens", async () => {
     await window.getByRole("button", { name: "Race", exact: true }).count(),
   ).toBe(0);
   await press("Cancel");
-  await press("Race");
+  await clickTwice(window.getByRole("button", { name: "Race", exact: true }));
   // A file older than the start of the race would be ignored
   await waiting();
   await finishRace(first, (rivals) => [...rivals.slice(0, -1), STRANGER]);
   await isDoubtful.waitFor();
+  // The question is the only alert: the second click on Race left no error
+  expect(await window.getByRole("alert").count()).toBe(1);
   await press("Count it");
   await heading(first.title);
   await text("P1: that is what we signed you for.");
@@ -364,12 +388,13 @@ it("plays a year of two championships through the screens", async () => {
   // 5,000 and 16 wins with their salary
   await text("€69,000");
   await window.getByRole("cell", { name: "+€32,000" }).first().waitFor();
-  await press(`Start ${year + 1}`);
+  await clickTwice(window.getByRole("button", { name: `Start ${year + 1}` }));
 
   await heading(`Offers for ${year + 1}`);
   await window.getByText("Your current team").nth(1).waitFor();
   const renewals = offers.filter({ hasText: "Your current team" });
   expect(await renewals.count()).toBe(2);
+  expect(await window.getByRole("alert").count()).toBe(0);
   for (const renewal of await renewals.all())
     await renewal.getByRole("checkbox").check();
   await text("2 of 3 seats");
@@ -395,7 +420,7 @@ it("archives a career of an older version when a new one starts", async () => {
   expect(await readdir(path.join(root, "user", "archive"))).toHaveLength(1);
 }, 60_000);
 
-it("asks again for the tracks that a game update took, and says why a seat cannot be added", async () => {
+it("asks again for the tracks that a game update took, and sells a seat", async () => {
   const career = startCareer(
     {
       createdAt: "2026-12-28T06:00:00.000Z",
@@ -409,19 +434,42 @@ it("asks again for the tracks that a game update took, and says why a seat canno
     },
     careerCatalog,
   );
-  // Three level 1 series: the second races on the days of the first, the third costs too much
+  // Three level 1 series: the second is for sale and races on the days of the first, the third
+  // costs too much
   const [first, clash, dear] = career.year.offers;
+  // Two years ago there was no championship, last year a seat was bought
+  const bought: Championship = {
+    seriesId: first!.seriesId,
+    contract: { ...first!.contract, price: 3000 },
+    grid: first!.grid,
+    aiLevel: 95,
+    rounds: first!.rounds.map((round) => ({
+      ...round,
+      status: "done",
+      attempts: 1,
+      report: raceResult(first!.grid, first!.contract.liveryId),
+    })),
+  };
+  const pastYear = (number: number, championships: Championship[]): Year => ({
+    number,
+    phase: "finished",
+    offers: [],
+    championships,
+    result: { reputation: 20, debtCleared: false },
+  });
+  const history = [pastYear(2025, []), pastYear(2026, [bought])];
   clash!.turn = first!.turn;
+  clash!.contract.price = 2000;
   dear!.contract.price = 6000;
   first!.rounds[0]!.layoutId = 9999;
   await writeFile(
     path.join(root, "user", "career.json"),
-    JSON.stringify({ ...career, ownedTrackIds: [9999] }),
+    JSON.stringify({ ...career, history, ownedTrackIds: [9999] }),
   );
   const nameOf = (offer = first) => seriesOf(offer!.seriesId).name;
 
   const window = await launch();
-  const { press, heading, text } = screenOf(window);
+  const { press, heading, text, open } = screenOf(window);
   await heading("Update your cars and tracks");
   const save = window.getByRole("button", { name: "Save" });
   expect(await save.isDisabled()).toBe(true);
@@ -444,4 +492,18 @@ it("asks again for the tracks that a game update took, and says why a seat canno
   // A ticked seat can always be left
   await seat().uncheck();
   expect(await seat(clash).isEnabled()).toBe(true);
+  await seat(clash).check();
+  await text("1 of 3 seats · To pay when signing: €2,000");
+  await press("Sign");
+  await heading("Your contracts");
+  await window
+    .getByRole("region", { name: nameOf(clash) })
+    .getByText("Price of the seat€2,000")
+    .waitFor();
+
+  await open("Driver");
+  await text("There is no championship in 2025.");
+  await open(nameOf());
+  await heading("How it went");
+  await text("Price of the seat-€3,000");
 }, 60_000);

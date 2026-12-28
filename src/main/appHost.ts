@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { readAiSamples, suggestAiLevel, type AiSample } from "../core/aiLevel";
-import { missingLayouts } from "../core/calendar";
 import { applyCareerEvent, startCareer } from "../core/careerEngine";
 import type { Career, CareerEvent, Championship } from "../core/careerYear";
 import {
@@ -12,7 +11,7 @@ import {
 import { debriefsOf, nextRaceOf, type RaceOfYear } from "../core/championship";
 import type { Damage } from "../core/damage";
 import { matchResult } from "../core/matchResult";
-import { isCarOwned, ownershipProblem, type Owned } from "../core/ownership";
+import { isCarOwned, type Owned } from "../core/ownership";
 import { parseRaceReport, type RaceReport } from "../core/raceReport";
 import { raceAddress } from "../core/raceSetup";
 import { SERIES, seriesOf, SESSIONS } from "../core/series";
@@ -22,7 +21,7 @@ import {
   resolveSystemLanguage,
   type Language,
 } from "../shared/i18n";
-import { positionText, signed } from "../shared/texts";
+import { missingTexts, positionText, signed } from "../shared/texts";
 import type {
   AppBridge,
   AppCommand,
@@ -436,12 +435,8 @@ export const createAppHost = ({
     return OK;
   };
 
-  /** What the player must own before a career can go on, in their language. */
-  const missingOwnership = (owned: Owned): string | undefined => {
-    const count = missingLayouts(catalog.tracks, owned.ownedTrackIds);
-    if (count > 0) return t("moreLayouts", { count });
-    return ownershipProblem(owned, catalog) && t("noFirstCar");
-  };
+  const missingOwnership = (owned: Owned): string =>
+    missingTexts(owned, catalog, t).join(" ");
 
   const createNewCareer = async (
     command: Extract<AppCommand, { type: "create-career" }>,

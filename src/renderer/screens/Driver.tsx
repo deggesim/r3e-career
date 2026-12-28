@@ -25,17 +25,11 @@ export const Driver = ({
   const average = useAverage();
   const { driverName, reputation, history, year } = career;
   const years = [...history, ...(year.phase === "finished" ? [year] : [])];
-  const past = years.flatMap(({ number, result, championships }) =>
-    championships.map((championship) => ({
-      number,
-      result,
-      championship,
-      position: finalPositionOf(championship),
-    })),
-  );
   // Leaving halfway gives neither a title nor a target
-  const complete = past.filter(({ championship }) => !championship.withdrawn);
-  const positions = complete.map(({ position }) => position);
+  const complete = years
+    .flatMap(({ championships }) => championships)
+    .filter(({ withdrawn }) => !withdrawn);
+  const positions = complete.map(finalPositionOf);
 
   const startNextYear = async () => {
     if (await onSend({ type: "start-next-year" })) void navigate("/contracts");
@@ -57,11 +51,7 @@ export const Driver = ({
               t("driver.titles"),
               positions.filter((position) => position === 1).length,
             ],
-            [
-              t("driver.targets"),
-              complete.filter(({ championship }) => isTargetMet(championship))
-                .length,
-            ],
+            [t("driver.targets"), complete.filter(isTargetMet).length],
             [
               t("driver.best"),
               positions.length > 0
@@ -74,7 +64,7 @@ export const Driver = ({
       </section>
       <section className={styles.block}>
         <h2>{t("driver.history")}</h2>
-        {past.length === 0 ? (
+        {years.length === 0 ? (
           <p>{t("driver.noHistory")}</p>
         ) : (
           <table className={styles.dense}>
@@ -92,28 +82,39 @@ export const Driver = ({
               </tr>
             </thead>
             <tbody>
-              {past
-                .toReversed()
-                .map(({ number, result, championship, position }) => {
-                  const { seriesId, contract, aiLevel } = championship;
-                  return (
-                    <tr key={`${number}-${seriesId}`}>
-                      <td>{number}</td>
-                      <td>
-                        <Link to={`/season/${number}/${seriesId}`}>
-                          {seriesOf(seriesId).name}
-                        </Link>
-                      </td>
-                      <td>{contract.teamName}</td>
-                      <td>{aiLevel}</td>
-                      <td>{positionText(t, position)}</td>
-                      <td>{average(championship)}</td>
-                      <td>{trustOf(championship)}</td>
-                      <td>{result?.reputation}</td>
-                      <td>{money(earningsOf(championship), true)}</td>
-                    </tr>
-                  );
-                })}
+              {years.toReversed().map(({ number, result, championships }) =>
+                championships.length === 0 ? (
+                  <tr key={number}>
+                    <td>{number}</td>
+                    <td colSpan={6}>{t("season.none", { year: number })}</td>
+                    <td>{result?.reputation}</td>
+                    <td />
+                  </tr>
+                ) : (
+                  championships.toReversed().map((championship) => {
+                    const { seriesId, contract, aiLevel } = championship;
+                    return (
+                      <tr key={`${number}-${seriesId}`}>
+                        <td>{number}</td>
+                        <td>
+                          <Link to={`/season/${number}/${seriesId}`}>
+                            {seriesOf(seriesId).name}
+                          </Link>
+                        </td>
+                        <td>{contract.teamName}</td>
+                        <td>{aiLevel}</td>
+                        <td>
+                          {positionText(t, finalPositionOf(championship))}
+                        </td>
+                        <td>{average(championship)}</td>
+                        <td>{trustOf(championship)}</td>
+                        <td>{result?.reputation}</td>
+                        <td>{money(earningsOf(championship), true)}</td>
+                      </tr>
+                    );
+                  })
+                ),
+              )}
             </tbody>
           </table>
         )}

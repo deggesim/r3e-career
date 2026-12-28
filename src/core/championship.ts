@@ -154,6 +154,10 @@ export type RaceOfYear = {
   round: Round;
 };
 
+/** How many teams want the driver: a seat for sale is not one of them. */
+export const teamOffersOf = ({ offers }: Year): number =>
+  offers.filter(({ contract }) => contract.price === undefined).length;
+
 /** By date. */
 const racesOf = (championships: Championship[]): RaceOfYear[] =>
   championships

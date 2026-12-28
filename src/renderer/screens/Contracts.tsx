@@ -233,6 +233,7 @@ const AiLevel = ({
   const { seriesId, aiLevel } = championship;
   const suggested = state.suggestedAiLevels[seriesId]!;
   const [level, setLevel] = useState(String(aiLevel ?? suggested.level));
+  const [isSaved, setIsSaved] = useState(false);
   const isFirstTime = aiLevel === undefined;
   const last = history
     .flatMap(({ championships }) => championships)
@@ -251,7 +252,8 @@ const AiLevel = ({
       seriesId,
       level: Number(level),
     });
-    if (!accepted || !isFirstTime) return;
+    if (!accepted) return;
+    if (!isFirstTime) return setIsSaved(true);
     const next = year.championships.find(
       (each) => each !== championship && each.aiLevel === undefined,
     );
@@ -281,11 +283,20 @@ const AiLevel = ({
           value={level}
           aria-label={t("contracts.level")}
           aria-describedby={helpId}
-          onChange={(event) => setLevel(event.target.value)}
+          onChange={(event) => {
+            setLevel(event.target.value);
+            setIsSaved(false);
+          }}
         />
-        <button className={isFirstTime ? "primary" : undefined}>
+        <button
+          className={isFirstTime ? "primary" : undefined}
+          disabled={Number(level) === aiLevel}
+        >
           {t("contracts.confirm")}
         </button>
+        <p role="status">
+          {isSaved && t("contracts.saved", { level: aiLevel })}
+        </p>
       </form>
     </>
   );

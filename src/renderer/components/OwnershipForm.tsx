@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { missingTexts } from "../lookup";
+import { missingTexts } from "../../shared/texts";
 import type { ScreenProps } from "../screen";
 import { CarPicker } from "./CarPicker";
 import { MissingTexts } from "./MissingTexts";

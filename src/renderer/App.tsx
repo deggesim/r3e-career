@@ -64,9 +64,18 @@ export const App = () => {
       ? loaded.catalog
       : undefined;
 
+  // A second click on a button whose command is still at work does nothing. A new state ends the
+  // wait too: Race is answered only when the game is open, and can be cancelled before
+  const pending = useRef(new Set<string>());
+  useEffect(() => pending.current.clear(), [state]);
+
   const send: Send = async (command) => {
+    const key = JSON.stringify(command);
+    if (pending.current.has(key)) return false;
+    pending.current.add(key);
     setError(undefined);
     const result = await window.app.send(command);
+    pending.current.delete(key);
     if (!result.ok) setError(result.message);
     return result.ok;
   };

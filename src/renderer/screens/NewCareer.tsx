@@ -7,7 +7,7 @@ import { useNavigate } from "react-router";
 import { CarPicker } from "../components/CarPicker";
 import { MissingTexts } from "../components/MissingTexts";
 import { TrackPicker } from "../components/TrackPicker";
-import { missingTexts } from "../lookup";
+import { missingTexts } from "../../shared/texts";
 import type { Send } from "../screen";
 import styles from "./NewCareer.module.css";
 

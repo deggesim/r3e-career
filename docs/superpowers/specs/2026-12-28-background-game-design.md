@@ -1,6 +1,6 @@
 # RaceRoom in the background
 
-**Date:** 2026-12-28. **State:** proposed, waiting for the owner's approval.
+**Date:** 2026-12-28. **State:** approved and built.
 
 ## Intent
 
@@ -62,7 +62,7 @@ once; a cancelled race does not show it; it is shown when the garage never appea
 
 By hand, from a packaged copy, because these are not known yet:
 
-- [ ] minimizing right after the start keeps the menu working;
-- [ ] Windows lets the app bring the game to the front;
+- [x] minimizing right after the start keeps the menu working;
+- [x] Windows lets the app bring the game to the front;
 - [ ] exclusive full screen;
 - [ ] VR, if the owner has a headset.

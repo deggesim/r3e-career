@@ -64,7 +64,12 @@ export type Year = {
   offers: Offer[];
   championships: Championship[];
   /** Set when the year closes. */
-  result?: { reputation: number; debtCleared: boolean };
+  result?: {
+    reputation: number;
+    debtCleared: boolean;
+    /** Already taken from the balance. Missing in older saves, which had none. */
+    livingCosts?: number;
+  };
 };
 
 /** The interface writes the text from `kind` and `params`. */

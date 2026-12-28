@@ -22,6 +22,13 @@ export const START_BALANCE = 5000;
 export const PRIZE_PER_POINT = 100;
 /** For each point of prestige above the teams that want the player. */
 export const SEAT_PRICE = 1500;
+/** `above` is the highest price of a level 1 seat: a beginner can always save for one. */
+export const LIVING_COSTS = { above: 30_000, share: 0.35 } as const;
+
+/** Once a year. The balance settles near `above` plus about two years of earnings. */
+export const livingCostsOf = (balance: number): number =>
+  Math.round(LIVING_COSTS.share * Math.max(0, balance - LIVING_COSTS.above));
+
 const PART_PRICES: Record<Part, number> = {
   engine: 10_000,
   transmission: 5000,

@@ -229,7 +229,13 @@ const playCareer = (
   while (years.length < YEARS) {
     const { offers } = career.year;
     const seats = chooseSeats(career, most, catalog);
-    step({ type: "contracts-signed", seats: seatsIn(seats) });
+    // The highest level has the sponsor
+    step({
+      type: "contracts-signed",
+      seats: seatsIn(seats).map((seat, i) =>
+        i === 0 ? { ...seat, sponsor: "results" } : seat,
+      ),
+    });
     for (const { seriesId } of seats)
       step({ type: "ai-level-set", seriesId, level: 95 });
     const strengths = new Map(
@@ -399,5 +405,9 @@ export const simulateRow = (
       if (racedYears > 0)
         expect(debts, `years in debt at level ${level}`).toBeLessThan(0.5);
     WISHES[usualPlace](summary);
+    if (usualPlace === 3 && championships === 1)
+      expect(summary.finalBalance, "balance after 10 years").toBeLessThan(
+        400_000,
+      );
   });
 };

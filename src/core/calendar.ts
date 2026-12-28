@@ -3,7 +3,7 @@ import { shuffle, type Rng } from "./random";
 import { MIN_LAYOUTS, ROUNDS } from "./rules";
 
 /** The tracks the player owns, among those the series can use. */
-const ownedTracks = (
+export const ownedTracks = (
   tracks: CatalogTrack[],
   ownedTrackIds: number[],
 ): CatalogTrack[] => tracks.filter((track) => ownedTrackIds.includes(track.id));

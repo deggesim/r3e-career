@@ -1,3 +1,10 @@
+# [0.2.0](https://github.com/deggesim/r3e-career/compare/v0.1.0...v0.2.0) (2026-12-28)
+
+
+### Features
+
+* many series, a dated calendar and several championships at once ([#10](https://github.com/deggesim/r3e-career/issues/10)) ([e756dc2](https://github.com/deggesim/r3e-career/commit/e756dc2dbd35ac22fa3c8e29b000168fa9fe6963))
+
 # [0.1.0](https://github.com/deggesim/r3e-career/compare/v0.0.1...v0.1.0) (2026-12-27)
 
 

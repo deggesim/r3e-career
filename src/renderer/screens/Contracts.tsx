@@ -110,25 +110,21 @@ const Terms = ({
 
 type SponsorChoice = { goal?: SponsorGoal; liveryId?: number };
 
-/** The seat chosen for the sponsor. If it is no longer there, the first one. */
-const sponsoredIn = (seats: Offer[], { liveryId }: SponsorChoice) =>
-  seats.find(({ contract }) => contract.liveryId === liveryId) ?? seats[0];
-
 /** The one sponsor of the year, for one of the ticked seats. */
 const SponsorPicker = ({
   seats,
+  sponsored,
   choice,
   onChange,
 }: {
   seats: Offer[];
+  sponsored: Offer;
   choice: SponsorChoice;
   onChange: (choice: SponsorChoice) => void;
 }) => {
   const { t } = useTranslation();
   const money = useMoney();
   const goalText = useSponsorGoal();
-  const sponsored = sponsoredIn(seats, choice);
-  if (!sponsored) return null;
   const { contract } = sponsored;
   const { liveryId } = contract;
   return (
@@ -214,8 +210,14 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
   );
   const levels = [...new Set(offers.map(({ contract }) => contract.level))];
 
+  /** The seat chosen for the sponsor. If it is not there, the first ticked one. */
+  const sponsoredIn = (seats: Offer[]): Offer | undefined =>
+    seats.find(({ contract }) => contract.liveryId === sponsor.liveryId) ??
+    chosen[0] ??
+    seats[0];
+  const sponsored = sponsoredIn(chosen);
   const seatsIn = (seats: Offer[]) => {
-    const sponsored = sponsoredIn(seats, sponsor);
+    const sponsored = sponsoredIn(seats);
     return seats.map((offer) => ({
       seriesId: offer.seriesId,
       liveryId: offer.contract.liveryId,
@@ -223,7 +225,7 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
     }));
   };
   const advanceOf = (seats: Offer[]) => {
-    const sponsored = sponsoredIn(seats, sponsor);
+    const sponsored = sponsoredIn(seats);
     return sponsored && sponsor.goal
       ? sponsorAmountOf(sponsored.contract, sponsor.goal)
       : 0;
@@ -254,6 +256,8 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
       case "not-owned":
         return t("contracts.notOwned");
       case "too-expensive":
+        // A free seat is not the one that costs too much
+        if (offer.contract.price === undefined) return undefined;
         return t("contracts.tooExpensive", {
           balance: money(balance),
           missing: money(priceOf(together) - balance - advanceOf(together)),
@@ -313,13 +317,23 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
                           }
                           aria-label={`${seriesOf(offer.seriesId).name}, ${offer.contract.teamName}`}
                           aria-describedby={reason && reasonId}
-                          onChange={() =>
+                          onChange={() => {
                             setChosenIds(
                               isChosen
                                 ? chosenIds.filter((id) => id !== liveryId)
                                 : [...chosenIds, liveryId],
+                            );
+                            // A new seat must not take the sponsor from the one that has it now
+                            if (
+                              !isChosen &&
+                              sponsored &&
+                              liveryId !== sponsor.liveryId
                             )
-                          }
+                              setSponsor({
+                                ...sponsor,
+                                liveryId: sponsored.contract.liveryId,
+                              });
+                          }}
                         />
                         {seriesOf(offer.seriesId).name}
                       </label>
@@ -369,7 +383,14 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
           </ul>
         </section>
       ))}
-      <SponsorPicker seats={chosen} choice={sponsor} onChange={setSponsor} />
+      {sponsored && (
+        <SponsorPicker
+          seats={chosen}
+          sponsored={sponsored}
+          choice={sponsor}
+          onChange={setSponsor}
+        />
+      )}
       <div className={styles.sign}>
         <p role="status">
           {t("contracts.seats", { chosen: chosen.length, max: MAX_CONTRACTS })}

@@ -227,7 +227,7 @@
     "advanceLabel": "Anticipo",
     "rule": "Recibes el importe ahora y otra vez si lo consigues. Si fallas, devuelves el doble.",
     "advance": "Del patrocinador: {{amount}}",
-    "hits": "{{hits}} golpes de {{max}}",
+    "hits": "Golpes: {{hits}} de {{max}}",
     "unclassified": "Carreras sin clasificar: {{races}}",
     "met": "Objetivo cumplido: {{amount}} más.",
     "missed": "Objetivo fallido: devolviste {{amount}}.",

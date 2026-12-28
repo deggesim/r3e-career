@@ -227,7 +227,7 @@
     "advanceLabel": "Avance",
     "rule": "Vous recevez le montant maintenant, et encore une fois si vous réussissez. Sinon, vous rendez le double.",
     "advance": "Du sponsor : {{amount}}",
-    "hits": "{{hits}} chocs sur {{max}}",
+    "hits": "Chocs : {{hits}} sur {{max}}",
     "unclassified": "Courses non classées : {{races}}",
     "met": "Objectif atteint : {{amount}} de plus.",
     "missed": "Objectif manqué : vous avez rendu {{amount}}.",

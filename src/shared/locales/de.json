@@ -227,7 +227,7 @@
     "advanceLabel": "Vorschuss",
     "rule": "Du bekommst den Betrag jetzt und noch einmal, wenn du es schaffst. Schaffst du es nicht, zahlst du das Doppelte zurück.",
     "advance": "Vom Sponsor: {{amount}}",
-    "hits": "{{hits}} Treffer von {{max}}",
+    "hits": "Treffer: {{hits}} von {{max}}",
     "unclassified": "Rennen ohne Wertung: {{races}}",
     "met": "Ziel erreicht: noch einmal {{amount}}.",
     "missed": "Ziel verfehlt: Du hast {{amount}} zurückgezahlt.",

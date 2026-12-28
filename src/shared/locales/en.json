@@ -227,7 +227,7 @@
     "advanceLabel": "Advance",
     "rule": "You get the amount now, and again if you make it. If you miss, you give back twice as much.",
     "advance": "From the sponsor: {{amount}}",
-    "hits": "{{hits}} hits of {{max}}",
+    "hits": "Hits: {{hits}} of {{max}}",
     "unclassified": "Races not classified: {{races}}",
     "met": "Goal met: {{amount}} more.",
     "missed": "Goal missed: you gave back {{amount}}.",

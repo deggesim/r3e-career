@@ -227,7 +227,7 @@
     "advanceLabel": "Anticipo",
     "rule": "Ricevi l’importo adesso e un’altra volta se ci riesci. Se fallisci, ne restituisci il doppio.",
     "advance": "Dallo sponsor: {{amount}}",
-    "hits": "{{hits}} urti su {{max}}",
+    "hits": "Urti: {{hits}} su {{max}}",
     "unclassified": "Gare non classificate: {{races}}",
     "met": "Obiettivo raggiunto: altri {{amount}}.",
     "missed": "Obiettivo mancato: hai restituito {{amount}}.",

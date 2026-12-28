@@ -11,7 +11,11 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { startCareer } from "../src/core/careerEngine";
 import type { Championship, Year } from "../src/core/careerYear";
-import { nextRaceOf, type RaceOfYear } from "../src/core/championship";
+import {
+  balanceOf,
+  nextRaceOf,
+  type RaceOfYear,
+} from "../src/core/championship";
 import { LEVELS, WITHDRAWAL_COST } from "../src/core/ladder";
 import {
   careerCatalog,
@@ -472,6 +476,9 @@ it("plays a year of two championships through the screens", async () => {
   expect(await standings.nth(1).innerText()).toMatch(/^1\s[^]*Ada/);
   await open("Home");
 
+  const debrief = window.locator("section").filter({
+    has: window.getByRole("heading", { name: /: your result$/ }),
+  });
   for (let race = 2; race <= 16; race++) {
     const next = await nextRace();
     await press("Race");
@@ -483,12 +490,16 @@ it("plays a year of two championships through the screens", async () => {
       .or(isDoubtful)
       .waitFor();
     expect(await isDoubtful.count()).toBe(0);
+    if (next.championship.seriesId === "clio-cup" && next.index === 7)
+      await debrief.getByText("Sponsor+€1,000").waitFor();
   }
 
   await heading(`${year} is over`);
   // 5,000, 16 wins of 4,000 and twice 1,000 from the sponsor
   for (const amount of ["€71,000", "-€14,350", "€56,650"])
     await window.getByText(amount, { exact: true }).first().waitFor();
+  // The debrief of the race does not hold the living costs
+  await debrief.getByText("€71,000", { exact: true }).waitFor();
   // 16 races, 2 championships and the year
   expect(await letters.count()).toBe(5);
   await press("Show all (19)");
@@ -845,12 +856,14 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   expect(await seat(clash).isEnabled()).toBe(true);
   await seat(clash).check();
   await text("1 of 3 seats · To pay when signing: €2,000");
+  await choose("Dromvaska");
   await press("Sign");
   await heading("Your contracts");
   await window
     .getByRole("region", { name: nameOf(clash) })
     .getByText("Price of the seat€2,000")
     .waitFor();
+  await text("Hits: 0 of 4");
 
   await open("Driver");
   await text("There is no championship in 2025.");
@@ -862,6 +875,7 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   await open("Contracts");
   await press("Withdraw…");
   await text("You get back the €2,000 paid for the seat.");
+  await text("The advance of the sponsor goes back.");
   await press("Withdraw");
   await heading(`${career.year.number} is over`);
   await text(`There is no championship in ${career.year.number}.`);
@@ -876,6 +890,61 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
     }),
   );
 }, 60_000);
+
+it.each([0, 1])(
+  "keeps the sponsor on the seat it moved to, offer %i",
+  async (dearest) => {
+    const career = startCareer(
+      {
+        createdAt: "2026-12-28T06:00:00.000Z",
+        seed: "seed",
+        driverName: "Ada",
+        ownedCarIds: careerCatalog.series.flatMap(({ seats }) =>
+          seats.map(({ carId }) => carId),
+        ),
+        ownedTrackIds: careerCatalog.tracks.map(({ id }) => id),
+        raceMinutes: 20,
+      },
+      careerCatalog,
+    );
+    // The balance is 5,000, and Ostrellon gives 3,000 only with a strong team
+    const { offers } = career.year;
+    Object.assign(offers[dearest]!.contract, { band: "strong", price: 7500 });
+    await writeFile(
+      path.join(root, "user", "career.json"),
+      JSON.stringify(career),
+    );
+    const window = await launch();
+    const { press, heading, text } = screenOf(window);
+    await press("See the offers");
+    const seat = (index: number) =>
+      window.getByRole("checkbox", {
+        name: seriesOf(offers[index]!.seriesId).name,
+      });
+    const sign = window.getByRole("button", { name: "Sign", exact: true });
+    const short = window.getByText(/ short\.$/);
+
+    // Only the seat for sale is too expensive, not the free ones next to it
+    await seat(dearest).check();
+    expect(await sign.isDisabled()).toBe(true);
+    expect(await short.count()).toBe(1);
+    await seat(dearest).uncheck();
+
+    await seat(2).check();
+    await window.getByRole("radio", { name: /Ostrellon/ }).check();
+    await text("From the sponsor: €1,000");
+    await seat(dearest).check();
+    await seat(2).uncheck();
+    await text("From the sponsor: €3,000");
+    expect(await sign.isEnabled()).toBe(true);
+    await seat(1 - dearest).check();
+    await text("From the sponsor: €3,000");
+    expect(await short.count()).toBe(0);
+    await sign.click();
+    await heading("Your contracts");
+    expect(balanceOf(await getCareer(window))).toBe(500);
+  },
+);
 
 it("offers a new version of the app and shows its download", async () => {
   const window = await launch();

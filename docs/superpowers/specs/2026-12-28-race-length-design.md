@@ -26,8 +26,8 @@ In `src/core/series.ts`: a number for each level, and an optional `minutes` on a
 | ----- | ------- | ------------------------------------------------------- |
 | 1     | 15      |                                                         |
 | 2     | 20      | Truck Racing 15, GT4 30                                 |
-| 3     | 25      | Carrera Cup family 30, Procar 20                        |
-| 4     | 35      | DTM family 40, GT Masters family 40, P2 45, FR2 30      |
+| 3     | 20      | Carrera Cup family 30                                   |
+| 4     | 30      | DTM family 40, GT Masters family 40, P2 45              |
 | 5     | 45      | Group C 60, Hypercars 50, FR US, FR X-90 and FR X-22 30 |
 
 The numbers come from memory of the real formats, cut for a game. They are not checked against a source.

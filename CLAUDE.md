@@ -2,14 +2,16 @@
 
 Electron app that adds a single-player career to RaceRoom. Windows only.
 Read `docs/STATUS.md` first: what works, what was verified on the real game, what comes next.
-Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`, and
-`2026-12-27-economy-design.md` for damage and money.
+Design and rules, the first one wins: `docs/superpowers/specs/2026-12-27-many-series-design.md`,
+`2026-12-27-economy-design.md` (damage and money), `2026-12-26-career-app-design.md`.
 
 ## Structure
 
 - `src/core/`: pure rules. No Electron, Node, React, `Math.random()` or `Date.now()` (ESLint checks it).
-  `engine.ts` is the way in: `createCareer` and `applyEvent`. `season.ts` derives standings, trust and
-  money. `damage.ts` turns the readings of the game into damage.
+  `careerEngine.ts` is the way in: `startCareer` and `applyCareerEvent`. `championship.ts` derives standings,
+  trust and money; `winter.ts` draws offers, with `grid.ts` and `raceDates.ts`. `series.ts` is the list of
+  series, `catalog.ts` what the installed game has of it, `ownership.ts` what the player owns, `ladder.ts`
+  the numbers of the levels. `damage.ts` turns the readings of the game into damage.
 - `src/main/`: files, dialogs, game launch. `appHost.ts` owns the state; `index.ts` only wires Electron.
   `damageReader.ts` reads the game's shared memory through PowerShell while a round awaits its result.
 - `src/preload/`: exposes `window.app` (`getState`, `send`, `onState`, and the window buttons).
@@ -23,6 +25,8 @@ Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`, and
 - `e2e/`: starts the built app. The main process answers every `https` request there: Playwright's `route()` does not
   see them in Electron.
 - `tools/menu-probe.mjs`: records what RaceRoom's menu does. It never clicks.
+- `tools/game-check.test.ts`, `simulation-*.test.ts`: the series against the installed game, and simulated
+  careers (`careerSimulation.ts`). `npm run game-check`, never in CI.
 - `tools/race-test.ts`: starts a real race in RaceRoom and checks grid and result. Run it after a game
   patch. Node runs it directly, so its imports, and those of the files it uses, need the `.ts` extension.
 
@@ -31,15 +35,20 @@ Design and rules: `docs/superpowers/specs/2026-12-26-career-app-design.md`, and
 - In a result file only `place` gives the order: lapped AI cars have no race time and invalid laps no
   lap time. RaceRoom writes a result even when the player leaves the race: a player without a race time
   has left, one who finishes a lap down has it.
-- The `rrre://run` address is not documented. Change its values only after recording them from the menu.
+- The `rrre://run` address is not documented. Change its values only after recording them from the menu
+  (the list of rival liveries was read in the menu's code).
+- The app chooses the grid and sends it as a list of liveries; one that left the game is left out.
+- Series ids are written in the saves: never change one.
+- A season is judged by the average race place: the AI rivals are nearly equal.
+- After changing a number in `ladder.ts` or `rules.ts`, run `npm run game-check`.
 - The offsets in `damageReader.ts` come from `r3e.h` in `sector3studios/r3e-api`. The game writes one of
   them itself: when it differs, a patch has moved the fields and the damage is not read. Work them out
   again from the new header.
-- A new field in the save needs a new `schemaVersion` and a migration in `careerFile.ts`, unless it is
-  optional.
+- Saves of version 1 and 2 are archived, not migrated. From version 3 on, a new field needs a new
+  `schemaVersion` and a migration in `careerFile.ts`, unless it is optional.
 - A car is identified by its livery id. A team is identified by its **name**: one car can have the team
   id of another team. Driver names and car numbers repeat, so they identify nothing.
-- Never assume the size of the grid: game updates add liveries (from 23 to 29 in December 2026).
+- A grid has at most 24 cars. Never assume how many liveries a class has: game updates change it.
 - `dependencies` holds only what the main process needs at runtime. Everything bundled in the window
   goes in `devDependencies`.
 - `npm run build` checks types first, unlike plain `electron-vite build`.

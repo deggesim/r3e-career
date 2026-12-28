@@ -1,8 +1,9 @@
 # R3E Career — Design Spec
 
 **Date:** 2026-12-26
-**Status:** Milestones 1 to 4 are built. Money and car damage came later:
-`2026-12-27-economy-design.md`. What was verified and what comes next is in `docs/STATUS.md`.
+**Status:** Built and released in 0.1.0. Money and car damage came later: `2026-12-27-economy-design.md`.
+`2026-12-27-many-series-design.md` replaced the single series, the season, the offers, targets, reputation
+and the save: where they differ, it wins. What was verified and what comes next is in `docs/STATUS.md`.
 **Repository:** `deggesim/r3e-career`
 **Replaces:** `2026-12-25-career-mode-design.md` (career as a section of R3E Toolbox).
 
@@ -254,6 +255,8 @@ does not say when a sample was recorded, hence the correction window. The app ne
 `aiadaptation.xml`.
 
 ### Targets, trust, reputation
+
+Targets and reputation were replaced: see `2026-12-27-many-series-design.md`, "Rules that change".
 
 | Team prestige | Target |
 | ------------- | ------ |

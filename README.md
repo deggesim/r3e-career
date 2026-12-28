@@ -7,9 +7,10 @@ Unofficial app, not affiliated with KW Studios. Windows only.
 
 ## State of the project
 
-A career in the Renault Clio Cup can be played from start to finish: contracts, 8-round seasons, results
-imported from the game, standings and new offers. Version 0.1 is not released yet. See [the current status](docs/STATUS.md) and
-[the design spec](docs/superpowers/specs/2026-12-26-career-app-design.md).
+A career of years, each with up to three championships chosen among 79 series on five levels: contracts,
+dated calendars, results imported from the game, standings and new offers. A career started with version 0.1
+(one Clio Cup season at a time) is archived, not converted. See [the current status](docs/STATUS.md) and
+[the design spec](docs/superpowers/specs/2026-12-27-many-series-design.md).
 
 ## Install
 
@@ -28,6 +29,7 @@ npm run dev        # start the app
 npm run lint
 npm test           # unit tests
 npm run test:app   # build the app and test it in a real window
+npm run game-check # check the series and simulate careers, with RaceRoom installed
 npm run race-test  # start a Clio Cup race in RaceRoom and check its result
 npm run installer  # Windows installer in dist/
 ```

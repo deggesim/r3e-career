@@ -1,9 +1,10 @@
 # Many series, a dated calendar, parallel championships — Design
 
 **Date:** 2026-12-27
-**Status:** Approved by the owner on 27 December 2026. Nothing is built. Plan:
+**Status:** Approved by the owner on 27 December 2026. Built on 28 December on the branch `feat/many-series`,
+not released. One year by hand is still to do: see `docs/STATUS.md`. Plan:
 `docs/superpowers/plans/2026-12-27-many-series.md`.
-**Version:** 0.2. Version 0.1 is released first, as it is.
+**Version:** 0.2. Version 0.1.0 was released first.
 **Extends:** `2026-12-26-career-app-design.md` and `2026-12-27-economy-design.md`. Where they differ, this one wins.
 **Replaces:** the three themes planned after 0.1 (Clio → M2 → Carrera Cup promotion, life in the team, DTM).
 
@@ -176,11 +177,13 @@ The target is shown as "on average in the top N": see "The average place".
 5. Other open series, drawn at random, first those whose turn is not in the list yet.
 
 - Steps 2 and 5 choose the best team within reach that has an owned car.
-- A step that finds nothing is skipped. If the list is empty, the weakest team of an owned level 1 series offers a seat.
+- A step that finds nothing is skipped. If no offer is without a price, one of the weakest teams of the owned
+  level 1 series offers a seat.
 - One contract at most for each series.
 - Every winter has at least one offer without a price.
 - A team never sells a seat while it offers a free one in the same series.
-- Offers are drawn again only when a change of cars leaves no free offer that can be signed.
+- Offers are drawn again only when a change of cars, or of the installed game, leaves no free offer that can
+  be signed.
 
 **Signing:** the player ticks 1 to 3 offers and confirms once. A seat whose turn is taken is disabled, with the
 name of the championship it clashes with. The seats for sale must be covered by the balance all together. The
@@ -215,8 +218,8 @@ At the start of winter each series that can make an offer gets its grid for the 
   `NumberOfOpponents`.
 - **A livery disappears with a game update:** it is left out of the list, and the grid gets smaller. If it is
   the player's, the season goes on with the stored data, as today.
-- A result is a `match` when the player's livery and the set of rivals are those of the grid. Another set is
-  `doubtful`, and the player decides, as today.
+- A result is a `match` when it has the player's livery, every rival of the grid that is still installed, and
+  no car outside the grid. Another set is `doubtful`, and the player decides, as today.
 - **Guided launch:** the checklist cannot ask for 23 liveries by hand. It asks for class and number of
   opponents, and says that the rivals may differ. The result is then `doubtful`; if accepted, unknown rivals
   enter the standings with their points.
@@ -288,24 +291,24 @@ numbers here. If that is not enough, go back to the owner before touching the ch
 the average place was tried and approved. Two kinds of rivals, and the wishes must hold with both: EQUAL ones are
 shuffled in each race; MIXED ones have a hidden strength for each championship, with a correlation of 0.4 between two races.
 
-| Usual place | Championships | Rivals | Levels 2, 3, 4, 5 open in year | Open level 5 | One free offer | Years in debt, level 1 / above | Balance after 10 years |
-| ----------- | ------------- | ------ | ------------------------------ | ------------ | -------------- | ------------------------------ | ---------------------- |
-| 3rd         | 1             | EQUAL  | 1, 2, 3, 5                     | 100%         | 0.0%           | 0.2% / 0.0%                    | 1,091,000              |
-| 3rd         | 1             | MIXED  | 1, 2, 3, 5                     | 100%         | 0.0%           | 0.4% / 0.0%                    | 1,034,000              |
-| 3rd         | 3             | EQUAL  | 1, 2, 4, 7                     | 99%          | 0.0%           | 0.0% / 0.0%                    | 1,996,000              |
-| 3rd         | 3             | MIXED  | 1, 2, 4, 8                     | 92%          | 0.0%           | 0.0% / 0.0%                    | 1,900,000              |
-| 6th         | 1             | EQUAL  | 1, 2, 4, 7                     | 83%          | 0.0%           | 0.4% / 0.0%                    | 659,000                |
-| 6th         | 1             | MIXED  | 1, 2, 4, –                     | 19%          | 0.0%           | 1.0% / 0.0%                    | 572,000                |
-| 6th         | 3             | EQUAL  | 1, 2, 5, –                     | 26%          | 0.0%           | 0.0% / 0.0%                    | 1,337,000              |
-| 6th         | 3             | MIXED  | 1, 2, 5, –                     | 3%           | 0.0%           | 0.0% / 0.0%                    | 1,229,000              |
-| 10th        | 1             | EQUAL  | 1, 5, –, –                     | 0%           | 0.0%           | 1.4% / 0.6%                    | 210,000                |
-| 10th        | 1             | MIXED  | 1, 4, –, –                     | 0%           | 0.0%           | 0.8% / 1.1%                    | 210,000                |
-| 10th        | 3             | EQUAL  | 1, 4, –, –                     | 0%           | 0.0%           | 1.7% / 0.1%                    | 584,000                |
-| 10th        | 3             | MIXED  | 1, 4, –, –                     | 0%           | 0.0%           | 0.8% / 0.0%                    | 580,000                |
-| 16th        | 1             | EQUAL  | –, –, –, –                     | 0%           | 8.0%           | 2.8% / –                       | 34,000                 |
-| 16th        | 1             | MIXED  | –, –, –, –                     | 0%           | 8.7%           | 2.4% / –                       | 31,000                 |
-| 16th        | 3             | EQUAL  | –, –, –, –                     | 0%           | 0.9%           | 1.4% / –                       | 80,000                 |
-| 16th        | 3             | MIXED  | –, –, –, –                     | 0%           | 0.6%           | 1.4% / –                       | 78,000                 |
+| Usual place | Championships | Rivals | Levels 2, 3, 4, 5 open in year | Open level 5 | One free offer | Years in debt: level 1 / worst level above | Balance after 10 years |
+| ----------- | ------------- | ------ | ------------------------------ | ------------ | -------------- | ------------------------------------------ | ---------------------- |
+| 3rd         | 1             | EQUAL  | 1, 2, 3, 5                     | 100%         | 0.0%           | 0.2% / 0.0%                                | 1,091,000              |
+| 3rd         | 1             | MIXED  | 1, 2, 3, 5                     | 100%         | 0.0%           | 0.4% / 0.0%                                | 1,034,000              |
+| 3rd         | 3             | EQUAL  | 1, 2, 4, 7                     | 99%          | 0.0%           | 0.0% / 0.0%                                | 1,996,000              |
+| 3rd         | 3             | MIXED  | 1, 2, 4, 8                     | 92%          | 0.0%           | 0.0% / 0.0%                                | 1,900,000              |
+| 6th         | 1             | EQUAL  | 1, 2, 4, 7                     | 83%          | 0.0%           | 0.4% / 0.0%                                | 659,000                |
+| 6th         | 1             | MIXED  | 1, 2, 4, –                     | 19%          | 0.0%           | 1.0% / 0.0%                                | 572,000                |
+| 6th         | 3             | EQUAL  | 1, 2, 5, –                     | 26%          | 0.0%           | 0.0% / 0.0%                                | 1,337,000              |
+| 6th         | 3             | MIXED  | 1, 2, 5, –                     | 3%           | 0.0%           | 0.0% / 0.0%                                | 1,229,000              |
+| 10th        | 1             | EQUAL  | 1, 5, –, –                     | 0%           | 0.0%           | 1.4% / 0.6%                                | 210,000                |
+| 10th        | 1             | MIXED  | 1, 4, –, –                     | 0%           | 0.0%           | 0.8% / 1.1%                                | 210,000                |
+| 10th        | 3             | EQUAL  | 1, 4, –, –                     | 0%           | 0.0%           | 1.7% / 0.1%                                | 584,000                |
+| 10th        | 3             | MIXED  | 1, 4, –, –                     | 0%           | 0.0%           | 0.8% / 0.0%                                | 580,000                |
+| 16th        | 1             | EQUAL  | –, –, –, –                     | 0%           | 8.0%           | 2.8% / –                                   | 34,000                 |
+| 16th        | 1             | MIXED  | –, –, –, –                     | 0%           | 8.7%           | 2.4% / –                                   | 31,000                 |
+| 16th        | 3             | EQUAL  | –, –, –, –                     | 0%           | 0.9%           | 1.4% / –                                   | 80,000                 |
+| 16th        | 3             | MIXED  | –, –, –, –                     | 0%           | 0.6%           | 1.4% / –                                   | 78,000                 |
 
 Medians of 500 careers. A dash is a level that does not open in 10 years. "One free offer" is the share of winters with
 only one offer without a price; the 10th place and better always have at least 5. The simulated driver never buys a seat.
@@ -316,6 +319,10 @@ only one offer without a price; the 10th place and better always have at least 5
 - The margins of the 3rd place are thin: with 1 championship and EQUAL rivals the median reputation after year 4 is 81, and level 5
   opens at 82; with 3 championships and MIXED rivals it opens in year 8, the last one wanted.
 - Debts are rare above level 1: 1.1% of the years at most.
+- In the simulation the player's place does not depend on the rivals, and the form is the same in every series:
+  real careers will vary more.
+- Offers are fixed for the winter, with one exception: they are drawn again when the player could not go on
+  (see "Offers").
 
 ## Data
 
@@ -423,7 +430,7 @@ shown, as today.
   check needs the game, so it goes in a tool, not in CI.
 - **Host:** a result reaches the right championship; an old save is archived, not lost.
 - **App:** one year with two championships, played with written result files.
-- **Game:** `npm run race-test` gains `--series`, sends a list of rivals, and checks the liveries in the result.
+- **Game:** `npm run race-test` gains `--class` and `--rivals`, sends a list of rivals, and checks the liveries in the result.
 
 ## Order of work
 

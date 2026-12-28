@@ -10,7 +10,11 @@ import type { Language } from "./i18n";
  * Everything the window shows, except the catalog of the game, which is too large to travel with
  * every state: the window asks for it again when `catalogVersion` changes.
  */
-export type AppState = CareerState & { language: Language };
+export type AppState = CareerState & {
+  language: Language;
+  /** A new version of the app. `percent` is there from when the player asks for it. */
+  update?: { version: string; percent?: number };
+};
 
 export type CareerState =
   | { status: "game-not-found"; searched: string[] }
@@ -84,7 +88,8 @@ export type AppCommand =
   | { type: "mark-read"; messageId: string }
   | { type: "mark-all-read" }
   | { type: "start-next-year" }
-  | { type: "set-language"; language: Language };
+  | { type: "set-language"; language: Language }
+  | { type: "install-update" };
 
 export type CommandResult = { ok: true } | { ok: false; message: string };
 

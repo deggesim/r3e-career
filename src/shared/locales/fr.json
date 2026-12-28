@@ -35,6 +35,17 @@
     "maximize": "Agrandir ou restaurer",
     "close": "Fermer"
   },
+  "update": {
+    "title": "Nouvelle version disponible",
+    "body": "La version {{version}} est disponible. La télécharger et l’installer maintenant ? L’application se fermera et l’installation démarrera.",
+    "install": "Télécharger et installer",
+    "later": "Plus tard",
+    "downloading": "Téléchargement de la mise à jour",
+    "progress": "{{percent}} % téléchargés",
+    "failed": "Impossible d’installer la mise à jour : {{reason}}",
+    "open": "Mettre à jour",
+    "available": "Version {{version}} disponible"
+  },
   "imported": {
     "title": "Résultat de course importé",
     "body": "{{series}}, manche {{round}} : {{position}}. Confiance {{change}}, désormais {{trust}}."

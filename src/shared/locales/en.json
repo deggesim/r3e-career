@@ -35,6 +35,17 @@
     "maximize": "Maximize or restore",
     "close": "Close"
   },
+  "update": {
+    "title": "New version available",
+    "body": "Version {{version}} is available. Download and install it now? The app will close and the setup will start.",
+    "install": "Download and install",
+    "later": "Later",
+    "downloading": "Downloading the update",
+    "progress": "{{percent}}% downloaded",
+    "failed": "The update could not be installed: {{reason}}",
+    "open": "Update",
+    "available": "Version {{version}} available"
+  },
   "imported": {
     "title": "Race result imported",
     "body": "{{series}}, round {{round}}: {{position}}. Trust {{change}}, now {{trust}}."

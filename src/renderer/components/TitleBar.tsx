@@ -15,11 +15,19 @@ const MENU = [
 type TitleBarProps = {
   /** Only with a career open. */
   hasMenu: boolean;
+  /** Of the app, when there is one to install. */
+  newVersion?: string;
+  onUpdate: () => void;
   onSend: Send;
 };
 
 /** Replaces the title bar of Windows: drag area, menu, language and window buttons. */
-export const TitleBar = ({ hasMenu, onSend }: TitleBarProps) => {
+export const TitleBar = ({
+  hasMenu,
+  newVersion,
+  onUpdate,
+  onSend,
+}: TitleBarProps) => {
   const { t } = useTranslation();
   const controls = [
     ["minimize", window.app.minimizeWindow, "M0 5.5h10"],
@@ -41,6 +49,15 @@ export const TitleBar = ({ hasMenu, onSend }: TitleBarProps) => {
         </nav>
       )}
       <div className={styles.controls}>
+        {newVersion && (
+          <button
+            className={styles.update}
+            title={t("update.available", { version: newVersion })}
+            onClick={onUpdate}
+          >
+            {t("update.open")}
+          </button>
+        )}
         <LanguageMenu onSend={onSend} />
         {controls.map(([name, run, shape]) => (
           <button

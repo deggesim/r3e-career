@@ -6,6 +6,7 @@ import {
   debriefsOf,
   earningsOf,
   finalPositionOf,
+  hasResult,
   isAiTooStrong,
   isClosed,
   nextRaceOf,
@@ -99,7 +100,7 @@ export const Season = ({
     : championships[0];
   const shown = chosen ? [chosen] : championships;
   const debriefs = new Map(shown.map((each) => [each, debriefsOf(each)]));
-  const next = nextRaceOf(year)?.round;
+  const next = nextRaceOf({ championships: shown })?.round;
 
   return (
     <>
@@ -210,7 +211,7 @@ export const Season = ({
       {chosen && (
         <section className={styles.block}>
           <h2>{t("season.standings")}</h2>
-          {chosen.rounds.some(({ report }) => report) ? (
+          {hasResult(chosen) ? (
             <Standings
               championship={chosen}
               driverName={career.driverName}

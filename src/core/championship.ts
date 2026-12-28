@@ -78,6 +78,10 @@ export const earningsOf = (championship: Championship): number =>
   debriefsOf(championship).reduce((total, { money }) => total + money.net, 0) -
   (championship.contract.price ?? 0);
 
+/** False until the first race is done: no standings, no average place. */
+export const hasResult = ({ rounds }: Championship): boolean =>
+  rounds.some(({ report }) => report);
+
 export const trustOf = (championship: Championship): number =>
   debriefsOf(championship).at(-1)?.trust ?? START_TRUST;
 
@@ -170,8 +174,10 @@ export const racesOf = (championships: Championship[]): RaceOfYear[] =>
     )
     .sort((a, b) => a.round.date.localeCompare(b.round.date));
 
-/** The earliest race not done, in any championship. */
-export const nextRaceOf = ({ championships }: Year): RaceOfYear | undefined =>
+/** The earliest race not done, in any of these championships. */
+export const nextRaceOf = ({
+  championships,
+}: Pick<Year, "championships">): RaceOfYear | undefined =>
   racesOf(championships).find(({ round }) => round.status !== "done");
 
 /** The last race done, in any championship. */

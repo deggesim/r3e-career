@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
-import type { Championship, Year } from "../../core/careerYear";
+import type { CareerMessage, Championship, Year } from "../../core/careerYear";
 import {
   balanceOf,
   debriefsOf,
   finalPositionOf,
+  hasResult,
   lastRaceOf,
   nextRaceOf,
   racesOf,
@@ -346,7 +348,7 @@ const Championships = ({
       </thead>
       <tbody>
         {championships.map((championship) => {
-          const { seriesId, contract, rounds } = championship;
+          const { seriesId, contract } = championship;
           return (
             <tr
               key={seriesId}
@@ -359,7 +361,7 @@ const Championships = ({
                 <div className={styles.team}>{contract.teamName}</div>
               </td>
               <td>
-                {rounds.some(({ status }) => status === "done")
+                {hasResult(championship)
                   ? positionText(t, finalPositionOf(championship))
                   : "–"}
               </td>
@@ -382,26 +384,45 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
   const { t, i18n } = useTranslation();
   const { messages, year } = state.career;
   const [isOpen, setIsOpen] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   // Past years leave the list once read
   const shown = messages
     .filter((message) => !message.read || message.year === year.number)
     .toReversed();
+
+  // Each of these buttons goes away once pressed: the focus moves to something that stays
+  const markRead = async (message: CareerMessage, item: HTMLElement | null) => {
+    if (!(await onSend({ type: "mark-read", messageId: message.id }))) return;
+    (message.year === year.number ? item : title.current)?.focus();
+  };
+
+  const markAllRead = async () => {
+    if (await onSend({ type: "mark-all-read" })) title.current?.focus();
+  };
+  const showAll = () => {
+    flushSync(() => setIsOpen(true));
+    list.current?.querySelectorAll("li")[NEWEST]?.focus();
+  };
+
   return (
     <section className={styles.block} aria-labelledby="mail">
-      <h2 id="mail">{t("home.mail")}</h2>
+      <h2 id="mail" ref={title} tabIndex={-1}>
+        {t("home.mail")}
+      </h2>
       {shown.length === 0 && <p>{t("home.noMail")}</p>}
       {shown.some(({ read }) => !read) && (
         <div className={styles.more}>
-          <button onClick={() => void onSend({ type: "mark-all-read" })}>
+          <button onClick={() => void markAllRead()}>
             {t("home.markAllRead")}
           </button>
         </div>
       )}
-      <ul className={styles.mail}>
+      <ul className={styles.mail} ref={list}>
         {(isOpen ? shown : shown.slice(0, NEWEST)).map((message) => {
           const { id, read, seriesId, round } = message;
           return (
-            <li key={id}>
+            <li key={id} tabIndex={-1}>
               <p className={styles.from}>
                 {[
                   message.year,
@@ -416,8 +437,8 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
               </p>
               {!read && (
                 <button
-                  onClick={() =>
-                    void onSend({ type: "mark-read", messageId: id })
+                  onClick={(event) =>
+                    void markRead(message, event.currentTarget.closest("li"))
                   }
                 >
                   {t("home.markRead")}
@@ -429,7 +450,7 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
       </ul>
       {!isOpen && shown.length > NEWEST && (
         <div className={styles.more}>
-          <button onClick={() => setIsOpen(true)}>
+          <button onClick={showAll}>
             {t("home.showAll", { total: shown.length })}
           </button>
         </div>

@@ -74,10 +74,13 @@ export const App = () => {
     if (pending.current.has(key)) return false;
     pending.current.add(key);
     setError(undefined);
-    const result = await window.app.send(command);
-    pending.current.delete(key);
-    if (!result.ok) setError(result.message);
-    return result.ok;
+    try {
+      const result = await window.app.send(command);
+      if (!result.ok) setError(result.message);
+      return result.ok;
+    } finally {
+      pending.current.delete(key);
+    }
   };
 
   const ready = state?.status === "ready" ? state : undefined;

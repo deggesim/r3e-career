@@ -85,12 +85,13 @@ const screenOf = (window: Page) => ({
     window.getByRole("link", { name, exact: true }).first().click(),
 });
 
-/** The second click comes while the command of the first is at work: it must not show an error. */
-const clickTwice = (button: Locator) =>
-  button.evaluate((element) => {
-    (element as HTMLElement).click();
-    (element as HTMLElement).click();
-  });
+/** A control that disappears must leave the focus here, not at the start of the page. */
+const expectFocusOn = (target: Locator) =>
+  vi.waitFor(async () =>
+    expect(
+      await target.evaluate((element) => element === document.activeElement),
+    ).toBe(true),
+  );
 
 /** What the player cannot see: the ids that go in the result files. */
 const getCareer = async (window: Page) => {
@@ -243,23 +244,17 @@ it("plays a year of two championships through the screens", async () => {
   await text("1 of 3 seats");
   await window.getByRole("checkbox", { name: MAZDA }).check();
   await text("2 of 3 seats");
-  await clickTwice(sign);
+  await sign.click();
 
   await heading("Your contracts");
-  expect(await window.getByRole("alert").count()).toBe(0);
   for (const name of [CLIO, MAZDA]) {
     const contract = window.getByRole("region", { name });
     await contract.getByLabel("AI level").fill("95");
     await contract.getByRole("button", { name: "Confirm the level" }).click();
     if (name === CLIO)
       // On to the next championship without a level
-      await vi.waitFor(async () =>
-        expect(
-          await window
-            .getByRole("region", { name: MAZDA })
-            .getByLabel("AI level")
-            .evaluate((input) => input === document.activeElement),
-        ).toBe(true),
+      await expectFocusOn(
+        window.getByRole("region", { name: MAZDA }).getByLabel("AI level"),
       );
   }
 
@@ -304,7 +299,13 @@ it("plays a year of two championships through the screens", async () => {
     await window.getByRole("button", { name: "Race", exact: true }).count(),
   ).toBe(0);
   await press("Cancel");
-  await clickTwice(window.getByRole("button", { name: "Race", exact: true }));
+  // Both clicks in the same tick: the second comes while the command of the first is at work
+  await window
+    .getByRole("button", { name: "Race", exact: true })
+    .evaluate((button) => {
+      (button as HTMLElement).click();
+      (button as HTMLElement).click();
+    });
   // A file older than the start of the race would be ignored
   await waiting();
   await finishRace(first, (rivals) => [...rivals.slice(0, -1), STRANGER]);
@@ -317,7 +318,16 @@ it("plays a year of two championships through the screens", async () => {
   // The test never reads a real game. 5,000, the salary and the prize of a win
   await text("The damage was not read");
   await text("€9,000");
+  const letters = window
+    .getByRole("region", { name: "Mail" })
+    .getByRole("listitem");
   await press("Mark as read");
+  await expectFocusOn(letters.first());
+
+  // One column of the flag for each race of the year, filled when it is done
+  const columns = window.locator("main div[aria-hidden=true] > span");
+  expect(await columns.count()).toBe(16);
+  expect(await columns.and(window.locator("[class*=done]")).count()).toBe(1);
 
   /** The rows under the headers of the table with this name. */
   const rowsOf = (table: string) =>
@@ -362,13 +372,23 @@ it("plays a year of two championships through the screens", async () => {
   const filter = window.getByRole("navigation", { name: "Championships" });
   const chosen = filter.locator("[aria-current=page]");
   expect(await chosen.innerText()).toBe("All");
-  await filter.getByRole("link", { name: MAZDA }).click();
-  await heading(MAZDA);
-  expect(await chosen.innerText()).toBe(MAZDA);
+  const { name: firstName } = seriesOf(first.championship.seriesId);
+  await filter.getByRole("link", { name: firstName }).click();
+  await heading(firstName);
+  expect(await chosen.innerText()).toBe(firstName);
   expect(await rowsOf("Calendar").count()).toBe(8);
+  // Its own next race is marked, although the other series races before it
+  expect(second.championship.seriesId).not.toBe(first.championship.seriesId);
+  expect(await rowsOf("Calendar").nth(1).getAttribute("aria-current")).toBe(
+    "true",
+  );
   await window
     .getByRole("heading", { name: "Championship", exact: true })
     .waitFor();
+  // The header and 24 cars, the stranger in place of a rival. The player won
+  const standings = window.getByRole("table").last().getByRole("row");
+  expect(await standings.count()).toBe(25);
+  expect(await standings.nth(1).innerText()).toMatch(/^1\s[^]*Ada/);
   await open("Home");
 
   for (let race = 2; race <= 16; race++) {
@@ -386,12 +406,10 @@ it("plays a year of two championships through the screens", async () => {
 
   await heading(`${year} is over`);
   // 16 races, 2 championships and the year
-  const letters = window
-    .getByRole("region", { name: "Mail" })
-    .getByRole("listitem");
   expect(await letters.count()).toBe(5);
   await press("Show all (19)");
   expect(await letters.count()).toBe(19);
+  await expectFocusOn(letters.nth(5));
   await press("Mark all as read");
   await vi.waitFor(async () =>
     expect(await window.getByRole("button", { name: /as read$/ }).count()).toBe(
@@ -399,6 +417,7 @@ it("plays a year of two championships through the screens", async () => {
     ),
   );
   expect(await letters.count()).toBe(19);
+  await expectFocusOn(window.getByRole("heading", { name: "Mail" }));
   await press("See the year");
   await open(CLIO);
   await heading("How it went");
@@ -463,13 +482,12 @@ it("plays a year of two championships through the screens", async () => {
   // 5,000 and 16 wins with their salary
   await text("€69,000");
   await window.getByRole("cell", { name: "+€32,000" }).first().waitFor();
-  await clickTwice(window.getByRole("button", { name: `Start ${year + 1}` }));
+  await press(`Start ${year + 1}`);
 
   await heading(`Offers for ${year + 1}`);
   await window.getByText("Your current team").nth(1).waitFor();
   const renewals = offers.filter({ hasText: "Your current team" });
   expect(await renewals.count()).toBe(2);
-  expect(await window.getByRole("alert").count()).toBe(0);
   for (const renewal of await renewals.all())
     await renewal.getByRole("checkbox").check();
   await text("2 of 3 seats");

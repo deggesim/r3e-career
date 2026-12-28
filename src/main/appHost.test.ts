@@ -1256,6 +1256,21 @@ describe("the import of owned content", () => {
     expect(launched).toEqual([]);
   });
 
+  it("races only when a cancelled import has left the menu", async () => {
+    const host = await signed();
+    const slow = later();
+    readOwned = slow.read;
+    const sentImport = host.handle({ type: "import-owned" });
+    await vi.waitFor(() => expect(slow.isWanted()).toBe(true));
+    await send(host, { type: "cancel-import" });
+    const sentRace = host.handle({ type: "race" });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(launched).toEqual([]);
+    slow.answer({ failure: "unreadable" });
+    await Promise.all([sentImport, sentRace]);
+    expect(launched).toHaveLength(1);
+  });
+
   it("forgets the import once the career exists", async () => {
     const host = await withGame();
     readOwned = async () => pictures();

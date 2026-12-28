@@ -53,8 +53,9 @@ export const readOwnedPictures = async (
   const ask = async <T>(
     expression: string,
     isReady: (value: T) => boolean,
+    goOn: () => boolean = isWanted,
   ): Promise<T | undefined> => {
-    for (let asked = 0; asked < MAX_ASKS && isWanted(); asked++) {
+    for (let asked = 0; asked < MAX_ASKS && goOn(); asked++) {
       const value = (await evaluate(page, expression).catch(
         () => undefined,
       )) as T | undefined;
@@ -99,5 +100,11 @@ export const readOwnedPictures = async (
       : unreadable;
   } finally {
     await evaluate(page, PAGE.goTo(address)).catch(() => {});
+    // Also when cancelled: what comes next, a race or another reading, must find the menu back
+    await ask<string>(
+      PAGE.address,
+      (now) => now === address,
+      () => true,
+    );
   }
 };

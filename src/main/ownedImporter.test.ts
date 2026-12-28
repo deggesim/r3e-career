@@ -104,3 +104,24 @@ it("asks again after a menu that does not answer", async () => {
     cars: { declared: 2 },
   });
 });
+
+it("is done only when the menu is back, also when cancelled while reading", async () => {
+  const { menu } = fakeMenu({ cars: [[]] });
+  const answer = menu.evaluate;
+  let wanted = true;
+  // The new page takes a few asks to replace the old one
+  let pending = 0;
+  let address = START;
+  menu.evaluate = async (page, expression) => {
+    if (expression === PAGE.address) {
+      if (pending > 0 && --pending === 0) address = START;
+      return address;
+    }
+    if (expression === PAGE.pictures) wanted = false;
+    if (expression === PAGE.goTo(START)) pending = 3;
+    else if (expression.startsWith("location.assign")) address = "owned";
+    return answer(page, expression);
+  };
+  await readOwnedPictures(menu, () => wanted);
+  expect(address).toBe(START);
+});

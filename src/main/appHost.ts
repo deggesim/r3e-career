@@ -493,6 +493,9 @@ export const createAppHost = ({
       return { address, atMs };
     });
 
+    // A cancelled import may still be moving the menu
+    await reading;
+
     // Outside the queue: it can take minutes, and the player may cancel meanwhile
     const isWanted = () =>
       state.status === "ready" &&

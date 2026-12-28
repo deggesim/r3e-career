@@ -15,6 +15,8 @@ const GAME_PROCESS = "RRRE64.exe";
 const MENU_TIMEOUT_MS = 180_000;
 // Enough for a game started by hand with -webdev to show its menu
 const OPEN_GAME_TIMEOUT_MS = 20_000;
+/** The race loaded in 9 seconds on 28 December 2026. */
+const GARAGE_TIMEOUT_MS = 60_000;
 const run = promisify(execFile);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -113,40 +115,40 @@ const startGame = async (steamFolders: string[]): Promise<void> => {
   );
 };
 
-/**
- * The game's menu, ready for a race. Starts the game through Steam when it is closed. When it is
- * open without -webdev its menu never answers: then it gives up after a short wait.
- */
-export const openMenu = async (steamFolders: string[]): Promise<Page> => {
-  const open = await findMenu();
-  if (open) return open;
-  const running = await isGameRunning();
-  if (!running) await startGame(steamFolders);
-
-  const deadline =
-    Date.now() + (running ? OPEN_GAME_TIMEOUT_MS : MENU_TIMEOUT_MS);
-  while (Date.now() < deadline) {
-    await sleep(1000);
-    const page = await findMenu();
-    // gameClient is what the game adds to its own pages
-    const ready =
-      page &&
-      (await evaluate(
-        page,
-        `document.readyState === "complete" && typeof gameClient === "function"`,
-      ).catch(() => false));
-    if (page && ready) {
-      // shortcut: a fixed pause after the menu answers, tried once. Wait for a menu element if races get lost
-      await sleep(3000);
-      return page;
-    }
-  }
-  throw new Error(
-    running
-      ? "RaceRoom is open without -webdev: close it and try again."
-      : "The menu did not answer.",
+/** Windows PowerShell does it, so the app needs no native library. */
+const moveWindow = async (to: "minimized" | "front"): Promise<void> => {
+  const move =
+    to === "minimized"
+      ? "[void][R3E.Window]::ShowWindowAsync($window, 6)"
+      : `if ([R3E.Window]::IsIconic($window)) { [void][R3E.Window]::ShowWindowAsync($window, 9); Start-Sleep -Milliseconds 300 }
+if (-not [R3E.Window]::SetForegroundWindow($window)) { throw 'Windows kept the game behind.' }`;
+  await run(
+    "powershell.exe",
+    [
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      `$ErrorActionPreference = 'Stop'
+Add-Type -Namespace R3E -Name Window -MemberDefinition '
+[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
+[DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int command);
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);'
+$window = (Get-Process ${path.parse(GAME_PROCESS).name}).MainWindowHandle
+${move}`,
+    ],
+    { windowsHide: true, timeout: 15_000 },
   );
 };
+
+/** What touches Windows: tests replace it. */
+export type GameSystem = {
+  isGameRunning: () => Promise<boolean>;
+  startGame: (steamFolders: string[]) => Promise<void>;
+  moveWindow: (to: "minimized" | "front") => Promise<void>;
+};
+
+const warn = (what: string, error: unknown): void =>
+  console.warn(what, error instanceof Error ? error.message : error);
 
 /** Does what the menu does on Start: a temporary link, clicked and removed. */
 export const startRace = async (menu: Page, address: string): Promise<void> => {
@@ -157,24 +159,110 @@ export const startRace = async (menu: Page, address: string): Promise<void> => {
   );
 };
 
-/**
- * `guided` when the menu cannot be reached: the player then sets the race up by hand.
- * The menu can take minutes to open: `isWanted` tells whether the race was cancelled meanwhile.
- */
-export const launchRace = async (
-  address: string,
-  steamFolders: string[],
-  isWanted: () => boolean,
-): Promise<"automatic" | "guided"> => {
-  try {
-    const menu = await openMenu(steamFolders);
-    if (isWanted()) await startRace(menu, address);
-    return "automatic";
-  } catch (error) {
-    console.warn(
-      "Race launch failed:",
-      error instanceof Error ? error.message : error,
-    );
-    return "guided";
+const waitForGarage = async (isWanted: () => boolean): Promise<void> => {
+  const deadline = Date.now() + GARAGE_TIMEOUT_MS;
+  while (isWanted() && Date.now() < deadline) {
+    await sleep(1000);
+    const pages = await listPages();
+    if (pages.some(({ url }) => url.startsWith(`${MENU}game-menu/garage`)))
+      return;
   }
+};
+
+export const createLauncher = (
+  findSteamFolders: () => Promise<string[]>,
+  system: GameSystem = { isGameRunning, startGame, moveWindow },
+) => {
+  // Shared by all who need the menu: Steam must not be asked twice while the game starts
+  let opening: Promise<Page> | undefined;
+
+  const share = (open: () => Promise<Page>): Promise<Page> => {
+    opening ??= open().finally(() => {
+      opening = undefined;
+    });
+    return opening;
+  };
+
+  /** A window that cannot be moved never stops a race. */
+  const move = (to: "minimized" | "front"): Promise<void> =>
+    system
+      .moveWindow(to)
+      .catch((error: unknown) => warn("Game window not moved:", error));
+
+  /**
+   * The game's menu, ready for a race. Starts the game through Steam when it is closed. When it is
+   * open without -webdev its menu never answers: then it gives up after a short wait.
+   */
+  const findOrStart = async (): Promise<Page> => {
+    const open = await findMenu();
+    if (open) return open;
+    const running = await system.isGameRunning();
+    if (!running) await system.startGame(await findSteamFolders());
+
+    const deadline =
+      Date.now() + (running ? OPEN_GAME_TIMEOUT_MS : MENU_TIMEOUT_MS);
+    while (Date.now() < deadline) {
+      await sleep(1000);
+      const page = await findMenu();
+      // gameClient is what the game adds to its own pages
+      const ready =
+        page &&
+        (await evaluate(
+          page,
+          `document.readyState === "complete" && typeof gameClient === "function"`,
+        ).catch(() => false));
+      if (page && ready) {
+        // shortcut: a fixed pause after the menu answers, tried once. Wait for a menu element if races get lost
+        await sleep(3000);
+        return page;
+      }
+    }
+    throw new Error(
+      running
+        ? "RaceRoom is open without -webdev: close it and try again."
+        : "The menu did not answer.",
+    );
+  };
+
+  const openMenu = (): Promise<Page> => share(findOrStart);
+
+  /** Starts a closed game and leaves it minimized. One already open is the player's: it is not touched. */
+  const prepareGame = async (): Promise<void> => {
+    try {
+      if (await system.isGameRunning()) return;
+      await share(async () => {
+        const menu = await findOrStart();
+        // Before the menu is handed over: a race waiting for it must not be hidden later
+        await move("minimized");
+        return menu;
+      });
+    } catch (error) {
+      warn("RaceRoom was not prepared:", error);
+    }
+  };
+
+  /**
+   * `guided` when the menu cannot be reached: the player then sets the race up by hand.
+   * The menu can take minutes to open: `isWanted` tells whether the race was cancelled meanwhile.
+   */
+  const launchRace = async (
+    address: string,
+    isWanted: () => boolean,
+  ): Promise<"automatic" | "guided"> => {
+    try {
+      const menu = await openMenu();
+      if (isWanted()) {
+        await startRace(menu, address);
+        await waitForGarage(isWanted);
+        // Also without a garage: a problem must be seen
+        if (isWanted()) await move("front");
+      }
+      return "automatic";
+    } catch (error) {
+      warn("Race launch failed:", error);
+      return "guided";
+    }
+  };
+
+  return { openMenu, prepareGame, launchRace };
 };

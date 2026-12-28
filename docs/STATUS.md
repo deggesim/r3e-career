@@ -54,6 +54,8 @@ RaceRoom 0.9.9.43 on Windows, 26 to 28 December 2026. What the app did was tried
 | KW's public data has 6 Clio Cup liveries less than the installed game    | Compared the two files                                   |
 | All 79 series and 76 tracks are in the installed game                    | `npm run game-check`, 28 December, game not started      |
 | Between two races the AI finishing order is close to random              | The owner's result files, 28 December                    |
+| The app opens the game, minimizes it, and shows it in the garage         | Packaged copy, 28 December: menu in 11 s, race in 8 s    |
+| A race loads while the game is minimized                                 | `npm run race-test` and the packaged copy, 28 December   |
 
 The import of owned content, tried on 28 December 2026 with the game open and in English: 129 of the 130
 cars that the page declares and 65 of 65 tracks, in 28 seconds, with the menu back where it was. The career
@@ -71,6 +73,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - **A series that drops under 16 liveries after a game update** during its championship. Only in tests.
 - **Racing on when the player's own livery has left the game.** The app still sends its id, with the car of
   the last result. Only in tests.
+- **RaceRoom in the background** in exclusive full screen, in VR, with a slow start of the game, and with the
+  import of owned content. The window was tried only with `windowMode` 1, on one PC.
 - **The guided launcher with chosen rivals.** It cannot ask for them one by one, so the result is doubtful.
 - **`npm run race-test` after its last changes:** reading the result again and checking the options.
 - **German, French and Spanish texts:** not read by native speakers.
@@ -78,8 +82,7 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - **A part repaired in the pits, and damage to the suspension.** Never seen. A hit after the finish cannot be
   tried: the game's AI drives the car on the cool-down lap.
 - **The pictures without a network.** The tests answer 404, which hides them in the same way.
-- **Starting the game from the installed app,** and **the menu launcher when the game is slow** (it waits 3
-  seconds after the menu answers, and worked once).
+- **The menu launcher when the game is slow** (it waits 3 seconds after the menu answers).
 - **The setup of an update, started by the app.** A copy packaged as 0.1.0 found and downloaded the real 0.2.0
   on 28 December 2026, with the start of the setup replaced.
 
@@ -109,6 +112,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - The damage is the sum of the drops, not the last value: a repair in the pits does not erase it. The
   total survives the end of the race, because the result is imported a few seconds later. _Return to
   garage_ repairs the car too, before the import.
+- The installed app starts RaceRoom by itself and minimizes it. A game that is already open is never minimized:
+  the player may be driving. `npm run dev` does not start it.
 - An update is downloaded only when the player asks: the app closes at the end, and with it goes the damage of
   a race in progress. The check runs once, at the start; when it fails, only the log says so.
 - The pictures of the cars and tracks are asked to RaceRoom's site with an address found by trying, the same as

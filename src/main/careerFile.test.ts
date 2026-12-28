@@ -1,4 +1,11 @@
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -141,6 +148,48 @@ describe("career file", () => {
     await archiveCareer(folder, new Date("2027-01-01T00:00:00Z"));
     expect(await readdir(file("archive"))).toEqual([
       "2027-01-01T00-00-00-000Z.json",
+    ]);
+  });
+
+  it.each([
+    ["of version 2", '{ "schemaVersion": 2 }', '{ "schemaVersion": 2 } '],
+    ["damaged", "{", ""],
+  ])(
+    "never writes over an archived career: a save %s, then a career started at the same time",
+    async (_case, save, backup) => {
+      await writeFile(file("career.json"), save);
+      await writeFile(file("career.bak.json"), backup);
+      const now = new Date(career().createdAt);
+      await archiveCareer(folder, now);
+      await saveCareer(folder, career("First"));
+      await saveCareer(folder, career("Second"));
+      await archiveCareer(folder, new Date("2027-01-01T00:00:00Z"));
+
+      const archived = (name: string) =>
+        readFile(file(`archive/2026-12-26T06-00-00-000Z${name}`), "utf8");
+      expect(await readdir(file("archive"))).toHaveLength(4);
+      expect(await archived(".json")).toBe(save);
+      expect(await archived(".bak.json")).toBe(backup);
+      expect(await archived("-2.json")).toBe(JSON.stringify(career("Second")));
+      expect(await archived("-2.bak.json")).toBe(
+        JSON.stringify(career("First")),
+      );
+    },
+  );
+
+  it("gives the save and its backup the same free name", async () => {
+    const taken = "archive/2026-12-26T06-00-00-000Z";
+    await mkdir(file("archive"));
+    await writeFile(file(`${taken}.json`), "1");
+    await writeFile(file(`${taken}-2.bak.json`), "2");
+    await saveCareer(folder, career());
+    await saveCareer(folder, career());
+    await archiveCareer(folder, new Date("2027-01-01T00:00:00Z"));
+    expect((await readdir(file("archive"))).sort()).toEqual([
+      "2026-12-26T06-00-00-000Z-2.bak.json",
+      "2026-12-26T06-00-00-000Z-3.bak.json",
+      "2026-12-26T06-00-00-000Z-3.json",
+      "2026-12-26T06-00-00-000Z.json",
     ]);
   });
 });

@@ -1,6 +1,7 @@
 import {
   copyFile,
   mkdir,
+  readdir,
   readFile,
   rename,
   rm,
@@ -84,7 +85,10 @@ export const saveCareer = async (
   await rename(path.join(folder, TEMPORARY), path.join(folder, MAIN));
 };
 
-/** Moves the save and its backup to `archive`, named after the career's start. Nothing is deleted. */
+/**
+ * Moves the save and its backup to `archive`, named after the career's start. Nothing is deleted or
+ * replaced: a career started when an unreadable save was archived has the same name.
+ */
 export const archiveCareer = async (
   folder: string,
   now: Date,
@@ -95,9 +99,17 @@ export const archiveCareer = async (
       ? main.career.createdAt
       : now.toISOString();
   // Windows refuses ":" in file names
-  const name = createdAt.replace(/[:.]/g, "-");
+  const start = createdAt.replace(/[:.]/g, "-");
   const archive = path.join(folder, "archive");
   await mkdir(archive, { recursive: true });
+  const taken = await readdir(archive);
+  let name = start;
+  for (
+    let copy = 2;
+    taken.includes(`${name}.json`) || taken.includes(`${name}.bak.json`);
+    copy++
+  )
+    name = `${start}-${copy}`;
 
   for (const [file, archived] of [
     [MAIN, `${name}.json`],

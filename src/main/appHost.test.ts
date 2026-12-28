@@ -656,6 +656,11 @@ describe("app host: career", () => {
       const archive = path.join(userData(), "archive");
       const [name] = await readdir(archive);
       expect(await readFile(path.join(archive, name!), "utf8")).toBe(text);
+
+      // The new career started when the old save was archived
+      await send(host, newCareer);
+      expect(await readdir(archive)).toHaveLength(2);
+      expect(await readFile(path.join(archive, name!), "utf8")).toBe(text);
     },
   );
 

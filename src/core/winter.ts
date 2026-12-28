@@ -11,7 +11,9 @@ import { drawGrid, gridSizeOf } from "./grid";
 import {
   bandOf,
   isOpen,
+  MAX_FIRST_OFFERS,
   PAID_REACH,
+  PRESTIGE,
   reachOf,
   seatPriceOf,
   targetOf,
@@ -22,8 +24,6 @@ import { RENEWAL_TRUST } from "./rules";
 import { seriesOf } from "./series";
 
 export const MAX_OFFERS = 6;
-const MAX_FIRST_OFFERS = 8;
-const PRESTIGE = { min: 10, max: 95 };
 
 type WinterInput = Pick<
   Career,
@@ -256,15 +256,26 @@ const drawSeats = (
       .forEach((id) => offerBest(seatsWithinReach(id)));
   }
 
-  // Who cannot pay must have a seat too: the weakest team gives it, whatever the rules above
-  if (offers.every(({ contract }) => contract.price !== undefined)) {
-    const seats = open.filter((id) => levelOf(id) === 1).flatMap(ownedSeats);
-    const weakest = Math.min(...seats.map(({ prestige }) => prestige));
-    const team = bestTeam(seats.filter(({ prestige }) => prestige === weakest));
-    const others = team.filter((candidate) => !isTaken(candidate));
+  // Who cannot pay must have a seat too: one of the weakest teams gives it, whatever the rules above
+  const isFreeMissing = offers.every(
+    ({ contract }) => contract.price !== undefined,
+  );
+  const level1 = open.filter((id) => levelOf(id) === 1).flatMap(ownedSeats);
+  if (isFreeMissing && level1.length > 0) {
+    const lowest = Math.min(...level1.map(({ prestige }) => prestige));
+    const weakest = level1.filter(({ prestige }) => prestige === lowest);
+    const isSeller = ({ seriesId, seat }: Candidate) =>
+      offers.some(
+        (offer) =>
+          offer.seriesId === seriesId &&
+          offer.contract.teamName === seat.teamName,
+      );
+    const others = weakest.filter(
+      (candidate) => !isSeller(candidate) && !isTaken(candidate),
+    );
     const forSale = offers.splice(0);
-    offerBest(others.length > 0 ? others : team);
-    // Without another seat in the team, the one for sale is now the free one
+    offerBest(others.length > 0 ? others : weakest);
+    // A team never sells a seat while it gives one: the free seat replaces the one for sale
     if (others.length > 0) offers.push(...forSale);
   }
   return offers;

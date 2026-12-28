@@ -15,6 +15,12 @@ export const LEVELS: Record<
   5: { opensAt: 70, ceiling: 100, money: 4 },
 };
 
+/** Of the teams of each series. */
+export const PRESTIGE = { min: 10, max: 95 } as const;
+
+/** The first winter has no other kind of offer than one seat for each level 1 series. */
+export const MAX_FIRST_OFFERS = 8;
+
 /** Level 1 never closes. */
 export const isOpen = (level: Level, reputation: number): boolean =>
   level === 1 || reputation >= LEVELS[level].opensAt;

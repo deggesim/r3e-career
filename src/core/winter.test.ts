@@ -501,8 +501,10 @@ describe("an offer without a price", () => {
           if (reputation > 7 || offers.length === 1) continue;
           both++;
           expect(offers.map(isFree)).toEqual([true, false]);
-          const [free, forSale] = offers.map((offer) => seatOf(offer));
-          expect(free!.liveryId).not.toBe(forSale!.liveryId);
+          const [free, forSale] = offers.map(
+            ({ seriesId, contract }) => `${seriesId} ${contract.teamName}`,
+          );
+          expect(free).not.toBe(forSale);
         }
     expect(both).toBeGreaterThan(0);
   });
@@ -515,20 +517,70 @@ describe("an offer without a price", () => {
     }
   });
 
-  it("leaves the other seat of the team for sale, unless the driver is the same", () => {
-    const draw = (seed: string, driverName?: string) =>
-      winter(
-        { ...poor, seed, last: nobody },
-        withOwnCar([1001, 1002], driverName),
-      ).offers;
-    for (const seed of SEEDS.slice(0, 50)) {
-      const offers = draw(seed);
+  it("comes from another of the weakest teams, so the seat for sale stays", () => {
+    const catalog = {
+      ...careerCatalog,
+      series: careerCatalog.series.map(({ id, seats }) => ({
+        id,
+        seats: seats.map((seat) =>
+          [1001, 2001].includes(seat.liveryId) ? { ...seat, carId: 1 } : seat,
+        ),
+      })),
+    };
+    const prestige = {
+      ...poor.prestige,
+      "mazda-mx5-cup": poor.prestige["clio-cup"],
+    };
+    for (const seed of SEEDS) {
+      const { offers } = winter(
+        { ...poor, seed, prestige, last: nobody },
+        catalog,
+      );
       expect(offers.map(isFree)).toEqual([true, false]);
-      expect(offers.map(({ contract }) => contract.liveryId).sort()).toEqual([
-        1001, 1002,
-      ]);
-      expect(draw(seed, "Twin").map(isFree)).toEqual([true]);
+      expect(idsOf(offers).sort()).toEqual(["clio-cup", "mazda-mx5-cup"]);
     }
+  });
+
+  it("replaces the seat for sale of the only weakest team", () => {
+    for (const seed of SEEDS.slice(0, 50)) {
+      const { offers } = winter(
+        { ...poor, seed, last: nobody },
+        withOwnCar([1001, 1002]),
+      );
+      expect(teamsOf(offers)).toEqual(["Team 1"]);
+      expect(offers.every(isFree)).toBe(true);
+    }
+  });
+
+  it("never has the driver of the seat for sale in the same series", () => {
+    const prestige = clioPrestige(10, 10, 30, 40, 50, 60, 70, 80);
+    for (const seed of SEEDS.slice(0, 50)) {
+      const draw = (driverName?: string) =>
+        winter(
+          { ...poor, seed, prestige, last: nobody },
+          withOwnCar([1001, 1004], driverName),
+        ).offers;
+      expect(draw().map(isFree)).toEqual([true, false]);
+      expect(draw("Twin").map(isFree)).toEqual([true]);
+    }
+  });
+
+  it("leaves the seat for sale when the player owns no car of level 1", () => {
+    const { offers } = winter({
+      reputation: 30,
+      last: nobody,
+      ownedCarIds: [4000],
+      prestige: {
+        "bmw-m2-cup": {
+          "Team 1": 50,
+          "Team 2": 80,
+          "Team 3": 80,
+          "Team 4": 80,
+        },
+      },
+    });
+    expect(teamsOf(offers)).toEqual(["Team 1"]);
+    expect(offers[0]?.contract.price).toBe(33750);
   });
 
   it("gives equal teams the same chance, whatever their cars", () => {
@@ -635,13 +687,23 @@ describe("grids and dates", () => {
   });
 
   it("draws the same winter for the same seed", () => {
-    const input = { reputation: 35, last };
+    const input: Input = {
+      seed: "seed",
+      number: 2028,
+      reputation: 35,
+      ownedCarIds: [1000, 1050, 2000, 4000],
+      ownedTrackIds: [104, 101, 102, 103, 100],
+      prestige: clioPrestige(10, 20, 30, 40, 50, 60, 70),
+      last,
+    };
     const before = structuredClone(input);
-    expect(winter(input)).toEqual(winter(input));
+    const drawn = drawWinter(input, careerCatalog);
     expect(input).toEqual(before);
-    expect(winter({ ...input, seed: "other" })).not.toEqual(winter(input));
+    expect(drawWinter(before, careerCatalog)).toEqual(drawn);
+    const { offers } = winter({ ...input, seed: "other" });
+    expect(offers).not.toEqual(drawn.offers);
     const nextYear = winter({ ...input, number: 2029 });
-    expect(nextYear.offers).not.toEqual(winter(input).offers);
-    expect(nextYear.prestige).toEqual(winter(input).prestige);
+    expect(nextYear.offers).not.toEqual(drawn.offers);
+    expect(nextYear.prestige).toEqual(drawn.prestige);
   });
 });

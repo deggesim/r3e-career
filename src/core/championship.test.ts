@@ -194,6 +194,23 @@ describe("a championship", () => {
     expect(isClosed(running)).toBe(false);
   });
 
+  it("pays the salary but costs trust when the player leaves the race", () => {
+    const left: Round = {
+      ...raced(1),
+      report: raceResult([PLAYER, ...OTHERS], PLAYER, {
+        [PLAYER]: { raceTimeMs: undefined },
+      }),
+    };
+    expect(debriefsOf(championship([left]))).toEqual([
+      {
+        position: null,
+        trustChange: -10,
+        trust: 40,
+        money: { salary: 1500, prize: 0, repairs: undefined, net: 1500 },
+      },
+    ]);
+  });
+
   it("starts with the trust of a new contract and only the player", () => {
     const signed = championship([scheduled("2027-03-07")]);
     expect(trustOf(signed)).toBe(50);

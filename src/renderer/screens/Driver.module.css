@@ -1,0 +1,24 @@
+.levels {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.levels li {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.levels p {
+  margin: 0;
+}
+
+.name {
+  font: 600 1rem/1.55 var(--font-display);
+}
+
+.closed {
+  color: var(--moss);
+}

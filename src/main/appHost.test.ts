@@ -1,19 +1,40 @@
-import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Offer } from "../core/careerYear";
+import { nextRaceOf, type RaceOfYear } from "../core/championship";
 import type { Damage } from "../core/damage";
-import { gameDataText, raceResult, resultFileText } from "../core/fixtures";
-import type { RaceReport } from "../core/raceReport";
-import { CLIO_CUP } from "../core/series";
+import {
+  careerCatalog,
+  careerGameText,
+  raceResult,
+  resultFileText,
+} from "../core/fixtures";
+import type { RaceEntry, RaceReport } from "../core/raceReport";
+import { seriesOf } from "../core/series";
 import type { AppCommand, AppState } from "../shared/contracts";
-import { createAppHost, type AppHost } from "./appHost";
 import { loadCareer } from "./careerFile";
+import { createAppHost, type AppHost } from "./appHost";
+
+const SEATS = careerCatalog.series.flatMap(({ seats }) => seats);
+const CAR_OF = new Map(SEATS.map(({ liveryId, carId }) => [liveryId, carId]));
+/** One of the two cars of the Clio Cup. */
+const CLIO_CAR = 1000;
 
 let root: string;
 let states: AppState[];
 let hosts: AppHost[];
 let launched: string[];
+/** What a launch waits for before it asks whether the race is still wanted, as for a slow menu. */
+let menuOpens: Promise<void>;
 let notified: string[];
 /** What each damage reader finds, in the order they are created. None: nothing was read. */
 let damages: (Damage | undefined)[];
@@ -30,17 +51,26 @@ const DAMAGE: Damage = {
 const userData = () => path.join(root, "user");
 const results = () => path.join(root, "results");
 
-const install = async (folder: string, text = gameDataText()) => {
+const install = async (folder: string, text = careerGameText()) => {
   const data = path.join(root, folder, "Game", "GameData", "General");
   await mkdir(data, { recursive: true });
   await writeFile(path.join(data, "r3e-data.json"), text);
 };
 
-const installGame = (extraTracks = 4) =>
-  install(
-    "steam/steamapps/common/RaceRoom Racing Experience",
-    gameDataText(CLIO_CUP.classId, extraTracks),
-  );
+const installGame = (text?: string) =>
+  install("steam/steamapps/common/RaceRoom Racing Experience", text);
+
+/** As after a game update. */
+const gameWithout = (gone: { liveries?: number[]; tracks?: number[] }) => {
+  const data = JSON.parse(careerGameText()) as Record<string, object>;
+  for (const kind of ["liveries", "tracks"] as const)
+    data[kind] = Object.fromEntries(
+      Object.entries(data[kind]!).filter(
+        ([id]) => !gone[kind]?.includes(Number(id)),
+      ),
+    );
+  return JSON.stringify(data);
+};
 
 const createHost = (chosen?: string, chosenResult?: string) => {
   const host = createAppHost({
@@ -51,8 +81,9 @@ const createHost = (chosen?: string, chosenResult?: string) => {
     preferredLanguages: ["en-US"],
     chooseFolder: async () => chosen && path.join(root, chosen),
     chooseResultFile: async () => chosenResult,
-    launch: async (address) => {
-      launched.push(address);
+    launch: async (address, isWanted) => {
+      await menuOpens;
+      if (isWanted()) launched.push(address);
       return "automatic";
     },
     createDamageReader: (layoutId) => {
@@ -80,30 +111,61 @@ const ready = async (host: AppHost) => {
   return state;
 };
 
-const roundOf = async (host: AppHost) =>
-  (await ready(host)).career.season.rounds[0]!;
+const nextOf = async (host: AppHost): Promise<RaceOfYear> =>
+  nextRaceOf((await ready(host)).career.year)!;
+
+/** The round of that race, as it is now. */
+const roundOf = async (host: AppHost, { championship, index }: RaceOfYear) =>
+  (await ready(host)).career.year.championships.find(
+    ({ seriesId }) => seriesId === championship.seriesId,
+  )!.rounds[index]!;
 
 const send = async (host: AppHost, command: AppCommand) =>
   expect(await host.handle(command)).toEqual({ ok: true });
 
-const newCareer: AppCommand = {
+const newCareer = {
   type: "create-career",
   driverName: "Ada",
-  ownedTrackIds: [100, 101, 102, 103],
+  ownedCarIds: [...new Set(CAR_OF.values())],
+  ownedTrackIds: careerCatalog.tracks.map(({ id }) => id),
   raceMinutes: 20,
+} satisfies AppCommand;
+
+const seatIn = ({ seriesId, contract }: Offer) => ({
+  seriesId,
+  liveryId: contract.liveryId,
+});
+
+type Start = {
+  game?: string;
+  championships?: number;
+  career?: Partial<typeof newCareer>;
+  chosenResult?: string;
 };
 
-/** A career with a contract, waiting for the result of its first race. */
-const racing = async (chosenResult?: string) => {
-  await installGame();
+/** A career ready for its first race, in one championship or more. */
+const signed = async ({
+  game,
+  championships = 1,
+  career,
+  chosenResult,
+}: Start = {}) => {
+  await installGame(game);
   const host = createHost(undefined, chosenResult);
-  await send(host, newCareer);
-  const { liveryId } = (await ready(host)).career.season.offers[0]!;
-  await send(host, { type: "accept-contract", liveryId });
-  await send(host, { type: "set-ai-level", level: 95 });
+  await send(host, { ...newCareer, ...career });
+  const { offers } = (await ready(host)).career.year;
+  const seats = offers.slice(0, championships).map(seatIn);
+  await send(host, { type: "sign-contracts", seats });
+  for (const { seriesId } of seats)
+    await send(host, { type: "set-ai-level", seriesId, level: 95 });
+  return host;
+};
+
+/** The same, waiting for the result of its first race. */
+const racing = async (start?: Start) => {
+  const host = await signed(start);
   await send(host, { type: "race" });
-  const { layoutId } = await roundOf(host);
-  return { host, liveryId, layoutId };
+  return { host, race: await nextOf(host) };
 };
 
 const writeResult = async (name: string, report: RaceReport) => {
@@ -111,36 +173,76 @@ const writeResult = async (name: string, report: RaceReport) => {
   await writeFile(path.join(results(), name), resultFileText(report));
 };
 
-/** The player in `liveryId` finishes first of the two cars. */
-const win = (layoutId: number, liveryId: number): RaceReport => ({
-  ...raceResult([liveryId, 3 - liveryId], liveryId),
-  layoutId,
-});
+/** The whole grid finishes, the player first, in the livery `driven`. */
+const win = (
+  { championship, round }: RaceOfYear,
+  driven = championship.contract.liveryId,
+  changes: Record<number, Partial<RaceEntry>> = {},
+): RaceReport => {
+  const order = [driven, ...championship.grid.filter((id) => id !== driven)];
+  const entries = order.map((id) => [
+    id,
+    { carId: CAR_OF.get(id), ...changes[id] },
+  ]);
+  return {
+    ...raceResult(order, driven, Object.fromEntries(entries)),
+    layoutId: round.layoutId,
+  };
+};
 
-const becomes = (host: AppHost, status: string) =>
-  vi.waitFor(async () => expect((await roundOf(host)).status).toBe(status));
+/** A rival with the car of the player. */
+const rivalOf = ({ championship: { contract, grid } }: RaceOfYear): number =>
+  grid.find(
+    (id) =>
+      id !== contract.liveryId &&
+      CAR_OF.get(id) === CAR_OF.get(contract.liveryId),
+  )!;
+
+const becomes = (host: AppHost, race: RaceOfYear, status: string) =>
+  vi.waitFor(async () =>
+    expect((await roundOf(host, race)).status).toBe(status),
+  );
+
+/** Launches the next race and wins it. */
+const winNext = async (host: AppHost, name: string) => {
+  await send(host, { type: "race" });
+  const race = await nextOf(host);
+  await writeResult(name, win(race));
+  await becomes(host, race, "done");
+  return race;
+};
+
+/** What the game was asked to start. */
+const settingsOf = (address: string) =>
+  (
+    JSON.parse(new URL(address).searchParams.get("data")!) as {
+      SingleRaceSettingsNew: { EventSettings: Record<string, unknown> };
+    }
+  ).SingleRaceSettingsNew.EventSettings;
 
 beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), "r3e-career-"));
   states = [];
   hosts = [];
   launched = [];
+  menuOpens = Promise.resolve();
   notified = [];
   damages = [];
   reading = [];
 });
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   hosts.forEach((host) => host.close());
   await rm(root, { recursive: true, force: true, maxRetries: 5 });
 });
 
 describe("app host: finding the game", () => {
   it("is ready for a new career when the game is found", async () => {
-    await installGame(0);
+    await installGame();
     expect(await createHost().getState()).toMatchObject({
       status: "no-career",
-      catalog: { seriesName: "Renault Clio Cup" },
+      catalogVersion: 1,
     });
   });
 
@@ -171,19 +273,40 @@ describe("app host: finding the game", () => {
   it("finds a game installed while the app is open", async () => {
     const host = createHost();
     await host.getState();
-    await installGame(0);
+    await installGame();
     await host.handle({ type: "search-again" });
     expect(states).toMatchObject([{ status: "no-career" }]);
   });
 
   it.each([
-    ["without the series", gameDataText(1)],
+    [
+      "without any series of the ladder",
+      JSON.stringify({ liveries: {}, tracks: {} }),
+    ],
     ["with an unreadable data file", "{"],
-  ])("asks to update a game %s", async (_case, text) => {
-    await install("steam/steamapps/common/RaceRoom Racing Experience", text);
-    expect(await createHost().getState()).toMatchObject({
+  ])("explains a game %s", async (_case, text) => {
+    await installGame(text);
+    const host = createHost();
+    expect(await host.getState()).toEqual({
       status: "game-outdated",
+      gameFolder: expect.stringContaining("RaceRoom Racing Experience"),
+      language: "en",
     });
+    expect(await host.getCatalog()).toBeUndefined();
+  });
+
+  it("sends the catalog once, and a new version after a reload", async () => {
+    const host = await signed();
+    const before = await ready(host);
+    expect(await host.getCatalog()).toEqual(careerCatalog);
+    const { liveryId } = SEATS.at(-1)!;
+    await installGame(gameWithout({ liveries: [liveryId] }));
+    await send(host, { type: "search-again" });
+    expect((await ready(host)).catalogVersion).toBe(before.catalogVersion + 1);
+    expect(JSON.stringify(await host.getCatalog())).not.toContain(
+      `"liveryId":${liveryId},`,
+    );
+    expect(JSON.stringify([before, ...states])).not.toContain('"seats"');
   });
 });
 
@@ -216,127 +339,142 @@ describe("app host: language", () => {
 
 describe("app host: career", () => {
   it("imports the result of a race, saves it and notifies", async () => {
-    const { host, liveryId, layoutId } = await racing();
+    const { host, race } = await racing();
     expect(launched).toHaveLength(1);
     expect(await ready(host)).toMatchObject({ launch: "automatic" });
 
-    await writeResult("Race1.txt", win(layoutId, liveryId));
-    await becomes(host, "done");
-    expect(notified).toEqual([expect.stringContaining("Round 1: P1.")]);
+    await writeResult("Race1.txt", win(race));
+    await becomes(host, race, "done");
+    const { name } = seriesOf(race.championship.seriesId);
+    expect(notified).toEqual([
+      expect.stringContaining(`: ${name}, round 1: P1.`),
+    ]);
     expect((await ready(host)).launch).toBeUndefined();
+    const { career } = await ready(host);
+    // The file leaves out what is undefined
     expect(await loadCareer(userData())).toMatchObject({
-      career: {
-        season: { rounds: [{ status: "done" }, {}, {}, {}, {}, {}, {}, {}] },
-      },
+      career: JSON.parse(JSON.stringify(career)) as object,
+    });
+  });
+
+  it("sends the rivals of the grid, without the player", async () => {
+    const { race } = await racing();
+    const { grid, contract, seriesId } = race.championship;
+    const rivals = grid.filter((id) => id !== contract.liveryId);
+    expect(rivals).toHaveLength(23);
+    expect(settingsOf(launched[0]!)).toMatchObject({
+      Car: CAR_OF.get(contract.liveryId),
+      CarClass: seriesOf(seriesId).classId,
+      CarLivery: contract.liveryId,
+      Difficulty: 95,
+      NumberOfOpponents: 23,
+      OpponentCarLiveryFilter: rivals,
+      PracticeSessionLength: 10,
+      QualifyingSessionLength: 10,
+      Race1SessionLength: 20,
+      TrackLayout: race.round.layoutId,
     });
   });
 
   it("saves the damage read during the race", async () => {
     damages = [DAMAGE];
-    const { host, liveryId, layoutId } = await racing();
-    expect(reading).toEqual([layoutId]);
-    await writeResult("Race1.txt", win(layoutId, liveryId));
-    await becomes(host, "done");
-    expect((await roundOf(host)).damage).toEqual(DAMAGE);
+    const { host, race } = await racing();
+    expect(reading).toEqual([race.round.layoutId]);
+    await writeResult("Race1.txt", win(race));
+    await becomes(host, race, "done");
+    expect((await roundOf(host, race)).damage).toEqual(DAMAGE);
     expect(reading).toEqual([]);
   });
 
   it("saves a result without damage when nothing was read", async () => {
-    const { host, liveryId, layoutId } = await racing();
-    await writeResult("Race1.txt", win(layoutId, liveryId));
-    await becomes(host, "done");
+    const { host, race } = await racing();
+    await writeResult("Race1.txt", win(race));
+    await becomes(host, race, "done");
     const loaded = await loadCareer(userData());
     if (loaded.kind !== "career") throw new Error(loaded.kind);
-    expect(loaded.career.season.rounds[0]).not.toHaveProperty("damage");
+    const [round] = loaded.career.year.championships[0]!.rounds;
+    expect(round).toMatchObject({ status: "done" });
+    expect(round).not.toHaveProperty("damage");
   });
 
   it("forgets the damage of a cancelled race", async () => {
     damages = [DAMAGE, undefined];
-    const { host, liveryId, layoutId } = await racing();
+    const { host, race } = await racing();
     await send(host, { type: "cancel-race" });
     expect(reading).toEqual([]);
     await send(host, { type: "race" });
-    await writeResult("Race1.txt", win(layoutId, liveryId));
-    await becomes(host, "done");
-    expect((await roundOf(host)).damage).toBeUndefined();
+    await writeResult("Race1.txt", win(race));
+    await becomes(host, race, "done");
+    expect((await roundOf(host, race)).damage).toBeUndefined();
   });
 
   it("keeps the damage of a doubtful result while it waits", async () => {
     damages = [DAMAGE];
-    const { host, liveryId, layoutId } = await racing();
-    await writeResult("Race1.txt", win(layoutId, 3 - liveryId));
+    const { host, race } = await racing();
+    await writeResult("Race1.txt", win(race, rivalOf(race)));
     await vi.waitFor(async () =>
       expect((await ready(host)).doubtfulResult).toBeDefined(),
     );
     // The player has not seen the question yet, and crashes in another race
     found = { ...DAMAGE, hits: 9 };
     await send(host, { type: "resolve-doubtful-result", accept: true });
-    expect((await roundOf(host)).damage).toEqual(DAMAGE);
+    expect((await roundOf(host, race)).damage).toEqual(DAMAGE);
   });
 
   it("finds a result written while the app was closed", async () => {
-    const { host, liveryId, layoutId } = await racing();
+    const { host, race } = await racing();
     host.close();
-    await writeResult("Race1.txt", win(layoutId, liveryId));
+    await writeResult("Race1.txt", win(race));
     const next = createHost();
     expect(await ready(next)).toMatchObject({ launch: "guided" });
-    await becomes(next, "done");
-  });
-
-  it("goes on with a race launched by version 0.1", async () => {
-    const { host, liveryId, layoutId } = await racing();
-    const { career } = await ready(host);
-    host.close();
-    await writeFile(
-      path.join(userData(), "career.json"),
-      JSON.stringify({ ...career, schemaVersion: 1, balance: undefined }),
-    );
-    const next = createHost();
-    await writeResult("Race1.txt", win(layoutId, liveryId));
-    await becomes(next, "done");
-    expect((await ready(next)).career).toMatchObject({
-      schemaVersion: 2,
-      balance: 5000,
-    });
+    await becomes(next, race, "done");
   });
 
   it("lets a false start be raced again", async () => {
-    const { host, liveryId, layoutId } = await racing();
-    await writeResult("Race1.txt", {
-      ...raceResult([3 - liveryId, liveryId], liveryId, {
-        1: { laps: 0, raceTimeMs: undefined },
-        2: { laps: 0, raceTimeMs: undefined },
-      }),
-      layoutId,
-    });
-    await becomes(host, "scheduled");
+    const { host, race } = await racing();
+    const left = { laps: 0, raceTimeMs: undefined };
+    await writeResult(
+      "Race1.txt",
+      win(
+        race,
+        undefined,
+        Object.fromEntries(race.championship.grid.map((id) => [id, left])),
+      ),
+    );
+    await becomes(host, race, "scheduled");
     expect(notified).toEqual([expect.stringContaining("before the first lap")]);
   });
 
   it("lets a false start of a timed race be raced again", async () => {
-    const { host, liveryId, layoutId } = await racing();
+    const { host, race } = await racing();
     // Recorded on 26 December 2026: the others have times the game made up
-    await writeResult("Race1.txt", {
-      ...raceResult([3 - liveryId, liveryId], liveryId, {
-        [liveryId]: { laps: 0, raceTimeMs: undefined },
+    await writeResult(
+      "Race1.txt",
+      win(race, undefined, {
+        [race.championship.contract.liveryId]: {
+          laps: 0,
+          raceTimeMs: undefined,
+        },
       }),
-      layoutId,
-    });
-    await becomes(host, "scheduled");
+    );
+    await becomes(host, race, "scheduled");
   });
 
   it("imports the result written over the file made at the start", async () => {
-    const { host, liveryId, layoutId } = await racing();
-    await writeResult("Race1.txt", { layoutId, entries: [] });
+    const { host, race } = await racing();
+    await writeResult("Race1.txt", {
+      layoutId: race.round.layoutId,
+      entries: [],
+    });
     // Long enough to be read and refused
     await new Promise((resolve) => setTimeout(resolve, 200));
-    await writeResult("Race1.txt", win(layoutId, liveryId));
-    await becomes(host, "done");
+    await writeResult("Race1.txt", win(race));
+    await becomes(host, race, "done");
   });
 
   it("asks about a doubtful result and keeps waiting when refused", async () => {
-    const { host, liveryId, layoutId } = await racing();
-    await writeResult("Race1.txt", win(layoutId, 3 - liveryId));
+    const { host, race } = await racing();
+    await writeResult("Race1.txt", win(race, rivalOf(race)));
     const asked = () =>
       vi.waitFor(async () =>
         expect((await ready(host)).doubtfulResult?.differences).toEqual([
@@ -344,23 +482,30 @@ describe("app host: career", () => {
         ]),
       );
     await asked();
+    expect(
+      await host.handle({
+        type: "resolve-doubtful-result",
+        accept: "false",
+      } as unknown as AppCommand),
+    ).toMatchObject({ ok: false });
+    expect((await ready(host)).doubtfulResult).toBeDefined();
     await send(host, { type: "resolve-doubtful-result", accept: false });
     expect((await ready(host)).doubtfulResult).toBeUndefined();
-    expect((await roundOf(host)).status).toBe("awaiting-result");
+    expect((await roundOf(host, race)).status).toBe("awaiting-result");
 
-    await writeResult("2_Race1.txt", win(layoutId, 3 - liveryId));
+    await writeResult("2_Race1.txt", win(race, rivalOf(race)));
     await asked();
     await send(host, { type: "resolve-doubtful-result", accept: true });
-    expect((await roundOf(host)).status).toBe("done");
+    expect((await roundOf(host, race)).status).toBe("done");
   });
 
   it("ignores an unrelated race", async () => {
-    const { host, liveryId, layoutId } = await racing();
-    const online = win(layoutId, liveryId);
+    const { host, race } = await racing();
+    const online = win(race);
     online.entries[1]!.userId = 43;
     await writeResult("1_Race1.txt", online);
-    await writeResult("2_Race1.txt", win(layoutId, liveryId));
-    await becomes(host, "done");
+    await writeResult("2_Race1.txt", win(race));
+    await becomes(host, race, "done");
     expect(notified).toHaveLength(1);
     expect(
       states.some((state) => "doubtfulResult" in state && state.doubtfulResult),
@@ -368,43 +513,146 @@ describe("app host: career", () => {
   });
 
   it("imports a file chosen by the player", async () => {
-    const file = () => path.join(root, "chosen.txt");
-    const { host, liveryId, layoutId } = await racing(
-      path.join(root, "chosen.txt"),
-    );
-    await writeFile(file(), "not a result");
+    const file = path.join(root, "chosen.txt");
+    const { host, race } = await racing({ chosenResult: file });
+    await writeFile(file, "not a result");
     expect(await host.handle({ type: "import-result-file" })).toMatchObject({
       ok: false,
     });
-    await writeFile(file(), resultFileText(win(layoutId, liveryId)));
+    await writeFile(file, resultFileText(win(race)));
     await send(host, { type: "import-result-file" });
-    expect((await roundOf(host)).status).toBe("done");
+    expect((await roundOf(host, race)).status).toBe("done");
   });
 
   it("cancels a race", async () => {
-    const { host } = await racing();
+    const { host, race } = await racing();
     await send(host, { type: "cancel-race" });
-    expect((await roundOf(host)).status).toBe("scheduled");
+    expect((await roundOf(host, race)).status).toBe("scheduled");
     expect((await ready(host)).launch).toBeUndefined();
+    expect((await ready(host)).checklist).toBeUndefined();
+  });
+
+  it("sends only the last race when the first was cancelled before the menu opened", async () => {
+    const host = await signed({ championships: 2 });
+    const first = await nextOf(host);
+    const { promise, resolve } = Promise.withResolvers<void>();
+    menuOpens = promise;
+    const cancelled = host.handle({ type: "race" });
+    await becomes(host, first, "awaiting-result");
+    await send(host, { type: "cancel-race" });
+    const { seriesId } = first.championship;
+    await send(host, { type: "withdraw", seriesId });
+    const second = await nextOf(host);
+    const wanted = host.handle({ type: "race" });
+    await becomes(host, second, "awaiting-result");
+    expect((await ready(host)).launch).toBeUndefined();
+
+    resolve();
+    expect(await Promise.all([cancelled, wanted])).toEqual([
+      { ok: true },
+      { ok: true },
+    ]);
+    expect(launched.map((each) => settingsOf(each).CarClass)).toEqual([
+      seriesOf(second.championship.seriesId).classId,
+    ]);
+    expect((await ready(host)).launch).toBe("automatic");
   });
 
   it("refuses illegal and unknown commands", async () => {
     const { host } = await racing();
     for (const command of [
       { type: "race" },
-      { type: "start-next-season" },
+      { type: "start-next-year" },
+      { type: "withdraw", seriesId: "clio-cup" },
       { type: "format-disk" },
       { ...newCareer, ownedTrackIds: [100] },
+      // Not a car of level 1
+      { ...newCareer, ownedCarIds: [4000] },
       { ...newCareer, driverName: " " },
     ] as AppCommand[])
       expect(await host.handle(command)).toMatchObject({ ok: false });
     expect(launched).toHaveLength(1);
   });
 
+  it("has no race to launch or to cancel in winter", async () => {
+    await installGame();
+    const host = createHost();
+    await send(host, newCareer);
+    for (const type of ["race", "cancel-race"] as const)
+      expect(await host.handle({ type })).toMatchObject({ ok: false });
+    expect(launched).toEqual([]);
+  });
+
+  it("refuses car and track lists that are not lists of ids", async () => {
+    const host = await signed();
+    const { career } = await ready(host);
+    for (const type of ["create-career", "change-ownership"])
+      for (const key of ["ownedCarIds", "ownedTrackIds"])
+        for (const list of [undefined, null, "100", { length: 1 }, [1.5]]) {
+          const command = { ...newCareer, type, [key]: list };
+          expect(await host.handle(command as AppCommand)).toMatchObject({
+            ok: false,
+          });
+        }
+    // One bad id among good ones
+    const ownedCarIds = [...newCareer.ownedCarIds, "7"];
+    expect(
+      await host.handle({ ...newCareer, ownedCarIds } as AppCommand),
+    ).toMatchObject({ ok: false });
+    expect((await ready(host)).career).toEqual(career);
+  });
+
+  it("refuses seats and series of the wrong type", async () => {
+    await installGame();
+    const host = createHost();
+    await send(host, newCareer);
+    for (const command of [
+      { type: "sign-contracts" },
+      { type: "sign-contracts", seats: [null] },
+      { type: "sign-contracts", seats: [{ seriesId: "clio-cup" }] },
+      { type: "sign-contracts", seats: [{ seriesId: 1, liveryId: 1001 }] },
+      { type: "set-ai-level", seriesId: ["clio-cup"], level: 95 },
+      { type: "withdraw", seriesId: null },
+      { type: "mark-read", messageId: 1 },
+    ] as unknown as AppCommand[])
+      expect(await host.handle(command)).toEqual({
+        ok: false,
+        message: "This version of the app cannot do that.",
+      });
+  });
+
+  it("marks all the messages as read", async () => {
+    const { host, race } = await racing();
+    await writeResult("1_Race1.txt", win(race));
+    await becomes(host, race, "done");
+    await send(host, { type: "mark-all-read" });
+    const loaded = await loadCareer(userData());
+    expect(loaded).toMatchObject({ career: { messages: [{ read: true }] } });
+  });
+
+  it("changes cars and tracks, and says what is missing", async () => {
+    const host = await signed();
+    const change = (ownedCarIds: number[], ownedTrackIds: number[]) =>
+      host.handle({ type: "change-ownership", ownedCarIds, ownedTrackIds });
+    expect(await change([4000], [100, 101])).toEqual({
+      ok: false,
+      message: expect.stringContaining("level 1"),
+    });
+    expect(await change([CLIO_CAR], [100])).toEqual({
+      ok: false,
+      message: "A career needs 2 more track layouts.",
+    });
+    expect(await change([CLIO_CAR], [100, 101])).toEqual({ ok: true });
+    expect((await ready(host)).career).toMatchObject({
+      ownedCarIds: [CLIO_CAR],
+      ownedTrackIds: [100, 101],
+    });
+  });
+
   it("archives the old career when a new one starts", async () => {
     const { host } = await racing();
     await send(host, newCareer);
-    expect((await ready(host)).career.season.phase).toBe("offers");
+    expect((await ready(host)).career.year.phase).toBe("offers");
     expect(await readdir(path.join(userData(), "archive"))).toHaveLength(2);
   });
 
@@ -415,18 +663,37 @@ describe("app host: career", () => {
     expect(await ready(createHost())).toMatchObject({ fromBackup: true });
   });
 
-  it("does not open a save of a newer version", async () => {
-    await installGame();
-    await mkdir(userData(), { recursive: true });
-    await writeFile(
-      path.join(userData(), "career.json"),
-      '{"schemaVersion":3}',
-    );
-    expect(await createHost().getState()).toMatchObject({
-      status: "no-career",
-      problem: "career-too-new",
-    });
-  });
+  it.each([
+    [4, "career-too-new"],
+    [2, "career-too-old"],
+    [1, "career-too-old"],
+  ])(
+    "keeps a save of version %i as it is until a new career starts",
+    async (schemaVersion, problem) => {
+      await installGame();
+      await mkdir(userData(), { recursive: true });
+      const text = `{ "schemaVersion": ${schemaVersion} }`;
+      const save = path.join(userData(), "career.json");
+      await writeFile(save, text);
+      const host = createHost();
+      expect(await host.getState()).toMatchObject({
+        status: "no-career",
+        problem,
+      });
+      await send(host, { type: "set-language", language: "it" });
+      expect(await readFile(save, "utf8")).toBe(text);
+
+      await send(host, newCareer);
+      const archive = path.join(userData(), "archive");
+      const [name] = await readdir(archive);
+      expect(await readFile(path.join(archive, name!), "utf8")).toBe(text);
+
+      // The new career started when the old save was archived
+      await send(host, newCareer);
+      expect(await readdir(archive)).toHaveLength(2);
+      expect(await readFile(path.join(archive, name!), "utf8")).toBe(text);
+    },
+  );
 
   it("keeps the career in memory until a save succeeds", async () => {
     await installGame();
@@ -435,12 +702,380 @@ describe("app host: career", () => {
     // A folder where the temporary file goes makes the write fail
     const blocker = path.join(userData(), "career.tmp.json");
     await mkdir(blocker);
-    const { liveryId } = (await ready(host)).career.season.offers[0]!;
-    await send(host, { type: "accept-contract", liveryId });
+    const seats = (await ready(host)).career.year.offers
+      .slice(0, 1)
+      .map(seatIn);
+    await send(host, { type: "sign-contracts", seats });
     expect((await ready(host)).saveError).toContain("could not be saved");
+    // Reading the game again must not bring back the older save
+    await send(host, { type: "search-again" });
+    expect(await ready(host)).toMatchObject({
+      career: { year: { phase: "racing" } },
+      saveError: expect.stringContaining("could not be saved"),
+    });
 
     await rm(blocker, { recursive: true });
-    await send(host, { type: "set-ai-level", level: 95 });
+    const { seriesId } = seats[0]!;
+    await send(host, { type: "set-ai-level", seriesId, level: 95 });
     expect((await ready(host)).saveError).toBeUndefined();
+  });
+});
+
+describe("app host: many championships", () => {
+  it("gives the result to the championship that is racing", async () => {
+    const host = await signed({ championships: 2 });
+    const first = await winNext(host, "1_Race1.txt");
+    const second = await winNext(host, "2_Race1.txt");
+    expect(second.championship.seriesId).not.toBe(first.championship.seriesId);
+    expect(second.index).toBe(0);
+    const { championships } = (await ready(host)).career.year;
+    for (const { seriesId, contract, rounds } of championships) {
+      expect(rounds.map(({ status }) => status)).toEqual([
+        "done",
+        ...Array<string>(7).fill("scheduled"),
+      ]);
+      const { classId } = seriesOf(seriesId);
+      expect(launched.map((each) => settingsOf(each).CarClass)).toContain(
+        classId,
+      );
+      expect(rounds[0]!.report!.entries[0]!.liveryId).toBe(contract.liveryId);
+    }
+    const { name } = seriesOf(second.championship.seriesId);
+    expect(notified[1]).toContain(`: ${name}, round 1`);
+  });
+
+  it("finds the result of the second championship after a restart", async () => {
+    const host = await signed({ championships: 2 });
+    const first = await winNext(host, "1_Race1.txt");
+    await send(host, { type: "race" });
+    const race = await nextOf(host);
+    expect(race.championship.seriesId).not.toBe(first.championship.seriesId);
+    host.close();
+    await writeResult("2_Race1.txt", win(race));
+    await becomes(createHost(), race, "done");
+  });
+
+  it("withdraws from one championship and goes on with the other", async () => {
+    const host = await signed({ championships: 2 });
+    const { championship } = await nextOf(host);
+    const { seriesId } = championship;
+    await send(host, { type: "withdraw", seriesId });
+    expect((await nextOf(host)).championship.seriesId).not.toBe(seriesId);
+  });
+
+  /** aiadaptation.xml with the player's best lap in each class. Level 90 laps in 100, level 100 in 90. */
+  const writeSamples = (playerTimes: Record<string, number>) => {
+    const samples = Object.entries(playerTimes).map(
+      ([seriesId, playerTime]) => `
+      <layoutId type="int32">999</layoutId>
+      <value>
+        <carClassId type="int32">${seriesOf(seriesId).classId}</carClassId>
+        <sampledData>
+          <playerBestLapTimes><lapTime type="float32">${playerTime}</lapTime></playerBestLapTimes>
+          <aiSkillVsLapTimes>
+            <aiSkill type="uint32">90</aiSkill>
+            <aiData><averagedLapTime type="float32">100</averagedLapTime></aiData>
+            <aiSkill type="uint32">100</aiSkill>
+            <aiData><averagedLapTime type="float32">90</averagedLapTime></aiData>
+          </aiSkillVsLapTimes>
+        </sampledData>
+      </value>`,
+    );
+    return writeFile(
+      path.join(root, "aiadaptation.xml"),
+      `<AiAdaptation><aiAdaptationData>${samples.join("")}</aiAdaptationData></AiAdaptation>`,
+    );
+  };
+
+  it("suggests a level for each championship, from its class", async () => {
+    const [first, second] = (
+      await signed({ championships: 2 }).then(ready)
+    ).career.year.championships.map(({ seriesId }) => seriesId);
+    await writeSamples({ [first!]: 98, [second!]: 93 });
+    const { suggestedAiLevels } = await ready(createHost());
+    expect(suggestedAiLevels).toEqual({
+      [first!]: { level: 92, source: "class", samples: 1 },
+      [second!]: { level: 97, source: "class", samples: 1 },
+    });
+  });
+
+  it.each([
+    ["the laps driven since the app started", 93, 97],
+    ["the laps it knew when the file cannot be read", undefined, 92],
+  ])(
+    "suggests a level at the signature from %s",
+    async (_case, time, level) => {
+      await installGame();
+      await writeSamples({ "clio-cup": 98 });
+      const host = createHost();
+      await send(host, { ...newCareer, ownedCarIds: [CLIO_CAR] });
+      if (time) await writeSamples({ "clio-cup": time });
+      else await rm(path.join(root, "aiadaptation.xml"));
+      const [offer] = (await ready(host)).career.year.offers;
+      await send(host, { type: "sign-contracts", seats: [seatIn(offer!)] });
+      expect((await ready(host)).suggestedAiLevels).toMatchObject({
+        "clio-cup": { level },
+      });
+    },
+  );
+});
+
+describe("app host: after a game update", () => {
+  const update = async (
+    host: AppHost,
+    gone: Parameters<typeof gameWithout>[0],
+  ) => {
+    await installGame(gameWithout(gone));
+    await send(host, { type: "search-again" });
+  };
+  const layoutsOf = (trackId: number) =>
+    careerCatalog.tracks
+      .find(({ id }) => id === trackId)!
+      .layouts.map(({ id }) => id);
+  const trackOf = (layoutId: number) =>
+    careerCatalog.tracks.find(({ id }) => layoutsOf(id).includes(layoutId))!.id;
+  const layoutsToRace = async (host: AppHost) =>
+    (await ready(host)).career.year.championships.flatMap(({ rounds }) =>
+      rounds.map(({ layoutId }) => layoutId),
+    );
+
+  it("races without a rival that left the game, and accepts the result", async () => {
+    const host = await signed();
+    const { championship } = await nextOf(host);
+    const gone = championship.grid.find(
+      (id) => id !== championship.contract.liveryId,
+    )!;
+    await update(host, { liveries: [gone] });
+    await send(host, { type: "race" });
+    const race = await nextOf(host);
+    const { OpponentCarLiveryFilter: rivals, NumberOfOpponents } = settingsOf(
+      launched[0]!,
+    );
+    expect(NumberOfOpponents).toBe(22);
+    expect(rivals).not.toContain(gone);
+
+    const report = win(race);
+    report.entries = report.entries.filter(({ liveryId }) => liveryId !== gone);
+    expect(report.entries).toHaveLength(23);
+    await writeResult("Race1.txt", report);
+    await becomes(host, race, "done");
+  });
+
+  it("accepts a race launched before one of its rivals left the game", async () => {
+    const { host, race } = await racing();
+    await update(host, { liveries: [rivalOf(race)] });
+    await writeResult("Race1.txt", win(race));
+    await becomes(host, race, "done");
+  });
+
+  it("races in a series that has become too small for new offers", async () => {
+    const clio = careerCatalog.series[0]!.seats.map(({ liveryId }) => liveryId);
+    const others = clio.slice(16);
+    const host = await signed({
+      game: gameWithout({ liveries: others }),
+      career: { ownedCarIds: [CLIO_CAR] },
+    });
+    const next = await nextOf(host);
+    expect(next.championship.grid).toHaveLength(16);
+    const gone = rivalOf(next);
+    await update(host, { liveries: [...others, gone] });
+    expect((await host.getCatalog())!.series.map(({ id }) => id)).not.toContain(
+      "clio-cup",
+    );
+
+    await send(host, { type: "race" });
+    const { liveryId } = next.championship.contract;
+    expect(settingsOf(launched[0]!)).toMatchObject({
+      Car: CLIO_CAR,
+      NumberOfOpponents: 14,
+      OpponentCarLiveryFilter: next.championship.grid.filter(
+        (id) => id !== liveryId && id !== gone,
+      ),
+    });
+    expect((await ready(host)).checklist).toEqual({
+      opponents: 14,
+      carName: `Car ${CLIO_CAR}`,
+      number: `#${liveryId}`,
+    });
+    const race = await nextOf(host);
+    const report = win(race);
+    report.entries = report.entries.filter((entry) => entry.liveryId !== gone);
+    await writeResult("Race1.txt", report);
+    await becomes(host, race, "done");
+  });
+
+  it("does not race when no rival is left", async () => {
+    const host = await signed();
+    const { championship } = await winNext(host, "1_Race1.txt");
+    await update(host, { liveries: championship.grid });
+    expect(await host.handle({ type: "race" })).toEqual({
+      ok: false,
+      message: expect.stringContaining("Withdraw"),
+    });
+    expect(launched).toHaveLength(1);
+  });
+
+  it("does not race on a layout that left the game", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const host = await signed({ career: { ownedTrackIds: [100, 101] } });
+    const track = trackOf((await nextOf(host)).round.layoutId);
+    await update(host, { tracks: [track] });
+    expect(await host.handle({ type: "race" })).toEqual({
+      ok: false,
+      message: expect.stringContaining("Update your cars and tracks"),
+    });
+    expect(launched).toEqual([]);
+    expect((await nextOf(host)).round.status).toBe("scheduled");
+    expect(warn).toHaveBeenCalledWith(
+      "Career not adapted to the game:",
+      expect.stringContaining("not enough layouts"),
+    );
+  });
+
+  it("does not race with a livery that left the game before the first result", async () => {
+    const host = await signed();
+    const { championship } = await nextOf(host);
+    await update(host, { liveries: [championship.contract.liveryId] });
+    expect(await host.handle({ type: "race" })).toEqual({
+      ok: false,
+      message: expect.stringContaining("Withdraw"),
+    });
+    expect(launched).toEqual([]);
+    expect((await nextOf(host)).round.status).toBe("scheduled");
+  });
+
+  it("goes on with the car of the last result when the livery left the game", async () => {
+    const host = await signed();
+    const { championship } = await winNext(host, "1_Race1.txt");
+    const { liveryId } = championship.contract;
+    await update(host, { liveries: [liveryId] });
+    await send(host, { type: "race" });
+    // Nothing knows its name and number any more
+    expect((await ready(host)).checklist).toEqual({ opponents: 23 });
+    expect(settingsOf(launched[1]!)).toMatchObject({
+      Car: CAR_OF.get(liveryId),
+      CarLivery: liveryId,
+      NumberOfOpponents: 23,
+    });
+  });
+
+  it("imports the race in progress when the livery leaves the game", async () => {
+    const { host, race } = await racing();
+    await update(host, { liveries: [race.championship.contract.liveryId] });
+    await writeResult("Race1.txt", win(race));
+    await becomes(host, race, "done");
+  });
+
+  it("moves the races of a track that left the game", async () => {
+    const host = await signed();
+    const track = trackOf((await nextOf(host)).round.layoutId);
+    await update(host, { tracks: [track] });
+    const layouts = await layoutsToRace(host);
+    expect(layouts).toHaveLength(8);
+    for (const layoutId of layoutsOf(track))
+      expect(layouts).not.toContain(layoutId);
+    const { career, needsOwnership } = await ready(host);
+    expect(career.ownedTrackIds).toEqual(newCareer.ownedTrackIds);
+    expect(needsOwnership).toBeUndefined();
+  });
+
+  it("moves the calendars of the offers too", async () => {
+    await installGame();
+    const host = createHost();
+    await send(host, newCareer);
+    const layoutsOnOffer = async () =>
+      (await ready(host)).career.year.offers.flatMap(({ rounds }) =>
+        rounds.map(({ layoutId }) => layoutId),
+      );
+    const [lost] = await layoutsOnOffer();
+    await update(host, { tracks: [trackOf(lost!)] });
+    expect(await layoutsOnOffer()).not.toContain(lost);
+  });
+
+  it("leaves a race in progress alone, and moves the others after its result", async () => {
+    // Fewer tracks than rounds: the first one comes back later in the year
+    const { host, race } = await racing({
+      career: { ownedTrackIds: [100, 101, 102] },
+    });
+    const { layoutId } = race.round;
+    const before = await layoutsToRace(host);
+    const lost = layoutsOf(trackOf(layoutId));
+    expect(before.slice(1).some((id) => lost.includes(id))).toBe(true);
+
+    await update(host, { tracks: [trackOf(layoutId)] });
+    expect(await layoutsToRace(host)).toEqual(before);
+    expect((await ready(host)).needsOwnership).toBeUndefined();
+
+    await writeResult("Race1.txt", win(race));
+    await becomes(host, race, "done");
+    const after = await layoutsToRace(host);
+    expect(after[0]).toBe(layoutId);
+    expect(after.slice(1).some((id) => lost.includes(id))).toBe(false);
+  });
+
+  it("asks for other tracks when too few are left", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const host = await signed({ career: { ownedTrackIds: [100, 101] } });
+    const { career } = await ready(host);
+    await update(host, { tracks: [101] });
+    expect(await ready(host)).toMatchObject({ career, needsOwnership: true });
+    // Asked again after any other change, and never saved
+    const { seriesId } = career.year.championships[0]!;
+    await send(host, { type: "set-ai-level", seriesId, level: 96 });
+    expect((await ready(host)).needsOwnership).toBe(true);
+    expect(
+      await readFile(path.join(userData(), "career.json"), "utf8"),
+    ).not.toContain("needsOwnership");
+
+    await send(host, {
+      type: "change-ownership",
+      ownedCarIds: newCareer.ownedCarIds,
+      ownedTrackIds: [100, 102],
+    });
+    expect((await ready(host)).needsOwnership).toBeUndefined();
+  });
+
+  it("starts a new year only with enough tracks", async () => {
+    const host = await signed({ career: { ownedTrackIds: [100, 101] } });
+    const { seriesId } = (await nextOf(host)).championship;
+    // The only championship: the year is over
+    await send(host, { type: "withdraw", seriesId });
+    await update(host, { tracks: [101] });
+    expect(await host.handle({ type: "start-next-year" })).toEqual({
+      ok: false,
+      message: "A career needs 2 more track layouts.",
+    });
+    await update(host, {});
+    await send(host, { type: "start-next-year" });
+    expect((await ready(host)).career.year).toMatchObject({
+      number: 2028,
+      phase: "offers",
+    });
+  });
+
+  it("draws a winter again when its only seats left the game", async () => {
+    await installGame();
+    const host = createHost();
+    await send(host, { ...newCareer, ownedCarIds: [CLIO_CAR] });
+    const offers = (await ready(host)).career.year.offers.map(seatIn);
+    await update(host, { liveries: offers.map(({ liveryId }) => liveryId) });
+    const state = await ready(host);
+    expect(state.needsOwnership).toBeUndefined();
+    expect(state.career.year.offers).not.toHaveLength(0);
+    for (const { liveryId } of offers)
+      expect(state.career.year.offers.map(seatIn)).not.toContainEqual(
+        expect.objectContaining({ liveryId }),
+      );
+  });
+
+  it("asks for other cars when no seat can be offered", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await installGame();
+    const host = createHost();
+    await send(host, { ...newCareer, ownedCarIds: [CLIO_CAR] });
+    const { career } = await ready(host);
+    const liveries = SEATS.filter(({ carId }) => carId === CLIO_CAR);
+    await update(host, { liveries: liveries.map(({ liveryId }) => liveryId) });
+    expect(await ready(host)).toMatchObject({ career, needsOwnership: true });
   });
 });

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import type { Season } from "../../core/career";
-import type { GameCatalog } from "../../core/gameData";
-import { standingsOf } from "../../core/season";
+import type { Championship } from "../../core/careerYear";
+import type { CareerCatalog } from "../../core/catalog";
+import { standingsOf } from "../../core/championship";
 import { seatOf } from "../lookup";
 import { Car } from "./Car";
 
@@ -9,31 +9,30 @@ import { Car } from "./Car";
 const NEARBY = 5;
 
 type StandingsProps = {
-  season: Season;
+  championship: Championship;
   driverName: string;
-  catalog: GameCatalog;
+  catalog: CareerCatalog;
   /** Only the cars around the player. */
   nearby?: boolean;
 };
 
 export const Standings = ({
-  season,
+  championship,
   driverName,
   catalog,
   nearby,
 }: StandingsProps) => {
   const { t } = useTranslation();
-  const all = standingsOf(season);
-  const own = all.findIndex(
-    ({ liveryId }) => liveryId === season.contract?.liveryId,
-  );
+  const { contract, rounds } = championship;
+  const all = standingsOf(championship);
+  const own = all.findIndex(({ liveryId }) => liveryId === contract.liveryId);
   const last = Math.max(0, all.length - NEARBY);
   const first = nearby ? Math.min(last, Math.max(0, own - 2)) : 0;
   const rows = all.slice(first, nearby ? first + NEARBY : undefined);
 
   /** A car removed by a game update keeps the name it raced with. */
   const nameInResults = (liveryId: number) =>
-    season.rounds
+    rounds
       .flatMap(({ report }) => report?.entries ?? [])
       .find((entry) => entry.liveryId === liveryId)?.driverName;
 
@@ -63,7 +62,7 @@ export const Standings = ({
                   ? driverName
                   : (seat?.driverName ?? nameInResults(liveryId))}
               </td>
-              <td>{isPlayer ? season.contract?.teamName : seat?.teamName}</td>
+              <td>{isPlayer ? contract.teamName : seat?.teamName}</td>
               <td>{points}</td>
             </tr>
           );

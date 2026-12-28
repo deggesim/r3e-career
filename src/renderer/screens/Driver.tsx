@@ -1,26 +1,43 @@
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
-import { balanceOf, seasonOf } from "../../core/season";
+import {
+  balanceOf,
+  earningsOf,
+  finalPositionOf,
+  isTargetMet,
+  trustOf,
+} from "../../core/championship";
+import { isOpen, LEVELS } from "../../core/ladder";
+import { ownsCarOf } from "../../core/ownership";
+import { ALL_LEVELS, seriesOf } from "../../core/series";
 import { positionText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
+import { NextYear } from "../components/NextYear";
 import type { ScreenProps } from "../screen";
+import { useAverage } from "../useAverage";
 import { useMoney } from "../useMoney";
+import ownStyles from "./Driver.module.css";
 import styles from "./Season.module.css";
 
-export const Driver = ({ state, onSend }: ScreenProps) => {
+export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const money = useMoney();
-  const { driverName, reputation, history, season } = state.career;
-  const positions = history.map(({ finalPosition }) => finalPosition);
-  const targetsMet = history.filter(
-    ({ finalPosition, contract }) => finalPosition <= contract.target,
-  );
+  const average = useAverage();
+  const { career } = state;
+  const { driverName, reputation, history, year, ownedCarIds } = career;
+  const years = [...history, ...(year.phase === "finished" ? [year] : [])];
+  // Leaving halfway gives neither a title nor a target
+  const complete = years
+    .flatMap(({ championships }) => championships)
+    .filter(({ withdrawn }) => !withdrawn);
+  const positions = complete.map(finalPositionOf);
 
-  const startNextSeason = async () => {
-    if (await onSend({ type: "start-next-season" }))
-      void navigate("/contracts");
-  };
+  const newCareer = (
+    <button onClick={() => void navigate("/new-career")}>
+      {t("driver.newCareer")}
+    </button>
+  );
 
   return (
     <>
@@ -29,83 +46,120 @@ export const Driver = ({ state, onSend }: ScreenProps) => {
         items={[[t("driver.reputation"), t("outOf100", { value: reputation })]]}
       />
       <p>{t("driver.reputationHelp")}</p>
+      <section className={styles.block} aria-labelledby="levels">
+        <h2 id="levels">{t("driver.levels")}</h2>
+        <ul className={ownStyles.levels}>
+          {ALL_LEVELS.map((level) => (
+            <li key={level}>
+              <span className={ownStyles.name}>{t("level", { level })}</span>
+              {isOpen(level, reputation) ? (
+                <div>
+                  <p>{t("driver.open")}</p>
+                  {!ownsCarOf(level, ownedCarIds, catalog) && (
+                    <p>
+                      {t("driver.noCar")}{" "}
+                      <Link to="/garage">{t("driver.addCar")}</Link>
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className={ownStyles.closed}>
+                  {t("driver.opensAt", { reputation: LEVELS[level].opensAt })}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p>
+          <Link to="/garage">{t("driver.garage")}</Link>
+        </p>
+      </section>
       <section className={styles.block}>
         <h2>{t("driver.totals")}</h2>
         <Facts
           items={[
-            [t("driver.seasons"), history.length],
+            [t("driver.years"), years.length],
             [
               t("driver.titles"),
               positions.filter((position) => position === 1).length,
             ],
-            [t("driver.targets"), targetsMet.length],
+            [t("driver.targets"), complete.filter(isTargetMet).length],
             [
               t("driver.best"),
               positions.length > 0
                 ? positionText(t, Math.min(...positions))
                 : "–",
             ],
-            [t("money.balance"), money(balanceOf(state.career))],
+            [t("money.balance"), money(balanceOf(career))],
           ]}
         />
       </section>
       <section className={styles.block}>
         <h2>{t("driver.history")}</h2>
-        {history.length === 0 ? (
+        {years.length === 0 ? (
           <p>{t("driver.noHistory")}</p>
         ) : (
           <table className={styles.dense}>
             <thead>
               <tr>
-                <th scope="col">{t("driver.season")}</th>
+                <th scope="col">{t("driver.year")}</th>
+                <th scope="col">{t("driver.series")}</th>
                 <th scope="col">{t("driver.team")}</th>
                 <th scope="col">{t("driver.level")}</th>
-                <th scope="col">{t("driver.target")}</th>
                 <th scope="col">{t("driver.result")}</th>
+                <th scope="col">{t("season.average")}</th>
                 <th scope="col">{t("driver.trust")}</th>
                 <th scope="col">{t("driver.reputation")}</th>
                 <th scope="col">{t("money.earnings")}</th>
               </tr>
             </thead>
             <tbody>
-              {history.toReversed().map((past) => (
-                <tr key={past.number}>
-                  <td>
-                    {seasonOf(state.career, past.number) ? (
-                      <Link to={`/season/${past.number}`}>
-                        {t("season.title", { season: past.number })}
-                      </Link>
-                    ) : (
-                      t("season.title", { season: past.number })
-                    )}
-                  </td>
-                  <td>{past.contract.teamName}</td>
-                  <td>{past.aiLevel}</td>
-                  <td>{t("topTarget", { target: past.contract.target })}</td>
-                  <td>{positionText(t, past.finalPosition)}</td>
-                  <td>{past.trust}</td>
-                  <td>{past.reputationAfter}</td>
-                  <td>
-                    {past.earnings === undefined
-                      ? "–"
-                      : money(past.earnings, true)}
-                  </td>
-                </tr>
-              ))}
+              {years.toReversed().map(({ number, result, championships }) =>
+                championships.length === 0 ? (
+                  <tr key={number}>
+                    <td>{number}</td>
+                    <td colSpan={6}>{t("season.none", { year: number })}</td>
+                    <td>{result?.reputation}</td>
+                    <td />
+                  </tr>
+                ) : (
+                  championships.toReversed().map((championship) => {
+                    const { seriesId, contract, aiLevel } = championship;
+                    return (
+                      <tr key={`${number}-${seriesId}`}>
+                        <td>{number}</td>
+                        <td>
+                          <Link to={`/season/${number}/${seriesId}`}>
+                            {seriesOf(seriesId).name}
+                          </Link>
+                        </td>
+                        <td>{contract.teamName}</td>
+                        <td>{aiLevel}</td>
+                        <td>
+                          {positionText(t, finalPositionOf(championship))}
+                        </td>
+                        <td>{average(championship)}</td>
+                        <td>{trustOf(championship)}</td>
+                        <td>{result?.reputation}</td>
+                        <td className={styles.whole}>
+                          {money(earningsOf(championship), true)}
+                        </td>
+                      </tr>
+                    );
+                  })
+                ),
+              )}
             </tbody>
           </table>
         )}
       </section>
-      <div className="actions">
-        {season.phase === "finished" && (
-          <button className="primary" onClick={() => void startNextSeason()}>
-            {t("home.nextSeason", { season: season.number + 1 })}
-          </button>
-        )}
-        <button onClick={() => void navigate("/new-career")}>
-          {t("driver.newCareer")}
-        </button>
-      </div>
+      {year.phase === "finished" ? (
+        <NextYear state={state} onSend={onSend}>
+          {newCareer}
+        </NextYear>
+      ) : (
+        <div className="actions">{newCareer}</div>
+      )}
     </>
   );
 };

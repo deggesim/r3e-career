@@ -1,15 +1,21 @@
-import type { GameCatalog, Seat } from "../core/gameData";
 import type { TFunction } from "i18next";
+import type { CareerCatalog, CarSeat } from "../core/catalog";
 
-/** Undefined when a game update removed the car during the season. */
+/** Undefined when a game update removed the car during the year. */
 export const seatOf = (
-  { seats }: GameCatalog,
+  { series }: CareerCatalog,
   liveryId: number,
-): Seat | undefined => seats.find((seat) => seat.liveryId === liveryId);
+): CarSeat | undefined => {
+  for (const { seats } of series) {
+    const seat = seats.find((each) => each.liveryId === liveryId);
+    if (seat) return seat;
+  }
+  return undefined;
+};
 
-/** The layout may be gone too: an update that adds cars can make it too small. */
+/** The layout may be gone too. */
 export const layoutOf = (
-  { tracks }: GameCatalog,
+  { tracks }: CareerCatalog,
   layoutId: number,
   t: TFunction,
 ): { track: string; layout?: string } => {

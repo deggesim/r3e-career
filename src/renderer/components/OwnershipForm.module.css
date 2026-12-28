@@ -1,0 +1,10 @@
+.form {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2rem;
+}
+
+.saved {
+  align-self: center;
+  margin: 0;
+}

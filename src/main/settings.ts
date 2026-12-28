@@ -2,7 +2,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { isLanguage, type Language } from "../shared/i18n";
 
-export type Settings = {
+type Settings = {
   /** Only when the player had to choose it. */
   gameFolder?: string;
   /** Only when the player chose it: until then the app follows the system. */

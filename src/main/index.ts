@@ -20,7 +20,7 @@ const createWindow = (): BrowserWindow => {
   const window = new BrowserWindow({
     width: 1120,
     height: 780,
-    minWidth: 720,
+    minWidth: 900,
     minHeight: 520,
     backgroundColor: "#0e3b2c",
     // The window draws its own title bar
@@ -85,8 +85,10 @@ const start = async (): Promise<void> => {
         filters: [{ name: filterName, extensions: ["txt", "json"] }],
         properties: ["openFile"],
       }),
-    launch: async (address) =>
-      testResults ? "guided" : launchRace(address, await findSteamFolders()),
+    launch: async (address, isWanted) =>
+      testResults
+        ? "guided"
+        : launchRace(address, await findSteamFolders(), isWanted),
     createDamageReader: (layoutId) =>
       testResults
         ? { start: () => {}, stop: () => {}, damage: () => undefined }
@@ -104,6 +106,7 @@ const start = async (): Promise<void> => {
     watchIntervalMs: testResults ? 200 : undefined,
   });
   ipcMain.handle("app:getState", () => host.getState());
+  ipcMain.handle("app:getCatalog", () => host.getCatalog());
   ipcMain.handle("app:command", (_event, command: AppCommand) =>
     host.handle(command),
   );

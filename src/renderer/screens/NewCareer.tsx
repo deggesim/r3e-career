@@ -1,20 +1,23 @@
 import { useState, type FormEvent } from "react";
-import { missingLayouts } from "../../core/calendar";
-import type { CareerFile } from "../../core/career";
-import type { GameCatalog } from "../../core/gameData";
+import type { Career } from "../../core/careerYear";
+import type { CareerCatalog } from "../../core/catalog";
 import type { AppState } from "../../shared/contracts";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { CarPicker } from "../components/CarPicker";
+import { MissingTexts } from "../components/MissingTexts";
+import { TrackPicker } from "../components/TrackPicker";
+import { missingTexts } from "../../shared/texts";
 import type { Send } from "../screen";
 import styles from "./NewCareer.module.css";
 
 const RACE_MINUTES = 20;
 
 type NewCareerProps = {
-  catalog: GameCatalog;
+  catalog: CareerCatalog;
   problem?: Extract<AppState, { status: "no-career" }>["problem"];
   /** The career that the new one replaces: its choices fill the form. */
-  current?: CareerFile;
+  current?: Career;
   onSend: Send;
 };
 
@@ -30,16 +33,19 @@ export const NewCareer = ({
   const [raceMinutes, setRaceMinutes] = useState(
     String(current?.raceMinutes ?? RACE_MINUTES),
   );
-  const [owned, setOwned] = useState(current?.ownedTrackIds ?? []);
-  const missing = missingLayouts(catalog.tracks, owned);
-  const teams = new Set(catalog.seats.map((seat) => seat.teamName)).size;
+  const [ownedCarIds, setOwnedCarIds] = useState(current?.ownedCarIds ?? []);
+  const [ownedTrackIds, setOwnedTrackIds] = useState(
+    current?.ownedTrackIds ?? [],
+  );
+  const missing = missingTexts({ ownedCarIds, ownedTrackIds }, catalog, t);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const created = await onSend({
       type: "create-career",
       driverName,
-      ownedTrackIds: owned,
+      ownedCarIds,
+      ownedTrackIds,
       raceMinutes: Number(raceMinutes),
     });
     if (created) void navigate("/");
@@ -48,13 +54,6 @@ export const NewCareer = ({
   return (
     <section>
       <h1>{t("newCareer.title")}</h1>
-      <p>
-        {t("newCareer.series", {
-          series: catalog.seriesName,
-          cars: catalog.seats.length,
-          teams,
-        })}
-      </p>
       {problem && (
         <p className="notice">{t(`newCareer.problems.${problem}`)}</p>
       )}
@@ -91,49 +90,20 @@ export const NewCareer = ({
             {t("newCareer.raceHelp")}
           </p>
         </div>
-        <fieldset className={styles.tracks}>
-          <legend>
-            <h2>{t("newCareer.tracks")}</h2>
-          </legend>
-          <p className={styles.help}>{t("newCareer.tracksHelp")}</p>
-          <div className="actions">
-            <button
-              type="button"
-              onClick={() => setOwned(catalog.tracks.map(({ id }) => id))}
-            >
-              {t("newCareer.all")}
-            </button>
-            <button type="button" onClick={() => setOwned([])}>
-              {t("newCareer.none")}
-            </button>
-          </div>
-          <ul className={styles.list}>
-            {catalog.tracks.map(({ id, name }) => (
-              <li key={id}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={owned.includes(id)}
-                    onChange={(event) =>
-                      setOwned(
-                        event.target.checked
-                          ? [...owned, id]
-                          : owned.filter((ownedId) => ownedId !== id),
-                      )
-                    }
-                  />
-                  {name}
-                </label>
-              </li>
-            ))}
-          </ul>
-        </fieldset>
+        <CarPicker
+          catalog={catalog}
+          owned={ownedCarIds}
+          onChange={setOwnedCarIds}
+        />
+        <TrackPicker
+          catalog={catalog}
+          owned={ownedTrackIds}
+          onChange={setOwnedTrackIds}
+        />
         <div>
-          <p role="status" className={styles.help}>
-            {missing > 0 && t("missingLayouts", { count: missing })}
-          </p>
+          <MissingTexts texts={missing} />
           <div className="actions">
-            <button className="primary" disabled={missing > 0}>
+            <button className="primary" disabled={missing.length > 0}>
               {t("newCareer.start")}
             </button>
             {current && (

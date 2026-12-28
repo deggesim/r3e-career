@@ -1,5 +1,8 @@
 import type { TFunction } from "i18next";
-import type { CareerMessage } from "../core/career";
+import { missingLayouts } from "../core/calendar";
+import type { CareerMessage } from "../core/careerYear";
+import type { CareerCatalog } from "../core/catalog";
+import { ownsCarOf, type Owned } from "../core/ownership";
 
 /** The sentences that need some logic. Every word is in `locales/`. */
 
@@ -17,6 +20,34 @@ export const moneyText = (language: string, value: number, signed = false) =>
 
 export const percentText = (language: string, share: number) =>
   new Intl.NumberFormat(language, { style: "percent" }).format(share);
+
+/** An average place. */
+export const averageText = (language: string, value: number) =>
+  new Intl.NumberFormat(language, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(value);
+
+/** `date` is UTC, written "2027-03-07". Long: "Sunday 7 March 2027". Short: "7 Mar". */
+export const dateText = (
+  language: string,
+  date: string,
+  style: "long" | "short",
+) => {
+  const isEnglish = language === "en";
+  const text = new Intl.DateTimeFormat(
+    // Plain English would put the month before the day
+    isEnglish ? "en-GB" : language,
+    {
+      timeZone: "UTC",
+      day: "numeric",
+      ...(style === "long"
+        ? { weekday: "long", month: "long", year: "numeric" }
+        : { month: "short" }),
+    },
+  ).format(new Date(date));
+  return isEnglish ? text.replace(",", "") : text;
+};
 
 const pad = (value: number, length: number) =>
   String(value).padStart(length, "0");
@@ -39,6 +70,19 @@ export const gapText = (ms: number) => {
 export const positionText = (t: TFunction, position: number | null) =>
   position === null ? t("notClassified") : t("position", { position });
 
+/** What the player must still own before a career can go on. */
+export const missingTexts = (
+  { ownedCarIds, ownedTrackIds }: Owned,
+  catalog: CareerCatalog,
+  t: TFunction,
+): string[] => {
+  const count = missingLayouts(catalog.tracks, ownedTrackIds);
+  return [
+    ...(ownsCarOf(1, ownedCarIds, catalog) ? [] : [t("noFirstCar")]),
+    ...(count > 0 ? [t("moreLayouts", { count })] : []),
+  ];
+};
+
 /** Why a race moved the trust of the team. */
 export const debriefReason = (
   t: TFunction,
@@ -57,7 +101,11 @@ export const debriefReason = (
   return places > max ? `${reason} ${t("debrief.limit", { max })}` : reason;
 };
 
-export const mailText = (t: TFunction, { kind, params }: CareerMessage) => {
+export const mailText = (
+  t: TFunction,
+  language: string,
+  { kind, params }: CareerMessage,
+) => {
   switch (kind) {
     case "race-comment": {
       const { position, target } = params;
@@ -68,11 +116,16 @@ export const mailText = (t: TFunction, { kind, params }: CareerMessage) => {
     }
     case "trust-low":
       return t("mail.trust-low", { trust: params.trust });
-    case "season-summary":
-      return t("mail.season-summary", {
+    case "championship-closed":
+      return t("mail.championship-closed", {
         position: params.finalPosition,
+        average: averageText(language, Number(params.averagePlace)),
         target: params.target,
+      });
+    case "year-summary":
+      return t("mail.year-summary", {
         change: signed(Number(params.reputationChange)),
+        reputation: params.reputation,
       });
     case "offers-open":
       return t("mail.offers-open", { count: Number(params.offers) });

@@ -1,8 +1,8 @@
-/* The mark of the app: every finished round completes a column */
+/* The mark of the app: every finished race of the year completes a column of squares */
 .flag {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  max-width: 24rem;
+  grid-auto-columns: 1.5rem;
+  grid-auto-flow: column;
   margin-bottom: 1.5rem;
 }
 
@@ -56,6 +56,15 @@
 
 .columns .block {
   margin-top: 0;
+}
+
+.team {
+  color: var(--moss);
+  font-weight: 400;
+}
+
+.more {
+  margin-top: 1rem;
 }
 
 .mail {

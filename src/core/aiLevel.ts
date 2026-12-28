@@ -116,7 +116,7 @@ const median = (values: number[]): number => {
   return (sorted[Math.floor(middle)]! + sorted[Math.ceil(middle)]!) / 2;
 };
 
-/** Looks at the season's layouts first, then at the class, then at anything the player drove. */
+/** Looks at the championship's layouts first, then at the class, then at anything the player drove. */
 export const suggestAiLevel = (
   samples: AiSample[],
   classId: number,

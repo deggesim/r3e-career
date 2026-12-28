@@ -1,0 +1,194 @@
+import type { Career, Championship, Contract, Round, Year } from "./careerYear";
+import type { Damage } from "./damage";
+import {
+  LEVELS,
+  reputationChangeOf,
+  reputationGain,
+  termsOf,
+  WITHDRAWAL_COST,
+} from "./ladder";
+import {
+  clamp,
+  PRIZE_PER_POINT,
+  repairCost,
+  START_TRUST,
+  trustChange,
+} from "./rules";
+import {
+  classify,
+  computeStandings,
+  pointsFor,
+  type Standing,
+} from "./standings";
+
+type RaceMoney = {
+  salary: number;
+  prize: number;
+  /** Missing when the damage was not read: then nothing is charged. */
+  repairs?: { cost: number; paid: number; hits: number };
+  net: number;
+};
+
+type Debrief = {
+  /** Null when not classified. */
+  position: number | null;
+  trustChange: number;
+  /** After this race. */
+  trust: number;
+  money: RaceMoney;
+};
+
+const moneyOf = (
+  contract: Contract,
+  position: number | null,
+  damage: Damage | undefined,
+): RaceMoney => {
+  const { salary, repairShare } = termsOf(contract);
+  const { money } = LEVELS[contract.level];
+  const prize = PRIZE_PER_POINT * pointsFor(position) * money;
+  const cost = damage && Math.round(repairCost(damage) * money);
+  const paid = Math.round((cost ?? 0) * repairShare);
+  return {
+    salary,
+    prize,
+    repairs:
+      damage && cost !== undefined
+        ? { cost, paid, hits: damage.hits }
+        : undefined,
+    net: salary + prize - paid,
+  };
+};
+
+/** What each finished race meant for the player's team. Item `i` is round `i`: they are raced in order. */
+export const debriefsOf = ({ contract, rounds }: Championship): Debrief[] => {
+  let trust = START_TRUST;
+  return rounds.flatMap(({ report, damage }) => {
+    if (!report) return [];
+    const position =
+      classify(report, contract.liveryId).get(contract.liveryId) ?? null;
+    const change = trustChange(contract.target, position);
+    trust = clamp(trust + change, 0, 100);
+    const money = moneyOf(contract, position, damage);
+    return [{ position, trustChange: change, trust, money }];
+  });
+};
+
+/** What the championship has given so far, the price of the seat included. */
+export const earningsOf = (championship: Championship): number =>
+  debriefsOf(championship).reduce((total, { money }) => total + money.net, 0) -
+  (championship.contract.price ?? 0);
+
+/** False until the first race is done: no standings, no average place. */
+export const hasResult = ({ rounds }: Championship): boolean =>
+  rounds.some(({ report }) => report);
+
+export const trustOf = (championship: Championship): number =>
+  debriefsOf(championship).at(-1)?.trust ?? START_TRUST;
+
+/** Only the player until the first result. */
+export const standingsOf = ({ contract, rounds }: Championship): Standing[] =>
+  computeStandings(
+    rounds.flatMap(({ report }) => (report ? [report] : [])),
+    contract.liveryId,
+  );
+
+export const finalPositionOf = (championship: Championship): number =>
+  standingsOf(championship).findIndex(
+    ({ liveryId }) => liveryId === championship.contract.liveryId,
+  ) + 1;
+
+/**
+ * Of the raced rounds, not rounded: a race not classified counts as the last place. It judges the
+ * season, because among rivals of equal pace the final position punishes a midfield driver.
+ */
+export const averagePlaceOf = (championship: Championship): number => {
+  const { contract, grid } = championship;
+  const places = debriefsOf(championship).map(
+    ({ position }) => position ?? grid.length,
+  );
+  return places.length === 0
+    ? contract.target
+    : places.reduce((total, place) => total + place, 0) / places.length;
+};
+
+export const isTargetMet = (championship: Championship): boolean =>
+  averagePlaceOf(championship) <= championship.contract.target;
+
+/** No round left to race. A withdrawn championship keeps only the raced ones. */
+export const isClosed = ({ rounds }: Championship): boolean =>
+  rounds.every(({ status }) => status === "done");
+
+/** A whole number, before the average of the year. */
+export const reputationGainOf = (
+  championship: Championship,
+  reputation: number,
+): number => {
+  if (championship.withdrawn) return -WITHDRAWAL_COST;
+  const { level, target } = championship.contract;
+  const change = reputationChangeOf(
+    target,
+    averagePlaceOf(championship),
+    isClosed(championship) && finalPositionOf(championship) === 1,
+  );
+  return reputationGain(level, change, reputation);
+};
+
+/**
+ * Even the easiest target was out of reach. A missed harder one says nothing: the next
+ * offers come from weaker teams.
+ */
+export const isAiTooStrong = (championship: Championship): boolean =>
+  !championship.withdrawn &&
+  isClosed(championship) &&
+  championship.contract.band === "weak" &&
+  !isTargetMet(championship);
+
+/** Today's money. The end of a year moves its earnings into `balance`. */
+export const balanceOf = ({ balance, year }: Career): number =>
+  year.phase === "finished"
+    ? balance
+    : year.championships.reduce(
+        (total, championship) => total + earningsOf(championship),
+        balance,
+      );
+
+export type RaceOfYear = {
+  championship: Championship;
+  index: number;
+  round: Round;
+};
+
+/** How many teams want the driver: a seat for sale is not one of them. */
+export const teamOffersOf = ({ offers }: Year): number =>
+  offers.filter(({ contract }) => contract.price === undefined).length;
+
+/** By date. */
+export const racesOf = (championships: Championship[]): RaceOfYear[] =>
+  championships
+    .flatMap((championship) =>
+      championship.rounds.map((round, index) => ({
+        championship,
+        index,
+        round,
+      })),
+    )
+    .sort((a, b) => a.round.date.localeCompare(b.round.date));
+
+/** The earliest race not done, in any of these championships. */
+export const nextRaceOf = ({
+  championships,
+}: Pick<Year, "championships">): RaceOfYear | undefined =>
+  racesOf(championships).find(({ round }) => round.status !== "done");
+
+/** The last race done, in any championship. */
+export const lastRaceOf = ({ championships }: Year): RaceOfYear | undefined =>
+  racesOf(championships)
+    .filter(({ round }) => round.status === "done")
+    .at(-1);
+
+/** The running year, or a past one. */
+export const yearOf = (
+  { year, history }: Career,
+  number: number,
+): Year | undefined =>
+  [...history, year].find((each) => each.number === number);

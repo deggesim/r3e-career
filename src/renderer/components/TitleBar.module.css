@@ -71,14 +71,3 @@
 .bar :focus-visible {
   outline-offset: -3px;
 }
-
-/* The smallest window has no room for the flag */
-@media (max-width: 56rem) {
-  .flag {
-    display: none;
-  }
-
-  .name {
-    padding-left: 1rem;
-  }
-}

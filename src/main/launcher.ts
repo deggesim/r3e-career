@@ -157,13 +157,18 @@ export const startRace = async (menu: Page, address: string): Promise<void> => {
   );
 };
 
-/** `guided` when the menu cannot be reached: the player then sets the race up by hand. */
+/**
+ * `guided` when the menu cannot be reached: the player then sets the race up by hand.
+ * The menu can take minutes to open: `isWanted` tells whether the race was cancelled meanwhile.
+ */
 export const launchRace = async (
   address: string,
   steamFolders: string[],
+  isWanted: () => boolean,
 ): Promise<"automatic" | "guided"> => {
   try {
-    await startRace(await openMenu(steamFolders), address);
+    const menu = await openMenu(steamFolders);
+    if (isWanted()) await startRace(menu, address);
     return "automatic";
   } catch (error) {
     console.warn(

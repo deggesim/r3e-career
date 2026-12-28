@@ -1,7 +1,8 @@
 # Race details and pictures: design
 
 **Date:** 27 December 2026
-**Status:** Built. The owner saw the first version, a grid with all the races, and chose a page for each race.
+**Status:** Built and released in 0.1.0. The owner saw the first version, a grid with all the races, and chose a
+page for each race. Since `2026-12-27-many-series-design.md` the Season screen lists a year by date.
 
 ## Why
 

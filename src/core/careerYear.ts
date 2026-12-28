@@ -1,0 +1,127 @@
+import type { Damage } from "./damage";
+import type { Band } from "./ladder";
+import type { RaceReport } from "./raceReport";
+import type { Level } from "./series";
+
+/** A seat in one championship: the livery decides team and car. */
+export type Contract = {
+  teamName: string;
+  liveryId: number;
+  /** With the level, it decides salary and repairs: see `termsOf`. */
+  band: Band;
+  level: Level;
+  /** The team expects this place or a better one, on average over the races. */
+  target: number;
+  /** Paid when signing. Only for a seat that the player buys. */
+  price?: number;
+};
+
+export type Round = {
+  layoutId: number;
+  /** UTC, written "2027-03-07". */
+  date: string;
+  status: "scheduled" | "awaiting-result" | "done";
+  /** How many times the race was launched. */
+  attempts: number;
+  /** Set while awaiting a result: older files are ignored. */
+  launchedAtMs?: number;
+  report?: RaceReport;
+  /** Of the player's car. Missing when it was not read: then nothing is charged. */
+  damage?: Damage;
+};
+
+/** Everything needed to turn it into a championship: nothing is drawn again when signing. */
+export type Offer = {
+  seriesId: string;
+  turn: number;
+  contract: Contract;
+  /** The team of last year, in the same series. */
+  isRenewal?: true;
+  grid: number[];
+  rounds: { layoutId: number; date: string }[];
+};
+
+export type Championship = {
+  seriesId: string;
+  contract: Contract;
+  /** Livery ids, the player's included. */
+  grid: number[];
+  aiLevel?: number;
+  rounds: Round[];
+  /** Its rounds are then only those already raced. */
+  withdrawn?: true;
+};
+
+export type Year = {
+  /** The calendar year, for example 2027. */
+  number: number;
+  phase: "offers" | "racing" | "finished";
+  offers: Offer[];
+  championships: Championship[];
+  /** Set when the year closes. */
+  result?: { reputation: number; debtCleared: boolean };
+};
+
+/** The interface writes the text from `kind` and `params`. */
+export type CareerMessage = {
+  id: string;
+  year: number;
+  seriesId?: string;
+  /** Index in the championship's rounds. */
+  round?: number;
+  kind:
+    | "race-comment"
+    | "trust-low"
+    | "championship-closed"
+    | "year-summary"
+    | "offers-open";
+  params: Record<string, string | number>;
+  read: boolean;
+};
+
+/** The whole save file. Standings, trust and money are not here: `championship.ts` derives them. */
+export type Career = {
+  schemaVersion: 3;
+  createdAt: string;
+  seed: string;
+  driverName: string;
+  ownedCarIds: number[];
+  ownedTrackIds: number[];
+  raceMinutes: number;
+  /** From 0 to 100. Changes only at the end of a year. */
+  reputation: number;
+  /** Money at the start of the running year, in euros. `balanceOf` gives today's. */
+  balance: number;
+  /** By series id, then by team name. */
+  prestige: Record<string, Record<string, number>>;
+  year: Year;
+  /** The years before the running one, oldest first. */
+  history: Year[];
+  messages: CareerMessage[];
+};
+
+/** A championship is named by its series id, a round by its index in the championship. */
+export type CareerEvent =
+  | {
+      type: "contracts-signed";
+      seats: { seriesId: string; liveryId: number }[];
+    }
+  | { type: "ai-level-set"; seriesId: string; level: number }
+  | { type: "race-launched"; seriesId: string; round: number; atMs: number }
+  | { type: "race-cancelled"; seriesId: string; round: number }
+  | {
+      type: "result-accepted";
+      seriesId: string;
+      round: number;
+      report: RaceReport;
+      damage?: Damage;
+    }
+  | { type: "championship-withdrawn"; seriesId: string }
+  | {
+      type: "ownership-changed";
+      ownedCarIds: number[];
+      ownedTrackIds: number[];
+    }
+  | { type: "next-year-started" }
+  | { type: "message-read"; messageId: string }
+  | { type: "all-messages-read" };

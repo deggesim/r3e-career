@@ -6,7 +6,7 @@ import { applyCareerEvent, startCareer } from "../core/careerEngine";
 import type { Career, CareerEvent, Championship } from "../core/careerYear";
 import {
   readCareerCatalog,
-  seatsOf,
+  readInstalledCars,
   type CareerCatalog,
 } from "../core/catalog";
 import { debriefsOf, nextRaceOf, type NextRace } from "../core/championship";
@@ -90,13 +90,13 @@ const awaitingRace = ({ year }: Career): NextRace | undefined => {
   return next?.round.status === "awaiting-result" ? next : undefined;
 };
 
+const hasLayout = ({ tracks }: CareerCatalog, layoutId: number): boolean =>
+  tracks.some(({ layouts }) => layouts.some(({ id }) => id === layoutId));
+
 /** The installed game cannot give a race still to run, or in winter a seat without a price. */
 const isOutOfStep = (career: Career, catalog: CareerCatalog): boolean => {
   const { phase, offers, championships } = career.year;
   if (awaitingRace(career)) return false;
-  const layouts = new Set(
-    catalog.tracks.flatMap((track) => track.layouts.map(({ id }) => id)),
-  );
   const toRace =
     phase === "offers"
       ? offers.flatMap(({ rounds }) => rounds)
@@ -104,7 +104,7 @@ const isOutOfStep = (career: Career, catalog: CareerCatalog): boolean => {
           rounds.filter(({ status }) => status === "scheduled"),
         );
   return (
-    toRace.some(({ layoutId }) => !layouts.has(layoutId)) ||
+    toRace.some(({ layoutId }) => !hasLayout(catalog, layoutId)) ||
     (phase === "offers" &&
       !offers.some(
         (offer) =>
@@ -124,36 +124,24 @@ const adaptToGame = (career: Career, catalog: CareerCatalog): Career => {
       { type: "ownership-changed", ownedCarIds, ownedTrackIds },
       catalog,
     );
-  } catch {
+  } catch (error) {
+    console.warn("Career not adapted to the game:", (error as Error).message);
     return career;
   }
 };
 
-/** The grid without the player and without the liveries that left the game. */
-const rivalsOf = (
-  { seriesId, contract, grid }: Championship,
-  catalog: CareerCatalog,
-): number[] => {
-  const installed = new Set(
-    seatsOf(catalog, seriesId).map(({ liveryId }) => liveryId),
-  );
-  return grid.filter(
-    (id) =>
-      id !== contract.liveryId &&
-      // A series that left the catalog goes on with what is stored
-      (installed.size === 0 || installed.has(id)),
-  );
-};
+const rivalsOf = ({ contract, grid }: Championship): number[] =>
+  grid.filter((id) => id !== contract.liveryId);
 
 /** The player's car. When its livery left the game, only an earlier result knows it. */
 const carOf = (
-  { seriesId, contract, rounds }: Championship,
-  catalog: CareerCatalog,
+  { contract: { liveryId }, rounds }: Championship,
+  installedCars: Map<number, number>,
 ): number | undefined =>
-  [
-    ...seatsOf(catalog, seriesId),
-    ...rounds.flatMap(({ report }) => report?.entries ?? []).reverse(),
-  ].find(({ liveryId }) => liveryId === contract.liveryId)?.carId;
+  installedCars.get(liveryId) ??
+  rounds
+    .flatMap(({ report }) => report?.entries ?? [])
+    .findLast((entry) => entry.liveryId === liveryId)?.carId;
 
 /** Owns the state of the app. The window only shows it and sends commands. */
 export const createYearHost = ({
@@ -183,6 +171,8 @@ export const createYearHost = ({
   });
   /** Of the game in `state`. Empty when there is none. */
   let catalog: CareerCatalog = { series: [], tracks: [] };
+  /** The car of each livery of the game, also of the series that the catalog leaves out. */
+  let installedCars = new Map<number, number>();
   let catalogVersion = 0;
   let samples: AiSample[] = [];
   let watching:
@@ -235,6 +225,7 @@ export const createYearHost = ({
       series: [],
       tracks: [],
     };
+    installedCars = readInstalledCars(game.dataText);
     catalogVersion++;
     if (catalog.series.length === 0)
       return { status: "game-outdated", gameFolder: game.folder };
@@ -373,15 +364,17 @@ export const createYearHost = ({
 
     const { championship, round } = race;
     const { liveryId } = championship.contract;
+    const rivals = rivalsOf(championship);
     const match = matchGrid(report, {
       layoutId: round.layoutId,
       // Its livery can leave the game during the first race: then the result itself knows the car
       carId:
-        carOf(championship, catalog) ??
+        carOf(championship, installedCars) ??
         report.entries.find((entry) => entry.liveryId === liveryId)?.carId ??
         0,
       liveryId,
-      rivals: rivalsOf(championship, catalog),
+      rivals,
+      installed: rivals.filter((id) => installedCars.has(id)),
     });
     if (match.kind === "unrelated") return fail(t("unrelatedResult"));
     const damage = watching?.reader.damage();
@@ -401,8 +394,14 @@ export const createYearHost = ({
       if (!next) throw new Error(t("unknownCommand"));
       const { championship, index: round } = next;
       const { seriesId, contract, aiLevel } = championship;
-      const carId = carOf(championship, catalog);
-      if (carId === undefined) throw new Error(t("carLeftGame"));
+      const carId = carOf(championship, installedCars);
+      const opponents = rivalsOf(championship).filter((id) =>
+        installedCars.has(id),
+      );
+      if (carId === undefined || opponents.length === 0)
+        throw new Error(t("carLeftGame"));
+      if (!hasLayout(catalog, next.round.layoutId))
+        throw new Error(t("trackLeftGame"));
       const atMs = now();
       const { raceMinutes } = await apply(state, {
         type: "race-launched",
@@ -410,7 +409,6 @@ export const createYearHost = ({
         round,
         atMs,
       });
-      const opponents = rivalsOf(championship, catalog);
       const address = raceAddress({
         ...SESSIONS,
         classId: seriesOf(seriesId).classId,
@@ -526,6 +524,8 @@ export const createYearHost = ({
         return OK;
       case "resolve-doubtful-result": {
         const { doubtfulResult } = state;
+        if (typeof command.accept !== "boolean")
+          return fail(t("unknownCommand"));
         if (!doubtfulResult || !race) return fail(t("noRaceWaiting"));
         // shortcut: a refusal is not saved, so the file is asked again after a restart
         if (command.accept)

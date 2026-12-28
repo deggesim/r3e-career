@@ -58,7 +58,13 @@ describe("matchResult", () => {
 
 describe("matchGrid", () => {
   const { layoutId, carId, liveryId } = expected;
-  const grid = { layoutId, carId, liveryId, rivals: [1, 2, 4] };
+  const grid = {
+    layoutId,
+    carId,
+    liveryId,
+    rivals: [1, 2, 4],
+    installed: [1, 2, 4],
+  };
 
   it("accepts the chosen rivals in any order", () => {
     for (const order of [
@@ -79,6 +85,24 @@ describe("matchGrid", () => {
       kind: "doubtful",
       differences: ["grid"],
     });
+  });
+
+  it("does not mind a rival that has left the game", () => {
+    const updated = { ...grid, installed: [1, 2] };
+    for (const order of [
+      [1, 2, 3],
+      [1, 2, 3, 4],
+    ])
+      expect(matchGrid(raceResult(order, 3), updated).kind).toBe("match");
+    for (const order of [
+      [1, 3, 4],
+      [1, 2, 3, 5],
+      [1, 2, 3, 4, 4],
+    ])
+      expect(matchGrid(raceResult(order, 3), updated)).toEqual({
+        kind: "doubtful",
+        differences: ["grid"],
+      });
   });
 
   it("asks when the player drove the livery of a rival", () => {

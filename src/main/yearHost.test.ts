@@ -135,6 +135,7 @@ const seatIn = ({ seriesId, contract }: Offer) => ({
 });
 
 type Start = {
+  game?: string;
   championships?: number;
   career?: Partial<typeof newCareer>;
   chosenResult?: string;
@@ -142,11 +143,12 @@ type Start = {
 
 /** A career ready for its first race, in one championship or more. */
 const signed = async ({
+  game,
   championships = 1,
   career,
   chosenResult,
 }: Start = {}) => {
-  await installGame();
+  await installGame(game);
   const host = createHost(undefined, chosenResult);
   await send(host, { ...newCareer, ...career });
   const { offers } = (await ready(host)).career.year;
@@ -227,6 +229,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   hosts.forEach((host) => host.close());
   await rm(root, { recursive: true, force: true, maxRetries: 5 });
 });
@@ -473,6 +476,13 @@ describe("year host: career", () => {
         ]),
       );
     await asked();
+    expect(
+      await host.handle({
+        type: "resolve-doubtful-result",
+        accept: "false",
+      } as unknown as AppCommand),
+    ).toMatchObject({ ok: false });
+    expect((await ready(host)).doubtfulResult).toBeDefined();
     await send(host, { type: "resolve-doubtful-result", accept: false });
     expect((await ready(host)).doubtfulResult).toBeUndefined();
     expect((await roundOf(host, race)).status).toBe("awaiting-result");
@@ -780,13 +790,70 @@ describe("year host: after a game update", () => {
     await becomes(host, race, "done");
   });
 
-  it("sends the stored grid when the whole series left the catalog", async () => {
-    const host = await signed();
-    await winNext(host, "1_Race1.txt");
-    const { grid } = (await nextOf(host)).championship;
-    await update(host, { liveries: grid.slice(0, 20) });
+  it("accepts a race launched before one of its rivals left the game", async () => {
+    const { host, race } = await racing();
+    await update(host, { liveries: [rivalOf(race)] });
+    await writeResult("Race1.txt", win(race));
+    await becomes(host, race, "done");
+  });
+
+  it("races in a series that has become too small for new offers", async () => {
+    const clio = careerCatalog.series[0]!.seats.map(({ liveryId }) => liveryId);
+    const others = clio.slice(16);
+    const host = await signed({
+      game: gameWithout({ liveries: others }),
+      career: { ownedCarIds: [CLIO_CAR] },
+    });
+    const next = await nextOf(host);
+    expect(next.championship.grid).toHaveLength(16);
+    const gone = rivalOf(next);
+    await update(host, { liveries: [...others, gone] });
+    expect((await host.getCatalog())!.series.map(({ id }) => id)).not.toContain(
+      "clio-cup",
+    );
+
     await send(host, { type: "race" });
-    expect(settingsOf(launched[1]!).NumberOfOpponents).toBe(23);
+    const { liveryId } = next.championship.contract;
+    expect(settingsOf(launched[0]!)).toMatchObject({
+      Car: CLIO_CAR,
+      NumberOfOpponents: 14,
+      OpponentCarLiveryFilter: next.championship.grid.filter(
+        (id) => id !== liveryId && id !== gone,
+      ),
+    });
+    const race = await nextOf(host);
+    const report = win(race);
+    report.entries = report.entries.filter((entry) => entry.liveryId !== gone);
+    await writeResult("Race1.txt", report);
+    await becomes(host, race, "done");
+  });
+
+  it("does not race when no rival is left", async () => {
+    const host = await signed();
+    const { championship } = await winNext(host, "1_Race1.txt");
+    await update(host, { liveries: championship.grid });
+    expect(await host.handle({ type: "race" })).toEqual({
+      ok: false,
+      message: expect.stringContaining("Withdraw"),
+    });
+    expect(launched).toHaveLength(1);
+  });
+
+  it("does not race on a layout that left the game", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const host = await signed({ career: { ownedTrackIds: [100, 101] } });
+    const track = trackOf((await nextOf(host)).round.layoutId);
+    await update(host, { tracks: [track] });
+    expect(await host.handle({ type: "race" })).toEqual({
+      ok: false,
+      message: expect.stringContaining("Update your cars and tracks"),
+    });
+    expect(launched).toEqual([]);
+    expect((await nextOf(host)).round.status).toBe("scheduled");
+    expect(warn).toHaveBeenCalledWith(
+      "Career not adapted to the game:",
+      expect.stringContaining("not enough layouts"),
+    );
   });
 
   it("does not race with a livery that left the game before the first result", async () => {
@@ -869,6 +936,7 @@ describe("year host: after a game update", () => {
   });
 
   it("asks for other tracks when too few are left", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     const host = await signed({ career: { ownedTrackIds: [100, 101] } });
     const { career } = await ready(host);
     await update(host, { tracks: [101] });
@@ -923,6 +991,7 @@ describe("year host: after a game update", () => {
   });
 
   it("asks for other cars when no seat can be offered", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     await installGame();
     const host = createHost();
     await send(host, { ...newCareer, ownedCarIds: [CLIO_CAR] });

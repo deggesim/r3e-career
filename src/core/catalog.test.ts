@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readCareerCatalog, seatsOf } from "./catalog";
+import { readCareerCatalog, readInstalledCars, seatsOf } from "./catalog";
 import { careerCatalog, careerGameText } from "./fixtures";
 import { SERIES } from "./series";
 
@@ -68,5 +68,23 @@ describe("readCareerCatalog", () => {
   it("refuses a text that is not RaceRoom's data", () => {
     for (const text of ["", "{}", "[]"])
       expect(readCareerCatalog(text, SERIES)).toBeNull();
+  });
+});
+
+describe("readInstalledCars", () => {
+  it("knows the car of every livery, also in a series too small for the career", () => {
+    const seats = careerCatalog.series.flatMap(({ seats }) => seats);
+    expect(readInstalledCars(careerGameText())).toEqual(
+      new Map(seats.map(({ liveryId, carId }) => [liveryId, carId])),
+    );
+    const small = JSON.stringify({
+      liveries: { "7": { Id: 7, Car: 70, Class: 1 } },
+      tracks: {},
+    });
+    expect(readInstalledCars(small)).toEqual(new Map([[7, 70]]));
+  });
+
+  it("is empty for a text that is not the data file", () => {
+    expect(readInstalledCars("{")).toEqual(new Map());
   });
 });

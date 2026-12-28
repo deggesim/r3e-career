@@ -55,7 +55,10 @@ export const matchResult = (
       new Set(liveries).size === expected.cars,
   );
 
-/** The same for a race with chosen rivals: the grid must hold exactly those and the player. */
+/**
+ * The same for a race with chosen rivals. A game update between launch and result can take some of
+ * them away: they may be in the result or not.
+ */
 export const matchGrid = (
   report: RaceReport,
   expected: {
@@ -63,15 +66,18 @@ export const matchGrid = (
     carId: number;
     liveryId: number;
     rivals: number[];
+    /** The rivals that must be there. */
+    installed: number[];
   },
 ): Match => {
-  const grid = [expected.liveryId, ...expected.rivals];
+  const { liveryId, rivals, installed } = expected;
   return compare(
     report,
     expected,
     (liveries) =>
-      liveries.length === grid.length &&
-      grid.every((liveryId) => liveries.includes(liveryId)),
+      new Set(liveries).size === liveries.length &&
+      liveries.every((id) => id === liveryId || rivals.includes(id)) &&
+      [liveryId, ...installed].every((id) => liveries.includes(id)),
   );
 };
 

@@ -137,5 +137,17 @@ export const readCareerCatalog = (
   };
 };
 
+/**
+ * The car of every livery in the game's data, by livery id. A series too small for the catalog
+ * has its liveries here: a championship already signed goes on with them.
+ */
+export const readInstalledCars = (text: string): Map<number, number> =>
+  new Map(
+    Object.values(parseGameData(text)?.liveries ?? {}).map(({ Id, Car }) => [
+      Id,
+      Car,
+    ]),
+  );
+
 export const seatsOf = (catalog: CareerCatalog, seriesId: string): CarSeat[] =>
   catalog.series.find(({ id }) => id === seriesId)?.seats ?? [];

@@ -42,3 +42,12 @@ it("writes the same address as the game's menu for a race in laps", () => {
 it("writes the same address as the game's menu for a timed race with qualifying", () => {
   expect(raceAddress(timed)).toBe(RECORDED_TIMED);
 });
+
+it("names the rivals, one livery each", () => {
+  const address = raceAddress({ ...timed, opponents: [11, 12, 13] });
+  const { EventSettings } = JSON.parse(
+    decodeURIComponent(address.split("data=")[1]!),
+  ).SingleRaceSettingsNew;
+  expect(EventSettings.NumberOfOpponents).toBe(3);
+  expect(EventSettings.OpponentCarLiveryFilter).toEqual([11, 12, 13]);
+});

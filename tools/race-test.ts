@@ -1,11 +1,12 @@
 /**
- * Starts a Renault Clio Cup race in RaceRoom and checks what the career relies on:
+ * Starts a race in RaceRoom, by default of the Renault Clio Cup, and checks what the career relies on:
  * the grid, the liveries and the player's row in the result file.
  *
  *   npm run race-test
  *
  * If RaceRoom is closed, it is started through Steam. If it is open without -webdev, close it first.
  * Options, after "--": --layout 1672  --laps 2  --ai 96  --livery <id>
+ * --class 14240  --rivals <n> (chosen liveries)  --practice <min>  --qualifying <min>
  * It changes no file. Stop it with Ctrl+C.
  */
 import { execFile } from "node:child_process";
@@ -42,6 +43,10 @@ const { values: options } = parseArgs({
     laps: { type: "string", default: "2" },
     ai: { type: "string" },
     livery: { type: "string" },
+    class: { type: "string", default: String(CLIO_CUP.classId) },
+    rivals: { type: "string" },
+    practice: { type: "string", default: "0" },
+    qualifying: { type: "string", default: "0" },
   },
 });
 
@@ -76,10 +81,34 @@ const shortName = ({ driverName }: Seat): string => {
 const listOr = (values: string[], none: string): string =>
   values.length > 0 ? values.join(", ") : none;
 
-const checkGrid = (rows: string[], catalog: GameCatalog, mine: Seat): void => {
+/** `count` seats with different drivers, one a team as long as the class has teams left. */
+const chooseRivals = (seats: Seat[], mine: Seat, count: number): Seat[] => {
+  const chosen: Seat[] = [];
+  const drivers = new Set([mine.driverName]);
+  const teams = new Set([mine.teamName]);
+  for (const oneATeam of [true, false])
+    for (const seat of seats) {
+      if (chosen.length === count) return chosen;
+      if (drivers.has(seat.driverName)) continue;
+      if (oneATeam && teams.has(seat.teamName)) continue;
+      chosen.push(seat);
+      drivers.add(seat.driverName);
+      teams.add(seat.teamName);
+    }
+  if (chosen.length === count) return chosen;
+  throw new Error(`This class has only ${chosen.length} possible rivals.`);
+};
+
+/** `rivals` are the seats chosen for the race, absent when the game draws them. */
+const checkGrid = (
+  rows: string[],
+  catalog: GameCatalog,
+  mine: Seat,
+  rivals?: Seat[],
+): void => {
   const count = (seat: Seat) =>
     rows.filter((row) => row.includes(` ${shortName(seat)} `)).length;
-  const others = catalog.seats.filter((seat) => seat !== mine);
+  const others = rivals ?? catalog.seats.filter((seat) => seat !== mine);
   console.log(`\nGrid: ${rows.length} cars`);
   console.log(
     `  rivals missing:         ${listOr(others.filter((seat) => count(seat) === 0).map(shortName), "none")}`,
@@ -87,6 +116,19 @@ const checkGrid = (rows: string[], catalog: GameCatalog, mine: Seat): void => {
   console.log(
     `  rivals more than once:  ${listOr(others.filter((seat) => count(seat) > 1).map(shortName), "none")}`,
   );
+  if (rivals) {
+    // A row shows a name, not a livery: namesakes of a chosen rival cannot be told apart
+    const names = new Set(rivals.map(shortName));
+    const strangers = catalog.seats.filter(
+      (seat) => seat !== mine && !names.has(shortName(seat)) && count(seat) > 0,
+    );
+    console.log(
+      `  rivals not chosen:      ${listOr(
+        strangers.map((seat) => String(seat.liveryId)),
+        "none",
+      )}`,
+    );
+  }
   console.log(
     `  ${shortName(mine)}, whose seat you have, is ${count(mine) === 0 ? "not on the grid" : "STILL on the grid"}`,
   );
@@ -97,6 +139,7 @@ const checkResult = (
   text: string,
   catalog: GameCatalog,
   mine: Seat,
+  rivals?: Seat[],
 ): void => {
   console.log(`\nResult file: ${file}`);
   const report = parseRaceReport(text);
@@ -126,6 +169,12 @@ const checkResult = (
   console.log(
     `  liveries more than once:         ${listOr([...repeated].map(String), "none")}`,
   );
+  if (rivals) {
+    const chosen = new Set([mine, ...rivals].map((seat) => seat.liveryId));
+    console.log(
+      `  rivals not chosen:               ${listOr(liveries.filter((livery) => !chosen.has(livery)).map(String), "none")}`,
+    );
+  }
   console.log(
     `  names different from the data:   ${listOr(
       renamed.map((entry) => entry.driverName),
@@ -150,23 +199,34 @@ const main = async (): Promise<void> => {
     throw new Error(
       "RaceRoom was not found. Set RACEROOM_FOLDER to its folder.",
     );
-  const catalog = readCatalog(game.dataText, CLIO_CUP);
+  const series = { ...CLIO_CUP, classId: Number(options.class) };
+  const catalog = readCatalog(game.dataText, series);
   const mine = catalog?.seats.find(
     (seat) => !options.livery || seat.liveryId === Number(options.livery),
   );
   if (!catalog || !mine)
-    throw new Error("This RaceRoom has no Clio Cup, or not that livery.");
+    throw new Error("This RaceRoom has no such class, or not that livery.");
+  // The catalog does not keep the car of a seat: a class can have several
+  const { liveries } = JSON.parse(game.dataText.trim()) as {
+    liveries: Record<string, { Car: number }>;
+  };
+  const rivals =
+    options.rivals === undefined
+      ? undefined
+      : chooseRivals(catalog.seats, mine, Number(options.rivals));
+  const opponents = rivals?.length ?? catalog.seats.length - 1;
 
   const address = raceAddress({
-    ...CLIO_CUP,
+    ...series,
+    carId: liveries[mine.liveryId]!.Car,
     layoutId: Number(options.layout),
     liveryId: mine.liveryId,
     aiLevel: options.ai ? Number(options.ai) : "adaptive",
-    opponents: catalog.seats.length - 1,
+    opponents: rivals?.map((seat) => seat.liveryId) ?? opponents,
     race: { laps: Number(options.laps) },
-    practiceMinutes: 0,
-    qualifyingMinutes: 0,
-    gridPosition: catalog.seats.length,
+    practiceMinutes: Number(options.practice),
+    qualifyingMinutes: Number(options.qualifying),
+    gridPosition: opponents + 1,
   });
   const folder = await resultsFolder();
   console.log(
@@ -201,7 +261,7 @@ const main = async (): Promise<void> => {
         .map((text) => text.replace(/\s+/g, " ").trim())
         .filter((text) => /^#\d+ /.test(text));
       if (rows.length > 0) {
-        checkGrid(rows, catalog, mine);
+        checkGrid(rows, catalog, mine, rivals);
         gridChecked = true;
       } else if (!warned && Date.now() - startedAt > RACE_TIMEOUT_MS) {
         console.log(
@@ -219,7 +279,8 @@ const main = async (): Promise<void> => {
       else {
         // Same size twice: the game has finished writing
         sizes.set(name, -1);
-        checkResult(file, await readFile(file, "utf8"), catalog, mine);
+        const text = await readFile(file, "utf8");
+        checkResult(file, text, catalog, mine, rivals);
         console.log("\nStill watching. Press Ctrl+C to stop.");
       }
     }

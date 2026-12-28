@@ -6,7 +6,8 @@ export type RaceSetup = {
   liveryId: number;
   /** From 80 to 120, or RaceRoom's adaptive level. */
   aiLevel: number | "adaptive";
-  opponents: number;
+  /** A number lets the game draw the rivals, a list names their liveries. */
+  opponents: number | number[];
   /** Career races are timed. Laps are for quick tests. */
   race: { laps: number } | { minutes: number };
   practiceMinutes: number;
@@ -25,10 +26,12 @@ const LAPS = 1;
  * Recorded on 26 December 2026 twice, with a rolling start and full damage: a race in
  * laps without qualifying, and a timed race with practice and qualifying. The other
  * values are copied from those recordings: record again before changing one, because
- * the game does not document them.
+ * the game does not document them. The list of rival liveries is not in the recordings:
+ * the menu's own code sends it, read on 27 December 2026.
  */
 export const raceAddress = (setup: RaceSetup): string => {
   const timed = "minutes" in setup.race;
+  const rivals = Array.isArray(setup.opponents) ? setup.opponents : [];
   const EventSettings = {
     Car: setup.carId,
     CarClass: setup.classId,
@@ -44,8 +47,10 @@ export const raceAddress = (setup: RaceSetup): string => {
     MandatoryPitStopsEnabled: false,
     MinimumPitStopDuration: 0,
     MoodName: "random",
-    NumberOfOpponents: setup.opponents,
-    OpponentCarLiveryFilter: [],
+    NumberOfOpponents: Array.isArray(setup.opponents)
+      ? rivals.length
+      : setup.opponents,
+    OpponentCarLiveryFilter: rivals,
     PracticeSessionLength: setup.practiceMinutes,
     // 0 in both recordings: the length alone says whether there is a qualifying
     QualifyingSessionLength: setup.qualifyingMinutes,

@@ -12,6 +12,10 @@
   "invalidCareer": "Enter a name, your tracks and a race length in minutes.",
   "missingLayouts_one": "You need {{count}} more track layout to start a career.",
   "missingLayouts_other": "You need {{count}} more track layouts to start a career.",
+  "moreLayouts_one": "A career needs {{count}} more track layout.",
+  "moreLayouts_other": "A career needs {{count}} more track layouts.",
+  "noFirstCar": "Choose at least one car of a level 1 series.",
+  "carLeftGame": "The game no longer has your car, so this race cannot start. Withdraw from the championship to go on.",
   "noRaceWaiting": "No race is waiting for a result.",
   "notAResult": "This file is not a RaceRoom race result.",
   "unrelatedResult": "This result is not from the race the career is waiting for.",
@@ -30,7 +34,8 @@
   },
   "imported": {
     "title": "Race result imported",
-    "body": "Round {{round}}: {{position}}. Trust {{change}}, now {{trust}}."
+    "body": "Round {{round}}: {{position}}. Trust {{change}}, now {{trust}}.",
+    "inSeries": "{{series}}, round {{round}}: {{position}}. Trust {{change}}, now {{trust}}."
   },
   "falseStart": {
     "title": "Race not counted",

@@ -1,0 +1,623 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { readAiSamples, suggestAiLevel, type AiSample } from "../core/aiLevel";
+import { missingLayouts } from "../core/calendar";
+import { applyCareerEvent, startCareer } from "../core/careerEngine";
+import type { Career, CareerEvent, Championship } from "../core/careerYear";
+import {
+  readCareerCatalog,
+  seatsOf,
+  type CareerCatalog,
+} from "../core/catalog";
+import { debriefsOf, nextRaceOf, type NextRace } from "../core/championship";
+import type { Damage } from "../core/damage";
+import { matchGrid } from "../core/matchResult";
+import { isCarOwned, ownershipProblem, type Owned } from "../core/ownership";
+import { parseRaceReport, type RaceReport } from "../core/raceReport";
+import { raceAddress } from "../core/raceSetup";
+import { SERIES, seriesOf, SESSIONS } from "../core/series";
+import {
+  createI18n,
+  isLanguage,
+  resolveSystemLanguage,
+  type Language,
+} from "../shared/i18n";
+import { positionText, signed } from "../shared/texts";
+import type {
+  AppBridge,
+  AppCommand,
+  AppState,
+  CareerState,
+  CommandResult,
+  ReadyState,
+} from "../shared/yearContracts";
+import type { DamageReader } from "./damageReader";
+import { findGame, readGameData } from "./gameFiles";
+import { createResultWatcher, type ResultWatcher } from "./resultWatcher";
+import { loadSettings, updateSettings } from "./settings";
+import { archiveCareer, loadCareer, saveCareer } from "./yearFile";
+
+type HostOptions = {
+  /** Holds career.json, settings.json and the archive. */
+  userDataFolder: string;
+  resultsFolder: string;
+  aiAdaptationFile: string;
+  findSteamFolders: () => Promise<string[]>;
+  /** The languages of the system, the preferred one first. */
+  preferredLanguages: readonly string[];
+  /** Asks the player for a folder. Undefined when they cancel. */
+  chooseFolder: (title: string) => Promise<string | undefined>;
+  /** Asks the player for a result file. Undefined when they cancel. */
+  chooseResultFile: (
+    title: string,
+    filterName: string,
+  ) => Promise<string | undefined>;
+  launch: (address: string) => Promise<"automatic" | "guided">;
+  /** Reads the damage of the player's car in a race on this layout. */
+  createDamageReader: (layoutId: number) => DamageReader;
+  notify: (title: string, body: string) => void;
+  onState: (state: AppState) => void;
+  now: () => number;
+  newSeed: () => string;
+  watchIntervalMs?: number;
+};
+
+export type AppHost = {
+  getState: () => Promise<AppState>;
+  handle: (command: AppCommand) => Promise<CommandResult>;
+  getCatalog: AppBridge["getCatalog"];
+  /** Stops watching the results folder and the car. */
+  close: () => void;
+};
+
+const OK: CommandResult = { ok: true };
+const fail = (message: string): CommandResult => ({ ok: false, message });
+
+const isIdList = (value: unknown): value is number[] =>
+  Array.isArray(value) && value.every(Number.isInteger);
+
+const isSeatList = (
+  value: unknown,
+): value is { seriesId: string; liveryId: number }[] =>
+  Array.isArray(value) &&
+  value.every(
+    (seat: { seriesId?: unknown; liveryId?: unknown } | null) =>
+      typeof seat?.seriesId === "string" && Number.isInteger(seat.liveryId),
+  );
+
+const awaitingRace = ({ year }: Career): NextRace | undefined => {
+  const next = nextRaceOf(year);
+  return next?.round.status === "awaiting-result" ? next : undefined;
+};
+
+/** The installed game cannot give a race still to run, or in winter a seat without a price. */
+const isOutOfStep = (career: Career, catalog: CareerCatalog): boolean => {
+  const { phase, offers, championships } = career.year;
+  if (awaitingRace(career)) return false;
+  const layouts = new Set(
+    catalog.tracks.flatMap((track) => track.layouts.map(({ id }) => id)),
+  );
+  const toRace =
+    phase === "offers"
+      ? offers.flatMap(({ rounds }) => rounds)
+      : championships.flatMap(({ rounds }) =>
+          rounds.filter(({ status }) => status === "scheduled"),
+        );
+  return (
+    toRace.some(({ layoutId }) => !layouts.has(layoutId)) ||
+    (phase === "offers" &&
+      !offers.some(
+        (offer) =>
+          offer.contract.price === undefined &&
+          isCarOwned(career, offer, catalog),
+      ))
+  );
+};
+
+/** Moves the lost races, or draws the winter again. Unchanged when too little is left for that. */
+const adaptToGame = (career: Career, catalog: CareerCatalog): Career => {
+  if (!isOutOfStep(career, catalog)) return career;
+  const { ownedCarIds, ownedTrackIds } = career;
+  try {
+    return applyCareerEvent(
+      career,
+      { type: "ownership-changed", ownedCarIds, ownedTrackIds },
+      catalog,
+    );
+  } catch {
+    return career;
+  }
+};
+
+/** The grid without the player and without the liveries that left the game. */
+const rivalsOf = (
+  { seriesId, contract, grid }: Championship,
+  catalog: CareerCatalog,
+): number[] => {
+  const installed = new Set(
+    seatsOf(catalog, seriesId).map(({ liveryId }) => liveryId),
+  );
+  return grid.filter(
+    (id) =>
+      id !== contract.liveryId &&
+      // A series that left the catalog goes on with what is stored
+      (installed.size === 0 || installed.has(id)),
+  );
+};
+
+/** The player's car. When its livery left the game, only an earlier result knows it. */
+const carOf = (
+  { seriesId, contract, rounds }: Championship,
+  catalog: CareerCatalog,
+): number | undefined =>
+  [
+    ...seatsOf(catalog, seriesId),
+    ...rounds.flatMap(({ report }) => report?.entries ?? []).reverse(),
+  ].find(({ liveryId }) => liveryId === contract.liveryId)?.carId;
+
+/** Owns the state of the app. The window only shows it and sends commands. */
+export const createYearHost = ({
+  userDataFolder,
+  resultsFolder,
+  aiAdaptationFile,
+  findSteamFolders,
+  preferredLanguages,
+  chooseFolder,
+  chooseResultFile,
+  launch,
+  createDamageReader,
+  notify,
+  onState,
+  now,
+  newSeed,
+  watchIntervalMs,
+}: HostOptions): AppHost => {
+  const settingsFile = path.join(userDataFolder, "settings.json");
+  let state: CareerState;
+  const i18n = createI18n(resolveSystemLanguage(preferredLanguages));
+  const { t } = i18n;
+  /** The state as the window gets it. */
+  const view = (): AppState => ({
+    ...state,
+    language: i18n.language as Language,
+  });
+  /** Of the game in `state`. Empty when there is none. */
+  let catalog: CareerCatalog = { series: [], tracks: [] };
+  let catalogVersion = 0;
+  let samples: AiSample[] = [];
+  let watching:
+    | { watcher: ResultWatcher; reader: DamageReader; sinceMs: number }
+    | undefined;
+  const stopWatching = () => {
+    watching?.watcher.stop();
+    watching?.reader.stop();
+    watching = undefined;
+  };
+
+  /** The state of a career, with all that depends on it and on the game worked out again. */
+  const readyWith = (
+    base: Pick<ReadyState, "gameFolder"> & Partial<ReadyState>,
+    changed: Career,
+  ): ReadyState => {
+    const career = adaptToGame(changed, catalog);
+    return {
+      ...base,
+      ...(awaitingRace(career)
+        ? {}
+        : { launch: undefined, doubtfulResult: undefined }),
+      status: "ready",
+      catalogVersion,
+      career,
+      suggestedAiLevels: Object.fromEntries(
+        career.year.championships.map(({ seriesId, rounds }) => [
+          seriesId,
+          suggestAiLevel(
+            samples,
+            seriesOf(seriesId).classId,
+            rounds.map(({ layoutId }) => layoutId),
+          ),
+        ]),
+      ),
+      needsOwnership: isOutOfStep(career, catalog) || undefined,
+    };
+  };
+
+  /** An open career is kept as it is: its last change may not be in the file. */
+  const load = async (open?: ReadyState): Promise<CareerState> => {
+    const { gameFolder } = await loadSettings(settingsFile);
+    const { game, searched } = await findGame(
+      await findSteamFolders(),
+      gameFolder,
+    );
+    if (!game) return { status: "game-not-found", searched };
+
+    catalog = readCareerCatalog(game.dataText, SERIES) ?? {
+      series: [],
+      tracks: [],
+    };
+    catalogVersion++;
+    if (catalog.series.length === 0)
+      return { status: "game-outdated", gameFolder: game.folder };
+
+    // Missing before the player's first races against the AI
+    samples = readAiSamples(
+      await readFile(aiAdaptationFile, "utf8").catch(() => ""),
+    );
+    const base = { gameFolder: game.folder, catalogVersion };
+    if (open) return readyWith({ ...open, ...base }, open.career);
+    const loaded = await loadCareer(userDataFolder);
+    if (loaded.kind === "none") return { status: "no-career", ...base };
+    if (loaded.kind !== "career")
+      return {
+        status: "no-career",
+        ...base,
+        problem: `career-${loaded.kind}`,
+      };
+    const { career, fromBackup } = loaded;
+    return readyWith({ ...base, fromBackup, launch: "guided" }, career);
+  };
+
+  /** Watches the results folder and the car only while a round awaits its result. */
+  const syncWatcher = () => {
+    const round =
+      state.status === "ready" ? awaitingRace(state.career)?.round : undefined;
+    const sinceMs = round?.launchedAtMs;
+    if (watching?.sinceMs === sinceMs) return;
+    stopWatching();
+    if (!round || sinceMs === undefined) return;
+
+    const watcher = createResultWatcher({
+      directory: resultsFolder,
+      sinceMs,
+      onFile: ({ fileName, content }) => {
+        void serial(async () => {
+          // A file of a race cancelled in the meantime
+          if (watching?.watcher !== watcher) return;
+          const result = await importResult(content);
+          // The only trace of a refused file
+          console.log(
+            `Result file ${fileName}:`,
+            result.ok ? "accepted" : result.message,
+          );
+        }).catch((error: unknown) => console.warn("Result import:", error));
+      },
+      onError: (error) => console.warn("Result watcher:", error.message),
+    });
+    console.log("Waiting for a result in", resultsFolder);
+    const reader = createDamageReader(round.layoutId);
+    watching = { watcher, reader, sinceMs };
+    watcher.start(watchIntervalMs);
+    reader.start();
+  };
+
+  const set = (next: CareerState) => {
+    state = next;
+    syncWatcher();
+    onState(view());
+  };
+
+  const loaded = loadSettings(settingsFile).then(async ({ language }) => {
+    if (language) await i18n.changeLanguage(language);
+    state = await load();
+    syncWatcher();
+  });
+
+  // Changes run one at a time: two saves at once would share the temporary file
+  let queue: Promise<unknown> = loaded;
+  const serial = <T>(task: () => Promise<T>): Promise<T> => {
+    const next = queue.then(task);
+    queue = next.catch(() => {});
+    return next;
+  };
+
+  /** Saves and shows a career. A failed save keeps it in memory: the next one tries again. */
+  const commit = async (
+    base: Pick<ReadyState, "gameFolder"> & Partial<ReadyState>,
+    career: Career,
+  ): Promise<void> => {
+    const ready = readyWith(base, career);
+    const saveError = await saveCareer(userDataFolder, ready.career).then(
+      () => undefined,
+      (error: Error) => t("saveFailed", { reason: error.message }),
+    );
+    set({ ...ready, saveError });
+  };
+
+  const apply = async (
+    ready: ReadyState,
+    event: CareerEvent,
+  ): Promise<Career> => {
+    const career = applyCareerEvent(ready.career, event, catalog);
+    await commit(ready, career);
+    return career;
+  };
+
+  const accept = async (
+    ready: ReadyState,
+    { championship: { seriesId }, index }: NextRace,
+    report: RaceReport,
+    damage: Damage | undefined,
+  ) => {
+    const { year } = await apply(ready, {
+      type: "result-accepted",
+      seriesId,
+      round: index,
+      report,
+      damage,
+    });
+    const championship = year.championships.find(
+      (each) => each.seriesId === seriesId,
+    )!;
+    if (championship.rounds[index]?.status === "scheduled")
+      return notify(t("falseStart.title"), t("falseStart.body"));
+    const { position, trustChange, trust } = debriefsOf(championship)[index]!;
+    notify(
+      t("imported.title"),
+      t("imported.inSeries", {
+        series: seriesOf(seriesId).name,
+        round: index + 1,
+        position: positionText(t, position),
+        change: signed(trustChange),
+        trust,
+      }),
+    );
+  };
+
+  /** The same path for a watched file and for one chosen by the player. */
+  const importResult = async (content: string): Promise<CommandResult> => {
+    if (state.status !== "ready") return fail(t("noRaceWaiting"));
+    const race = awaitingRace(state.career);
+    if (!race) return fail(t("noRaceWaiting"));
+    const report = parseRaceReport(content);
+    if (!report) return fail(t("notAResult"));
+
+    const { championship, round } = race;
+    const { liveryId } = championship.contract;
+    const match = matchGrid(report, {
+      layoutId: round.layoutId,
+      // Its livery can leave the game during the first race: then the result itself knows the car
+      carId:
+        carOf(championship, catalog) ??
+        report.entries.find((entry) => entry.liveryId === liveryId)?.carId ??
+        0,
+      liveryId,
+      rivals: rivalsOf(championship, catalog),
+    });
+    if (match.kind === "unrelated") return fail(t("unrelatedResult"));
+    const damage = watching?.reader.damage();
+    if (match.kind === "match") await accept(state, race, report, damage);
+    else
+      set({
+        ...state,
+        doubtfulResult: { report, differences: match.differences, damage },
+      });
+    return OK;
+  };
+
+  const race = async (): Promise<CommandResult> => {
+    const { address, atMs } = await serial(async () => {
+      if (state.status !== "ready") throw new Error(t("noCareer"));
+      const next = nextRaceOf(state.career.year);
+      if (!next) throw new Error(t("unknownCommand"));
+      const { championship, index: round } = next;
+      const { seriesId, contract, aiLevel } = championship;
+      const carId = carOf(championship, catalog);
+      if (carId === undefined) throw new Error(t("carLeftGame"));
+      const atMs = now();
+      const { raceMinutes } = await apply(state, {
+        type: "race-launched",
+        seriesId,
+        round,
+        atMs,
+      });
+      const opponents = rivalsOf(championship, catalog);
+      const address = raceAddress({
+        ...SESSIONS,
+        classId: seriesOf(seriesId).classId,
+        carId,
+        layoutId: next.round.layoutId,
+        liveryId: contract.liveryId,
+        // The engine refuses a launch without a level
+        aiLevel: aiLevel!,
+        opponents,
+        race: { minutes: raceMinutes },
+        gridPosition: opponents.length + 1,
+      });
+      return { address, atMs };
+    });
+
+    // Outside the queue: it can take minutes, and the player may cancel meanwhile
+    const mode = await launch(address).catch(() => "guided" as const);
+    await serial(async () => {
+      if (
+        state.status === "ready" &&
+        awaitingRace(state.career)?.round.launchedAtMs === atMs
+      )
+        set({ ...state, launch: mode });
+    });
+    return OK;
+  };
+
+  /** What the player must own before a career can go on, in their language. */
+  const missingOwnership = (owned: Owned): string | undefined => {
+    const count = missingLayouts(catalog.tracks, owned.ownedTrackIds);
+    if (count > 0) return t("moreLayouts", { count });
+    return ownershipProblem(owned, catalog) && t("noFirstCar");
+  };
+
+  const createNewCareer = async (
+    command: Extract<AppCommand, { type: "create-career" }>,
+  ): Promise<CommandResult> => {
+    if (state.status !== "no-career" && state.status !== "ready")
+      return fail(t("unknownCommand"));
+    const { gameFolder } = state;
+    const { driverName, ownedCarIds, ownedTrackIds, raceMinutes } = command;
+    if (
+      typeof driverName !== "string" ||
+      !driverName.trim() ||
+      !isIdList(ownedCarIds) ||
+      !isIdList(ownedTrackIds) ||
+      !Number.isInteger(raceMinutes) ||
+      raceMinutes < 1
+    )
+      return fail(t("invalidCareer"));
+    const missing = missingOwnership({ ownedCarIds, ownedTrackIds });
+    if (missing) return fail(missing);
+
+    const createdAt = new Date(now());
+    const career = startCareer(
+      {
+        createdAt: createdAt.toISOString(),
+        seed: newSeed(),
+        driverName: driverName.trim(),
+        ownedCarIds,
+        ownedTrackIds,
+        raceMinutes,
+      },
+      catalog,
+    );
+    await archiveCareer(userDataFolder, createdAt);
+    await commit({ gameFolder }, career);
+    return OK;
+  };
+
+  const change = async (command: AppCommand): Promise<CommandResult> => {
+    if (command.type === "create-career") return createNewCareer(command);
+    if (state.status !== "ready") return fail(t("noCareer"));
+    const race = awaitingRace(state.career);
+
+    switch (command.type) {
+      case "sign-contracts": {
+        const { seats } = command;
+        if (!isSeatList(seats)) return fail(t("unknownCommand"));
+        await apply(state, { type: "contracts-signed", seats });
+        return OK;
+      }
+      case "set-ai-level": {
+        const { seriesId, level } = command;
+        if (typeof seriesId !== "string" || !Number.isInteger(level))
+          return fail(t("unknownCommand"));
+        await apply(state, { type: "ai-level-set", seriesId, level });
+        return OK;
+      }
+      case "withdraw": {
+        const { seriesId } = command;
+        if (typeof seriesId !== "string") return fail(t("unknownCommand"));
+        await apply(state, { type: "championship-withdrawn", seriesId });
+        return OK;
+      }
+      case "change-ownership": {
+        const { ownedCarIds, ownedTrackIds } = command;
+        if (!isIdList(ownedCarIds) || !isIdList(ownedTrackIds))
+          return fail(t("unknownCommand"));
+        const owned = { ownedCarIds, ownedTrackIds };
+        const missing = missingOwnership(owned);
+        if (missing) return fail(missing);
+        await apply(state, { type: "ownership-changed", ...owned });
+        return OK;
+      }
+      case "cancel-race":
+        if (!race) return fail(t("noRaceWaiting"));
+        await apply(state, {
+          type: "race-cancelled",
+          seriesId: race.championship.seriesId,
+          round: race.index,
+        });
+        return OK;
+      case "resolve-doubtful-result": {
+        const { doubtfulResult } = state;
+        if (!doubtfulResult || !race) return fail(t("noRaceWaiting"));
+        // shortcut: a refusal is not saved, so the file is asked again after a restart
+        if (command.accept)
+          await accept(
+            state,
+            race,
+            doubtfulResult.report,
+            doubtfulResult.damage,
+          );
+        else set({ ...state, doubtfulResult: undefined });
+        return OK;
+      }
+      case "mark-read":
+        if (typeof command.messageId !== "string")
+          return fail(t("unknownCommand"));
+        await apply(state, {
+          type: "message-read",
+          messageId: command.messageId,
+        });
+        return OK;
+      case "start-next-year": {
+        // A game update may have taken what the new winter needs
+        const missing = missingOwnership(state.career);
+        if (missing) return fail(missing);
+        await apply(state, { type: "next-year-started" });
+        return OK;
+      }
+      default:
+        return fail(t("unknownCommand"));
+    }
+  };
+
+  const reload = async (): Promise<CommandResult> => {
+    await serial(async () =>
+      set(await load(state.status === "ready" ? state : undefined)),
+    );
+    return OK;
+  };
+
+  const locateGame = async (): Promise<CommandResult> => {
+    const folder = await chooseFolder(t("locate"));
+    if (!folder) return OK;
+    if ((await readGameData(folder)) === null)
+      return fail(t("wrongFolder", { folder }));
+    await serial(() => updateSettings(settingsFile, { gameFolder: folder }));
+    return reload();
+  };
+
+  const importFile = async (): Promise<CommandResult> => {
+    if (state.status !== "ready" || !awaitingRace(state.career))
+      return fail(t("noRaceWaiting"));
+    const file = await chooseResultFile(t("importResult"), t("resultFiles"));
+    if (!file) return OK;
+    const content = await readFile(file, "utf8");
+    return serial(() => importResult(content));
+  };
+
+  /** It works without a game and without a career. */
+  const setLanguage = (language: unknown) =>
+    serial(async () => {
+      if (!isLanguage(language)) return fail(t("unknownCommand"));
+      await i18n.changeLanguage(language);
+      set(state);
+      await updateSettings(settingsFile, { language });
+      return OK;
+    });
+
+  const handle = async (command: AppCommand): Promise<CommandResult> => {
+    await loaded;
+    switch (command.type) {
+      case "locate-game":
+        return locateGame();
+      case "search-again":
+        return reload();
+      case "import-result-file":
+        return importFile();
+      case "race":
+        return race();
+      case "set-language":
+        return setLanguage(command.language);
+      default:
+        return serial(() => change(command));
+    }
+  };
+
+  return {
+    getState: () => loaded.then(view),
+    getCatalog: () =>
+      loaded.then(() => ("catalogVersion" in state ? catalog : undefined)),
+    // The engine throws on an illegal step: the window gets an answer, the app never crashes
+    handle: (command) =>
+      handle(command).catch((error: Error) => fail(error.message)),
+    close: stopWatching,
+  };
+};

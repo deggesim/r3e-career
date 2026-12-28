@@ -18,10 +18,11 @@ export type Match =
 const humansIn = (report: RaceReport): RaceEntry[] =>
   report.entries.filter((entry) => entry.userId !== undefined);
 
-/** Tells whether a result file is the race the career is waiting for. */
-export const matchResult = (
+/** `isGrid` tells whether these liveries, one for each car, are the grid of the race. */
+const compare = (
   report: RaceReport,
-  expected: ExpectedRace,
+  expected: { layoutId: number; carId: number; liveryId: number },
+  isGrid: (liveries: number[]) => boolean,
 ): Match => {
   const humans = humansIn(report);
   const player =
@@ -32,17 +33,46 @@ export const matchResult = (
   if (isMultiplayer || isOtherCar || report.layoutId !== expected.layoutId)
     return { kind: "unrelated" };
 
-  const liveries = new Set(report.entries.map((entry) => entry.liveryId));
   const differences: Difference[] = [];
   if (player?.liveryId !== expected.liveryId) differences.push("livery");
-  if (
-    report.entries.length !== expected.cars ||
-    liveries.size !== expected.cars
-  )
+  if (!isGrid(report.entries.map((entry) => entry.liveryId)))
     differences.push("grid");
   return differences.length > 0
     ? { kind: "doubtful", differences }
     : { kind: "match" };
+};
+
+/** Tells whether a result file is the race the career is waiting for. */
+export const matchResult = (
+  report: RaceReport,
+  expected: ExpectedRace,
+): Match =>
+  compare(
+    report,
+    expected,
+    (liveries) =>
+      liveries.length === expected.cars &&
+      new Set(liveries).size === expected.cars,
+  );
+
+/** The same for a race with chosen rivals: the grid must hold exactly those and the player. */
+export const matchGrid = (
+  report: RaceReport,
+  expected: {
+    layoutId: number;
+    carId: number;
+    liveryId: number;
+    rivals: number[];
+  },
+): Match => {
+  const grid = [expected.liveryId, ...expected.rivals];
+  return compare(
+    report,
+    expected,
+    (liveries) =>
+      liveries.length === grid.length &&
+      grid.every((liveryId) => liveries.includes(liveryId)),
+  );
 };
 
 /**

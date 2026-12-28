@@ -1,0 +1,93 @@
+import type { AiLevelSuggestion } from "../core/aiLevel";
+import type { Career } from "../core/careerYear";
+import type { CareerCatalog } from "../core/catalog";
+import type { Damage } from "../core/damage";
+import type { Difference } from "../core/matchResult";
+import type { RaceReport } from "../core/raceReport";
+import type { Language } from "./i18n";
+
+/**
+ * Everything the window shows, except the catalog of the game, which is too large to travel with
+ * every state: the window asks for it again when `catalogVersion` changes.
+ */
+export type AppState = CareerState & { language: Language };
+
+export type CareerState =
+  | { status: "game-not-found"; searched: string[] }
+  /** The game has no series of the ladder. */
+  | { status: "game-outdated"; gameFolder: string }
+  | {
+      status: "no-career";
+      gameFolder: string;
+      catalogVersion: number;
+      /** Why the saved career was not opened. Creating a new one archives it: nothing is lost. */
+      problem?: "career-too-new" | "career-too-old" | "career-damaged";
+    }
+  | {
+      status: "ready";
+      gameFolder: string;
+      catalogVersion: number;
+      career: Career;
+      /** One for each championship of the running year, by series id. */
+      suggestedAiLevels: Record<string, AiLevelSuggestion>;
+      /** The career cannot go on with the cars and tracks of this game: the player must choose them again. */
+      needsOwnership?: true;
+      /** The save was damaged and its backup was opened. */
+      fromBackup?: boolean;
+      /** How the round awaiting a result was started. Not saved: after a restart it is `guided`. */
+      launch?: "automatic" | "guided";
+      /** A result that looks right but not entirely: the player decides. */
+      doubtfulResult?: {
+        report: RaceReport;
+        differences: Difference[];
+        /** Read before the question: the player may race again before the answer. */
+        damage?: Damage;
+      };
+      /** Set until a save succeeds. The career is still in memory. */
+      saveError?: string;
+    };
+
+/** The state while a career is open. */
+export type ReadyState = Extract<CareerState, { status: "ready" }>;
+
+/** What the player can ask for. Never a path, a URL or a result. */
+export type AppCommand =
+  | { type: "locate-game" }
+  | { type: "search-again" }
+  | {
+      type: "create-career";
+      driverName: string;
+      ownedCarIds: number[];
+      ownedTrackIds: number[];
+      raceMinutes: number;
+    }
+  | { type: "sign-contracts"; seats: { seriesId: string; liveryId: number }[] }
+  | { type: "set-ai-level"; seriesId: string; level: number }
+  | { type: "withdraw"; seriesId: string }
+  | {
+      type: "change-ownership";
+      ownedCarIds: number[];
+      ownedTrackIds: number[];
+    }
+  | { type: "race" }
+  | { type: "cancel-race" }
+  | { type: "import-result-file" }
+  | { type: "resolve-doubtful-result"; accept: boolean }
+  | { type: "mark-read"; messageId: string }
+  | { type: "start-next-year" }
+  | { type: "set-language"; language: Language };
+
+export type CommandResult = { ok: true } | { ok: false; message: string };
+
+/** Available in the window as `window.app`. */
+export type AppBridge = {
+  getState: () => Promise<AppState>;
+  /** What the installed game has. Undefined when there is no game to play. */
+  getCatalog: () => Promise<CareerCatalog | undefined>;
+  send: (command: AppCommand) => Promise<CommandResult>;
+  onState: (listener: (state: AppState) => void) => () => void;
+  minimizeWindow: () => void;
+  /** Maximizes, or restores a maximized window. */
+  toggleMaximizeWindow: () => void;
+  closeWindow: () => void;
+};

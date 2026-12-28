@@ -12,6 +12,10 @@
   "invalidCareer": "Gib einen Namen, deine Strecken und eine Renndauer in Minuten ein.",
   "missingLayouts_one": "Für eine Karriere fehlt dir noch {{count}} Streckenlayout.",
   "missingLayouts_other": "Für eine Karriere fehlen dir noch {{count}} Streckenlayouts.",
+  "moreLayouts_one": "Für die Karriere fehlt noch {{count}} Streckenlayout.",
+  "moreLayouts_other": "Für die Karriere fehlen noch {{count}} Streckenlayouts.",
+  "noFirstCar": "Wähle mindestens ein Auto einer Serie der Stufe 1.",
+  "carLeftGame": "Dein Auto ist nicht mehr im Spiel, deshalb kann dieses Rennen nicht starten. Zieh dich aus der Meisterschaft zurück, um weiterzumachen.",
   "noRaceWaiting": "Kein Rennen wartet auf ein Ergebnis.",
   "notAResult": "Diese Datei ist kein Rennergebnis von RaceRoom.",
   "unrelatedResult": "Dieses Ergebnis gehört nicht zu dem Rennen, auf das die Karriere wartet.",
@@ -30,7 +34,8 @@
   },
   "imported": {
     "title": "Rennergebnis importiert",
-    "body": "Lauf {{round}}: {{position}}. Vertrauen {{change}}, jetzt {{trust}}."
+    "body": "Lauf {{round}}: {{position}}. Vertrauen {{change}}, jetzt {{trust}}.",
+    "inSeries": "{{series}}, Lauf {{round}}: {{position}}. Vertrauen {{change}}, jetzt {{trust}}."
   },
   "falseStart": {
     "title": "Rennen nicht gewertet",

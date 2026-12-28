@@ -12,6 +12,10 @@
   "invalidCareer": "Inserisci un nome, i tuoi circuiti e la durata della gara in minuti.",
   "missingLayouts_one": "Per iniziare una carriera serve ancora {{count}} tracciato.",
   "missingLayouts_other": "Per iniziare una carriera servono ancora {{count}} tracciati.",
+  "moreLayouts_one": "Alla carriera serve ancora {{count}} tracciato.",
+  "moreLayouts_other": "Alla carriera servono ancora {{count}} tracciati.",
+  "noFirstCar": "Scegli almeno un’auto di una serie di livello 1.",
+  "carLeftGame": "Il gioco non ha più la tua auto, quindi questa gara non può partire. Ritirati dal campionato per andare avanti.",
   "noRaceWaiting": "Nessuna gara è in attesa di un risultato.",
   "notAResult": "Questo file non è il risultato di una gara di RaceRoom.",
   "unrelatedResult": "Questo risultato non è della gara che la carriera aspetta.",
@@ -30,7 +34,8 @@
   },
   "imported": {
     "title": "Risultato della gara importato",
-    "body": "Gara {{round}}: {{position}}. Fiducia {{change}}, ora {{trust}}."
+    "body": "Gara {{round}}: {{position}}. Fiducia {{change}}, ora {{trust}}.",
+    "inSeries": "{{series}}, gara {{round}}: {{position}}. Fiducia {{change}}, ora {{trust}}."
   },
   "falseStart": {
     "title": "Gara non conteggiata",

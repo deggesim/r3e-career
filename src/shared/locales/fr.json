@@ -12,6 +12,10 @@
   "invalidCareer": "Saisissez un nom, vos circuits et la durée de la course en minutes.",
   "missingLayouts_one": "Il vous manque {{count}} tracé pour commencer une carrière.",
   "missingLayouts_other": "Il vous manque {{count}} tracés pour commencer une carrière.",
+  "moreLayouts_one": "Il manque {{count}} tracé pour la carrière.",
+  "moreLayouts_other": "Il manque {{count}} tracés pour la carrière.",
+  "noFirstCar": "Choisissez au moins une voiture d’une série de niveau 1.",
+  "carLeftGame": "Votre voiture n’est plus dans le jeu : cette course ne peut pas démarrer. Retirez-vous du championnat pour continuer.",
   "noRaceWaiting": "Aucune course n’attend de résultat.",
   "notAResult": "Ce fichier n’est pas un résultat de course RaceRoom.",
   "unrelatedResult": "Ce résultat ne vient pas de la course que la carrière attend.",
@@ -30,7 +34,8 @@
   },
   "imported": {
     "title": "Résultat de course importé",
-    "body": "Manche {{round}} : {{position}}. Confiance {{change}}, désormais {{trust}}."
+    "body": "Manche {{round}} : {{position}}. Confiance {{change}}, désormais {{trust}}.",
+    "inSeries": "{{series}}, manche {{round}} : {{position}}. Confiance {{change}}, désormais {{trust}}."
   },
   "falseStart": {
     "title": "Course non comptée",

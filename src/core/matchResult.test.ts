@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { raceResult } from "./fixtures";
-import { matchResult, seatPlayer } from "./matchResult";
+import { matchGrid, matchResult, seatPlayer } from "./matchResult";
 import { CLIO_CUP } from "./series";
 
 const expected = { layoutId: 200, carId: CLIO_CUP.carId, liveryId: 3, cars: 4 };
@@ -53,6 +53,45 @@ describe("matchResult", () => {
     expect(matchResult({ ...race, entries: [] }, expected).kind).toBe(
       "unrelated",
     );
+  });
+});
+
+describe("matchGrid", () => {
+  const { layoutId, carId, liveryId } = expected;
+  const grid = { layoutId, carId, liveryId, rivals: [1, 2, 4] };
+
+  it("accepts the chosen rivals in any order", () => {
+    for (const order of [
+      [1, 2, 3, 4],
+      [4, 3, 2, 1],
+    ])
+      expect(matchGrid(raceResult(order, 3), grid)).toEqual({ kind: "match" });
+  });
+
+  it.each([
+    ["a stranger", [1, 2, 3, 5]],
+    ["a missing car", [1, 2, 3]],
+    ["a car too many", [1, 2, 3, 4, 5]],
+    ["a livery twice", [1, 1, 3, 4]],
+    ["a livery twice and nobody missing", [1, 1, 2, 3, 4]],
+  ])("doubts a grid with %s", (_case, order) => {
+    expect(matchGrid(raceResult(order, 3), grid)).toEqual({
+      kind: "doubtful",
+      differences: ["grid"],
+    });
+  });
+
+  it("asks when the player drove the livery of a rival", () => {
+    expect(matchGrid(raceResult([1, 2, 3, 4], 2), grid)).toEqual({
+      kind: "doubtful",
+      differences: ["livery"],
+    });
+  });
+
+  it("ignores another layout and another car", () => {
+    const race = raceResult([1, 2, 3, 4], 3);
+    for (const other of [{ layoutId: 201 }, { carId: 1 }])
+      expect(matchGrid(race, { ...grid, ...other }).kind).toBe("unrelated");
   });
 });
 

@@ -68,6 +68,7 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 
 ## Not verified
 
+- **A long race** (45 minutes or more) started by the app in the real game.
 - **The import of owned content** with the game closed, from the installed app, and with a menu not in
   English. Which of the 130 cars has no picture is not known.
 - **A whole year in the game**, with two championships.

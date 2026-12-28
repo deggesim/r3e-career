@@ -18,6 +18,7 @@ levels. It is not released and no year of it was played in the game: see "Next".
 | 8   | Host: save version 3, races with chosen rivals      | Built, 339 unit tests. Chosen rivals tried in the game |
 | 9   | Screens: many championships, garage, withdrawing    | Built, 4 app tests. Not tried with the real game       |
 | 10  | Simulated careers to fix the numbers                | Done, every wish passes (`npm run game-check`)         |
+| 11  | Sponsors and living costs                           | Built, 408 unit tests. Not tried with the real game    |
 
 The counts are of the whole project on 28 December 2026. An app test plays a year of two championships
 through the screens, with result files it writes itself.
@@ -82,6 +83,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - **`npm run race-test` after its last changes:** reading the result again and checking the options.
 - **German, French and Spanish texts:** not read by native speakers.
 - **Trust, reputation, offers and amounts with a real player.** They were balanced on simulated careers.
+- **The sponsor who wants at most 4 hits.** The hits of a race are an assumption of the simulation: count them in
+  real races, then correct `MAX_CLEAN_HITS` in `src/core/rules.ts`.
 - **A part repaired in the pits, and damage to the suspension.** Never seen. A hit after the finish cannot be
   tried: the game's AI drives the car on the cool-down lap.
 - **The pictures without a network.** The tests answer 404, which hides them in the same way.
@@ -124,6 +127,9 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - Damage missing from a round means "not read", not "no damage": nothing is charged and Home says so.
 - A debt is cleared at the end of the year. Without it, simulated drivers who crash often in weak teams
   never came out of it.
+- The living costs come after it, once a year: 35% of what is above 30,000. Fixed costs only slowed the growth,
+  and a higher price of the seats closed them to weak drivers.
+- A seat that only a sponsor can pay can be ticked: `canBeSigned` opens the box, `signingProblem` opens Sign.
 
 ## Next
 
@@ -140,7 +146,7 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 2. **Merge** `feat/many-series`, after asking the owner: the merge publishes 0.2.0 by itself. Squash with a
    `feat:` title, not `feat!:`, which would make 1.0.0. Careers of 0.1 are archived, not converted.
 
-Later ideas: a use for the money that piles up, and a ranking of the rivals from real results.
+Later ideas: something new to buy, because money grows slower but is still not scarce, and a ranking of the rivals from real results.
 
 ## Real files to test with
 

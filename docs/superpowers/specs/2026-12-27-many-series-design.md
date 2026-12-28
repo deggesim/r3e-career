@@ -315,7 +315,8 @@ only one offer without a price; the 10th place and better always have at least 5
 
 **Known limits**
 
-- Money piles up without a use: about 2 million for a 3rd place driver with 3 championships a year.
+- Money piles up without a use: about 2 million for a 3rd place driver with 3 championships a year. Slowed down
+  since then by `2026-12-28-sponsors-and-living-costs-design.md`: the balances above are from before it.
 - The margins of the 3rd place are thin: with 1 championship and EQUAL rivals the median reputation after year 4 is 81, and level 5
   opens at 82; with 3 championships and MIXED rivals it opens in year 8, the last one wanted.
 - Debts are rare above level 1: 1.1% of the years at most.

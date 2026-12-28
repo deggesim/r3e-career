@@ -1,7 +1,7 @@
 # Sponsors and living costs
 
 **Date:** 2026-12-28
-**Status:** To be approved by the owner. The approaches and the numbers below were chosen by the owner.
+**Status:** Approved and built on 28 December 2026, not tried in the game. The approaches and the numbers below were chosen by the owner.
 **Changes:** `2026-12-27-economy-design.md`, which left sponsors out, and the known limit "Money piles up
 without a use" of `2026-12-27-many-series-design.md`.
 
@@ -110,6 +110,16 @@ highest championship. The driver never buys a seat. Median balance after 10 year
 | 16th        | 1             | 29,000    | 29,000  | 29,000  | 29,000  |
 | 16th        | 3             | 74,000    | 48,000  | 43,000  | 37,000  |
 
+**With the real engine,** 500 careers for each row (`npm run game-check`), at 35%: every wish of the many series
+design still passes.
+
+| Usual place | 1 championship | 3 championships |
+| ----------- | -------------- | --------------- |
+| 3rd         | 325,000        | 566,000         |
+| 6th         | 184,000        | 372,000         |
+| 10th        | 74,000         | 168,000         |
+| 16th        | 30,000         | 43,000          |
+
 - Goals met, over 200 careers: Reliability about 60%, Clean about 47%. Results is certain for a 10th place
   driver in a weak team and 34% in a middle one; for a 3rd place driver in a strong team it is 61 to 63%.
 - Years in debt stay under 3%. Reputation and the opening of the levels do not change.
@@ -120,8 +130,7 @@ highest championship. The driver never buys a seat. Median balance after 10 year
   seat on sale in over 95% of the winters. That needs something new to buy, which is not part of this change.
 - The number of hits in a race is an assumption. Check the limit of 4 on real races.
 
-**To check again** with `npm run game-check`, once `tools/careerSimulation.ts` signs the sponsor and the engine
-charges the living costs: every wish of the many series design still passes, and the median balance after 10
+**Checked by** `npm run game-check` from now on: every wish of the many series design passes, and the median balance after 10
 years of a 3rd place driver with one championship is under 400,000.
 
 ## Places to change

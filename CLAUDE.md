@@ -3,7 +3,7 @@
 Electron app that adds a single-player career to RaceRoom. Windows only.
 Read `docs/STATUS.md` first: what works, what was verified on the real game, what comes next.
 Design and rules, the first one wins: `docs/superpowers/specs/2026-12-27-many-series-design.md`,
-`2026-12-27-economy-design.md` (damage and money), `2026-12-26-career-app-design.md`.
+`2026-12-28-sponsors-and-living-costs-design.md`, `2026-12-27-economy-design.md` (damage and money), `2026-12-26-career-app-design.md`.
 
 ## Structure
 
@@ -49,6 +49,8 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-27-many-se
   again from the new header.
 - Saves of version 1 and 2 are archived, not migrated. From version 3 on, a new field needs a new
   `schemaVersion` and a migration in `careerFile.ts`, unless it is optional.
+- Money is derived from contracts and results, the sponsor included (`sponsorStatusOf`). The living costs are
+  stored in the result of the year instead: the balance at the start of a past year is not kept.
 - A car is identified by its livery id. A team is identified by its **name**: one car can have the team
   id of another team. Driver names and car numbers repeat, so they identify nothing.
 - A grid has at most 24 cars. Never assume how many liveries a class has: game updates change it.

@@ -174,6 +174,13 @@ const checkResult = (
     console.log(
       `  rivals not chosen:               ${listOr(liveries.filter((livery) => !chosen.has(livery)).map(String), "none")}`,
     );
+    const missing = rivals.filter((seat) => !liveries.includes(seat.liveryId));
+    console.log(
+      `  chosen rivals missing:           ${listOr(
+        missing.map((seat) => String(seat.liveryId)),
+        "none",
+      )}`,
+    );
   }
   console.log(
     `  names different from the data:   ${listOr(

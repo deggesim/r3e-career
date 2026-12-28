@@ -1,0 +1,258 @@
+import { describe, expect, it } from "vitest";
+import type { Career, Championship, Contract, Round, Year } from "./careerYear";
+import {
+  balanceOf,
+  debriefsOf,
+  earningsOf,
+  finalPositionOf,
+  isAiTooStrong,
+  isClosed,
+  nextRaceOf,
+  reputationGainOf,
+  standingsOf,
+  trustOf,
+  yearOf,
+} from "./championship";
+import type { Damage } from "./damage";
+import { raceResult } from "./fixtures";
+
+const PLAYER = 16;
+const OTHERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+
+/** The player in `position`, among 16 cars. */
+const raced = (
+  position: number,
+  damage?: Damage,
+  date = "2027-03-07",
+): Round => ({
+  layoutId: 200,
+  date,
+  status: "done",
+  attempts: 1,
+  report: raceResult(OTHERS.toSpliced(position - 1, 0, PLAYER), PLAYER),
+  damage,
+});
+
+const scheduled = (date: string): Round => ({
+  layoutId: 200,
+  date,
+  status: "scheduled",
+  attempts: 0,
+});
+
+const championship = (
+  rounds: Round[],
+  contract: Partial<Contract> = {},
+  changes: Partial<Championship> = {},
+): Championship => ({
+  seriesId: "clio-cup",
+  contract: {
+    teamName: "Team 4",
+    liveryId: PLAYER,
+    band: "weak",
+    level: 1,
+    target: 11,
+    ...contract,
+  },
+  grid: [...OTHERS, PLAYER],
+  rounds,
+  ...changes,
+});
+
+const year = (
+  championships: Championship[],
+  changes: Partial<Year> = {},
+): Year => ({
+  number: 2027,
+  phase: "racing",
+  offers: [],
+  championships,
+  ...changes,
+});
+
+const career = (changes: Partial<Career> = {}): Career => ({
+  schemaVersion: 3,
+  createdAt: "2026-12-28T00:00:00.000Z",
+  seed: "seed",
+  driverName: "Driver",
+  ownedCarIds: [],
+  ownedTrackIds: [],
+  raceMinutes: 20,
+  reputation: 20,
+  balance: 5000,
+  prestige: {},
+  year: year([]),
+  history: [],
+  messages: [],
+  ...changes,
+});
+
+const scratched: Damage = {
+  parts: { engine: 0.1, transmission: 0, aerodynamics: 0, suspension: 0 },
+  hits: 1,
+};
+
+describe("the next race", () => {
+  it("is found by date, whatever the championship", () => {
+    const rounds = [scheduled("2027-03-07"), scheduled("2027-04-11")];
+    const a = championship(rounds);
+    const b = championship(
+      [scheduled("2027-03-14")],
+      {},
+      { seriesId: "mazda-mx5-cup" },
+    );
+    const running = year([a, b]);
+    const race = () => {
+      const next = nextRaceOf(running);
+      if (!next) return undefined;
+      expect(next.round).toBe(next.championship.rounds[next.index]);
+      const done = `${next.championship.seriesId} ${next.index}`;
+      next.round.status = "done";
+      return done;
+    };
+    expect([race(), race(), race(), race()]).toEqual([
+      "clio-cup 0",
+      "mazda-mx5-cup 0",
+      "clio-cup 1",
+      undefined,
+    ]);
+  });
+
+  it("is still the one awaiting its result", () => {
+    const awaiting: Round = {
+      ...scheduled("2027-03-07"),
+      status: "awaiting-result",
+    };
+    expect(nextRaceOf(year([championship([awaiting])]))?.round).toBe(awaiting);
+  });
+});
+
+describe("the money of a championship", () => {
+  it("multiplies salary, prize and repairs by the level", () => {
+    const [debrief] = debriefsOf(
+      championship([raced(2, scratched)], {
+        band: "middle",
+        level: 3,
+        target: 7,
+      }),
+    );
+    expect(debrief?.money).toEqual({
+      salary: 5000,
+      prize: 3600,
+      repairs: { cost: 2000, paid: 600, hits: 1 },
+      net: 8000,
+    });
+  });
+
+  it("charges nothing when the damage was not read", () => {
+    expect(debriefsOf(championship([raced(2)]))[0]?.money).toEqual({
+      salary: 1500,
+      prize: 1800,
+      repairs: undefined,
+      net: 3300,
+    });
+  });
+
+  it("takes the price of the seat from the earnings", () => {
+    // No salary for who buys the seat: 2500 of prize
+    expect(earningsOf(championship([raced(1)], { price: 6000 }))).toBe(-3500);
+  });
+
+  it("counts today's money from every championship until the year is finished", () => {
+    const championships = [
+      championship([raced(1)]),
+      championship([raced(2), scheduled("2027-04-11")]),
+    ];
+    expect(balanceOf(career({ year: year(championships) }))).toBe(
+      5000 + 4000 + 3300,
+    );
+    expect(
+      balanceOf(career({ year: year(championships, { phase: "finished" }) })),
+    ).toBe(5000);
+  });
+});
+
+describe("a championship", () => {
+  it("follows trust and standings race after race", () => {
+    const running = championship([
+      raced(1),
+      raced(14),
+      scheduled("2027-04-11"),
+    ]);
+    expect(
+      debriefsOf(running).map(({ position, trustChange, trust }) => [
+        position,
+        trustChange,
+        trust,
+      ]),
+    ).toEqual([
+      [1, 8, 58],
+      [14, -3, 55],
+    ]);
+    expect(trustOf(running)).toBe(55);
+    expect(standingsOf(running)).toHaveLength(16);
+    expect(isClosed(running)).toBe(false);
+  });
+
+  it("starts with the trust of a new contract and only the player", () => {
+    const signed = championship([scheduled("2027-03-07")]);
+    expect(trustOf(signed)).toBe(50);
+    expect(standingsOf(signed).map(({ liveryId }) => liveryId)).toEqual([
+      PLAYER,
+    ]);
+  });
+
+  it("is closed with no round left, and places the player", () => {
+    const closed = championship([raced(3)]);
+    expect(isClosed(closed)).toBe(true);
+    expect(finalPositionOf(closed)).toBe(3);
+  });
+
+  it("is closed by a withdrawal", () => {
+    expect(isClosed(championship([], {}, { withdrawn: true }))).toBe(true);
+  });
+});
+
+describe("the reputation of a championship", () => {
+  it("asks 10 points for a withdrawal", () => {
+    const left = championship([raced(1)], {}, { withdrawn: true });
+    expect(reputationGainOf(left, 40)).toBe(-10);
+  });
+
+  it("gives 5 points at most to a level 1 champion with a reputation of 40", () => {
+    expect(reputationGainOf(championship([raced(1)]), 40)).toBe(5);
+  });
+
+  it("takes points for a missed target, whatever the ceiling", () => {
+    expect(reputationGainOf(championship([raced(14)]), 90)).toBe(-6);
+  });
+});
+
+describe("an AI too strong", () => {
+  it("leaves even the target of a weak team out of reach", () => {
+    expect(isAiTooStrong(championship([raced(12)]))).toBe(true);
+    expect(isAiTooStrong(championship([raced(11)]))).toBe(false);
+  });
+
+  it("says nothing about a harder target, a withdrawal or a running year", () => {
+    expect(
+      isAiTooStrong(championship([raced(12)], { band: "middle", target: 7 })),
+    ).toBe(false);
+    expect(
+      isAiTooStrong(championship([raced(12)], {}, { withdrawn: true })),
+    ).toBe(false);
+    expect(
+      isAiTooStrong(championship([raced(12), scheduled("2027-04-11")])),
+    ).toBe(false);
+  });
+});
+
+describe("a year of the career", () => {
+  it("is the running one or a past one", () => {
+    const past = year([], { number: 2026, phase: "finished" });
+    const saved = career({ history: [past] });
+    expect(yearOf(saved, 2027)).toBe(saved.year);
+    expect(yearOf(saved, 2026)).toBe(past);
+    expect(yearOf(saved, 2025)).toBeUndefined();
+  });
+});

@@ -30,6 +30,7 @@ RaceRoom 0.9.9.43 on Windows, 26 December 2026.
 | The address for a fixed AI level, a timed race, practice and qualifying  | Recorded, 26 December 2026                               |
 | The menu can choose opponents livery by livery                           | Its code, 27 December 2026                               |
 | A race with 23 chosen GT4 rivals has exactly those, none repeated        | One race: garage and result file, 27 December 2026       |
+| WTCC 2013, 5 makes: all 3 result files hold exactly the 12 chosen of 22  | With practice and qualifying, none repeated, 28 Dec 2026 |
 | The app can do the same through `127.0.0.1:8080`, with `-webdev`         | `npm run race-test`: the race started                    |
 | Steam can start the game with `-webdev` for one time only                | `npm run race-test`: game and race started by themselves |
 | Windows cannot open `rrre://` addresses                                  | Tried: it looks for an app in the Store                  |
@@ -58,7 +59,6 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 
 - **The tables of a race driven with this build.** Ten real result files went through them, but not a race imported
   by the app.
-- **Chosen rivals with practice and qualifying, and in a second class.** `npm run race-test` has the options.
 - **The pictures without a network.** The tests answer 404, which hides them in the same way.
 - **A part repaired in the pits, and damage to the suspension.** Never seen: the one pit stop tried left
   engine and transmission as they were. A hit after the finish cannot be tried: the game's AI drives the car on the cool-down lap.

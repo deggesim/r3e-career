@@ -19,7 +19,7 @@ import {
   type GameCatalog,
   type Seat,
 } from "../src/core/gameData.ts";
-import { parseRaceReport } from "../src/core/raceReport.ts";
+import { parseRaceReport, type RaceReport } from "../src/core/raceReport.ts";
 import { raceAddress } from "../src/core/raceSetup.ts";
 import { CLIO_CUP } from "../src/core/series.ts";
 import { findGame, findSteamFolders } from "../src/main/gameFiles.ts";
@@ -136,13 +136,12 @@ const checkGrid = (
 
 const checkResult = (
   file: string,
-  text: string,
+  report: RaceReport | null,
   catalog: GameCatalog,
   mine: Seat,
   rivals?: Seat[],
 ): void => {
   console.log(`\nResult file: ${file}`);
-  const report = parseRaceReport(text);
   if (!report)
     return console.log(
       "  NOT READABLE as a race result. Please send me this file.",
@@ -251,7 +250,9 @@ const main = async (): Promise<void> => {
 
   let gridChecked = false;
   let warned = false;
-  const sizes = new Map<string, number>();
+  // Size and time of each file at the last check, and when it was last read
+  const seen = new Map<string, string>();
+  const read = new Map<string, string>();
   for (;;) {
     await sleep(1000);
     if (!gridChecked) {
@@ -279,17 +280,21 @@ const main = async (): Promise<void> => {
     }
     for (const name of await readdir(folder).catch(() => [])) {
       const file = path.join(folder, name);
-      if (!/\.(txt|json)$/i.test(name) || sizes.get(name) === -1) continue;
+      if (!/\.(txt|json)$/i.test(name)) continue;
       const { mtimeMs, size } = await stat(file);
-      if (mtimeMs < startedAt) sizes.set(name, -1);
-      else if (size === 0 || sizes.get(name) !== size) sizes.set(name, size);
-      else {
-        // Same size twice: the game has finished writing
-        sizes.set(name, -1);
-        const text = await readFile(file, "utf8");
-        checkResult(file, text, catalog, mine, rivals);
-        console.log("\nStill watching. Press Ctrl+C to stop.");
-      }
+      if (mtimeMs < startedAt || size === 0) continue;
+      const version = `${size}:${mtimeMs}`;
+      const isStable = seen.get(name) === version;
+      seen.set(name, version);
+      // The game writes a file at the start of the race and again at the end: a new version is read again
+      if (!isStable || read.get(name) === version) continue;
+      const text = await readFile(file, "utf8");
+      read.set(name, version);
+      const report = parseRaceReport(text);
+      // Written at the start, before there is a result
+      if (report?.entries.length === 0) continue;
+      checkResult(file, report, catalog, mine, rivals);
+      console.log("\nStill watching. Press Ctrl+C to stop.");
     }
   }
 };

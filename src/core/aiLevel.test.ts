@@ -82,9 +82,28 @@ describe("matchingLevel", () => {
     expect(matchingLevel({ ...base, playerTime: 200 })).toBe(80);
   });
 
-  it("gives up without a player time, with one level, or when higher levels are slower", () => {
+  it.each([
+    ["one level", [{ level: 95, time: 100 }], 91],
+    [
+      "two close levels",
+      [
+        { level: 94, time: 100 },
+        { level: 95, time: 100 },
+      ],
+      // From 94.5, halfway between the two
+      90,
+    ],
+  ])("uses the typical gain of a level with %s", (_case, ai, slower) => {
+    const levelAt = (playerTime: number) =>
+      matchingLevel({ ...base, playerTime, ai });
+    expect(levelAt(100)).toBe(95);
+    expect(levelAt(98)).toBe(99);
+    expect(levelAt(102)).toBe(slower);
+  });
+
+  it("gives up without a player time, without AI times, or when higher levels are slower", () => {
     expect(matchingLevel({ ...base, playerTime: undefined })).toBeUndefined();
-    expect(matchingLevel({ ...base, ai: base.ai.slice(1) })).toBeUndefined();
+    expect(matchingLevel({ ...base, ai: [] })).toBeUndefined();
     expect(
       matchingLevel({
         ...base,

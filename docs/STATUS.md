@@ -104,8 +104,9 @@ once. These steps need the game or the owner of the repository:
 1. **By hand:** a full season, closing the app once during a race and leaving one race halfway. One race with
    the guided launcher (open RaceRoom from Steam first, so it runs without `-webdev`). If the real repairs
    are far from the simulation, change only `PART_PRICES` in `src/core/rules.ts`.
-2. **Release:** `npm version minor` and `git push --follow-tags`, then publish the draft. It also tries
-   the release workflow and, from the second release on, the automatic updates.
+2. **Release:** add the secret `SEMANTIC_RELEASE_TOKEN` and push the tag `v0.0.1` on the first commit
+   (`4248a6b`), then merge the branch `ci/semantic-release`. The merge publishes 0.1.0; without the tag it
+   would be 1.0.0. It also tries the release workflow and, from the second release on, the automatic updates.
 
 ## After version 0.1
 

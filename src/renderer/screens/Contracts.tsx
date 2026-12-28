@@ -13,7 +13,7 @@ import {
 } from "../../core/championship";
 import { termsOf, WITHDRAWAL_COST } from "../../core/ladder";
 import { AI_LEVEL, AI_LEVEL_LOCK } from "../../core/rules";
-import { seriesOf } from "../../core/series";
+import { proposedMinutesOf, raceMinutesOf, seriesOf } from "../../core/series";
 import { dateText, percentText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import { NextYear } from "../components/NextYear";
@@ -48,11 +48,12 @@ const Seat = ({ item: { contract }, catalog }: TermsProps) => {
   );
 };
 
-/** What the team expects, what it pays, and when the races are. */
+/** What the team expects, what it pays, and how long and when the races are. */
 const Terms = ({
   item: { seriesId, contract, rounds },
   state: { career },
-}: TermsProps) => {
+  minutes,
+}: TermsProps & { minutes: number }) => {
   const { t, i18n } = useTranslation();
   const money = useMoney();
   const { salary, repairShare } = termsOf(contract);
@@ -60,6 +61,7 @@ const Terms = ({
     <div className={styles.terms}>
       <Facts
         items={[
+          [t("setup.race"), t("setup.minutes", { minutes })],
           [
             t("contracts.target"),
             t("averageTarget", { target: contract.target }),
@@ -102,6 +104,10 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
   const { number: year, offers } = career.year;
   const balance = balanceOf(career);
   const [chosenIds, setChosenIds] = useState<number[]>([]);
+  /** What the player typed, by livery: it stays when the seat is unticked. */
+  const [typed, setTyped] = useState<Record<number, string>>({});
+  const lengthOf = ({ seriesId, contract: { liveryId } }: Offer): string =>
+    typed[liveryId] ?? String(proposedMinutesOf(career, seriesId));
   const title = useRef<HTMLHeadingElement>(null);
   const location = useLocation().state as { focusHeading?: boolean } | null;
   useEffect(() => {
@@ -150,8 +156,13 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    const seats = chosen.map((offer) => ({
+      seriesId: offer.seriesId,
+      liveryId: offer.contract.liveryId,
+      raceMinutes: Number(lengthOf(offer)),
+    }));
     // Back to the top: the page becomes the list of the contracts
-    if (await onSend({ type: "sign-contracts", seats: seatsIn(chosen) }))
+    if (await onSend({ type: "sign-contracts", seats }))
       void navigate("/contracts", { replace: true });
   };
 
@@ -203,13 +214,39 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
                       {price !== undefined && (
                         <p className={styles.note}>{t("contracts.paid")}</p>
                       )}
+                      {isChosen && (
+                        <label className={styles.length}>
+                          {t("contracts.raceMinutes")}
+                          <input
+                            type="number"
+                            required
+                            min={1}
+                            value={lengthOf(offer)}
+                            // Enter would sign every ticked seat
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter") event.preventDefault();
+                            }}
+                            onChange={(event) =>
+                              setTyped({
+                                ...typed,
+                                [liveryId]: event.target.value,
+                              })
+                            }
+                          />
+                        </label>
+                      )}
                       {reason && (
                         <p id={reasonId} className={styles.reason}>
                           {reason}
                         </p>
                       )}
                     </div>
-                    <Terms item={offer} state={state} catalog={catalog} />
+                    <Terms
+                      item={offer}
+                      state={state}
+                      catalog={catalog}
+                      minutes={proposedMinutesOf(career, offer.seriesId)}
+                    />
                   </li>
                 );
               })}
@@ -399,6 +436,7 @@ const Withdraw = ({
 
 export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
   const { t } = useTranslation();
+  const { career } = state;
   const title = useRef<HTMLHeadingElement>(null);
   const { phase, number: year, championships } = state.career.year;
   if (phase === "offers")
@@ -429,7 +467,12 @@ export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
                 <h2 id={titleId}>{seriesOf(seriesId).name}</h2>
                 <Seat item={championship} state={state} catalog={catalog} />
               </div>
-              <Terms item={championship} state={state} catalog={catalog} />
+              <Terms
+                item={championship}
+                state={state}
+                catalog={catalog}
+                minutes={raceMinutesOf(career, championship)}
+              />
             </div>
             {championship.withdrawn ? (
               <h3>{t("home.withdrawn")}</h3>

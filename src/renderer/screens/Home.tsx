@@ -18,7 +18,7 @@ import {
 } from "../../core/championship";
 import { termsOf } from "../../core/ladder";
 import { RENEWAL_TRUST, ROUNDS } from "../../core/rules";
-import { seriesOf, SESSIONS } from "../../core/series";
+import { seriesOf, SESSIONS, raceMinutesOf } from "../../core/series";
 import type { ReadyState } from "../../shared/contracts";
 import {
   dateText,
@@ -65,7 +65,7 @@ const Checklist = ({
           [t("setup.opponents"), checklist?.opponents],
           [t("setup.practice"), minutes(SESSIONS.practiceMinutes)],
           [t("setup.qualifying"), minutes(SESSIONS.qualifyingMinutes)],
-          [t("setup.race"), minutes(career.raceMinutes)],
+          [t("setup.race"), minutes(raceMinutesOf(career, championship))],
         ]}
       />
       <p>{t("setup.rivals")}</p>
@@ -122,7 +122,7 @@ const NextRace = ({
       <p className={styles.layout}>{layout}</p>
       <p>
         {t("home.sessions", {
-          race: career.raceMinutes,
+          race: raceMinutesOf(career, championship),
           practice: SESSIONS.practiceMinutes,
           qualifying: SESSIONS.qualifyingMinutes,
           level: championship.aiLevel,

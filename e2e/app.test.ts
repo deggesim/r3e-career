@@ -286,6 +286,16 @@ it("plays a year of two championships through the screens", async () => {
   await text("1 of 3 seats");
   await window.getByRole("checkbox", { name: MAZDA }).check();
   await text("2 of 3 seats");
+  // Unticking a seat keeps the length typed for it
+  const lengths = window.getByLabel("Race length in minutes");
+  for (const length of await lengths.all()) await length.fill("12");
+  await window.getByRole("checkbox", { name: MAZDA }).uncheck();
+  await window.getByRole("checkbox", { name: MAZDA }).check();
+  expect(await lengths.last().inputValue()).toBe("12");
+  // Enter confirms a number: it must not sign the contracts
+  await lengths.last().press("Enter");
+  await window.waitForTimeout(500);
+  await heading(/Offers for/);
   await sign.click();
 
   await heading("Your contracts");
@@ -312,6 +322,7 @@ it("plays a year of two championships through the screens", async () => {
   expect(await confirm.isDisabled()).toBe(true);
   expect(await window.getByRole("alert").count()).toBe(0);
   await open("Home");
+  await window.getByText("12 minutes of race").waitFor();
 
   /** The next race, once Home shows its date and series. */
   const nextRace = async () => {

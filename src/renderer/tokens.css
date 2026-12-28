@@ -85,7 +85,7 @@ button:disabled {
 }
 
 /* :where() lets a screen set its own width */
-:where(input:not([type="checkbox"])) {
+:where(input:not([type="checkbox"]), select) {
   width: 20rem;
   max-width: 100%;
   padding: 0.55rem 0.7rem;

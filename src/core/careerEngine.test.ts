@@ -19,6 +19,7 @@ import type { Damage } from "./damage";
 import { careerCatalog, raceResult } from "./fixtures";
 import type { RaceReport } from "./raceReport";
 import { createRng, shuffle, type Rng } from "./random";
+import { proposedMinutesOf } from "./series";
 
 const CLIO = "clio-cup";
 const MAZDA = "mazda-mx5-cup";
@@ -238,6 +239,7 @@ describe("signing", () => {
         seriesId,
         contract,
         grid,
+        raceMinutes: career.raceMinutes,
         rounds: rounds.map((round) => ({
           ...round,
           status: "scheduled",
@@ -952,4 +954,31 @@ it("stays consistent for hundreds of random careers", () => {
   expect(years).toBe(1800);
   for (const [name, count] of Object.entries(seen))
     expect(count, name).toBeGreaterThan(50);
+});
+
+describe("race length of a contract", () => {
+  it("is fixed when the contract is signed", () => {
+    const career = newCareer({ raceFormat: "long" });
+    const [offer] = career.year.offers;
+    const [seat] = seatsIn([offer!]);
+    expect(sign(career, offer!).year.championships[0]!.raceMinutes).toBe(
+      proposedMinutesOf(career, offer!.seriesId),
+    );
+    const chosen = play(career, {
+      type: "contracts-signed",
+      seats: [{ ...seat!, raceMinutes: 12 }],
+    });
+    expect(chosen.year.championships[0]!.raceMinutes).toBe(12);
+  });
+
+  it.each([0, -5, 2.5, Number.NaN])("refuses %s minutes", (raceMinutes) => {
+    const career = newCareer();
+    const [seat] = seatsIn(career.year.offers.slice(0, 1));
+    expect(() =>
+      play(career, {
+        type: "contracts-signed",
+        seats: [{ ...seat!, raceMinutes }],
+      }),
+    ).toThrow("Illegal career event");
+  });
 });

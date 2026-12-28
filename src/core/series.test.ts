@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { SERIES, seriesOf } from "./series";
+import {
+  proposedMinutesOf,
+  raceMinutesOf,
+  scaledMinutes,
+  SERIES,
+  seriesOf,
+} from "./series";
 
 describe("the ladder", () => {
   it("has 79 series, each with its own id and class", () => {
@@ -109,5 +115,37 @@ describe("the ladder", () => {
       family: "historic-dtm",
     });
     expect(() => seriesOf("nope")).toThrow("nope");
+  });
+});
+
+describe("race length", () => {
+  it("proposes the minutes of the series", () => {
+    const career = { raceFormat: "normal" as const, raceMinutes: 20 };
+    const proposed = (id: string) => proposedMinutesOf(career, id);
+    expect(
+      [
+        "clio-cup",
+        "gt4",
+        "wtcc-2014",
+        "porsche-992-gt3-cup",
+        "gt3",
+        "dtm-2002",
+        "dtm-2024",
+        "dtm-2015",
+        "group-c",
+      ].map(proposed),
+    ).toEqual([15, 30, 20, 30, 30, 30, 40, 45, 60]);
+  });
+
+  it("rounds a format to 5 minutes, halves up", () => {
+    expect(scaledMinutes(15, "short")).toBe(10);
+    expect(scaledMinutes(15, "long")).toBe(25);
+    expect(scaledMinutes(45, "short")).toBe(25);
+  });
+
+  it("keeps the single length of a career without a format", () => {
+    expect(proposedMinutesOf({ raceMinutes: 12 }, "group-c")).toBe(12);
+    expect(raceMinutesOf({ raceMinutes: 12 }, {})).toBe(12);
+    expect(raceMinutesOf({ raceMinutes: 12 }, { raceMinutes: 40 })).toBe(40);
   });
 });

@@ -1,3 +1,4 @@
+import type { RaceFormat } from "../core/series";
 import type { AiLevelSuggestion } from "../core/aiLevel";
 import type { Career } from "../core/careerYear";
 import type { CareerCatalog } from "../core/catalog";
@@ -80,9 +81,12 @@ export type AppCommand =
       driverName: string;
       ownedCarIds: number[];
       ownedTrackIds: number[];
-      raceMinutes: number;
+      raceFormat: RaceFormat;
     }
-  | { type: "sign-contracts"; seats: { seriesId: string; liveryId: number }[] }
+  | {
+      type: "sign-contracts";
+      seats: { seriesId: string; liveryId: number; raceMinutes?: number }[];
+    }
   | { type: "set-ai-level"; seriesId: string; level: number }
   | { type: "withdraw"; seriesId: string }
   | {

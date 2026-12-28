@@ -16,7 +16,15 @@ import { ownedFrom } from "../core/ownedContent";
 import { isCarOwned, type Owned } from "../core/ownership";
 import { parseRaceReport, type RaceReport } from "../core/raceReport";
 import { raceAddress } from "../core/raceSetup";
-import { SERIES, seriesOf, SESSIONS } from "../core/series";
+import {
+  SERIES,
+  seriesOf,
+  SESSIONS,
+  isRaceMinutes,
+  RACE_FORMATS,
+  raceMinutesOf,
+  scaledMinutes,
+} from "../core/series";
 import {
   createI18n,
   isLanguage,
@@ -88,13 +96,24 @@ const fail = (message: string): CommandResult => ({ ok: false, message });
 const isIdList = (value: unknown): value is number[] =>
   Array.isArray(value) && value.every(Number.isInteger);
 
+/** What a career keeps for championships signed without a length. */
+const BASE_RACE_MINUTES = 20;
+
 const isSeatList = (
   value: unknown,
-): value is { seriesId: string; liveryId: number }[] =>
+): value is { seriesId: string; liveryId: number; raceMinutes?: number }[] =>
   Array.isArray(value) &&
   value.every(
-    (seat: { seriesId?: unknown; liveryId?: unknown } | null) =>
-      typeof seat?.seriesId === "string" && Number.isInteger(seat.liveryId),
+    (
+      seat: {
+        seriesId?: unknown;
+        liveryId?: unknown;
+        raceMinutes?: unknown;
+      } | null,
+    ) =>
+      typeof seat?.seriesId === "string" &&
+      Number.isInteger(seat.liveryId) &&
+      (seat.raceMinutes === undefined || isRaceMinutes(seat.raceMinutes)),
   );
 
 const awaitingRace = ({ year }: Career): RaceOfYear | undefined => {
@@ -472,7 +491,7 @@ export const createAppHost = ({
       if (!hasLayout(catalog, next.round.layoutId))
         throw new Error(t("trackLeftGame"));
       const atMs = now();
-      const { raceMinutes } = await apply(state, {
+      const career = await apply(state, {
         type: "race-launched",
         seriesId,
         round,
@@ -487,7 +506,7 @@ export const createAppHost = ({
         // The engine refuses a launch without a level
         aiLevel: aiLevel!,
         opponents,
-        race: { minutes: raceMinutes },
+        race: { minutes: raceMinutesOf(career, championship) },
         gridPosition: opponents.length + 1,
       });
       return { address, atMs };
@@ -517,14 +536,13 @@ export const createAppHost = ({
     if (state.status !== "no-career" && state.status !== "ready")
       return fail(t("unknownCommand"));
     const { gameFolder } = state;
-    const { driverName, ownedCarIds, ownedTrackIds, raceMinutes } = command;
+    const { driverName, ownedCarIds, ownedTrackIds, raceFormat } = command;
     if (
       typeof driverName !== "string" ||
       !driverName.trim() ||
       !isIdList(ownedCarIds) ||
       !isIdList(ownedTrackIds) ||
-      !Number.isInteger(raceMinutes) ||
-      raceMinutes < 1
+      !RACE_FORMATS.includes(raceFormat)
     )
       return fail(t("invalidCareer"));
     const missing = missingOwnership({ ownedCarIds, ownedTrackIds });
@@ -538,7 +556,8 @@ export const createAppHost = ({
         driverName: driverName.trim(),
         ownedCarIds,
         ownedTrackIds,
-        raceMinutes,
+        raceMinutes: scaledMinutes(BASE_RACE_MINUTES, raceFormat),
+        raceFormat,
       },
       catalog,
     );

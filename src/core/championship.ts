@@ -1,11 +1,16 @@
 import type { Career, Championship, Contract, Round, Year } from "./careerYear";
 import type { Damage } from "./damage";
-import { LEVELS, reputationGain, termsOf, WITHDRAWAL_COST } from "./ladder";
+import {
+  LEVELS,
+  reputationChangeOf,
+  reputationGain,
+  termsOf,
+  WITHDRAWAL_COST,
+} from "./ladder";
 import {
   clamp,
   PRIZE_PER_POINT,
   repairCost,
-  reputationChange,
   START_TRUST,
   trustChange,
 } from "./rules";
@@ -88,6 +93,23 @@ export const finalPositionOf = (championship: Championship): number =>
     ({ liveryId }) => liveryId === championship.contract.liveryId,
   ) + 1;
 
+/**
+ * Of the raced rounds, not rounded: a race not classified counts as the last place. It judges the
+ * season, because among rivals of equal pace the final position punishes a midfield driver.
+ */
+export const averagePlaceOf = (championship: Championship): number => {
+  const { contract, grid } = championship;
+  const places = debriefsOf(championship).map(
+    ({ position }) => position ?? grid.length,
+  );
+  return places.length === 0
+    ? contract.target
+    : places.reduce((total, place) => total + place, 0) / places.length;
+};
+
+export const isTargetMet = (championship: Championship): boolean =>
+  averagePlaceOf(championship) <= championship.contract.target;
+
 /** No round left to race. A withdrawn championship keeps only the raced ones. */
 export const isClosed = ({ rounds }: Championship): boolean =>
   rounds.every(({ status }) => status === "done");
@@ -99,7 +121,11 @@ export const reputationGainOf = (
 ): number => {
   if (championship.withdrawn) return -WITHDRAWAL_COST;
   const { level, target } = championship.contract;
-  const change = reputationChange(target, finalPositionOf(championship));
+  const change = reputationChangeOf(
+    target,
+    averagePlaceOf(championship),
+    isClosed(championship) && finalPositionOf(championship) === 1,
+  );
   return reputationGain(level, change, reputation);
 };
 
@@ -111,7 +137,7 @@ export const isAiTooStrong = (championship: Championship): boolean =>
   !championship.withdrawn &&
   isClosed(championship) &&
   championship.contract.band === "weak" &&
-  finalPositionOf(championship) > championship.contract.target;
+  !isTargetMet(championship);
 
 /** Today's money. The end of a year moves its earnings into `balance`. */
 export const balanceOf = ({ balance, year }: Career): number =>

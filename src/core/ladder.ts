@@ -3,16 +3,20 @@ import type { Level } from "./series";
 
 export type Band = "weak" | "middle" | "strong";
 
-/** `money` multiplies salary, prize, repairs and seat prices. */
+/**
+ * `slope`: how much the reach grows for each point of reputation. `money` multiplies salary,
+ * prize, repairs and seat prices. Checked on simulated careers: `npm run game-check`.
+ */
 export const LEVELS: Record<
   Level,
-  { opensAt: number; ceiling: number; money: number }
+  { opensAt: number; ceiling: number; slope: number; money: number }
 > = {
-  1: { opensAt: 20, ceiling: 45, money: 1 },
-  2: { opensAt: 30, ceiling: 55, money: 1.5 },
-  3: { opensAt: 40, ceiling: 70, money: 2 },
-  4: { opensAt: 55, ceiling: 85, money: 3 },
-  5: { opensAt: 70, ceiling: 100, money: 4 },
+  1: { opensAt: 20, ceiling: 37, slope: 2, money: 1 },
+  2: { opensAt: 30, ceiling: 54, slope: 2, money: 1.5 },
+  3: { opensAt: 38, ceiling: 60, slope: 2, money: 2 },
+  4: { opensAt: 55, ceiling: 85, slope: 2, money: 3 },
+  // From 35 when it opens to 95, the best team, at reputation 100
+  5: { opensAt: 82, ceiling: 100, slope: 60 / 18, money: 4 },
 };
 
 /** Of the teams of each series. */
@@ -26,8 +30,10 @@ export const isOpen = (level: Level, reputation: number): boolean =>
   level === 1 || reputation >= LEVELS[level].opensAt;
 
 /** A team wants the player when its prestige is not above this. */
-export const reachOf = (level: Level, reputation: number): number =>
-  35 + 2 * (reputation - LEVELS[level].opensAt);
+export const reachOf = (level: Level, reputation: number): number => {
+  const { opensAt, slope } = LEVELS[level];
+  return Math.round(35 + slope * (reputation - opensAt));
+};
 
 /** How far above the reach a seat can be bought. */
 export const PAID_REACH = 20;
@@ -73,6 +79,15 @@ export const seatPriceOf = (
   SEAT_PRICE * (prestige - reachOf(level, reputation)) * LEVELS[level].money;
 
 export const WITHDRAWAL_COST = 10;
+
+/** Before the ceiling. The title is the first place in the standings. */
+export const reputationChangeOf = (
+  target: number,
+  averagePlace: number,
+  isChampion: boolean,
+): number =>
+  clamp(Math.round(2 * (target - averagePlace)), -10, 15) +
+  (isChampion ? 10 : 0);
 
 /** What one championship is worth, before the average. */
 export const reputationGain = (

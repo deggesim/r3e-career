@@ -428,17 +428,18 @@ describe("the end of a year", () => {
       seriesId: career.year.championships.find(isClosed)!.seriesId,
       params: {
         finalPosition: 1,
+        averagePlace: 1,
         target: career.year.championships.find(isClosed)!.contract.target,
       },
     });
 
     const before = balanceOf(career);
     career = playYear(career, 1);
-    // 25 for each title: the average, not the sum
-    expect(career.reputation).toBe(45);
+    // 25 for each title, up to the ceiling of level 1: the average, not the sum
+    expect(career.reputation).toBe(37);
     expect(career.year).toMatchObject({
       phase: "finished",
-      result: { reputation: 45, debtCleared: false },
+      result: { reputation: 37, debtCleared: false },
     });
     expect(career.balance).toBeGreaterThan(before);
     expect(kindsOf(career).slice(-2)).toEqual([
@@ -447,8 +448,19 @@ describe("the end of a year", () => {
     ]);
     expect(career.messages.at(-1)).toMatchObject({
       id: "2027-year-summary",
-      params: { reputationChange: 25, reputation: 45 },
+      params: { reputationChange: 17, reputation: 37 },
     });
+  });
+
+  it("tells the average place with one decimal", () => {
+    let career = started();
+    for (const position of [3, 3, 3, 3, 3, 4, 4, 4])
+      career = race(career, position);
+    // 27 / 8 = 3.375
+    expect(
+      career.messages.find(({ kind }) => kind === "championship-closed")?.params
+        .averagePlace,
+    ).toBe(3.4);
   });
 
   it("clears a debt and says so", () => {
@@ -557,8 +569,8 @@ describe("withdrawing", () => {
     while (!career.year.championships.some(isClosed)) career = race(career, 1);
     const open = career.year.championships.find((each) => !isClosed(each))!;
     const left = withdraw(career, open.seriesId);
-    // 25 and -10
-    expect(left.year.result?.reputation).toBe(28);
+    // 17, up to the ceiling, and -10
+    expect(left.year.result?.reputation).toBe(24);
   });
 });
 

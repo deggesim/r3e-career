@@ -10,7 +10,7 @@ export type Contract = {
   /** With the level, it decides salary and repairs: see `termsOf`. */
   band: Band;
   level: Level;
-  /** Championship position the team expects, or better. */
+  /** The team expects this place or a better one, on average over the races. */
   target: number;
   /** Paid when signing. Only for a seat that the player buys. */
   price?: number;

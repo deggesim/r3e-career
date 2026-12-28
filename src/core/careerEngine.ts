@@ -9,6 +9,7 @@ import type {
 } from "./careerYear";
 import type { CareerCatalog } from "./catalog";
 import {
+  averagePlaceOf,
   balanceOf,
   debriefsOf,
   finalPositionOf,
@@ -262,6 +263,7 @@ const acceptResult = (
   if (isClosed(raced))
     write("championship-closed", {
       finalPosition: finalPositionOf(raced),
+      averagePlace: Math.round(averagePlaceOf(raced) * 10) / 10,
       target,
     });
   return finishIfOver({ ...withChampionship(career, raced), messages });

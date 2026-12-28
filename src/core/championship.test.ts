@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Career, Championship, Contract, Round, Year } from "./careerYear";
 import {
+  averagePlaceOf,
   balanceOf,
   debriefsOf,
   earningsOf,
   finalPositionOf,
   isAiTooStrong,
   isClosed,
+  isTargetMet,
   nextRaceOf,
   reputationGainOf,
   standingsOf,
@@ -32,6 +34,14 @@ const raced = (
   report: raceResult(OTHERS.toSpliced(position - 1, 0, PLAYER), PLAYER),
   damage,
 });
+
+/** Not classified, although first when leaving. */
+const left: Round = {
+  ...raced(1),
+  report: raceResult([PLAYER, ...OTHERS], PLAYER, {
+    [PLAYER]: { raceTimeMs: undefined },
+  }),
+};
 
 const scheduled = (date: string): Round => ({
   layoutId: 200,
@@ -195,12 +205,6 @@ describe("a championship", () => {
   });
 
   it("pays the salary but costs trust when the player leaves the race", () => {
-    const left: Round = {
-      ...raced(1),
-      report: raceResult([PLAYER, ...OTHERS], PLAYER, {
-        [PLAYER]: { raceTimeMs: undefined },
-      }),
-    };
     expect(debriefsOf(championship([left]))).toEqual([
       {
         position: null,
@@ -230,14 +234,51 @@ describe("a championship", () => {
   });
 });
 
+describe("the average place", () => {
+  it("counts the raced rounds, not rounded", () => {
+    const running = championship([
+      raced(1),
+      raced(4),
+      raced(6),
+      scheduled("2027-04-11"),
+    ]);
+    expect(averagePlaceOf(running)).toBeCloseTo(11 / 3);
+  });
+
+  it("counts the last place when the player is not classified", () => {
+    expect(averagePlaceOf(championship([raced(4), left]))).toBe(10);
+  });
+
+  it("is the target before the first race", () => {
+    expect(averagePlaceOf(championship([scheduled("2027-03-07")]))).toBe(11);
+  });
+
+  it("meets the target only if it is not above it, unrounded", () => {
+    expect(isTargetMet(championship([raced(10), raced(12)]))).toBe(true);
+    expect(isTargetMet(championship([raced(11), raced(11), raced(12)]))).toBe(
+      false,
+    );
+  });
+});
+
 describe("the reputation of a championship", () => {
   it("asks 10 points for a withdrawal", () => {
     const left = championship([raced(1)], {}, { withdrawn: true });
     expect(reputationGainOf(left, 40)).toBe(-10);
   });
 
-  it("gives 5 points at most to a level 1 champion with a reputation of 40", () => {
-    expect(reputationGainOf(championship([raced(1)]), 40)).toBe(5);
+  it("gives 5 points at most to a level 1 champion with a reputation of 32", () => {
+    expect(reputationGainOf(championship([raced(1)]), 32)).toBe(5);
+  });
+
+  it("comes from the average place, and the title from the standings", () => {
+    // The best average, but driver 1 has more points: 43 against 40
+    const second = championship([raced(1), raced(3)], { target: 4 });
+    expect(finalPositionOf(second)).toBe(2);
+    expect(reputationGainOf(second, 0)).toBe(4);
+    const first = championship([raced(1), raced(2)], { target: 4 });
+    expect(finalPositionOf(first)).toBe(1);
+    expect(reputationGainOf(first, 0)).toBe(15);
   });
 
   it("takes points for a missed target, whatever the ceiling", () => {
@@ -249,6 +290,7 @@ describe("an AI too strong", () => {
   it("leaves even the target of a weak team out of reach", () => {
     expect(isAiTooStrong(championship([raced(12)]))).toBe(true);
     expect(isAiTooStrong(championship([raced(11)]))).toBe(false);
+    expect(isAiTooStrong(championship([raced(11), raced(12)]))).toBe(true);
   });
 
   it("says nothing about a harder target, a withdrawal or a running year", () => {

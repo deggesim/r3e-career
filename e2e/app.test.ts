@@ -770,3 +770,49 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
     }),
   );
 }, 60_000);
+
+it("offers a new version of the app and shows its download", async () => {
+  const window = await launch();
+  const { press, heading, text } = screenOf(window);
+  await heading("Start a career");
+  // Only an installed app looks for updates: here the state says that there is one
+  const state = await window.evaluate(() =>
+    (globalThis as unknown as { app: AppBridge }).app.getState(),
+  );
+  const showUpdate = (update: AppState["update"]) =>
+    app!.evaluate(
+      ({ BrowserWindow }, next) =>
+        BrowserWindow.getAllWindows()[0]!.webContents.send("app:state", next),
+      { ...state, update },
+    );
+  const dialog = window.getByRole("dialog");
+  const update = window.getByRole("button", { name: "Update", exact: true });
+
+  await showUpdate({ version: "9.9.9" });
+  await dialog.getByText(/^Version 9\.9\.9 is available\./).waitFor();
+  await press("Later");
+  await dialog.waitFor({ state: "detached" });
+  await update.click();
+  await window.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
+  await expectFocusOn(update);
+
+  // The app itself knows of no update, so it refuses: the player reads why and can try again
+  await update.click();
+  await press("Download and install");
+  await window.getByRole("alert").waitFor();
+  await dialog.waitFor({ state: "detached" });
+
+  await app!.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler("app:command");
+    ipcMain.handle("app:command", () => new Promise(() => {}));
+  });
+  await update.click();
+  await press("Download and install");
+  await showUpdate({ version: "9.9.9", percent: 41.6 });
+  await text("42% downloaded");
+  // Twice: the browser closes most dialogs at the second one
+  await window.keyboard.press("Escape");
+  await window.keyboard.press("Escape");
+  await heading("Downloading the update");
+}, 60_000);

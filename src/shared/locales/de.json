@@ -35,6 +35,17 @@
     "maximize": "Maximieren oder wiederherstellen",
     "close": "Schließen"
   },
+  "update": {
+    "title": "Neue Version verfügbar",
+    "body": "Version {{version}} ist verfügbar. Jetzt herunterladen und installieren? Die App wird geschlossen und das Setup gestartet.",
+    "install": "Herunterladen und installieren",
+    "later": "Später",
+    "downloading": "Update wird heruntergeladen",
+    "progress": "{{percent}} % heruntergeladen",
+    "failed": "Das Update konnte nicht installiert werden: {{reason}}",
+    "open": "Aktualisieren",
+    "available": "Version {{version}} verfügbar"
+  },
   "imported": {
     "title": "Rennergebnis importiert",
     "body": "{{series}}, Lauf {{round}}: {{position}}. Vertrauen {{change}}, jetzt {{trust}}."

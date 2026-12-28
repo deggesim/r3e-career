@@ -52,6 +52,13 @@
   -webkit-app-region: no-drag;
 }
 
+.update {
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 0;
+  color: var(--flag-yellow);
+}
+
 .control {
   width: 2.875rem;
   padding: 0;

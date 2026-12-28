@@ -35,6 +35,17 @@
     "maximize": "Maximizar o restaurar",
     "close": "Cerrar"
   },
+  "update": {
+    "title": "Nueva versión disponible",
+    "body": "La versión {{version}} está disponible. ¿Quieres descargarla e instalarla ahora? La aplicación se cerrará y se abrirá el instalador.",
+    "install": "Descargar e instalar",
+    "later": "Más tarde",
+    "downloading": "Descargando la actualización",
+    "progress": "{{percent}} % descargado",
+    "failed": "No se ha podido instalar la actualización: {{reason}}",
+    "open": "Actualizar",
+    "available": "Versión {{version}} disponible"
+  },
   "imported": {
     "title": "Resultado de la carrera importado",
     "body": "{{series}}, carrera {{round}}: {{position}}. Confianza {{change}}, ahora {{trust}}."

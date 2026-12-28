@@ -74,7 +74,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - **The pictures without a network.** The tests answer 404, which hides them in the same way.
 - **Starting the game from the installed app,** and **the menu launcher when the game is slow** (it waits 3
   seconds after the menu answers, and worked once).
-- **Automatic updates.** They need a second release.
+- **The setup of an update, started by the app.** A copy packaged as 0.1.0 found and downloaded the real 0.2.0
+  on 28 December 2026, with the start of the setup replaced.
 
 ## Decisions that are easy to get wrong
 
@@ -102,6 +103,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - The damage is the sum of the drops, not the last value: a repair in the pits does not erase it. The
   total survives the end of the race, because the result is imported a few seconds later. _Return to
   garage_ repairs the car too, before the import.
+- An update is downloaded only when the player asks: the app closes at the end, and with it goes the damage of
+  a race in progress. The check runs once, at the start; when it fails, only the log says so.
 - The pictures of the cars and tracks are asked to RaceRoom's site with an address found by trying, the same as
   R3E Toolbox. If it stops answering, only the pictures disappear.
 - Damage missing from a round means "not read", not "no damage": nothing is charged and Home says so.

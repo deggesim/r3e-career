@@ -35,6 +35,17 @@
     "maximize": "Ingrandisci o ripristina",
     "close": "Chiudi"
   },
+  "update": {
+    "title": "Nuova versione disponibile",
+    "body": "È disponibile la versione {{version}}. Vuoi scaricarla e installarla ora? L’app si chiuderà e partirà il programma di installazione.",
+    "install": "Scarica e installa",
+    "later": "Più tardi",
+    "downloading": "Scarico l’aggiornamento",
+    "progress": "{{percent}}% scaricato",
+    "failed": "Non è stato possibile installare l’aggiornamento: {{reason}}",
+    "open": "Aggiorna",
+    "available": "Versione {{version}} disponibile"
+  },
   "imported": {
     "title": "Risultato della gara importato",
     "body": "{{series}}, gara {{round}}: {{position}}. Fiducia {{change}}, ora {{trust}}."

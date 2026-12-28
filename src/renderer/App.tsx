@@ -5,6 +5,7 @@ import type { CareerCatalog } from "../core/catalog";
 import type { AppState } from "../shared/contracts";
 import styles from "./App.module.css";
 import { TitleBar } from "./components/TitleBar";
+import { UpdateDialog } from "./components/UpdateDialog";
 import type { Send } from "./screen";
 import { Contracts } from "./screens/Contracts";
 import { Driver } from "./screens/Driver";
@@ -19,6 +20,7 @@ export const App = () => {
   const { t, i18n } = useTranslation();
   const [state, setState] = useState<AppState>();
   const [error, setError] = useState<string>();
+  const [isUpdateOpen, setIsUpdateOpen] = useState(true);
   const { key } = useLocation();
   const content = useRef<HTMLDivElement>(null);
 
@@ -89,7 +91,19 @@ export const App = () => {
 
   return (
     <div className={styles.frame}>
-      <TitleBar hasMenu={ready !== undefined} onSend={send} />
+      <TitleBar
+        hasMenu={ready !== undefined}
+        newVersion={state?.update?.version}
+        onUpdate={() => setIsUpdateOpen(true)}
+        onSend={send}
+      />
+      {state?.update && isUpdateOpen && (
+        <UpdateDialog
+          update={state.update}
+          onSend={send}
+          onClose={() => setIsUpdateOpen(false)}
+        />
+      )}
       <div ref={content} className={styles.content}>
         <main className={styles.main}>
           {(!state || (version !== undefined && !catalog)) && (

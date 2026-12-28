@@ -42,6 +42,8 @@ let damages: (Damage | undefined)[];
 let found: Damage | undefined;
 /** The readers at work now, by layout. */
 let reading: number[];
+/** Downloads the update and starts its setup. */
+let installUpdate: (onProgress: (percent: number) => void) => Promise<void>;
 
 const DAMAGE: Damage = {
   parts: { engine: 0.3, transmission: 0, aerodynamics: 1, suspension: 0 },
@@ -94,6 +96,7 @@ const createHost = (chosen?: string, chosenResult?: string) => {
         damage: () => found,
       };
     },
+    installUpdate: (onProgress) => installUpdate(onProgress),
     notify: (title, body) => notified.push(`${title}: ${body}`),
     onState: (state) => states.push(state),
     // Result files are written right after the launch: leave room for the clock
@@ -1077,5 +1080,52 @@ describe("app host: after a game update", () => {
     const liveries = SEATS.filter(({ carId }) => carId === CLIO_CAR);
     await update(host, { liveries: liveries.map(({ liveryId }) => liveryId) });
     expect(await ready(host)).toMatchObject({ career, needsOwnership: true });
+  });
+});
+
+describe("app host: a new version of the app", () => {
+  const updates = () => states.map(({ update }) => update);
+
+  it("offers it, and downloads it only when the player asks", async () => {
+    const host = createHost();
+    expect((await host.getState()).update).toBeUndefined();
+    let finish = () => {};
+    installUpdate = async (onProgress) => {
+      onProgress(40);
+      await new Promise<void>((resolve) => (finish = resolve));
+    };
+    await host.offerUpdate("9.9.9");
+    // A window that opens later finds it in the state
+    expect((await host.getState()).update).toEqual({ version: "9.9.9" });
+
+    const installed = host.handle({ type: "install-update" });
+    await vi.waitFor(() =>
+      expect(updates()).toEqual([
+        { version: "9.9.9" },
+        { version: "9.9.9", percent: 0 },
+        { version: "9.9.9", percent: 40 },
+      ]),
+    );
+    expect(await host.handle({ type: "install-update" })).toMatchObject({
+      ok: false,
+    });
+    finish();
+    expect(await installed).toEqual({ ok: true });
+  });
+
+  it("offers it again when the download fails", async () => {
+    const host = createHost();
+    installUpdate = async () => {
+      throw new Error("no network");
+    };
+    expect(await host.handle({ type: "install-update" })).toMatchObject({
+      ok: false,
+    });
+    await host.offerUpdate("9.9.9");
+    expect(await host.handle({ type: "install-update" })).toEqual({
+      ok: false,
+      message: "The update could not be installed: no network",
+    });
+    expect((await host.getState()).update).toEqual({ version: "9.9.9" });
   });
 });

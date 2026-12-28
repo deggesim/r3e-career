@@ -16,8 +16,8 @@ dated calendars, results imported from the game, standings and new offers. A car
 
 Download `R3E-Career-Setup` from the
 [releases page](https://github.com/deggesim/r3e-career/releases). The installer is not signed, so
-Windows SmartScreen shows a warning: choose **More info**, then **Run anyway**. The app updates
-itself when you close it.
+Windows SmartScreen shows a warning: choose **More info**, then **Run anyway**. When it
+starts, the app looks for a new version and asks before it downloads and installs it.
 
 ## Develop
 
@@ -38,7 +38,7 @@ npm run installer  # Windows installer in dist/
 
 Releases are automated with semantic-release: every push to `master` runs the checks, works out the version
 from the [Conventional Commits](https://www.conventionalcommits.org/), updates `CHANGELOG.md`, tags the
-commit, publishes the GitHub release and adds the installer to it. Installed copies then update themselves.
+commit, publishes the GitHub release and adds the installer to it. Installed copies then offer the update.
 
 Pull requests are squash-merged with a conventional title (`feat: …`, `fix: …`), which CI checks. Do not
 edit `version` or `CHANGELOG.md` by hand. The workflow needs the repository secret `SEMANTIC_RELEASE_TOKEN`.

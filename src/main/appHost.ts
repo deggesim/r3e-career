@@ -59,6 +59,8 @@ type HostOptions = {
   ) => Promise<"automatic" | "guided">;
   /** Reads the damage of the player's car in a race on this layout. */
   createDamageReader: (layoutId: number) => DamageReader;
+  /** Downloads the new version and starts its setup, which closes the app. */
+  installUpdate: (onProgress: (percent: number) => void) => Promise<void>;
   notify: (title: string, body: string) => void;
   onState: (state: AppState) => void;
   now: () => number;
@@ -70,6 +72,8 @@ export type AppHost = {
   getState: () => Promise<AppState>;
   handle: (command: AppCommand) => Promise<CommandResult>;
   getCatalog: AppBridge["getCatalog"];
+  /** Tells the player that there is a new version of the app. */
+  offerUpdate: (version: string) => Promise<void>;
   /** Stops watching the results folder and the car. */
   close: () => void;
 };
@@ -158,6 +162,7 @@ export const createAppHost = ({
   chooseResultFile,
   launch,
   createDamageReader,
+  installUpdate,
   notify,
   onState,
   now,
@@ -166,12 +171,14 @@ export const createAppHost = ({
 }: HostOptions): AppHost => {
   const settingsFile = path.join(userDataFolder, "settings.json");
   let state: CareerState;
+  let update: AppState["update"];
   const i18n = createI18n(resolveSystemLanguage(preferredLanguages));
   const { t } = i18n;
   /** The state as the window gets it. */
   const view = (): AppState => ({
     ...state,
     language: i18n.language as Language,
+    update,
   });
   /** Of the game in `state`. Empty when there is none. */
   let catalog: CareerCatalog = { series: [], tracks: [] };
@@ -606,6 +613,26 @@ export const createAppHost = ({
       return OK;
     });
 
+  const showUpdate = (next: AppState["update"]) => {
+    update = next;
+    onState(view());
+  };
+
+  /** Outside the queue: the download can take minutes. */
+  const downloadUpdate = async (): Promise<CommandResult> => {
+    if (!update || update.percent !== undefined)
+      return fail(t("unknownCommand"));
+    const { version } = update;
+    showUpdate({ version, percent: 0 });
+    try {
+      await installUpdate((percent) => showUpdate({ version, percent }));
+      return OK;
+    } catch (error) {
+      showUpdate({ version });
+      return fail(t("update.failed", { reason: (error as Error).message }));
+    }
+  };
+
   const handle = async (command: AppCommand): Promise<CommandResult> => {
     await loaded;
     switch (command.type) {
@@ -619,6 +646,8 @@ export const createAppHost = ({
         return race();
       case "set-language":
         return setLanguage(command.language);
+      case "install-update":
+        return downloadUpdate();
       default:
         return serial(() => change(command));
     }
@@ -628,6 +657,7 @@ export const createAppHost = ({
     getState: () => loaded.then(view),
     getCatalog: () =>
       loaded.then(() => ("catalogVersion" in state ? catalog : undefined)),
+    offerUpdate: (version) => loaded.then(() => showUpdate({ version })),
     // The engine throws on an illegal step: the window gets an answer, the app never crashes
     handle: (command) =>
       handle(command).catch((error: Error) => fail(error.message)),

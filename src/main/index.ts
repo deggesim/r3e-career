@@ -7,7 +7,7 @@ import {
   Notification,
   type OpenDialogOptions,
 } from "electron";
-import electronUpdater from "electron-updater";
+import electronUpdater, { type ProgressInfo } from "electron-updater";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import type { AppCommand } from "../shared/contracts";
@@ -15,6 +15,8 @@ import { createAppHost } from "./appHost";
 import { createDamageReader } from "./damageReader";
 import { findSteamFolders } from "./gameFiles";
 import { launchRace } from "./launcher";
+
+const { autoUpdater } = electronUpdater;
 
 const createWindow = (): BrowserWindow => {
   const window = new BrowserWindow({
@@ -96,6 +98,16 @@ const start = async (): Promise<void> => {
             layoutId,
             onError: (error) => console.warn("Damage reader:", error.message),
           }),
+    installUpdate: async (onProgress) => {
+      const forward = ({ percent }: ProgressInfo) => onProgress(percent);
+      autoUpdater.on("download-progress", forward);
+      try {
+        await autoUpdater.downloadUpdate();
+      } finally {
+        autoUpdater.removeListener("download-progress", forward);
+      }
+      autoUpdater.quitAndInstall();
+    },
     // It never takes the focus: the player may still be in the game
     notify: (title, body) => new Notification({ title, body }).show(),
     onState: (state) => {
@@ -130,13 +142,16 @@ const start = async (): Promise<void> => {
       path.join(import.meta.dirname, "../renderer/index.html"),
     );
 
-  // Downloads in the background and installs when the app is closed
+  // The player decides: nothing is downloaded before
+  autoUpdater.autoDownload = false;
   if (app.isPackaged) {
-    await electronUpdater.autoUpdater
-      .checkForUpdatesAndNotify()
-      .catch((error: unknown) => {
-        console.warn("Update check failed:", error);
-      });
+    try {
+      const found = await autoUpdater.checkForUpdates();
+      if (found?.isUpdateAvailable)
+        await host.offerUpdate(found.updateInfo.version);
+    } catch (error) {
+      console.warn("Update check failed:", error);
+    }
   }
 };
 

@@ -12,6 +12,7 @@ import {
 import { debriefsOf, nextRaceOf, type RaceOfYear } from "../core/championship";
 import type { Damage } from "../core/damage";
 import { matchResult } from "../core/matchResult";
+import { ownedFrom } from "../core/ownedContent";
 import { isCarOwned, type Owned } from "../core/ownership";
 import { parseRaceReport, type RaceReport } from "../core/raceReport";
 import { raceAddress } from "../core/raceSetup";
@@ -33,6 +34,7 @@ import type {
 } from "../shared/contracts";
 import type { DamageReader } from "./damageReader";
 import { findGame, readGameData } from "./gameFiles";
+import type { ImportOutcome } from "./ownedImporter";
 import { createResultWatcher, type ResultWatcher } from "./resultWatcher";
 import { loadSettings, updateSettings } from "./settings";
 import { archiveCareer, loadCareer, saveCareer } from "./careerFile";
@@ -61,6 +63,8 @@ type HostOptions = {
   createDamageReader: (layoutId: number) => DamageReader;
   /** Downloads the new version and starts its setup, which closes the app. */
   installUpdate: (onProgress: (percent: number) => void) => Promise<void>;
+  /** Reads the lists of what the player owns from the game's menu. */
+  readOwnedPictures: (isWanted: () => boolean) => Promise<ImportOutcome>;
   notify: (title: string, body: string) => void;
   onState: (state: AppState) => void;
   now: () => number;
@@ -163,6 +167,7 @@ export const createAppHost = ({
   launch,
   createDamageReader,
   installUpdate,
+  readOwnedPictures,
   notify,
   onState,
   now,
@@ -172,6 +177,7 @@ export const createAppHost = ({
   const settingsFile = path.join(userDataFolder, "settings.json");
   let state: CareerState;
   let update: AppState["update"];
+  let ownedImport: AppState["ownedImport"];
   const i18n = createI18n(resolveSystemLanguage(preferredLanguages));
   const { t } = i18n;
   /** The state as the window gets it. */
@@ -179,6 +185,7 @@ export const createAppHost = ({
     ...state,
     language: i18n.language as Language,
     update,
+    ownedImport,
   });
   /** Of the game in `state`. Empty when there is none. */
   let catalog: CareerCatalog = { series: [], tracks: [] };
@@ -408,7 +415,50 @@ export const createAppHost = ({
     return OK;
   };
 
+  const showImport = (next: AppState["ownedImport"]) => {
+    ownedImport = next;
+    onState(view());
+  };
+
+  /** Changes at every import and cancel: an older reading is no longer wanted. */
+  let importToken = 0;
+  // Two readings at once would drive the menu together
+  let reading: Promise<unknown> = Promise.resolve();
+
+  /** Outside the queue: the game can take minutes to open. */
+  const importOwned = async (): Promise<CommandResult> => {
+    if (!("catalogVersion" in state)) return fail(t("unknownCommand"));
+    if (state.status === "ready" && awaitingRace(state.career))
+      return fail(t("import.raceWaiting"));
+    const token = ++importToken;
+    const isWanted = () => token === importToken;
+    showImport({ status: "running" });
+    const read = reading.then(async (): Promise<ImportOutcome> => {
+      if (!isWanted()) return { failure: "unreadable" };
+      return readOwnedPictures(isWanted).catch((error: Error) => {
+        console.warn("Import failed:", error.message);
+        return { failure: "unreadable" as const };
+      });
+    });
+    reading = read;
+    const outcome = await read;
+    if (isWanted())
+      showImport(
+        "failure" in outcome
+          ? { status: "failed", reason: outcome.failure }
+          : { status: "done", ...ownedFrom(outcome, catalog) },
+      );
+    return OK;
+  };
+
+  const cancelImport = (): CommandResult => {
+    importToken++;
+    showImport(undefined);
+    return OK;
+  };
+
   const race = async (): Promise<CommandResult> => {
+    if (ownedImport?.status === "running") return fail(t("import.running"));
     const { address, atMs } = await serial(async () => {
       if (state.status !== "ready") throw new Error(t("noCareer"));
       const next = nextRaceOf(state.career.year);
@@ -490,6 +540,8 @@ export const createAppHost = ({
       catalog,
     );
     await archiveCareer(userDataFolder, createdAt);
+    importToken++;
+    ownedImport = undefined;
     await commit({ gameFolder }, career);
     return OK;
   };
@@ -644,6 +696,10 @@ export const createAppHost = ({
         return importFile();
       case "race":
         return race();
+      case "import-owned":
+        return importOwned();
+      case "cancel-import":
+        return cancelImport();
       case "set-language":
         return setLanguage(command.language);
       case "install-update":

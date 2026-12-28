@@ -8,9 +8,9 @@ import {
   type Listed,
   type OwnedPictures,
 } from "../core/ownedContent";
+import type { ImportFailure } from "../shared/contracts";
 import type { Page } from "./launcher";
 
-export type ImportFailure = "no-menu" | "unreadable";
 export type ImportOutcome = OwnedPictures | { failure: ImportFailure };
 
 // The two tabs of the page have no address: they are the header's links with a number, cars first

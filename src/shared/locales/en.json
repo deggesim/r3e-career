@@ -15,6 +15,10 @@
   "noFirstCar": "Choose at least one car of a level 1 series.",
   "carLeftGame": "The game no longer has your car or any of your rivals, so this race cannot start. Withdraw from the championship, in Contracts, to go on.",
   "trackLeftGame": "The game no longer has the track of this race. Update your cars and tracks to go on.",
+  "import": {
+    "raceWaiting": "Finish or cancel the race first.",
+    "running": "Wait for the import from RaceRoom, or cancel it."
+  },
   "noRaceWaiting": "No race is waiting for a result.",
   "notAResult": "This file is not a RaceRoom race result.",
   "unrelatedResult": "This result is not from the race the career is waiting for.",

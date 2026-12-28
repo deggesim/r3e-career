@@ -15,6 +15,10 @@
   "noFirstCar": "Wähle mindestens ein Auto einer Serie der Stufe 1.",
   "carLeftGame": "Dein Auto oder alle deine Gegner sind nicht mehr im Spiel, deshalb kann dieses Rennen nicht starten. Steig unter „Verträge“ aus der Meisterschaft aus, um weiterzumachen.",
   "trackLeftGame": "Die Strecke dieses Rennens ist nicht mehr im Spiel. Aktualisiere deine Autos und Strecken, um weiterzumachen.",
+  "import": {
+    "raceWaiting": "Beende zuerst das Rennen oder brich es ab.",
+    "running": "Warte auf den Import aus RaceRoom oder brich ihn ab."
+  },
   "noRaceWaiting": "Kein Rennen wartet auf ein Ergebnis.",
   "notAResult": "Diese Datei ist kein Rennergebnis von RaceRoom.",
   "unrelatedResult": "Dieses Ergebnis gehört nicht zu dem Rennen, auf das die Karriere wartet.",

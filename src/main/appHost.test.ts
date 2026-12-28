@@ -22,6 +22,7 @@ import type { RaceEntry, RaceReport } from "../core/raceReport";
 import { seriesOf } from "../core/series";
 import type { AppCommand, AppState } from "../shared/contracts";
 import { loadCareer } from "./careerFile";
+import type { ImportOutcome } from "./ownedImporter";
 import { createAppHost, type AppHost } from "./appHost";
 
 const SEATS = careerCatalog.series.flatMap(({ seats }) => seats);
@@ -44,6 +45,9 @@ let found: Damage | undefined;
 let reading: number[];
 /** Downloads the update and starts its setup. */
 let installUpdate: (onProgress: (percent: number) => void) => Promise<void>;
+
+/** What reading the game's menu gives. */
+let readOwned: (isWanted: () => boolean) => Promise<ImportOutcome>;
 
 const DAMAGE: Damage = {
   parts: { engine: 0.3, transmission: 0, aerodynamics: 1, suspension: 0 },
@@ -97,6 +101,7 @@ const createHost = (chosen?: string, chosenResult?: string) => {
       };
     },
     installUpdate: (onProgress) => installUpdate(onProgress),
+    readOwnedPictures: (isWanted) => readOwned(isWanted),
     notify: (title, body) => notified.push(`${title}: ${body}`),
     onState: (state) => states.push(state),
     // Result files are written right after the launch: leave room for the clock
@@ -232,6 +237,7 @@ beforeEach(async () => {
   notified = [];
   damages = [];
   reading = [];
+  readOwned = async () => ({ failure: "no-menu" });
 });
 
 afterEach(async () => {
@@ -1127,5 +1133,134 @@ describe("app host: a new version of the app", () => {
       message: "The update could not be installed: no network",
     });
     expect((await host.getState()).update).toEqual({ version: "9.9.9" });
+  });
+});
+
+describe("the import of owned content", () => {
+  /** The list of one car and one track, as the menu gives it. */
+  const pictures = (seat = SEATS[0]!): ImportOutcome => ({
+    cars: {
+      declared: 1,
+      pictures: [`local://images/1/carlivery_image_${seat.liveryId}.webp`],
+    },
+    tracks: { declared: 1, pictures: [] },
+  });
+
+  /** An answer that the test gives when it wants. */
+  const later = () => {
+    let answer!: (outcome: ImportOutcome) => void;
+    let isWanted!: () => boolean;
+    const read = (wanted: () => boolean) =>
+      new Promise<ImportOutcome>((resolve) => {
+        isWanted = wanted;
+        answer = resolve;
+      });
+    return {
+      read,
+      answer: (outcome: ImportOutcome) => answer(outcome),
+      isWanted: () => isWanted(),
+    };
+  };
+
+  const imported = async (host: AppHost) => (await host.getState()).ownedImport;
+
+  const withGame = async () => {
+    await installGame();
+    const host = createHost();
+    await host.getState();
+    return host;
+  };
+
+  it("publishes what was imported", async () => {
+    const host = await withGame();
+    readOwned = async () => pictures();
+    await send(host, { type: "import-owned" });
+    expect(await imported(host)).toEqual({
+      status: "done",
+      ownedCarIds: [SEATS[0]!.carId],
+      ownedTrackIds: [],
+      cars: { read: 1, declared: 1 },
+      tracks: { read: 0, declared: 1 },
+    });
+  });
+
+  it("publishes why the import failed, also when the reading throws", async () => {
+    const host = await withGame();
+    await send(host, { type: "import-owned" });
+    expect(await imported(host)).toEqual({
+      status: "failed",
+      reason: "no-menu",
+    });
+    readOwned = async () => {
+      throw new Error("boom");
+    };
+    await send(host, { type: "import-owned" });
+    expect(await imported(host)).toEqual({
+      status: "failed",
+      reason: "unreadable",
+    });
+  });
+
+  it("drops a cancelled import", async () => {
+    const host = await withGame();
+    const slow = later();
+    readOwned = slow.read;
+    const sent = host.handle({ type: "import-owned" });
+    await vi.waitFor(() => expect(slow.isWanted()).toBe(true));
+    expect(await imported(host)).toEqual({ status: "running" });
+    await send(host, { type: "cancel-import" });
+    expect(slow.isWanted()).toBe(false);
+    slow.answer(pictures());
+    await sent;
+    expect(await imported(host)).toBeUndefined();
+  });
+
+  it("keeps only the newest import, and reads one at a time", async () => {
+    const host = await withGame();
+    const first = later();
+    const second = later();
+    const reads = [first, second];
+    let started = 0;
+    readOwned = (isWanted) => reads[started++]!.read(isWanted);
+    const sentFirst = host.handle({ type: "import-owned" });
+    await vi.waitFor(() => expect(started).toBe(1));
+    await send(host, { type: "cancel-import" });
+    const sentSecond = host.handle({ type: "import-owned" });
+    await imported(host);
+    expect(started).toBe(1);
+    first.answer(pictures(SEATS.at(-1)!));
+    await vi.waitFor(() => expect(started).toBe(2));
+    second.answer(pictures());
+    await Promise.all([sentFirst, sentSecond]);
+    expect(await imported(host)).toMatchObject({
+      ownedCarIds: [SEATS[0]!.carId],
+    });
+  });
+
+  it("does not import while a race is waiting", async () => {
+    const { host } = await racing();
+    expect(await host.handle({ type: "import-owned" })).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it("does not race while importing", async () => {
+    const host = await signed();
+    const slow = later();
+    readOwned = slow.read;
+    const sent = host.handle({ type: "import-owned" });
+    await vi.waitFor(() => expect(slow.isWanted()).toBe(true));
+    expect(await host.handle({ type: "race" })).toMatchObject({ ok: false });
+    slow.answer(pictures());
+    await sent;
+    expect(launched).toEqual([]);
+  });
+
+  it("forgets the import once the career exists", async () => {
+    const host = await withGame();
+    readOwned = async () => pictures();
+    await send(host, { type: "import-owned" });
+    await send(host, newCareer);
+    expect(await imported(host)).toBeUndefined();
   });
 });

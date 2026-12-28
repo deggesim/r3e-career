@@ -15,6 +15,10 @@
   "noFirstCar": "Scegli almeno un’auto di una serie di livello 1.",
   "carLeftGame": "La tua auto o tutti i tuoi avversari non sono più nel gioco, quindi questa gara non può partire. Ritirati dal campionato, in Contratti, per andare avanti.",
   "trackLeftGame": "Il gioco non ha più il circuito di questa gara. Aggiorna le tue auto e i tuoi circuiti per andare avanti.",
+  "import": {
+    "raceWaiting": "Prima termina o annulla la gara.",
+    "running": "Aspetta l'importazione da RaceRoom, oppure annullala."
+  },
   "noRaceWaiting": "Nessuna gara è in attesa di un risultato.",
   "notAResult": "Questo file non è il risultato di una gara di RaceRoom.",
   "unrelatedResult": "Questo risultato non è della gara che la carriera aspetta.",

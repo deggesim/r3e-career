@@ -9,7 +9,7 @@
   "resultFiles": "Resultados de RaceRoom",
   "unknownCommand": "Esta versión de la aplicación no puede hacerlo.",
   "noCareer": "No hay ninguna trayectoria abierta.",
-  "invalidCareer": "Introduce un nombre, tus coches y circuitos y la duración de la carrera en minutos.",
+  "invalidCareer": "Introduce un nombre, tus coches y circuitos y la duración de las carreras.",
   "moreLayouts_one": "A la trayectoria le falta {{count}} trazado.",
   "moreLayouts_other": "A la trayectoria le faltan {{count}} trazados.",
   "noFirstCar": "Elige al menos un coche de una serie de nivel 1.",
@@ -97,8 +97,13 @@
     },
     "replaces": "Esto termina la trayectoria de {{driver}}. Su archivo pasa a la carpeta de archivo, pero la aplicación no podrá volver a abrirlo.",
     "driverName": "Nombre del piloto",
-    "raceMinutes": "Duración de la carrera en minutos",
-    "raceHelp": "La misma para todas las carreras de la trayectoria.",
+    "raceFormat": "Duración de las carreras",
+    "formats": {
+      "short": "Cortas",
+      "normal": "Normales",
+      "long": "Largas"
+    },
+    "raceHelp": "Cada serie propone su propia duración. Puedes cambiarla al firmar.",
     "start": "Empezar la trayectoria",
     "keep": "Conservar la actual"
   },
@@ -248,6 +253,7 @@
     "noTimes": "No hay tiempos en esta carrera."
   },
   "contracts": {
+    "raceMinutes": "Duración de la carrera en minutos",
     "offers": "Ofertas para {{year}}",
     "choose": "Elige de 1 a {{max}} asientos y fírmalos juntos. Ocupas el asiento del piloto indicado durante todo el año. Los campeonatos con las mismas fechas se excluyen entre sí.",
     "current": "Tus contratos",

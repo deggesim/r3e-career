@@ -9,7 +9,7 @@
   "resultFiles": "Résultats RaceRoom",
   "unknownCommand": "Cette version de l’application ne peut pas le faire.",
   "noCareer": "Aucune carrière n’est ouverte.",
-  "invalidCareer": "Saisissez un nom, vos voitures, vos circuits et la durée de la course en minutes.",
+  "invalidCareer": "Saisissez un nom, vos voitures, vos circuits et la durée des courses.",
   "moreLayouts_one": "Il manque {{count}} tracé pour la carrière.",
   "moreLayouts_other": "Il manque {{count}} tracés pour la carrière.",
   "noFirstCar": "Choisissez au moins une voiture d’une série de niveau 1.",
@@ -97,8 +97,13 @@
     },
     "replaces": "Cela met fin à la carrière de {{driver}}. Son fichier part dans le dossier d’archives, mais l’application ne pourra plus l’ouvrir.",
     "driverName": "Nom du pilote",
-    "raceMinutes": "Durée de la course en minutes",
-    "raceHelp": "La même pour toutes les courses de la carrière.",
+    "raceFormat": "Durée des courses",
+    "formats": {
+      "short": "Courtes",
+      "normal": "Normales",
+      "long": "Longues"
+    },
+    "raceHelp": "Chaque série propose sa propre durée. Vous pouvez la changer à la signature.",
     "start": "Commencer la carrière",
     "keep": "Garder la carrière actuelle"
   },
@@ -248,6 +253,7 @@
     "noTimes": "Aucun temps pour cette course."
   },
   "contracts": {
+    "raceMinutes": "Durée de la course en minutes",
     "offers": "Offres pour {{year}}",
     "choose": "Choisissez de 1 à {{max}} baquets, puis signez-les ensemble. Vous prenez le baquet du pilote indiqué pour toute l’année. Les championnats aux mêmes dates s’excluent.",
     "current": "Vos contrats",

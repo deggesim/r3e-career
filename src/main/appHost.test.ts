@@ -136,7 +136,7 @@ const newCareer = {
   driverName: "Ada",
   ownedCarIds: [...new Set(CAR_OF.values())],
   ownedTrackIds: careerCatalog.tracks.map(({ id }) => id),
-  raceMinutes: 20,
+  raceFormat: "normal",
 } satisfies AppCommand;
 
 const seatIn = ({ seriesId, contract }: Offer) => ({
@@ -380,7 +380,7 @@ describe("app host: career", () => {
       OpponentCarLiveryFilter: rivals,
       PracticeSessionLength: 10,
       QualifyingSessionLength: 10,
-      Race1SessionLength: 20,
+      Race1SessionLength: 15,
       TrackLayout: race.round.layoutId,
     });
   });
@@ -620,6 +620,10 @@ describe("app host: career", () => {
       { type: "sign-contracts", seats: [null] },
       { type: "sign-contracts", seats: [{ seriesId: "clio-cup" }] },
       { type: "sign-contracts", seats: [{ seriesId: 1, liveryId: 1001 }] },
+      ...[0, 2.5, "20"].map((raceMinutes) => ({
+        type: "sign-contracts",
+        seats: [{ seriesId: "clio-cup", liveryId: 1001, raceMinutes }],
+      })),
       { type: "set-ai-level", seriesId: ["clio-cup"], level: 95 },
       { type: "withdraw", seriesId: null },
       { type: "mark-read", messageId: 1 },
@@ -628,6 +632,41 @@ describe("app host: career", () => {
         ok: false,
         message: "This version of the app cannot do that.",
       });
+  });
+
+  it("keeps the race format of a new career", async () => {
+    await installGame();
+    const host = createHost();
+    await send(host, { ...newCareer, raceFormat: "short" });
+    expect((await ready(host)).career).toMatchObject({
+      raceFormat: "short",
+      raceMinutes: 10,
+    });
+  });
+
+  it("refuses a race format it does not know", async () => {
+    await installGame();
+    const host = createHost();
+    const command = { ...newCareer, raceFormat: "huge" };
+    expect(await host.handle(command as unknown as AppCommand)).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it("races the minutes chosen when signing", async () => {
+    await installGame();
+    const host = createHost();
+    await send(host, newCareer);
+    const [offer] = (await ready(host)).career.year.offers;
+    const seat = { ...seatIn(offer!), raceMinutes: 12 };
+    await send(host, { type: "sign-contracts", seats: [seat] });
+    await send(host, {
+      type: "set-ai-level",
+      seriesId: seat.seriesId,
+      level: 95,
+    });
+    await send(host, { type: "race" });
+    expect(settingsOf(launched[0]!)).toMatchObject({ Race1SessionLength: 12 });
   });
 
   it("marks all the messages as read", async () => {

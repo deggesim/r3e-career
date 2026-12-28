@@ -4,14 +4,13 @@ import type { CareerCatalog } from "../../core/catalog";
 import type { AppState } from "../../shared/contracts";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { RACE_FORMATS, type RaceFormat } from "../../core/series";
 import { CarPicker } from "../components/CarPicker";
 import { MissingTexts } from "../components/MissingTexts";
 import { TrackPicker } from "../components/TrackPicker";
 import { missingTexts } from "../../shared/texts";
 import type { Send } from "../screen";
 import styles from "./NewCareer.module.css";
-
-const RACE_MINUTES = 20;
 
 type NewCareerProps = {
   catalog: CareerCatalog;
@@ -57,8 +56,8 @@ const CareerForm = ({
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [driverName, setDriverName] = useState(current?.driverName ?? "");
-  const [raceMinutes, setRaceMinutes] = useState(
-    String(current?.raceMinutes ?? RACE_MINUTES),
+  const [raceFormat, setRaceFormat] = useState<RaceFormat>(
+    current?.raceFormat ?? "normal",
   );
   const [ownedCarIds, setOwnedCarIds] = useState(
     imported?.ownedCarIds ?? current?.ownedCarIds ?? [],
@@ -75,7 +74,7 @@ const CareerForm = ({
       driverName,
       ownedCarIds,
       ownedTrackIds,
-      raceMinutes: Number(raceMinutes),
+      raceFormat,
     });
     if (created) void navigate("/");
   };
@@ -113,17 +112,22 @@ const CareerForm = ({
           />
         </div>
         <div className={styles.field}>
-          <label htmlFor="race-minutes">{t("newCareer.raceMinutes")}</label>
-          <input
-            id="race-minutes"
-            className={styles.minutes}
-            type="number"
-            required
-            min={1}
-            value={raceMinutes}
+          <label htmlFor="race-format">{t("newCareer.raceFormat")}</label>
+          <select
+            id="race-format"
+            className={styles.format}
+            value={raceFormat}
             aria-describedby="race-help"
-            onChange={(event) => setRaceMinutes(event.target.value)}
-          />
+            onChange={(event) =>
+              setRaceFormat(event.target.value as RaceFormat)
+            }
+          >
+            {RACE_FORMATS.map((format) => (
+              <option key={format} value={format}>
+                {t(`newCareer.formats.${format}`)}
+              </option>
+            ))}
+          </select>
           <p id="race-help" className={styles.help}>
             {t("newCareer.raceHelp")}
           </p>

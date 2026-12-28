@@ -9,7 +9,7 @@
   "resultFiles": "RaceRoom results",
   "unknownCommand": "This version of the app cannot do that.",
   "noCareer": "There is no career open.",
-  "invalidCareer": "Enter a name, your cars and tracks, and a race length in minutes.",
+  "invalidCareer": "Enter a name, your cars and tracks, and a race length.",
   "moreLayouts_one": "A career needs {{count}} more track layout.",
   "moreLayouts_other": "A career needs {{count}} more track layouts.",
   "noFirstCar": "Choose at least one car of a level 1 series.",
@@ -97,8 +97,13 @@
     },
     "replaces": "This ends the career of {{driver}}. Its file moves to the archive folder, but the app cannot open it again.",
     "driverName": "Driver name",
-    "raceMinutes": "Race length in minutes",
-    "raceHelp": "The same for every race of the career.",
+    "raceFormat": "Race length",
+    "formats": {
+      "short": "Short",
+      "normal": "Normal",
+      "long": "Long"
+    },
+    "raceHelp": "Each series proposes its own length. You can change it when you sign.",
     "start": "Start the career",
     "keep": "Keep the current career"
   },
@@ -248,6 +253,7 @@
     "noTimes": "No times in this race."
   },
   "contracts": {
+    "raceMinutes": "Race length in minutes",
     "offers": "Offers for {{year}}",
     "choose": "Choose from 1 to {{max}} seats, then sign them together. You take the seat of the driver named here for the whole year. Championships with the same dates exclude each other.",
     "current": "Your contracts",

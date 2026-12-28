@@ -9,7 +9,7 @@
   "resultFiles": "Risultati di RaceRoom",
   "unknownCommand": "Questa versione dell’app non può farlo.",
   "noCareer": "Non c’è nessuna carriera aperta.",
-  "invalidCareer": "Inserisci un nome, le tue auto, i tuoi circuiti e la durata della gara in minuti.",
+  "invalidCareer": "Inserisci un nome, le tue auto, i tuoi circuiti e la durata delle gare.",
   "moreLayouts_one": "Alla carriera serve ancora {{count}} tracciato.",
   "moreLayouts_other": "Alla carriera servono ancora {{count}} tracciati.",
   "noFirstCar": "Scegli almeno un’auto di una serie di livello 1.",
@@ -97,8 +97,13 @@
     },
     "replaces": "Così termina la carriera di {{driver}}. Il file viene spostato nella cartella di archivio, ma l’app non potrà riaprirlo.",
     "driverName": "Nome del pilota",
-    "raceMinutes": "Durata della gara in minuti",
-    "raceHelp": "La stessa per tutte le gare della carriera.",
+    "raceFormat": "Durata delle gare",
+    "formats": {
+      "short": "Brevi",
+      "normal": "Normali",
+      "long": "Lunghe"
+    },
+    "raceHelp": "Ogni serie propone la sua durata. Puoi cambiarla quando firmi.",
     "start": "Inizia la carriera",
     "keep": "Tieni la carriera attuale"
   },
@@ -248,6 +253,7 @@
     "noTimes": "Nessun tempo in questa gara."
   },
   "contracts": {
+    "raceMinutes": "Durata della gara in minuti",
     "offers": "Offerte per il {{year}}",
     "choose": "Scegli da 1 a {{max}} sedili, poi firmali insieme. Prendi il sedile del pilota indicato per tutto l’anno. I campionati con le stesse date si escludono a vicenda.",
     "current": "I tuoi contratti",

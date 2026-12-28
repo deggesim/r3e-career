@@ -90,6 +90,11 @@ const openWinter = (
   };
 };
 
+/** A seat for sale is not a team that wants the driver. */
+const offersParams = ({ offers }: Year): CareerMessage["params"] => ({
+  offers: offers.filter(({ contract }) => contract.price === undefined).length,
+});
+
 export const startCareer = (
   options: NewCareer,
   catalog: CareerCatalog,
@@ -285,10 +290,21 @@ const changeOwnership = (
     (offer) =>
       offer.contract.price === undefined && isCarOwned(changed, offer, catalog),
   );
+  if (canSign)
+    return {
+      ...changed,
+      year: { ...year, offers: year.offers.map(replaceIn) },
+    };
   // The only case in which offers are drawn again: otherwise the player could not go on
-  return canSign
-    ? { ...changed, year: { ...year, offers: year.offers.map(replaceIn) } }
-    : openWinter(changed, year.number, catalog);
+  const again = openWinter(changed, year.number, catalog);
+  return {
+    ...again,
+    messages: again.messages.map((item) =>
+      item.kind === "offers-open" && item.year === year.number
+        ? { ...item, params: offersParams(again.year) }
+        : item,
+    ),
+  };
 };
 
 /** The only way to change a career. Returns a new one, or throws if the event is not allowed now. */
@@ -409,12 +425,11 @@ export const applyCareerEvent = (
       if (year.phase !== "finished") return refuse("the year is not finished");
       const history = [...career.history, { ...year, offers: [] }];
       const next = openWinter({ ...career, history }, year.number + 1, catalog);
-      const offersOpen = message(next.year.number, "offers-open", {
-        // A seat for sale is not a team that wants the driver
-        offers: next.year.offers.filter(
-          ({ contract }) => contract.price === undefined,
-        ).length,
-      });
+      const offersOpen = message(
+        next.year.number,
+        "offers-open",
+        offersParams(next.year),
+      );
       return { ...next, messages: [...next.messages, offersOpen] };
     }
     case "message-read":

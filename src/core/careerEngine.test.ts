@@ -10,6 +10,7 @@ import type { CareerCatalog } from "./catalog";
 import {
   balanceOf,
   debriefsOf,
+  earningsOf,
   isClosed,
   nextRaceOf,
   trustOf,
@@ -176,6 +177,9 @@ const withPrices = (...prices: number[]): Career => {
     })),
   );
 };
+
+const freeIn = (offers: Offer[]) =>
+  offers.filter(({ contract }) => contract.price === undefined);
 
 const kindsOf = (career: Career) => career.messages.map(({ kind }) => kind);
 const tracksOf = (rounds: { layoutId: number }[]) =>
@@ -467,9 +471,7 @@ describe("the end of a year", () => {
       isRenewal: true,
     });
     expect(second.history).toEqual([{ ...first.year, offers: [] }]);
-    const free = second.year.offers.filter(
-      ({ contract }) => contract.price === undefined,
-    );
+    const free = freeIn(second.year.offers);
     // A seat for sale is not a team that wants the driver
     expect(free.length).toBeLessThan(second.year.offers.length);
     expect(second.messages.at(-1)).toMatchObject({
@@ -526,6 +528,15 @@ describe("withdrawing", () => {
     expect(nextYear(left).year.offers.some((offer) => offer.isRenewal)).toBe(
       false,
     );
+  });
+
+  it("does not give back the price of a seat after a result", () => {
+    const offer = withPrices(3000);
+    const signed = withLevels(sign(offer, offer.year.offers[0]!));
+    const left = withdraw(race(signed, 3));
+    // 5000, the price, and the prize of a third place without a salary
+    expect(left.balance).toBe(5000 - 3000 + 1500);
+    expect(left.reputation).toBe(10);
   });
 
   it("closes the year when the player leaves the only championship", () => {
@@ -654,6 +665,12 @@ describe("what the player owns", () => {
       isRenewal: true,
     });
     expect(again.history).toEqual(second.history);
+    const free = freeIn(again.year.offers).length;
+    expect(free).not.toBe(freeIn(second.year.offers).length);
+    expect(again.messages).toEqual([
+      ...second.messages.slice(0, -1),
+      { ...second.messages.at(-1), params: { offers: free } },
+    ]);
   });
 
   it("can change after the end of a year, without touching it", () => {
@@ -774,6 +791,14 @@ const problemsOf = (career: Career): string[] => {
     "a race is on a lost track": tracksOf(toRace).some(
       (id) => !ownedTrackIds.includes(id),
     ),
+    "the message has another number of offers":
+      year.phase === "offers" &&
+      career.messages.some(
+        (item) =>
+          item.kind === "offers-open" &&
+          item.year === year.number &&
+          item.params.offers !== freeIn(year.offers).length,
+      ),
     "nothing can be done":
       year.phase === "racing" && nextRaceOf(year) === undefined,
   };
@@ -790,8 +815,31 @@ const randomOwnership = (rng: Rng): CareerEvent => ({
   ownedTrackIds: shuffle(ALL_TRACKS, rng).slice(0, 2 + Math.floor(rng() * 9)),
 });
 
+/** Often enough to end some years in debt. */
+const randomDamage = (rng: Rng): Damage | undefined =>
+  rng() < 0.4
+    ? {
+        parts: {
+          engine: rng(),
+          transmission: rng(),
+          aerodynamics: rng(),
+          suspension: rng(),
+        },
+        hits: 1,
+      }
+    : undefined;
+
 it("stays consistent for hundreds of random careers", () => {
-  const seen = { withdrawn: 0, left: 0, moved: 0, years: 0 };
+  const seen = {
+    withdrawn: 0,
+    left: 0,
+    cancelled: 0,
+    movedRounds: 0,
+    bought: 0,
+    redrawn: 0,
+    debts: 0,
+  };
+  let years = 0;
   for (let i = 0; i < 300; i++) {
     const rng = createRng(`random career ${i}`);
     let career = newCareer({ seed: `career ${i}` });
@@ -803,7 +851,13 @@ it("stays consistent for hundreds of random careers", () => {
     };
 
     for (let year = 1; year <= 6; year++) {
-      if (rng() < 0.3) step(randomOwnership(rng));
+      if (rng() < 0.3) {
+        const before = seatsIn(career.year.offers);
+        step(randomOwnership(rng));
+        const after = seatsIn(career.year.offers);
+        if (JSON.stringify(after) !== JSON.stringify(before)) seen.redrawn++;
+      }
+      const startBalance = career.balance;
       // As many seats as chance allows, one at least
       const wanted = 1 + Math.floor(rng() * 3);
       const seats: Offer[] = [];
@@ -814,6 +868,7 @@ it("stays consistent for hundreds of random careers", () => {
         )
           seats.push(offer);
       step({ type: "contracts-signed", seats: seatsIn(seats) });
+      seen.bought += seats.length - freeIn(seats).length;
       for (const { seriesId } of seats)
         step({ type: "ai-level-set", seriesId, level: 95 });
 
@@ -827,8 +882,20 @@ it("stays consistent for hundreds of random careers", () => {
         }
         step({ type: "race-launched", seriesId, round: index, atMs: 1 });
         if (rng() < 0.05) {
-          seen.moved++;
+          const layoutsIn = () =>
+            career.year.championships.flatMap(({ rounds }) =>
+              rounds.map(({ layoutId }) => layoutId),
+            );
+          const before = layoutsIn();
           step(randomOwnership(rng));
+          seen.movedRounds += layoutsIn().filter(
+            (layoutId, i) => layoutId !== before[i],
+          ).length;
+        }
+        if (rng() < 0.05) {
+          seen.cancelled++;
+          step({ type: "race-cancelled", seriesId, round: index });
+          continue;
         }
         step({
           type: "result-accepted",
@@ -838,20 +905,26 @@ it("stays consistent for hundreds of random careers", () => {
             rng() < 0.1
               ? leave(championship, Math.floor(rng() * 10))
               : raceResult(shuffle(grid, rng), contract.liveryId),
+          damage: randomDamage(rng),
         });
       }
 
-      seen.years++;
+      years++;
+      if (career.year.result!.debtCleared) seen.debts++;
       for (const each of career.year.championships) {
         expect(trustOf(each)).toBeGreaterThanOrEqual(0);
         expect(trustOf(each)).toBeLessThanOrEqual(100);
       }
-      expect(career.balance).toBeGreaterThanOrEqual(0);
+      const earnings = career.year.championships.map(earningsOf);
+      expect(career.balance).toBe(
+        Math.max(
+          0,
+          earnings.reduce((total, each) => total + each, startBalance),
+        ),
+      );
       step({ type: "next-year-started" });
       expect(career.history).toHaveLength(year);
-      expect(
-        career.year.offers.some(({ contract }) => contract.price === undefined),
-      ).toBe(true);
+      expect(freeIn(career.year.offers)).not.toHaveLength(0);
     }
     expect(new Set(career.messages.map(({ id }) => id)).size).toBe(
       career.messages.length,
@@ -859,6 +932,7 @@ it("stays consistent for hundreds of random careers", () => {
     // The save file loses nothing
     expect(JSON.parse(JSON.stringify(career))).toEqual(career);
   }
-  expect(seen.years).toBe(1800);
-  expect(Math.min(seen.withdrawn, seen.left, seen.moved)).toBeGreaterThan(50);
+  expect(years).toBe(1800);
+  for (const [name, count] of Object.entries(seen))
+    expect(count, name).toBeGreaterThan(50);
 });

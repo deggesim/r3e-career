@@ -2,7 +2,7 @@
   "name": "r3e-career",
   "productName": "R3E Career",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Unofficial single-player career for RaceRoom Racing Experience",
   "author": "Simone De Gennaro",
   "type": "module",

@@ -1,3 +1,10 @@
+# [0.3.0](https://github.com/deggesim/r3e-career/compare/v0.2.0...v0.3.0) (2026-12-28)
+
+
+### Features
+
+* ask before an update and show its download ([#11](https://github.com/deggesim/r3e-career/issues/11)) ([c6aa8aa](https://github.com/deggesim/r3e-career/commit/c6aa8aa25aee807232d73d871a26883f421effd9))
+
 # [0.2.0](https://github.com/deggesim/r3e-career/compare/v0.1.0...v0.2.0) (2026-12-28)
 
 

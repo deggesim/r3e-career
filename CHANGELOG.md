@@ -1,3 +1,10 @@
+# [0.5.0](https://github.com/deggesim/r3e-career/compare/v0.4.0...v0.5.0) (2026-12-28)
+
+
+### Features
+
+* open RaceRoom with the app and keep it in the background ([#14](https://github.com/deggesim/r3e-career/issues/14)) ([78b2771](https://github.com/deggesim/r3e-career/commit/78b27712dc8f977d29345b80d90fd327cb42cb39))
+
 # [0.4.0](https://github.com/deggesim/r3e-career/compare/v0.3.0...v0.4.0) (2026-12-28)
 
 

@@ -1,8 +1,8 @@
-/* The mark of the app: every finished round of the championship completes a column */
+/* The mark of the app: every finished race of the year completes a column of squares */
 .flag {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  max-width: 24rem;
+  grid-auto-columns: 1.5rem;
+  grid-auto-flow: column;
   margin-bottom: 1.5rem;
 }
 
@@ -58,39 +58,13 @@
   margin-top: 0;
 }
 
-.championships {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-  gap: 1rem;
-  margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.championships li {
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--deep-green);
-}
-
-.championships h3 {
-  margin: 0;
-  font: 600 1.125rem/1.3 var(--font-display);
-}
-
-.championships p {
-  margin: 0;
+.team {
   color: var(--moss);
+  font-weight: 400;
 }
 
-.championships dl {
-  gap: 0.6rem 2rem;
-  margin-top: 0.75rem;
-}
-
-.championships dd {
-  font-size: 1.125rem;
+.more {
+  margin-top: 1rem;
 }
 
 .mail {

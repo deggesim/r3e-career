@@ -403,6 +403,11 @@ describe("a race", () => {
         ({ read }) => read,
       ),
     ).toEqual([false, false, true, false]);
+    expect(
+      play(career, { type: "all-messages-read" }).messages.map(
+        ({ read }) => read,
+      ),
+    ).toEqual([true, true, true, true]);
   });
 
   it("keeps the AI level open until two results of its championship", () => {

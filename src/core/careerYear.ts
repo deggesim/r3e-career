@@ -123,4 +123,5 @@ export type CareerEvent =
       ownedTrackIds: number[];
     }
   | { type: "next-year-started" }
-  | { type: "message-read"; messageId: string };
+  | { type: "message-read"; messageId: string }
+  | { type: "all-messages-read" };

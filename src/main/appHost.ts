@@ -541,6 +541,9 @@ export const createAppHost = ({
           messageId: command.messageId,
         });
         return OK;
+      case "mark-all-read":
+        await apply(state, { type: "all-messages-read" });
+        return OK;
       case "start-next-year": {
         // A game update may have taken what the new winter needs
         const missing = missingOwnership(state.career);

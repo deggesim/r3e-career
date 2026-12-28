@@ -435,5 +435,10 @@ export const applyCareerEvent = (
           item.id === event.messageId ? { ...item, read: true } : item,
         ),
       };
+    case "all-messages-read":
+      return {
+        ...career,
+        messages: career.messages.map((item) => ({ ...item, read: true })),
+      };
   }
 };

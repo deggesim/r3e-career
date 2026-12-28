@@ -159,7 +159,7 @@ export const teamOffersOf = ({ offers }: Year): number =>
   offers.filter(({ contract }) => contract.price === undefined).length;
 
 /** By date. */
-const racesOf = (championships: Championship[]): RaceOfYear[] =>
+export const racesOf = (championships: Championship[]): RaceOfYear[] =>
   championships
     .flatMap((championship) =>
       championship.rounds.map((round, index) => ({

@@ -74,6 +74,7 @@ export type AppCommand =
   | { type: "import-result-file" }
   | { type: "resolve-doubtful-result"; accept: boolean }
   | { type: "mark-read"; messageId: string }
+  | { type: "mark-all-read" }
   | { type: "start-next-year" }
   | { type: "set-language"; language: Language };
 

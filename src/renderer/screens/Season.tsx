@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import type { Championship, Year } from "../../core/careerYear";
@@ -8,6 +9,7 @@ import {
   isAiTooStrong,
   isClosed,
   nextRaceOf,
+  racesOf,
   trustOf,
   yearOf,
 } from "../../core/championship";
@@ -72,21 +74,18 @@ const Summary = ({
   );
 };
 
-/** One championship: of the year in the address or of the running one. */
+/** The races of a year by date: of all its championships, or of one with its standings. */
 export const Season = ({
   state: { career },
   catalog,
 }: Omit<ScreenProps, "onSend">) => {
   const { t, i18n } = useTranslation();
   const money = useMoney();
+  const titleId = useId();
   const params = useParams();
   const year = yearOf(career, Number(params.year)) ?? career.year;
   const { number, championships } = year;
-  const championship =
-    championships.find(({ seriesId }) => seriesId === params.seriesId) ??
-    nextRaceOf(year)?.championship ??
-    championships[0];
-  if (!championship)
+  if (championships.length === 0)
     return (
       <>
         <h1>{number}</h1>
@@ -94,41 +93,64 @@ export const Season = ({
       </>
     );
 
-  const { seriesId, rounds } = championship;
-  const debriefs = debriefsOf(championship);
-  const next = rounds.findIndex(({ status }) => status !== "done");
+  const hasFilter = championships.length > 1;
+  const chosen = hasFilter
+    ? championships.find(({ seriesId }) => seriesId === params.seriesId)
+    : championships[0];
+  const shown = chosen ? [chosen] : championships;
+  const debriefs = new Map(shown.map((each) => [each, debriefsOf(each)]));
+  const next = nextRaceOf(year)?.round;
 
   return (
     <>
       <p className={styles.year}>{number}</p>
-      <h1>{seriesOf(seriesId).name}</h1>
-      {championships.length > 1 && (
-        <nav className={styles.others} aria-label={t("championships")}>
+      <h1 id={chosen ? undefined : titleId}>
+        {chosen ? seriesOf(chosen.seriesId).name : t("season.calendar")}
+      </h1>
+      {hasFilter && (
+        <nav className={styles.filter} aria-label={t("championships")}>
+          <Link
+            to={`/season/${number}`}
+            aria-current={chosen ? undefined : "page"}
+          >
+            {t("season.all")}
+          </Link>
           {championships.map((each) => (
             <Link
               key={each.seriesId}
               to={`/season/${number}/${each.seriesId}`}
-              aria-current={each === championship ? "page" : undefined}
+              aria-current={each === chosen ? "page" : undefined}
             >
               {seriesOf(each.seriesId).name}
             </Link>
           ))}
         </nav>
       )}
-      {isClosed(championship) && (
+      {shown
+        .filter(({ withdrawn }) => withdrawn)
+        .map(({ seriesId }) => (
+          <p key={seriesId} className="notice">
+            {t("season.withdrawn", { series: seriesOf(seriesId).name })}
+          </p>
+        ))}
+      {chosen && isClosed(chosen) && (
         <Summary
-          championship={championship}
+          championship={chosen}
           year={year}
           isRunningYear={year === career.year}
         />
       )}
       <section className={styles.block}>
-        <h2>{t("season.calendar")}</h2>
-        <table className={styles.calendar}>
+        {chosen && <h2 id={titleId}>{t("season.calendar")}</h2>}
+        <table
+          className={`${styles.calendar} ${styles.dense}`}
+          aria-labelledby={titleId}
+        >
           <thead>
             <tr>
-              <th scope="col">{t("season.round")}</th>
               <th scope="col">{t("season.date")}</th>
+              {!chosen && <th scope="col">{t("season.series")}</th>}
+              <th scope="col">{t("season.round")}</th>
               <th scope="col">{t("season.track")}</th>
               <th scope="col">{t("season.result")}</th>
               <th scope="col">{t("season.trust")}</th>
@@ -136,16 +158,24 @@ export const Season = ({
             </tr>
           </thead>
           <tbody>
-            {rounds.map(({ layoutId, date, status }, index) => {
+            {racesOf(shown).map(({ championship, index, round }) => {
+              const { seriesId } = championship;
+              const { layoutId, date, status } = round;
               const { track, layout } = layoutOf(catalog, layoutId, t);
               const name = [track, layout].filter(Boolean).join(", ");
-              const debrief = debriefs[index];
+              const debrief = debriefs.get(championship)?.[index];
               return (
-                <tr key={index} aria-current={index === next || undefined}>
-                  <td>{index + 1}</td>
-                  <td className={styles.date}>
-                    {dateText(i18n.language, date, "short")}
+                <tr
+                  key={`${seriesId}-${index}`}
+                  aria-current={round === next || undefined}
+                >
+                  <td className={styles.whole}>
+                    <time dateTime={date}>
+                      {dateText(i18n.language, date, "short")}
+                    </time>
                   </td>
+                  {!chosen && <td>{seriesOf(seriesId).name}</td>}
+                  <td>{index + 1}</td>
                   <td>
                     <div className={styles.track}>
                       <Picture id={layoutId} kind="track" />
@@ -162,31 +192,35 @@ export const Season = ({
                   </td>
                   <td>
                     {debrief && positionText(t, debrief.position)}
-                    {index === next &&
+                    {round === next &&
                       (status === "awaiting-result"
                         ? t("season.waiting")
                         : t("season.next"))}
                   </td>
                   <td>{debrief && signed(debrief.trustChange)}</td>
-                  <td>{debrief && money(debrief.money.net, true)}</td>
+                  <td className={styles.whole}>
+                    {debrief && money(debrief.money.net, true)}
+                  </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </section>
-      <section className={styles.block}>
-        <h2>{t("season.standings")}</h2>
-        {debriefs.length > 0 ? (
-          <Standings
-            championship={championship}
-            driverName={career.driverName}
-            catalog={catalog}
-          />
-        ) : (
-          <p>{t("season.noStandings")}</p>
-        )}
-      </section>
+      {chosen && (
+        <section className={styles.block}>
+          <h2>{t("season.standings")}</h2>
+          {chosen.rounds.some(({ report }) => report) ? (
+            <Standings
+              championship={chosen}
+              driverName={career.driverName}
+              catalog={catalog}
+            />
+          ) : (
+            <p>{t("season.noStandings")}</p>
+          )}
+        </section>
+      )}
     </>
   );
 };

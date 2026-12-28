@@ -109,7 +109,9 @@ export const Driver = ({
                         <td>{average(championship)}</td>
                         <td>{trustOf(championship)}</td>
                         <td>{result?.reputation}</td>
-                        <td>{money(earningsOf(championship), true)}</td>
+                        <td className={styles.whole}>
+                          {money(earningsOf(championship), true)}
+                        </td>
                       </tr>
                     );
                   })

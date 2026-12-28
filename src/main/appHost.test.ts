@@ -590,6 +590,15 @@ describe("app host: career", () => {
       });
   });
 
+  it("marks all the messages as read", async () => {
+    const { host, race } = await racing();
+    await writeResult("1_Race1.txt", win(race));
+    await becomes(host, race, "done");
+    await send(host, { type: "mark-all-read" });
+    const loaded = await loadCareer(userData());
+    expect(loaded).toMatchObject({ career: { messages: [{ read: true }] } });
+  });
+
   it("changes cars and tracks, and says what is missing", async () => {
     const host = await signed();
     const change = (ownedCarIds: number[], ownedTrackIds: number[]) =>

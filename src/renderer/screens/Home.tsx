@@ -1,13 +1,14 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
-import type { Championship } from "../../core/careerYear";
+import type { Championship, Year } from "../../core/careerYear";
 import {
   balanceOf,
   debriefsOf,
   finalPositionOf,
-  isClosed,
   lastRaceOf,
   nextRaceOf,
+  racesOf,
   standingsOf,
   teamOffersOf,
   trustOf,
@@ -314,61 +315,90 @@ const LastResult = ({
   );
 };
 
-const ChampionshipBlock = ({
-  championship,
-  year,
+const Championships = ({
+  year: { number, championships },
+  next,
 }: {
-  championship: Championship;
-  year: number;
+  year: Year;
+  next?: RaceOfYear;
 }) => {
   const { t, i18n } = useTranslation();
   const average = useAverage();
-  const { seriesId, contract, rounds } = championship;
-  const next = rounds.find(({ status }) => status !== "done");
-  const hasResults = rounds.some(({ status }) => status === "done");
+  /** The date of its next race, or why there is none. */
+  const nextIn = ({ rounds, withdrawn }: Championship) => {
+    if (withdrawn) return t("home.withdrawn");
+    const round = rounds.find(({ status }) => status !== "done");
+    return round
+      ? dateText(i18n.language, round.date, "short")
+      : t("home.over");
+  };
   return (
-    <li>
-      <h3>
-        <Link to={`/season/${year}/${seriesId}`}>
-          {seriesOf(seriesId).name}
-        </Link>
-      </h3>
-      <p>{contract.teamName}</p>
-      <Facts
-        items={[
-          [
-            t("debrief.championship"),
-            hasResults ? positionText(t, finalPositionOf(championship)) : "–",
-          ],
-          [t("home.trust"), t("outOf100", { value: trustOf(championship) })],
-          next !== undefined && [
-            t("home.nextRace"),
-            dateText(i18n.language, next.date, "short"),
-          ],
-          isClosed(championship) && [
-            t("season.average"),
-            average(championship),
-          ],
-          [t("home.target"), t("averageTarget", { target: contract.target })],
-        ]}
-      />
-    </li>
+    <table aria-labelledby="championships">
+      <thead>
+        <tr>
+          <th scope="col">{t("season.series")}</th>
+          <th scope="col">{t("standings.position")}</th>
+          <th scope="col">{t("season.average")}</th>
+          <th scope="col">{t("season.target")}</th>
+          <th scope="col">{t("home.trust")}</th>
+          <th scope="col">{t("home.nextRace")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {championships.map((championship) => {
+          const { seriesId, contract, rounds } = championship;
+          return (
+            <tr
+              key={seriesId}
+              aria-current={championship === next?.championship || undefined}
+            >
+              <td>
+                <Link to={`/season/${number}/${seriesId}`}>
+                  {seriesOf(seriesId).name}
+                </Link>
+                <div className={styles.team}>{contract.teamName}</div>
+              </td>
+              <td>
+                {rounds.some(({ status }) => status === "done")
+                  ? positionText(t, finalPositionOf(championship))
+                  : "–"}
+              </td>
+              <td>{average(championship)}</td>
+              <td>{t("home.top", { target: contract.target })}</td>
+              <td>{trustOf(championship)}</td>
+              <td>{nextIn(championship)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 };
+
+/** The newest messages, before the player asks for all. */
+const NEWEST = 5;
 
 const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
   const { t, i18n } = useTranslation();
   const { messages, year } = state.career;
+  const [isOpen, setIsOpen] = useState(false);
   // Past years leave the list once read
   const shown = messages
     .filter((message) => !message.read || message.year === year.number)
     .toReversed();
   return (
-    <section className={styles.block}>
-      <h2>{t("home.mail")}</h2>
+    <section className={styles.block} aria-labelledby="mail">
+      <h2 id="mail">{t("home.mail")}</h2>
       {shown.length === 0 && <p>{t("home.noMail")}</p>}
+      {shown.some(({ read }) => !read) && (
+        <div className={styles.more}>
+          <button onClick={() => void onSend({ type: "mark-all-read" })}>
+            {t("home.markAllRead")}
+          </button>
+        </div>
+      )}
       <ul className={styles.mail}>
-        {shown.map((message) => {
+        {(isOpen ? shown : shown.slice(0, NEWEST)).map((message) => {
           const { id, read, seriesId, round } = message;
           return (
             <li key={id}>
@@ -397,6 +427,13 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
           );
         })}
       </ul>
+      {!isOpen && shown.length > NEWEST && (
+        <div className={styles.more}>
+          <button onClick={() => setIsOpen(true)}>
+            {t("home.showAll", { total: shown.length })}
+          </button>
+        </div>
+      )}
     </section>
   );
 };
@@ -405,18 +442,19 @@ export const Home = (props: ScreenProps) => {
   const { t } = useTranslation();
   const money = useMoney();
   const { career } = props.state;
-  const { number, championships } = career.year;
+  const { championships } = career.year;
+  const races = racesOf(championships);
   const balance = balanceOf(career);
   const last = lastRaceOf(career.year);
-  const shown = nextRaceOf(career.year)?.championship ?? last?.championship;
 
   return (
     <>
       <div className={styles.flag} aria-hidden="true">
-        {Array.from({ length: ROUNDS }, (_, index) => (
+        {/* In winter there are no races yet: the columns of one championship */}
+        {Array.from({ length: races.length || ROUNDS }, (_, index) => (
           <span
             key={index}
-            className={`${styles.column} ${shown?.rounds[index]?.status === "done" ? styles.done : ""}`}
+            className={`${styles.column} ${races[index]?.round.status === "done" ? styles.done : ""}`}
           />
         ))}
       </div>
@@ -424,16 +462,8 @@ export const Home = (props: ScreenProps) => {
       {last && <LastResult race={last} balance={balance} />}
       {championships.length > 0 && (
         <section className={styles.block}>
-          <h2>{t("championships")}</h2>
-          <ul className={styles.championships}>
-            {championships.map((championship) => (
-              <ChampionshipBlock
-                key={championship.seriesId}
-                championship={championship}
-                year={number}
-              />
-            ))}
-          </ul>
+          <h2 id="championships">{t("championships")}</h2>
+          <Championships year={career.year} next={nextRaceOf(career.year)} />
           <p>{t("home.renewal", { trust: RENEWAL_TRUST })}</p>
           {/* The last result shows it too */}
           {!last && <Facts items={[[t("money.balance"), money(balance)]]} />}

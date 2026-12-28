@@ -19,7 +19,7 @@ import {
   resultFileText,
 } from "../src/core/fixtures";
 import { seriesOf } from "../src/core/series";
-import type { AppState } from "../src/shared/contracts";
+import type { AppBridge, AppCommand, AppState } from "../src/shared/contracts";
 import { dateText } from "../src/shared/texts";
 
 const electronPath = createRequire(import.meta.url)(
@@ -102,6 +102,15 @@ const getCareer = async (window: Page) => {
   if (state.status !== "ready") throw new Error(`state is ${state.status}`);
   return state.career;
 };
+
+/** For what no screen can do yet, or takes long there. */
+const send = async (window: Page, command: AppCommand) =>
+  expect(
+    await window.evaluate(
+      (sent) => (globalThis as unknown as { app: AppBridge }).app.send(sent),
+      command,
+    ),
+  ).toEqual({ ok: true });
 
 /** Chooses two series and all the tracks. */
 const startWithTwoSeries = async (window: Page) => {
@@ -201,7 +210,7 @@ it("plays a year of two championships through the screens", async () => {
     // Nobody set a time in the first qualifying
     if (index > 0) report.entries[0]!.qualifyingMs = 89_500;
     await writeFile(
-      path.join(results, `${seriesId}_${index}_Race1.txt`),
+      path.join(results, `${seriesId}_${round.date}_Race1.txt`),
       resultFileText({ ...report, layoutId: round.layoutId }),
     );
   };
@@ -310,6 +319,58 @@ it("plays a year of two championships through the screens", async () => {
   await text("€9,000");
   await press("Mark as read");
 
+  /** The rows under the headers of the table with this name. */
+  const rowsOf = (table: string) =>
+    window
+      .getByRole("table", { name: table })
+      .getByRole("row")
+      .filter({ has: window.getByRole("cell") });
+  const datesOf = (table: string) => datesIn(rowsOf(table));
+
+  // One row for each championship, and the one that races next is marked
+  const { championships } = (await getCareer(window)).year;
+  const second = nextRaceOf((await getCareer(window)).year)!;
+  expect(await rowsOf("Championships").count()).toBe(2);
+  for (const { seriesId, rounds } of championships) {
+    const { name } = seriesOf(seriesId);
+    const row = rowsOf("Championships").filter({ hasText: name });
+    const cells = await row.getByRole("cell").allInnerTexts();
+    const next = rounds.find(({ status }) => status === "scheduled")!;
+    expect(cells.slice(1)).toEqual([
+      ...(seriesId === first.championship.seriesId
+        ? ["P1", "1.0", "Top 16", "58"]
+        : ["–", "–", "Top 16", "50"]),
+      dateText("en", next.date, "short"),
+    ]);
+    expect(await row.getAttribute("aria-current")).toBe(
+      seriesId === second.championship.seriesId ? "true" : null,
+    );
+  }
+
+  // The whole year by date, then one championship
+  await open("Season");
+  await heading("Calendar");
+  const allDates = championships
+    .flatMap(({ rounds }) => rounds.map(({ date }) => date))
+    .sort();
+  expect(allDates).toHaveLength(16);
+  expect(await datesOf("Calendar")).toEqual(allDates);
+  expect(await rowsOf("Calendar").nth(0).innerText()).toContain("+€4,000");
+  expect(await rowsOf("Calendar").nth(1).getAttribute("aria-current")).toBe(
+    "true",
+  );
+  const filter = window.getByRole("navigation", { name: "Championships" });
+  const chosen = filter.locator("[aria-current=page]");
+  expect(await chosen.innerText()).toBe("All");
+  await filter.getByRole("link", { name: MAZDA }).click();
+  await heading(MAZDA);
+  expect(await chosen.innerText()).toBe(MAZDA);
+  expect(await rowsOf("Calendar").count()).toBe(8);
+  await window
+    .getByRole("heading", { name: "Championship", exact: true })
+    .waitFor();
+  await open("Home");
+
   for (let race = 2; race <= 16; race++) {
     const next = await nextRace();
     await press("Race");
@@ -324,6 +385,20 @@ it("plays a year of two championships through the screens", async () => {
   }
 
   await heading(`${year} is over`);
+  // 16 races, 2 championships and the year
+  const letters = window
+    .getByRole("region", { name: "Mail" })
+    .getByRole("listitem");
+  expect(await letters.count()).toBe(5);
+  await press("Show all (19)");
+  expect(await letters.count()).toBe(19);
+  await press("Mark all as read");
+  await vi.waitFor(async () =>
+    expect(await window.getByRole("button", { name: /as read$/ }).count()).toBe(
+      0,
+    ),
+  );
+  expect(await letters.count()).toBe(19);
   await press("See the year");
   await open(CLIO);
   await heading("How it went");
@@ -399,6 +474,33 @@ it("plays a year of two championships through the screens", async () => {
     await renewal.getByRole("checkbox").check();
   await text("2 of 3 seats");
   expect(await sign.isEnabled()).toBe(true);
+
+  // Leaving a championship keeps the race it had, and both screens say it
+  await sign.click();
+  await heading("Your contracts");
+  for (const seriesId of ["clio-cup", "mazda-mx5-cup"])
+    await send(window, { type: "set-ai-level", seriesId, level: 95 });
+  await open("Home");
+  const left = await nextRace();
+  await press("Race");
+  await waiting();
+  await finishRace(left);
+  await heading(left.title);
+  const { seriesId } = left.championship;
+  const { name: leftName } = seriesOf(seriesId);
+  await send(window, { type: "withdraw", seriesId });
+  await rowsOf("Championships")
+    .filter({ hasText: leftName })
+    .getByRole("cell", { name: "Withdrawn" })
+    .waitFor();
+  await open("Season");
+  await text(`You withdrew from ${leftName}`);
+  expect(await rowsOf("Calendar").count()).toBe(9);
+  await filter.getByRole("link", { name: leftName }).click();
+  await heading("How it went");
+  await text(`You withdrew from ${leftName}`);
+  expect(await rowsOf("Calendar").count()).toBe(1);
+  expect(await window.getByText("target met").count()).toBe(0);
 
   // A past year opens from the list of the driver
   await open("Driver");

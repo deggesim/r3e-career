@@ -7,29 +7,30 @@
   color: var(--moss);
 }
 
-.others {
+.filter {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
   margin-top: 1rem;
 }
 
-.others a {
+.filter a {
   padding-bottom: 0.2rem;
   border-bottom: 3px solid transparent;
   font: 600 1rem var(--font-display);
   text-decoration: none;
 }
 
-.others a:hover {
+.filter a:hover {
   border-bottom-color: var(--line);
 }
 
-.others a[aria-current] {
+.filter a[aria-current] {
   border-bottom-color: var(--flag-yellow);
 }
 
-.date {
+/* A date or an amount: a sign alone on its line would be hard to read */
+.whole {
   white-space: nowrap;
 }
 

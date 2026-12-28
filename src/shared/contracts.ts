@@ -3,6 +3,7 @@ import type { AiLevelSuggestion } from "../core/aiLevel";
 import type { Career } from "../core/careerYear";
 import type { CareerCatalog } from "../core/catalog";
 import type { Damage } from "../core/damage";
+import type { SponsorGoal } from "../core/ladder";
 import type { Difference } from "../core/matchResult";
 import type { OwnedContent } from "../core/ownedContent";
 import type { RaceReport } from "../core/raceReport";
@@ -85,7 +86,12 @@ export type AppCommand =
     }
   | {
       type: "sign-contracts";
-      seats: { seriesId: string; liveryId: number; raceMinutes?: number }[];
+      seats: {
+        seriesId: string;
+        liveryId: number;
+        raceMinutes?: number;
+        sponsor?: SponsorGoal;
+      }[];
     }
   | { type: "set-ai-level"; seriesId: string; level: number }
   | { type: "withdraw"; seriesId: string }

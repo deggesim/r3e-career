@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyCareerEvent,
+  canBeSigned,
   signingProblem,
   startCareer,
   type NewCareer,
@@ -17,6 +18,7 @@ import {
 } from "./championship";
 import type { Damage } from "./damage";
 import { careerCatalog, raceResult } from "./fixtures";
+import { SPONSOR_GOALS, type SponsorGoal } from "./ladder";
 import type { RaceReport } from "./raceReport";
 import { createRng, shuffle, type Rng } from "./random";
 import { proposedMinutesOf } from "./series";
@@ -857,6 +859,7 @@ it("stays consistent for hundreds of random careers", () => {
     bought: 0,
     redrawn: 0,
     debts: 0,
+    sponsored: 0,
   };
   let years = 0;
   for (let i = 0; i < 300; i++) {
@@ -886,7 +889,15 @@ it("stays consistent for hundreds of random careers", () => {
           !signingProblem(career, seatsIn([...seats, offer]), careerCatalog)
         )
           seats.push(offer);
-      step({ type: "contracts-signed", seats: seatsIn(seats) });
+      const sponsored = rng() < 0.5 ? Math.floor(rng() * seats.length) : -1;
+      const [sponsor] = shuffle([...SPONSOR_GOALS], rng);
+      step({
+        type: "contracts-signed",
+        seats: seatsIn(seats).map((seat, i) =>
+          i === sponsored ? { ...seat, sponsor } : seat,
+        ),
+      });
+      if (sponsored >= 0) seen.sponsored++;
       seen.bought += seats.length - freeIn(seats).length;
       for (const { seriesId } of seats)
         step({ type: "ai-level-set", seriesId, level: 95 });
@@ -980,5 +991,58 @@ describe("race length of a contract", () => {
         seats: [{ ...seat!, raceMinutes }],
       }),
     ).toThrow("Illegal career event");
+  });
+});
+
+describe("signing with a sponsor", () => {
+  const signWith = (career: Career, ...sponsors: (SponsorGoal | undefined)[]) =>
+    play(career, {
+      type: "contracts-signed",
+      seats: seatsIn(career.year.offers.slice(0, sponsors.length)).map(
+        (seat, i) => ({ ...seat, sponsor: sponsors[i] }),
+      ),
+    });
+
+  it("gives the advance at once, and takes it back with a free withdrawal", () => {
+    const signed = signWith(newCareer(), "clean", undefined);
+    expect(championshipOf(signed).sponsor).toBe("clean");
+    expect(championshipOf(signed, MAZDA)).not.toHaveProperty("sponsor");
+    expect(balanceOf(signed)).toBe(7000);
+    expect(balanceOf(withdraw(signed))).toBe(5000);
+  });
+
+  it("pays for a seat that the balance does not cover", () => {
+    const career = withPrices(6500);
+    const seats = seatsIn(career.year.offers.slice(0, 1));
+    expect(signingProblem(career, seats, careerCatalog)).toBe("too-expensive");
+    expect(canBeSigned(career, seats, careerCatalog)).toBe(true);
+    expect(balanceOf(signWith(career, "reliability"))).toBe(0);
+    expect(() => signWith(career, "results")).toThrow("too-expensive");
+  });
+
+  it("moves to the seat that pays more", () => {
+    const career = withPrices(6500);
+    const [first, second] = career.year.offers;
+    second!.contract.level = 5;
+    first!.contract.price = 12_000;
+    const [dear, other] = seatsIn([first!, second!]);
+    const seats = [{ ...dear!, sponsor: "clean" as const }, other!];
+    expect(signingProblem(career, seats, careerCatalog)).toBe("too-expensive");
+    expect(canBeSigned(career, seats, careerCatalog)).toBe(true);
+  });
+
+  it("does not open a seat above the best advance", () => {
+    const career = withPrices(7001);
+    const seats = seatsIn(career.year.offers.slice(0, 1));
+    expect(canBeSigned(career, seats, careerCatalog)).toBe(false);
+  });
+
+  it("refuses two sponsors, or one that does not exist", () => {
+    expect(() => signWith(newCareer(), "clean", "results")).toThrow(
+      "Illegal career event",
+    );
+    expect(() => signWith(newCareer(), "huge" as SponsorGoal)).toThrow(
+      "Illegal career event",
+    );
   });
 });

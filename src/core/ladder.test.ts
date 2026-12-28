@@ -8,8 +8,11 @@ import {
   reputationChangeOf,
   reputationGain,
   seatPriceOf,
+  SPONSOR_GOALS,
+  sponsorAmountOf,
   targetOf,
   termsOf,
+  type Band,
 } from "./ladder";
 import type { Level } from "./series";
 
@@ -89,4 +92,12 @@ describe("ladder", () => {
     expect(reputationAfter(20, [])).toBe(20);
     expect(reputationAfter(3, [-10])).toBe(0);
   });
+});
+
+it("pays a sponsor by goal, band and level", () => {
+  const amounts = (band: Band, level: Level) =>
+    SPONSOR_GOALS.map((goal) => sponsorAmountOf({ band, level }, goal));
+  expect(amounts("weak", 1)).toEqual([1500, 2000, 1000]);
+  expect(amounts("middle", 2)).toEqual([2250, 3000, 3000]);
+  expect(amounts("strong", 5)).toEqual([6000, 8000, 12_000]);
 });

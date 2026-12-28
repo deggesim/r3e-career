@@ -4,11 +4,14 @@ import {
   LEVELS,
   reputationChangeOf,
   reputationGain,
+  sponsorAmountOf,
   termsOf,
   WITHDRAWAL_COST,
+  type SponsorGoal,
 } from "./ladder";
 import {
   clamp,
+  MAX_CLEAN_HITS,
   PRIZE_PER_POINT,
   repairCost,
   START_TRUST,
@@ -73,10 +76,18 @@ export const debriefsOf = ({ contract, rounds }: Championship): Debrief[] => {
   });
 };
 
-/** What the championship has given so far, the price of the seat included. */
-export const earningsOf = (championship: Championship): number =>
-  debriefsOf(championship).reduce((total, { money }) => total + money.net, 0) -
-  (championship.contract.price ?? 0);
+/** What the championship has given so far, the price of the seat and the sponsor included. */
+export const earningsOf = (championship: Championship): number => {
+  const sponsor = sponsorStatusOf(championship);
+  return (
+    debriefsOf(championship).reduce(
+      (total, { money }) => total + money.net,
+      0,
+    ) -
+    (championship.contract.price ?? 0) +
+    (sponsor ? sponsor.amount + sponsor.settlement : 0)
+  );
+};
 
 /** False until the first race is done: no standings, no average place. */
 export const hasResult = ({ rounds }: Championship): boolean =>
@@ -117,6 +128,47 @@ export const isTargetMet = (championship: Championship): boolean =>
 /** No round left to race. A withdrawn championship keeps only the raced ones. */
 export const isClosed = ({ rounds }: Championship): boolean =>
   rounds.every(({ status }) => status === "done");
+
+type SponsorStatus = {
+  goal: SponsorGoal;
+  /** The advance. */
+  amount: number;
+  hits: number;
+  /** Races not classified. */
+  unclassified: number;
+  outcome: "running" | "met" | "missed";
+  /** Paid at the end, after the advance: negative when missed. */
+  settlement: number;
+};
+
+/** Undefined without a sponsor. */
+export const sponsorStatusOf = (
+  championship: Championship,
+): SponsorStatus | undefined => {
+  const { sponsor: goal, contract, withdrawn } = championship;
+  if (!goal) return undefined;
+  const debriefs = debriefsOf(championship);
+  // Damage not read counts as no hits: the app must not charge for its own failure
+  const hits = debriefs.reduce(
+    (total, { money }) => total + (money.repairs?.hits ?? 0),
+    0,
+  );
+  const unclassified = debriefs.filter(
+    ({ position }) => position === null,
+  ).length;
+  const amount = sponsorAmountOf(contract, goal);
+  const status = { goal, amount, hits, unclassified };
+  if (!isClosed(championship))
+    return { ...status, outcome: "running", settlement: 0 };
+  const isMet = {
+    reliability: unclassified === 0,
+    clean: hits <= MAX_CLEAN_HITS,
+    results: isTargetMet(championship),
+  }[goal];
+  return isMet && !withdrawn
+    ? { ...status, outcome: "met", settlement: amount }
+    : { ...status, outcome: "missed", settlement: -2 * amount };
+};
 
 /** A whole number, before the average of the year. */
 export const reputationGainOf = (

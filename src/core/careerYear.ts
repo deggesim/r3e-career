@@ -1,5 +1,5 @@
 import type { Damage } from "./damage";
-import type { Band } from "./ladder";
+import type { Band, SponsorGoal } from "./ladder";
 import type { RaceReport } from "./raceReport";
 import type { Level } from "./series";
 import type { RaceFormat } from "./series";
@@ -50,6 +50,8 @@ export type Championship = {
   aiLevel?: number;
   /** Fixed when signed. Missing in older saves: see `raceMinutesOf`. */
   raceMinutes?: number;
+  /** Chosen when signing: see `sponsorStatusOf`. */
+  sponsor?: SponsorGoal;
   rounds: Round[];
   /** Its rounds are then only those already raced. */
   withdrawn?: true;
@@ -109,7 +111,12 @@ export type Career = {
 export type CareerEvent =
   | {
       type: "contracts-signed";
-      seats: { seriesId: string; liveryId: number; raceMinutes?: number }[];
+      seats: {
+        seriesId: string;
+        liveryId: number;
+        raceMinutes?: number;
+        sponsor?: SponsorGoal;
+      }[];
     }
   | { type: "ai-level-set"; seriesId: string; level: number }
   | { type: "race-launched"; seriesId: string; round: number; atMs: number }

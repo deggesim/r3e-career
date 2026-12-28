@@ -12,12 +12,14 @@ import {
   lastRaceOf,
   nextRaceOf,
   reputationGainOf,
+  sponsorStatusOf,
   standingsOf,
   trustOf,
   yearOf,
 } from "./championship";
 import type { Damage } from "./damage";
 import { raceResult } from "./fixtures";
+import type { SponsorGoal } from "./ladder";
 
 const PLAYER = 16;
 const OTHERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
@@ -334,5 +336,58 @@ describe("a year of the career", () => {
     expect(yearOf(saved, 2027)).toBe(saved.year);
     expect(yearOf(saved, 2026)).toBe(past);
     expect(yearOf(saved, 2025)).toBeUndefined();
+  });
+});
+
+describe("the sponsor", () => {
+  const statusOf = (
+    sponsor: SponsorGoal,
+    rounds: Round[],
+    changes: Partial<Championship> = {},
+  ) => sponsorStatusOf(championship(rounds, {}, { sponsor, ...changes }));
+  const times = (count: number, damage?: Damage) =>
+    Array.from({ length: count }, () => raced(1, damage));
+
+  it("does not exist unless it was signed", () => {
+    expect(sponsorStatusOf(championship([raced(1)]))).toBeUndefined();
+  });
+
+  it("pays the advance while the championship runs", () => {
+    const rounds = [left, scheduled("2027-04-11")];
+    expect(statusOf("reliability", rounds)).toEqual({
+      goal: "reliability",
+      amount: 1500,
+      hits: 0,
+      unclassified: 1,
+      outcome: "running",
+      settlement: 0,
+    });
+    const free = championship(rounds);
+    expect(earningsOf({ ...free, sponsor: "reliability" })).toBe(
+      earningsOf(free) + 1500,
+    );
+  });
+
+  it.each<[SponsorGoal, string, Round[], string, number]>([
+    ["reliability", "two finishes", [raced(16), raced(16)], "met", 1500],
+    ["reliability", "a race left", [raced(1), left], "missed", -3000],
+    ["clean", "4 hits", times(4, scratched), "met", 2000],
+    ["clean", "5 hits", times(5, scratched), "missed", -4000],
+    ["clean", "damage not read", times(8), "met", 2000],
+    ["results", "the target", [raced(10), raced(12)], "met", 1000],
+    ["results", "a worse average", [raced(11), raced(12)], "missed", -2000],
+  ])("judges %s with %s", (goal, _, rounds, outcome, settlement) => {
+    expect(statusOf(goal, rounds)).toMatchObject({ outcome, settlement });
+    const free = championship(rounds);
+    expect(earningsOf({ ...free, sponsor: goal }) - earningsOf(free)).toBe(
+      statusOf(goal, rounds)!.amount + settlement,
+    );
+  });
+
+  it("is missed by leaving halfway", () => {
+    expect(statusOf("results", [raced(1)], { withdrawn: true })).toMatchObject({
+      outcome: "missed",
+      settlement: -2000,
+    });
   });
 });

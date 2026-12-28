@@ -624,6 +624,10 @@ describe("app host: career", () => {
         type: "sign-contracts",
         seats: [{ seriesId: "clio-cup", liveryId: 1001, raceMinutes }],
       })),
+      {
+        type: "sign-contracts",
+        seats: [{ seriesId: "clio-cup", liveryId: 1001, sponsor: "huge" }],
+      },
       { type: "set-ai-level", seriesId: ["clio-cup"], level: 95 },
       { type: "withdraw", seriesId: null },
       { type: "mark-read", messageId: 1 },

@@ -29,6 +29,9 @@ const PART_PRICES: Record<Part, number> = {
   suspension: 4000,
 };
 
+/** Of the whole championship, for the sponsor who wants a clean driver. */
+export const MAX_CLEAN_HITS = 4;
+
 export const repairCost = ({ parts }: Damage): number =>
   Math.round(
     PARTS.filter((part) => parts[part] >= MIN_DAMAGE).reduce(

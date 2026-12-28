@@ -78,6 +78,25 @@ export const seatPriceOf = (
 ): number =>
   SEAT_PRICE * (prestige - reachOf(level, reputation)) * LEVELS[level].money;
 
+export const SPONSOR_GOALS = ["reliability", "clean", "results"] as const;
+export type SponsorGoal = (typeof SPONSOR_GOALS)[number];
+
+export const isSponsorGoal = (value: unknown): value is SponsorGoal =>
+  SPONSOR_GOALS.some((goal) => goal === value);
+
+/** Strong teams have the hardest targets, so only that goal pays by band. */
+const SPONSOR_AMOUNTS: Record<SponsorGoal, Record<Band, number>> = {
+  reliability: { weak: 1500, middle: 1500, strong: 1500 },
+  clean: { weak: 2000, middle: 2000, strong: 2000 },
+  results: { weak: 1000, middle: 2000, strong: 3000 },
+};
+
+/** Paid when signing. A goal met pays it again, one missed costs it twice. */
+export const sponsorAmountOf = (
+  { band, level }: { band: Band; level: Level },
+  goal: SponsorGoal,
+): number => SPONSOR_AMOUNTS[goal][band] * LEVELS[level].money;
+
 export const WITHDRAWAL_COST = 10;
 
 /** Before the ceiling. The title is the first place in the standings. */

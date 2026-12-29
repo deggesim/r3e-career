@@ -14,7 +14,7 @@ export type LadderSeries = {
 };
 
 /** Every career race has practice and qualifying: the save does not store their length. */
-export const SESSIONS = { practiceMinutes: 10, qualifyingMinutes: 10 } as const;
+export const SESSIONS = { practiceMinutes: 30, qualifyingMinutes: 10 } as const;
 
 const rung =
   (level: Level, family?: string) =>

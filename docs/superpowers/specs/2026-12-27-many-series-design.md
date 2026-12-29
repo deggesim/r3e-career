@@ -120,7 +120,7 @@ renewals aside, so the many DTM years do not fill the list. A series without a f
   seats as elsewhere.
 - A series is hidden when the installed game has fewer than 16 of its liveries. The career goes on without it.
 - Each entry has: `id` (written in the save, never changed), `classId`, `level`, `family`, `name`. The car is no
-  longer part of a series: the livery decides it. Practice and qualifying stay 10 minutes for everyone.
+  longer part of a series: the livery decides it. Practice stays 30 minutes and qualifying 10 for everyone.
 
 ## What the player owns
 

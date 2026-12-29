@@ -73,7 +73,7 @@ careers, reading owned content from the game, portable version, web version, mul
 | Only human drivers have a `userId` above 0                                                             | It confirms which row is the player's                             |
 | Leaving a race writes a result anyway: player last and without a race time, invented places for the AI | Leaving counts, and can be recognised                             |
 | A lapped AI car has no race time, an invalid lap has no lap time                                       | The order is the game's `place`, never worked out from times      |
-| Without qualifying the player starts from a fixed `GridPosition`                                       | Career races always have qualifying, after 10 minutes of practice |
+| Without qualifying the player starts from a fixed `GridPosition`                                       | Career races always have qualifying, after 30 minutes of practice |
 
 Measured on the `r3e-data.json` of an installed game (0.9.9.43), on KW Studios' public copy, on the
 Toolbox repo, on a recording of the menu and on 8 result files, 5 of them against the AI. Two
@@ -302,7 +302,7 @@ interface RaceLauncher {
 ```
 
 `RaceSetup`: layout, class, car, livery, AI level, opponents, practice, qualifying and race minutes.
-Practice and qualifying last 10 minutes each, set by the series.
+Practice lasts 30 minutes and qualifying 10, set by the series.
 
 - **`menuLauncher`** opens the race's address inside the game's menu, which is a web page reachable on
   `127.0.0.1:8080` when RaceRoom runs with `-webdev`. The menu does the same when Start is pressed.

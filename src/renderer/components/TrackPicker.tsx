@@ -15,11 +15,12 @@ export const TrackPicker = memo(
         <div className={`${styles.level} ${styles.quick}`}>
           <button
             type="button"
+            className="small"
             onClick={() => onChange(tracks.map(({ id }) => id))}
           >
             {t("owned.all")}
           </button>
-          <button type="button" onClick={() => onChange([])}>
+          <button type="button" className="small" onClick={() => onChange([])}>
             {t("owned.none")}
           </button>
         </div>

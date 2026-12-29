@@ -44,8 +44,6 @@
 
 .columns {
   display: grid;
-  /* The standings with their pictures need 27rem */
-  grid-template-columns: repeat(auto-fit, minmax(27rem, 1fr));
   gap: 2.5rem;
   margin-top: 3rem;
 }
@@ -56,6 +54,18 @@
 
 .columns .block {
   margin-top: 0;
+}
+
+/* Room for the names of drivers and teams */
+.columns :is(th, td) {
+  padding-right: 0.5rem;
+}
+
+@media (width > 62rem) {
+  /* The standings, with their pictures, need more room than the mail */
+  .columns:has(table) {
+    grid-template-columns: 3fr 2fr;
+  }
 }
 
 .team {

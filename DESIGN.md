@@ -79,7 +79,7 @@ components:
   button-small:
     textColor: "{colors.chalk}"
     rounded: "{rounded.control}"
-    padding: "0.15rem 0.6rem"
+    padding: "0.25rem 0.6rem"
   input:
     backgroundColor: "{colors.deep-green}"
     textColor: "{colors.chalk}"
@@ -187,7 +187,8 @@ Bahnschrift is a DIN face, the lettering of road signs. Both fonts ship with Win
 
 - **Display** (600, 2.5rem, line height 1.1, width 80%): the one title of a screen. On Home it is the name of the
   track. Lines are balanced.
-- **Headline** (600, 1.375rem, 1.3): the values of the facts, the layout of the track, "Waiting for the result".
+- **Headline** (600, 1.375rem, 1.3): the values of the facts, the layout of the track, "Waiting for the result", the
+  title above the list of careers on the first start.
 - **Title** (600, 1.125rem, 1.1): the title of a section, a series in an offer, the name of the app.
 - **Action** (600, 1rem): buttons, menu, filters, small titles inside a card.
 - **Plate** (700, 1.25rem, 1.3, tabular figures): only car numbers.
@@ -210,9 +211,10 @@ in place and only what is under it scrolls. The window opens at 1120 × 780 and 
 - **Rhythm:** 3rem between the sections of Home, 2.5rem in Season; 1.75rem between fields and above a row of
   buttons; 0.75rem between buttons and between paragraphs.
 - **Two or three columns** only for things of the same kind, and only when they fit: grids use `auto-fit` or
-  `auto-fill` with a smallest width (27rem for the standings, 18rem for the tables of a race, 17.5rem for cars and tracks).
+  `auto-fill` with a smallest width (18rem for the tables of a race, 17.5rem for cars and tracks).
+- **Home** puts the standings next to the mail over 62rem, three parts to two: names of drivers and teams need the room.
 - **Offers** have a fixed first column of 17rem for the seat, so the terms line up from one offer to the next.
-- **Under 62rem** the title bar drops its flag and tightens the menu, so that every language fits.
+- **Under 62rem** the title bar drops its flag, keeps 1rem before the name and tightens the menu, so that every language fits.
 
 Buttons and facts wrap onto a new line. Texts change length with the language: never give them a fixed height.
 
@@ -238,7 +240,8 @@ Corners are almost square: 3px on buttons, inputs, cards and dialogs, 2px on num
 of the window has none: title bar, menu, notices. Borders are 1px. A 3px line is used for the current item of a menu or filter
 and for the left edge of a notice.
 
-The square of the chequered flag is the only ornament: 1.5rem on Home, about 0.83rem in the title bar.
+The square of the chequered flag is the only ornament: 1.5rem on Home, 0.625rem in the title bar. Both are whole
+pixels: a fraction tears the edges.
 
 ## Components
 
@@ -249,8 +252,9 @@ Plain and firm, like the labels of a switchboard.
 - **Shape:** 3px corners, 1px border, padding 0.6rem 1.1rem, Bahnschrift 600.
 - **Primary:** flag yellow with ink text. Under the pointer it turns chalk. It is the next step of the screen or of the form it closes.
 - **Secondary:** no background, moss border, chalk text. Under the pointer it fills with deep green.
-- **Small:** padding 0.15rem 0.6rem, 0.875rem text. Only for "select all" and "select none" next to a title.
-- **Disabled:** half opacity and a "not allowed" pointer. The reason is written close by.
+- **Small:** padding 0.25rem 0.6rem, 0.875rem text, never under 24px high. For an action repeated in a list: "select all" and
+  "select none" of a level, "mark as read" of a message.
+- **Disabled:** half opacity and a "not allowed" pointer, and nothing changes under the pointer. The reason is written close by.
 - **Focus:** a 3px chalk outline, 3px away; inside the edge in the title bar, where it would be cut off.
 - **An action that opens something else** ends its label with "…".
 
@@ -265,8 +269,9 @@ Papers on the desk. Used only for a contract, an offer and the sponsor.
 ### Inputs / Fields
 
 - **Text, number, select:** deep green, 1px moss border, 3px corners, 20rem wide (6rem for a number). The label is above, the help below in moss.
-- **Checkbox and radio:** the native ones, 1.1rem, yellow when checked. The whole line can be clicked.
+- **Checkbox and radio:** the native ones, 1.1rem, without margin so that they line up with what is under them, yellow when checked. The whole line can be clicked.
 - **Focus:** the same chalk outline as the buttons.
+- **Scrollbar and selected text:** moss, on deep green and under ink.
 - **Error:** a sentence in flag red next to the choice, linked to it for screen readers.
 
 ### Navigation

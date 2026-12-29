@@ -35,11 +35,6 @@
   gap: 0.5rem;
 }
 
-.quick button {
-  padding: 0.15rem 0.6rem;
-  font-size: 0.875rem;
-}
-
 .list {
   display: grid;
   clear: both;
@@ -61,11 +56,12 @@
 
 /* Under the name of the series, not under its box */
 .cars {
-  padding: 0 0 0.35rem 1.7rem;
+  padding: 0 0 0.2rem 1.7rem;
 }
 
 .cars summary {
   width: fit-content;
+  padding: 0.1rem 0;
   color: var(--moss);
   font-size: 0.875rem;
   cursor: pointer;

@@ -8,7 +8,8 @@ import {
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
-import type { Career } from "../core/careerYear";
+import type { Career, Championship, Offer, Year } from "../core/careerYear";
+import { SERIES } from "../core/series";
 
 const MAIN = "career.json";
 const BACKUP = "career.bak.json";
@@ -186,29 +187,47 @@ export const writeExport = async (
   }
 };
 
-/** More than for a save of this folder: the file comes from outside. */
-const canBeImported = ({
-  createdAt,
-  seed,
-  driverName,
-  name,
-  reputation,
-  balance,
-  year,
-  ...lists
-}: Career): boolean =>
-  typeof createdAt === "string" &&
-  !Number.isNaN(Date.parse(createdAt)) &&
-  [seed, driverName, name ?? ""].every((text) => typeof text === "string") &&
-  [reputation, balance, year.number].every(Number.isFinite) &&
-  [
-    lists.ownedCarIds,
-    lists.ownedTrackIds,
-    lists.history,
-    lists.messages,
-    year.offers,
-    year.championships,
-  ].every(Array.isArray);
+const isObject = (value: unknown): value is object =>
+  typeof value === "object" && value !== null;
+
+const isListOf = <T>(
+  list: T[],
+  isValid: (each: T) => boolean = () => true,
+): boolean =>
+  Array.isArray(list) && list.every((each) => isObject(each) && isValid(each));
+
+const isYear = ({ number, phase, offers, championships }: Year): boolean =>
+  Number.isFinite(number) &&
+  ["offers", "racing", "finished"].includes(phase) &&
+  [offers, championships].every((list: (Offer | Championship)[]) =>
+    isListOf(
+      list,
+      ({ seriesId, contract, grid, rounds }) =>
+        typeof seriesId === "string" &&
+        isObject(contract) &&
+        Array.isArray(grid) &&
+        isListOf<object>(rounds),
+    ),
+  );
+
+/** More than for a save of this folder: the file comes from outside, and must not leave a career that cannot be shown. */
+const canBeImported = (career: Career): boolean =>
+  !Number.isNaN(Date.parse(career.createdAt)) &&
+  [career.createdAt, career.seed, career.driverName, career.name ?? ""].every(
+    (text) => typeof text === "string",
+  ) &&
+  [career.reputation, career.balance].every(Number.isFinite) &&
+  [career.ownedCarIds, career.ownedTrackIds].every(Array.isArray) &&
+  isObject(career.prestige) &&
+  isYear(career.year) &&
+  isListOf(career.history, isYear) &&
+  isListOf(career.messages, ({ id }) => typeof id === "string");
+
+/** A newer app can add a series without a new version of the save. */
+const hasUnknownSeries = ({ year, history }: Career): boolean =>
+  [year, ...history]
+    .flatMap(({ offers, championships }) => [...offers, ...championships])
+    .some(({ seriesId }) => !SERIES.some(({ id }) => id === seriesId));
 
 /** The careers of an export. One that cannot be opened refuses the whole file. */
 export const parseExport = (
@@ -237,7 +256,8 @@ export const parseExport = (
       ? [each.career]
       : [],
   );
-  return valid.length === careers.length
-    ? { careers: valid }
-    : { failure: "not-export" };
+  if (valid.length < careers.length) return { failure: "not-export" };
+  return valid.some(hasUnknownSeries)
+    ? { failure: "too-new" }
+    : { careers: valid };
 };

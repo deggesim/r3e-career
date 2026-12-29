@@ -130,7 +130,7 @@ export const App = () => {
             </p>
           )}
           {done && (
-            <p role="status" className="notice">
+            <p role="status" className={`notice ${styles.done}`}>
               {done}
             </p>
           )}

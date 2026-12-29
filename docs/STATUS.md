@@ -19,7 +19,7 @@ levels. It is not released and no year of it was played in the game: see "Next".
 | 9   | Screens: many championships, garage, withdrawing    | Built, 4 app tests. Not tried with the real game       |
 | 10  | Simulated careers to fix the numbers                | Done (`npm run game-check`). One wish given up in 11   |
 | 11  | Sponsors and paying drivers                         | Built, 403 unit tests. Not tried with the real game    |
-| 12  | Many careers: switch, rename, delete, export        | Built, 430 unit tests. Real save opened from a copy    |
+| 12  | Many careers: switch, rename, delete, export        | Built, 438 unit tests. Real save opened from a copy    |
 
 The counts are of the whole project when each was built. An app test plays a year of two championships
 through the screens, with result files it writes itself.

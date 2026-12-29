@@ -225,12 +225,34 @@ describe("export", () => {
     ["a driver without a name", exported({ ...career(), driverName: 5 })],
     ["a name that is not a text", exported({ ...career(), name: {} })],
     ["no past years", exported({ ...career(), history: undefined })],
+    ["a damaged past year", exported({ ...career(), history: [{}] })],
+    ["a null message", exported({ ...career(), messages: [null] })],
+    ["no prestige", exported({ ...career(), prestige: undefined })],
+    [
+      "a phase it does not know",
+      exported({ ...career(), year: { ...career().year, phase: "x" } }),
+    ],
+    [
+      "an offer without a contract",
+      exported({
+        ...career(),
+        year: { ...career().year, offers: [{ seriesId: "clio-cup" }] },
+      }),
+    ],
   ])("refuses %s", (_case, text) => {
     expect(parseExport(text)).toEqual({ failure: "not-export" });
   });
 
   it.each([
     exported({ ...career(), schemaVersion: 4 }),
+    // A series added without a new version of the save
+    exported({
+      ...career(),
+      year: {
+        ...career().year,
+        offers: [{ ...career().year.offers[0], seriesId: "nope" }],
+      },
+    }),
     '{"format":"r3e-career-export","version":2}',
   ])("tells that a file comes from a newer version", (text) => {
     expect(parseExport(text)).toEqual({ failure: "too-new" });

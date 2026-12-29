@@ -619,7 +619,8 @@ export const createAppHost = ({
   const leavingProblem = async (): Promise<string | undefined> => {
     if (state.status !== "ready") return undefined;
     if (awaitingRace(state.career)) return t("careers.raceWaiting");
-    if (state.saveError) await commit(state, state.career);
+    // Also without an error: a game update may have changed it only in memory
+    await commit(state, state.career);
     return state.saveError;
   };
 
@@ -634,7 +635,9 @@ export const createAppHost = ({
       onState(view());
       return fail(t("careers.unreadable"));
     }
-    await updateSettings(settingsFile, { careerId: id });
+    await updateSettings(settingsFile, { careerId: id }).catch((error: Error) =>
+      console.warn("The next start opens another career:", error.message),
+    );
     importToken++;
     ownedImport = undefined;
     set(next);

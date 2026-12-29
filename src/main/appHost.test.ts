@@ -858,6 +858,30 @@ describe("app host: many careers", () => {
     });
   });
 
+  it("opens a new career also when the settings cannot be written", async () => {
+    const { host } = await two();
+    // A folder where the temporary file goes makes the write fail
+    await mkdir(path.join(userData(), "settings.json.tmp"));
+    await send(host, { ...newCareer, driverName: "Cy" });
+    expect(await listed(host)).toEqual(["Ada", "Bo", "Cy"]);
+    expect((await ready(host)).career.driverName).toBe("Cy");
+  });
+
+  it("keeps in the file what a game update changed in a career", async () => {
+    const { host, ada, bo } = await two();
+    await send(host, { type: "open-career", id: ada });
+    const { layoutId } = (await nextOf(host)).round;
+    host.close();
+    const gone = careerCatalog.tracks.find(({ layouts }) =>
+      layouts.some(({ id }) => id === layoutId),
+    )!.id;
+    await installGame(gameWithout({ tracks: [gone] }));
+    const next = createHost();
+    const { career } = await ready(next);
+    await send(next, { type: "open-career", id: bo });
+    expect(await loadCareer(careerFolder(ada))).toMatchObject({ career });
+  });
+
   it("opens the others when the last one is damaged", async () => {
     const { host, ada, bo } = await two();
     host.close();

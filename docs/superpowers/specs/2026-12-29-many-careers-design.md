@@ -43,8 +43,7 @@ Careers                    [New career…] [Export…] [Import…]
 - **Open** goes on from where that career was left. The open career is remembered at the next start.
 - While a race awaits its result, opening or starting another career is refused: the result and the damage
   would be lost. The player finishes or cancels the race first.
-- When the last save failed, opening or starting another career saves again first, and is refused if that
-  fails too.
+- Opening or starting another career saves the open one first, and is refused if that fails.
 - **Rename** gives the career a name of its own, up to 40 characters. The driver's name does not change.
   Without a name, or with an empty one, the driver's name is shown.
 - **Delete** asks for confirmation, then moves the folder to the Windows recycle bin. The open career cannot be

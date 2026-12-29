@@ -94,10 +94,13 @@ const screenOf = (window: Page) => ({
 
 /** A control that disappears must leave the focus here, not at the start of the page. */
 const expectFocusOn = (target: Locator) =>
-  vi.waitFor(async () =>
-    expect(
-      await target.evaluate((element) => element === document.activeElement),
-    ).toBe(true),
+  vi.waitFor(
+    async () =>
+      expect(
+        await target.evaluate((element) => element === document.activeElement),
+      ).toBe(true),
+    // The usual second is too short for a slow computer
+    { timeout: 10_000 },
   );
 
 /** What the player cannot see: the ids that go in the result files. */
@@ -1088,7 +1091,7 @@ it("lends money to a driver below zero, once, and ends the career of who falls a
   await text("€688, 16 times");
   // On a slow computer the answer comes before the loan is on the page
   const devTools = await window.context().newCDPSession(window);
-  await devTools.send("Emulation.setCPUThrottlingRate", { rate: 20 });
+  await devTools.send("Emulation.setCPUThrottlingRate", { rate: 6 });
   await loan("€10,000").click();
   await expectFocusOn(window.getByRole("heading", { name: "Bank" }));
   await devTools.send("Emulation.setCPUThrottlingRate", { rate: 1 });

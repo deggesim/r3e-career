@@ -1,3 +1,10 @@
+# [0.10.0](https://github.com/deggesim/r3e-career/compare/v0.9.0...v0.10.0) (2026-12-29)
+
+
+### Features
+
+* free practice lasts 30 minutes ([#23](https://github.com/deggesim/r3e-career/issues/23)) ([e05685e](https://github.com/deggesim/r3e-career/commit/e05685e0da3428ad557f6ca5b97bf942f8f51592))
+
 # [0.9.0](https://github.com/deggesim/r3e-career/compare/v0.8.1...v0.9.0) (2026-12-29)
 
 

@@ -1,3 +1,10 @@
+# [0.9.0](https://github.com/deggesim/r3e-career/compare/v0.8.1...v0.9.0) (2026-12-29)
+
+
+### Features
+
+* a harder start, bank loans and bankruptcy ([#21](https://github.com/deggesim/r3e-career/issues/21)) ([09f3ab1](https://github.com/deggesim/r3e-career/commit/09f3ab1f93d182cf1bc977ea08dc6732708db9c4))
+
 ## [0.8.1](https://github.com/deggesim/r3e-career/compare/v0.8.0...v0.8.1) (2026-12-29)
 
 

@@ -10,6 +10,7 @@ const MENU = [
   ["/season", "season"],
   ["/contracts", "contracts"],
   ["/driver", "driver"],
+  ["/careers", "careers"],
 ] as const;
 
 type TitleBarProps = {

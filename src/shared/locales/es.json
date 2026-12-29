@@ -86,16 +86,11 @@
     "home": "Inicio",
     "season": "Temporada",
     "contracts": "Contratos",
-    "driver": "Piloto"
+    "driver": "Piloto",
+    "careers": "Trayectorias"
   },
   "newCareer": {
     "title": "Empezar una trayectoria",
-    "problems": {
-      "career-too-new": "Tu trayectoria guardada viene de una versión más reciente de la aplicación, así que no se abrió. Actualiza la aplicación para continuarla. Si empiezas otra, pasa al archivo.",
-      "career-too-old": "Tu trayectoria guardada viene de una versión anterior de la aplicación, con un solo campeonato a la vez, así que no puede continuar aquí. Si empiezas otra, pasa al archivo.",
-      "career-damaged": "Tu trayectoria guardada y su copia de seguridad están dañadas, así que no se abrieron. Si empiezas otra, el guardado pasa al archivo."
-    },
-    "replaces": "Esto termina la trayectoria de {{driver}}. Su archivo pasa a la carpeta de archivo, pero la aplicación no podrá volver a abrirlo.",
     "driverName": "Nombre del piloto",
     "raceFormat": "Duración de las carreras",
     "formats": {
@@ -106,6 +101,48 @@
     "raceHelp": "Cada serie propone su propia duración. Puedes cambiarla al firmar.",
     "start": "Empezar la trayectoria",
     "keep": "Conservar la actual"
+  },
+  "careers": {
+    "title": "Trayectorias",
+    "new": "Trayectoria nueva…",
+    "export": "Exportar las trayectorias…",
+    "import": "Importar trayectorias…",
+    "help": "Exporta tus trayectorias antes de reinstalar Windows y luego impórtalas en la nueva instalación.",
+    "fileType": "Trayectorias de R3E Career",
+    "isOpen": "En curso",
+    "open": "Abrir",
+    "rename": "Cambiar nombre",
+    "delete": "Eliminar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "name": "Nombre de la trayectoria",
+    "nameHelp": "Déjalo vacío para mostrar el nombre del piloto.",
+    "details": "{{year}} · Reputación {{reputation}} · Empezada el {{date}}",
+    "unnamed": "Trayectoria {{id}}",
+    "problems": {
+      "too-new": "Viene de una versión más reciente de la aplicación. Actualiza la aplicación para abrirla.",
+      "too-old": "Viene de una versión anterior de la aplicación y no se puede abrir.",
+      "damaged": "El guardado y su copia de seguridad están dañados y no se pueden abrir."
+    },
+    "deleteTitle": "¿Eliminar {{career}}?",
+    "deleteBody": "La trayectoria pasa a la papelera de reciclaje de Windows.",
+    "deleteFailed": "No se pudo eliminar la trayectoria: {{reason}}",
+    "raceWaiting": "Una carrera espera su resultado. Termínala o cancélala antes de cambiar de trayectoria.",
+    "unreadable": "Esta trayectoria no se puede abrir.",
+    "nothingToExport": "No hay ninguna trayectoria para exportar.",
+    "exported_one": "{{count}} trayectoria exportada.",
+    "exported_other": "{{count}} trayectorias exportadas.",
+    "notExported_one": "{{count}} no se puede leer y quedó fuera.",
+    "notExported_other": "{{count}} no se pueden leer y quedaron fuera.",
+    "exportFailed": "No se pudieron exportar las trayectorias: {{reason}}",
+    "imported_one": "{{count}} trayectoria añadida.",
+    "imported_other": "{{count}} trayectorias añadidas.",
+    "skipped_one": "{{count}} ya estaba en la lista.",
+    "skipped_other": "{{count}} ya estaban en la lista.",
+    "importFailed": {
+      "not-export": "Este archivo no contiene trayectorias exportadas por esta aplicación, o está dañado. No se añadió nada.",
+      "too-new": "Este archivo viene de una versión más reciente de la aplicación. Actualiza la aplicación para importarlo. No se añadió nada."
+    }
   },
   "owned": {
     "cars": "Coches que tienes",
@@ -342,7 +379,6 @@
     "level": "Nivel de la IA",
     "result": "Resultado",
     "trust": "Confianza",
-    "newCareer": "Empezar una trayectoria nueva…",
     "levels": "Niveles",
     "open": "Abierto",
     "opensAt": "Se abre con {{reputation}} de reputación",

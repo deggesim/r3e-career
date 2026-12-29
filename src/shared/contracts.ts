@@ -15,6 +15,8 @@ import type { Language } from "./i18n";
  */
 export type AppState = CareerState & {
   language: Language;
+  /** All of them, the one started first at the top. */
+  careers: CareerEntry[];
   /** A new version of the app. `percent` is there from when the player asks for it. */
   update?: { version: string; percent?: number };
   /** What the player owns, read from RaceRoom before a new career. */
@@ -24,6 +26,14 @@ export type AppState = CareerState & {
     | { status: "failed"; reason: ImportFailure };
 };
 
+/** A career in the list. One that cannot be opened has only the reason. */
+export type CareerEntry = { id: string; isOpen?: true } & (
+  | (Pick<Career, "name" | "driverName" | "createdAt" | "reputation"> & {
+      year: number;
+    })
+  | { problem: "too-new" | "too-old" | "damaged" }
+);
+
 /** `no-menu`: RaceRoom's menu did not answer. `unreadable`: it did, without the lists. */
 export type ImportFailure = "no-menu" | "unreadable";
 
@@ -32,16 +42,17 @@ export type CareerState =
   /** The game has no series of the ladder. */
   | { status: "game-outdated"; gameFolder: string }
   | {
+      /** None was opened yet, or the last one cannot be opened: the list tells why. */
       status: "no-career";
       gameFolder: string;
       catalogVersion: number;
-      /** Why the saved career was not opened. Creating a new one archives it: nothing is lost. */
-      problem?: "career-too-new" | "career-too-old" | "career-damaged";
     }
   | {
       status: "ready";
       gameFolder: string;
       catalogVersion: number;
+      /** Of the open career in the list. */
+      careerId: string;
       career: Career;
       /** One for each championship of the running year, by series id. */
       suggestedAiLevels: Record<string, AiLevelSuggestion>;
@@ -84,6 +95,12 @@ export type AppCommand =
       ownedTrackIds: number[];
       raceFormat: RaceFormat;
     }
+  | { type: "open-career"; id: string }
+  /** An empty name takes it away. */
+  | { type: "rename-career"; id: string; name: string }
+  | { type: "delete-career"; id: string }
+  | { type: "export-careers" }
+  | { type: "import-careers" }
   | {
       type: "sign-contracts";
       seats: {
@@ -113,7 +130,11 @@ export type AppCommand =
   | { type: "set-language"; language: Language }
   | { type: "install-update" };
 
-export type CommandResult = { ok: true } | { ok: false; message: string };
+/** `message` tells the player why it failed, or what was done when the screen does not show it. */
+export type CommandResult =
+  { ok: true; message?: string } | { ok: false; message: string };
+
+export const MAX_CAREER_NAME = 40;
 
 /** Available in the window as `window.app`. */
 export type AppBridge = {

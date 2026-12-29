@@ -1,11 +1,4 @@
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  readFile,
-  rm,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,7 +14,7 @@ import {
 import type { RaceEntry, RaceReport } from "../core/raceReport";
 import { seriesOf } from "../core/series";
 import type { AppCommand, AppState } from "../shared/contracts";
-import { loadCareer } from "./careerFile";
+import { loadCareer, saveCareer } from "./careerFile";
 import type { ImportOutcome } from "./ownedImporter";
 import { createAppHost, type AppHost } from "./appHost";
 
@@ -37,6 +30,8 @@ let launched: string[];
 /** What a launch waits for before it asks whether the race is still wanted, as for a slow menu. */
 let menuOpens: Promise<void>;
 let notified: string[];
+/** The folders moved to the recycle bin. */
+let trashed: string[];
 /** What each damage reader finds, in the order they are created. None: nothing was read. */
 let damages: (Damage | undefined)[];
 /** What the reader at work has found so far. */
@@ -78,6 +73,13 @@ const gameWithout = (gone: { liveries?: number[]; tracks?: number[] }) => {
   return JSON.stringify(data);
 };
 
+/** The file that the player picks to export and to import careers. */
+const exportFile = () => path.join(root, "careers.json");
+const careerFolder = (id: string) => path.join(userData(), "careers", id);
+/** Of the open career. */
+const openFolder = async (host: AppHost) =>
+  careerFolder((await ready(host)).careerId);
+
 const createHost = (chosen?: string, chosenResult?: string) => {
   const host = createAppHost({
     userDataFolder: userData(),
@@ -87,6 +89,12 @@ const createHost = (chosen?: string, chosenResult?: string) => {
     preferredLanguages: ["en-US"],
     chooseFolder: async () => chosen && path.join(root, chosen),
     chooseResultFile: async () => chosenResult,
+    chooseCareersFile: async () => exportFile(),
+    chooseExportFile: async () => exportFile(),
+    trashFolder: async (folder) => {
+      trashed.push(folder);
+      await rm(folder, { recursive: true });
+    },
     launch: async (address, isWanted) => {
       await menuOpens;
       if (isWanted()) launched.push(address);
@@ -235,6 +243,7 @@ beforeEach(async () => {
   launched = [];
   menuOpens = Promise.resolve();
   notified = [];
+  trashed = [];
   damages = [];
   reading = [];
   readOwned = async () => ({ failure: "no-menu" });
@@ -300,6 +309,7 @@ describe("app host: finding the game", () => {
       status: "game-outdated",
       gameFolder: expect.stringContaining("RaceRoom Racing Experience"),
       language: "en",
+      careers: [],
     });
     expect(await host.getCatalog()).toBeUndefined();
   });
@@ -361,7 +371,7 @@ describe("app host: career", () => {
     expect((await ready(host)).launch).toBeUndefined();
     const { career } = await ready(host);
     // The file leaves out what is undefined
-    expect(await loadCareer(userData())).toMatchObject({
+    expect(await loadCareer(await openFolder(host))).toMatchObject({
       career: JSON.parse(JSON.stringify(career)) as object,
     });
   });
@@ -399,7 +409,7 @@ describe("app host: career", () => {
     const { host, race } = await racing();
     await writeResult("Race1.txt", win(race));
     await becomes(host, race, "done");
-    const loaded = await loadCareer(userData());
+    const loaded = await loadCareer(await openFolder(host));
     if (loaded.kind !== "career") throw new Error(loaded.kind);
     const [round] = loaded.career.year.championships[0]!.rounds;
     expect(round).toMatchObject({ status: "done" });
@@ -678,7 +688,7 @@ describe("app host: career", () => {
     await writeResult("1_Race1.txt", win(race));
     await becomes(host, race, "done");
     await send(host, { type: "mark-all-read" });
-    const loaded = await loadCareer(userData());
+    const loaded = await loadCareer(await openFolder(host));
     expect(loaded).toMatchObject({ career: { messages: [{ read: true }] } });
   });
 
@@ -701,49 +711,43 @@ describe("app host: career", () => {
     });
   });
 
-  it("archives the old career when a new one starts", async () => {
-    const { host } = await racing();
-    await send(host, newCareer);
-    expect((await ready(host)).career.year.phase).toBe("offers");
-    expect(await readdir(path.join(userData(), "archive"))).toHaveLength(2);
-  });
-
   it("uses the backup of a damaged save", async () => {
     const { host } = await racing();
     host.close();
-    await writeFile(path.join(userData(), "career.json"), "{");
+    await writeFile(path.join(await openFolder(host), "career.json"), "{");
     expect(await ready(createHost())).toMatchObject({ fromBackup: true });
   });
 
   it.each([
-    [4, "career-too-new"],
-    [2, "career-too-old"],
-    [1, "career-too-old"],
+    [4, "too-new"],
+    [2, "too-old"],
   ])(
-    "keeps a save of version %i as it is until a new career starts",
+    "lists a save of version %i and leaves it as it is",
     async (schemaVersion, problem) => {
       await installGame();
       await mkdir(userData(), { recursive: true });
       const text = `{ "schemaVersion": ${schemaVersion} }`;
-      const save = path.join(userData(), "career.json");
-      await writeFile(save, text);
+      await writeFile(path.join(userData(), "career.json"), text);
       const host = createHost();
-      expect(await host.getState()).toMatchObject({
+      const state = await host.getState();
+      expect(state).toMatchObject({
         status: "no-career",
-        problem,
+        careers: [{ problem }],
       });
-      await send(host, { type: "set-language", language: "it" });
-      expect(await readFile(save, "utf8")).toBe(text);
+      const { id } = state.careers[0]!;
+      expect(await host.handle({ type: "open-career", id })).toEqual({
+        ok: false,
+        message: "This career cannot be opened.",
+      });
 
       await send(host, newCareer);
-      const archive = path.join(userData(), "archive");
-      const [name] = await readdir(archive);
-      expect(await readFile(path.join(archive, name!), "utf8")).toBe(text);
-
-      // The new career started when the old save was archived
-      await send(host, newCareer);
-      expect(await readdir(archive)).toHaveLength(2);
-      expect(await readFile(path.join(archive, name!), "utf8")).toBe(text);
+      expect((await ready(host)).careers).toMatchObject([
+        { problem },
+        { driverName: "Ada", isOpen: true },
+      ]);
+      expect(
+        await readFile(path.join(careerFolder(id), "career.json"), "utf8"),
+      ).toBe(text);
     },
   );
 
@@ -752,7 +756,7 @@ describe("app host: career", () => {
     const host = createHost();
     await send(host, newCareer);
     // A folder where the temporary file goes makes the write fail
-    const blocker = path.join(userData(), "career.tmp.json");
+    const blocker = path.join(await openFolder(host), "career.tmp.json");
     await mkdir(blocker);
     const seats = (await ready(host)).career.year.offers
       .slice(0, 1)
@@ -770,6 +774,204 @@ describe("app host: career", () => {
     const { seriesId } = seats[0]!;
     await send(host, { type: "set-ai-level", seriesId, level: 95 });
     expect((await ready(host)).saveError).toBeUndefined();
+  });
+});
+
+describe("app host: many careers", () => {
+  /** Ada has signed, Bo has just started and is open. */
+  const two = async () => {
+    const host = await signed();
+    const ada = (await ready(host)).careerId;
+    await send(host, { ...newCareer, driverName: "Bo" });
+    return { host, ada, bo: (await ready(host)).careerId };
+  };
+  const listed = async (host: AppHost) =>
+    (await host.getState()).careers.map((entry) =>
+      "problem" in entry ? entry.problem : (entry.name ?? entry.driverName),
+    );
+
+  it("opens each career where it was left, also after a restart", async () => {
+    const { host, ada, bo } = await two();
+    expect(await listed(host)).toEqual(["Ada", "Bo"]);
+    expect((await ready(host)).career.year.phase).toBe("offers");
+
+    await send(host, { type: "open-career", id: ada });
+    expect(await ready(host)).toMatchObject({
+      career: { driverName: "Ada", year: { phase: "racing" } },
+      careers: [{ id: ada, isOpen: true }, { id: bo }],
+    });
+    expect((await ready(host)).careers[1]).not.toHaveProperty("isOpen");
+    host.close();
+    expect((await ready(createHost())).careerId).toBe(ada);
+  });
+
+  it("opens the save of the version with one career", async () => {
+    const { host } = await two();
+    const { career } = await ready(host);
+    host.close();
+    await rm(userData(), { recursive: true });
+    await saveCareer(userData(), career);
+    const next = createHost();
+    expect((await ready(next)).career).toEqual(career);
+    expect(await listed(next)).toEqual(["Bo"]);
+  });
+
+  it("keeps the race in progress: no other career until it is over", async () => {
+    const { host, race } = await racing();
+    const { careerId } = await ready(host);
+    const refusal = {
+      ok: false,
+      message:
+        "A race is waiting for its result. Finish it or cancel it before you change career.",
+    };
+    expect(await host.handle(newCareer)).toEqual(refusal);
+    expect(await host.handle({ type: "open-career", id: careerId })).toEqual(
+      refusal,
+    );
+    expect(await listed(host)).toEqual(["Ada"]);
+    await writeResult("race.txt", win(race));
+    await becomes(host, race, "done");
+    await send(host, newCareer);
+  });
+
+  it("leaves a career only when its last change is saved", async () => {
+    const { host, ada, bo } = await two();
+    const blocker = path.join(careerFolder(bo), "career.tmp.json");
+    await mkdir(blocker);
+    await send(host, { type: "rename-career", id: bo, name: "GT" });
+    expect((await ready(host)).saveError).toBeDefined();
+    for (const command of [
+      { type: "open-career", id: ada },
+      newCareer,
+    ] as const)
+      expect(await host.handle(command)).toEqual({
+        ok: false,
+        message: expect.stringContaining("could not be saved"),
+      });
+    expect((await ready(host)).careerId).toBe(bo);
+
+    await rm(blocker, { recursive: true });
+    await send(host, { type: "open-career", id: ada });
+    expect((await ready(host)).saveError).toBeUndefined();
+    expect(await loadCareer(careerFolder(bo))).toMatchObject({
+      career: { name: "GT" },
+    });
+  });
+
+  it("opens the others when the last one is damaged", async () => {
+    const { host, ada, bo } = await two();
+    host.close();
+    for (const file of ["career.json", "career.bak.json"])
+      await writeFile(path.join(careerFolder(bo), file), "{");
+    const next = createHost();
+    expect((await next.getState()).status).toBe("no-career");
+    expect(await listed(next)).toEqual(["Ada", "damaged"]);
+    await send(next, { type: "delete-career", id: bo });
+    await send(next, { type: "open-career", id: ada });
+    expect(await listed(next)).toEqual(["Ada"]);
+  });
+
+  it("renames the open career and another one, not the driver", async () => {
+    const { host, ada, bo } = await two();
+    await send(host, { type: "rename-career", id: ada, name: "  Clio  " });
+    await send(host, { type: "rename-career", id: bo, name: "x".repeat(40) });
+    expect(await listed(host)).toEqual(["Clio", "x".repeat(40)]);
+    expect((await ready(host)).career.driverName).toBe("Bo");
+    await send(host, { type: "rename-career", id: bo, name: " " });
+    host.close();
+    const next = createHost();
+    expect(await listed(next)).toEqual(["Clio", "Bo"]);
+
+    for (const name of ["x".repeat(41), 5 as unknown as string])
+      expect(
+        (await next.handle({ type: "rename-career", id: ada, name })).ok,
+      ).toBe(false);
+    expect(await listed(next)).toEqual(["Clio", "Bo"]);
+  });
+
+  it("deletes a career that is not open", async () => {
+    const { host, ada, bo } = await two();
+    expect((await host.handle({ type: "delete-career", id: bo })).ok).toBe(
+      false,
+    );
+    await send(host, { type: "delete-career", id: ada });
+    expect(trashed).toEqual([careerFolder(ada)]);
+    expect(await listed(host)).toEqual(["Bo"]);
+  });
+
+  it("refuses an id that is not in the list", async () => {
+    const { host } = await two();
+    for (const id of ["..", "", "../..", 5 as unknown as string])
+      for (const command of [
+        { type: "open-career", id },
+        { type: "rename-career", id, name: "x" },
+        { type: "delete-career", id },
+      ] as const)
+        expect((await host.handle(command)).ok).toBe(false);
+    expect(trashed).toEqual([]);
+    expect(await listed(host)).toEqual(["Ada", "Bo"]);
+  });
+
+  it("goes on in another installation with the exported careers", async () => {
+    const { host, ada, bo } = await two();
+    await send(host, { type: "open-career", id: ada });
+    const { career } = await ready(host);
+    expect(await host.handle({ type: "export-careers" })).toEqual({
+      ok: true,
+      message: "2 careers exported.",
+    });
+    // Already there: importing its own export adds nothing
+    expect(await host.handle({ type: "import-careers" })).toEqual({
+      ok: true,
+      message: "0 careers added. 2 were already in the list.",
+    });
+    host.close();
+
+    await rm(userData(), { recursive: true });
+    const next = createHost();
+    expect(await next.getState()).toMatchObject({
+      status: "no-career",
+      careers: [],
+    });
+    expect(await next.handle({ type: "import-careers" })).toEqual({
+      ok: true,
+      message: "2 careers added.",
+    });
+    expect((await next.getState()).status).toBe("no-career");
+    await send(next, { type: "open-career", id: ada });
+    expect((await ready(next)).career).toEqual(career);
+    expect((await ready(next)).careers.map(({ id }) => id)).toEqual([ada, bo]);
+
+    // One that has gone on is not replaced
+    await send(next, { type: "rename-career", id: ada, name: "Later" });
+    expect(await next.handle({ type: "import-careers" })).toEqual({
+      ok: true,
+      message: "1 career added. 1 was already in the list.",
+    });
+    expect((await listed(next)).sort()).toEqual(["Ada", "Bo", "Later"]);
+  });
+
+  it("exports what is not saved yet, and tells what it leaves out", async () => {
+    const { host, ada, bo } = await two();
+    for (const file of ["career.json", "career.bak.json"])
+      await writeFile(path.join(careerFolder(ada), file), "{");
+    await mkdir(path.join(careerFolder(bo), "career.tmp.json"));
+    await send(host, { type: "rename-career", id: bo, name: "Unsaved" });
+    expect(await host.handle({ type: "export-careers" })).toEqual({
+      ok: true,
+      message: "1 career exported. 1 cannot be read and was left out.",
+    });
+    expect(await readFile(exportFile(), "utf8")).toContain("Unsaved");
+  });
+
+  it("adds nothing from a file that is not an export", async () => {
+    const { host } = await two();
+    await writeFile(exportFile(), "{}");
+    expect(await host.handle({ type: "import-careers" })).toEqual({
+      ok: false,
+      message: expect.stringContaining("Nothing was added"),
+    });
+    expect(await listed(host)).toEqual(["Ada", "Bo"]);
   });
 });
 
@@ -1076,7 +1278,7 @@ describe("app host: after a game update", () => {
     await send(host, { type: "set-ai-level", seriesId, level: 96 });
     expect((await ready(host)).needsOwnership).toBe(true);
     expect(
-      await readFile(path.join(userData(), "career.json"), "utf8"),
+      await readFile(path.join(await openFolder(host), "career.json"), "utf8"),
     ).not.toContain("needsOwnership");
 
     await send(host, {

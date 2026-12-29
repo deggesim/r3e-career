@@ -3,9 +3,8 @@
 **Updated:** 2026-12-29, milestones 7 to 12 built. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
-the result comes back by itself. Version 0.1.0 is released: one Clio Cup season at a time. Version 0.2, on
-the branch `feat/many-series`, has dated years with up to three championships among 79 series on five
-levels. It is not released and no year of it was played in the game: see "Next".
+the result comes back by itself. Version 0.8.0 is released: dated years with up to three championships among
+79 series on five levels, sponsors, and many careers. No whole year was played in the game: see "Next".
 
 ## Milestones
 
@@ -147,9 +146,6 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
    - [ ] withdraw from a third championship before its first race.
 
    If the real repairs are far from the simulation, change only `PART_PRICES` in `src/core/rules.ts`.
-
-2. **Merge** `feat/many-series`, after asking the owner: the merge publishes 0.2.0 by itself. Squash with a
-   `feat:` title, not `feat!:`, which would make 1.0.0. Careers of 0.1 are listed but cannot be opened.
 
 Later ideas: a ranking of the rivals from real results.
 

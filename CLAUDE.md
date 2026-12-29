@@ -16,7 +16,7 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-ca
 - `src/main/`: files, dialogs, game launch. `appHost.ts` owns the state; `index.ts` only wires Electron.
   `damageReader.ts` reads the game's shared memory through PowerShell while a round awaits its result.
   `launcher.ts` opens the game with the installed app, keeps it minimized and shows it when a race is in the garage.
-- `src/preload/`: exposes `window.app` (`getState`, `send`, `onState`, and the window buttons).
+- `src/preload/`: exposes `window.app` (`getState`, `getCatalog`, `send`, `onState`, and the window buttons).
 - `src/renderer/`: React. Shows the last state and sends commands, never paths, URLs or results.
   React Router (`MemoryRouter`) picks the screen; the screens that depend on the state (game missing, no
   career) stay outside the routes. The window has no frame: `components/TitleBar.tsx`. The built app's CSP blocks `style` attributes in HTML: use CSS modules.
@@ -26,6 +26,7 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-ca
   the language and sends it with the state.
 - `e2e/`: starts the built app. The main process answers every `https` request there: Playwright's `route()` does not
   see them in Electron.
+  `R3E_CAREER_RESULTS` keeps the app away from the player's results and the game closed: always set it.
 - `tools/menu-probe.mjs`: records what RaceRoom's menu does. It never clicks.
 - `tools/game-check.test.ts`, `simulation-*.test.ts`: the series against the installed game, and simulated
   careers (`careerSimulation.ts`). `npm run game-check`, never in CI.
@@ -43,6 +44,7 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-ca
   takes the ids from the addresses of the pictures. Try it again when RaceRoom changes its site.
 - The app chooses the grid and sends it as a list of liveries; one that left the game is left out.
 - Series ids are written in the saves: never change one.
+- A new text goes in all five files of `locales/`, with the same keys and `{{values}}`: a test compares them.
 - A season is judged by the average race place: the AI rivals are nearly equal.
 - After changing a number in `ladder.ts` or `rules.ts`, run `npm run game-check`.
 - The offsets in `damageReader.ts` come from `r3e.h` in `sector3studios/r3e-api`. The game writes one of
@@ -75,3 +77,6 @@ the pull request becomes the commit it reads (`pr-title-validation.yml` checks i
 ## Before a commit
 
 `npm run lint && npm run format:check && npm test && npm run test:app`
+
+One test file: `npm test -- winter`. Plain `npx vitest` also runs the copies in `.claude/worktrees/`.
+`game-check` and `race-test` look for the game through Steam: set `RACEROOM_FOLDER` if they do not find it.

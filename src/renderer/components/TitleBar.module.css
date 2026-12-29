@@ -9,11 +9,11 @@
   -webkit-app-region: drag;
 }
 
-/* Three rows of squares, like the edge of a chequered flag */
+/* Four rows of squares, like the edge of a chequered flag: three would not be whole pixels */
 .flag {
-  width: 6.6667rem;
+  width: 6.25rem;
   background: repeating-conic-gradient(var(--ink) 0 25%, var(--chalk) 0 50%) 0
-    0 / 1.6667rem 1.6667rem;
+    0 / 1.25rem 1.25rem;
 }
 
 .name {
@@ -83,6 +83,10 @@
 @media (max-width: 62rem) {
   .flag {
     display: none;
+  }
+
+  .name {
+    margin-left: 1rem;
   }
 
   .menu a {

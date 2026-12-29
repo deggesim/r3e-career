@@ -189,7 +189,7 @@ export const NewCareer = ({
           onSend={onSend}
         />
       ) : (
-        <div className={styles.form}>
+        <div className={styles.step}>
           <h2>{t("import.title")}</h2>
           {step === "reading" ? (
             <p role="status">{t("import.reading")}</p>

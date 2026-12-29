@@ -436,6 +436,7 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
               </p>
               {!read && (
                 <button
+                  className="small"
                   onClick={(event) =>
                     void markRead(message, event.currentTarget.closest("li"))
                   }

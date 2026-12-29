@@ -146,7 +146,11 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
           </table>
         )}
       </section>
-      {year.phase === "finished" && <NextYear state={state} onSend={onSend} />}
+      {year.phase === "finished" && (
+        <div className={styles.block}>
+          <NextYear state={state} onSend={onSend} />
+        </div>
+      )}
     </>
   );
 };

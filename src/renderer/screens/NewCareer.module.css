@@ -4,6 +4,14 @@
   margin-top: 2rem;
 }
 
+.step {
+  margin-top: 2rem;
+}
+
+.step .help {
+  margin-top: 0.75rem;
+}
+
 .field {
   display: grid;
   justify-items: start;

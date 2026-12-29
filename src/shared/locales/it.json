@@ -282,7 +282,7 @@
     "raceMinutes": "Durata della gara in minuti",
     "offers": "Offerte per il {{year}}",
     "choose": "Scegli da 1 a {{max}} sedili, poi firmali insieme. Prendi il sedile del pilota indicato per tutto l’anno. I campionati con le stesse date si escludono a vicenda.",
-    "market": "Dal livello 2 in su il pilota paga il sedile ogni anno, rinnovi compresi, e non riceve lo stipendio. Le squadre ti ingaggiano gratis solo se la tua reputazione supera di molto quella richiesta dal livello.",
+    "market": "Dal livello 2 in su il pilota paga il sedile ogni anno, rinnovi compresi, e non riceve lo stipendio. Una squadra ti ingaggia senza chiederti soldi, e ti paga uno stipendio, solo se la tua reputazione supera di molto quella richiesta dal livello.",
     "current": "I tuoi contratti",
     "renewal": "La tua squadra attuale",
     "seatOf": "Sedile di {{driver}}",

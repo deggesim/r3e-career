@@ -17,7 +17,6 @@ import {
   isClosed,
   nextRaceOf,
   reputationGainOf,
-  teamOffersOf,
 } from "./championship";
 import type { Damage } from "./damage";
 import {
@@ -337,7 +336,7 @@ const changeOwnership = (
     ...again,
     messages: again.messages.map((item) =>
       item.kind === "offers-open" && item.year === year.number
-        ? { ...item, params: { offers: teamOffersOf(again.year) } }
+        ? { ...item, params: { offers: again.year.offers.length } }
         : item,
     ),
   };
@@ -473,7 +472,7 @@ export const applyCareerEvent = (
       const history = [...career.history, { ...year, offers: [] }];
       const next = openWinter({ ...career, history }, year.number + 1, catalog);
       const offersOpen = message(next.year.number, "offers-open", {
-        offers: teamOffersOf(next.year),
+        offers: next.year.offers.length,
       });
       return { ...next, messages: [...next.messages, offersOpen] };
     }

@@ -392,6 +392,61 @@ describe("later winters", () => {
     expect(paid).toBeGreaterThan(0);
   });
 
+  it("offers one paid seat of the highest level, and free ones in the other series", () => {
+    for (const seed of SEEDS) {
+      const { offers } = winter({ seed, reputation: 30, last: lastYear() });
+      expect(
+        offers.map(({ contract }) => contract.price !== undefined),
+      ).toEqual([true, false, false, false]);
+    }
+  });
+
+  it("offers one free seat of the highest level that gives one, before the others", () => {
+    const idsAt = (level: number, count: number) =>
+      SERIES.filter((series) => series.level === level && !series.family)
+        .slice(0, count)
+        .map(({ id }) => id);
+    const catalog = catalogOf([...idsAt(1, 4), ...idsAt(2, 4), ...idsAt(3, 2)]);
+    for (const seed of SEEDS) {
+      const { offers } = winter(
+        { seed, reputation: 54, last: lastYear() },
+        catalog,
+      );
+      const top = offers.slice(0, 2).map(({ contract }) => ({
+        level: contract.level,
+        isPaid: contract.price !== undefined,
+      }));
+      expect(top).toEqual([
+        { level: 3, isPaid: true },
+        { level: 3, isPaid: false },
+      ]);
+      expect(offers).toHaveLength(MAX_OFFERS);
+    }
+  });
+
+  it("sells a better team below the highest level too", () => {
+    const idAt = (level: number) =>
+      SERIES.find((series) => series.level === level && !series.family)!.id;
+    const [raced2, highest] = [idAt(2), idAt(3)];
+    const catalog = catalogOf([idAt(1), raced2, highest]);
+    // Reputation 38: at level 2 the reach is 51, without money 11
+    const prestige = {
+      [raced2]: clioPrestige(10, 30, 50, 90, 90, 90, 90, 90)["clio-cup"],
+    };
+    const { offers } = winter(
+      {
+        reputation: 38,
+        last: lastYear(raced(raced2, 1001 + 1000, TRUST_60, catalog)),
+        prestige,
+      },
+      catalog,
+    );
+    expect(
+      offers.find((each) => each.seriesId === raced2 && !each.isRenewal)
+        ?.contract,
+    ).toMatchObject({ teamName: "Team 3", price: 30_700 });
+  });
+
   it("offers a talented driver a free seat of the highest level that wants them", () => {
     const freeIn = (seed: string, reputation: number) =>
       winter({ seed, reputation, last }).offers.filter(

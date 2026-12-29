@@ -282,7 +282,7 @@
     "raceMinutes": "Race length in minutes",
     "offers": "Offers for {{year}}",
     "choose": "Choose from 1 to {{max}} seats, then sign them together. You take the seat of the driver named here for the whole year. Championships with the same dates exclude each other.",
-    "market": "From level 2 up a driver pays for the seat every year, renewals included, and gets no salary. Teams hire you for free only when your reputation is well above what the level asks.",
+    "market": "From level 2 up a driver pays for the seat every year, renewals included, and gets no salary. A team hires you without asking for money, and pays you a salary, only when your reputation is well above what the level asks.",
     "current": "Your contracts",
     "renewal": "Your current team",
     "seatOf": "Seat of {{driver}}",

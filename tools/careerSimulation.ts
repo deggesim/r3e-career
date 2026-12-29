@@ -177,7 +177,7 @@ const chooseSeats = (
       (sum, { contract }) => sum + (contract.price ?? 0),
       0,
     );
-    return total === 0 || total + RESERVE <= career.balance;
+    return total + RESERVE <= career.balance;
   };
   const wanted = career.year.offers.toSorted(
     ({ contract: a }, { contract: b }) =>

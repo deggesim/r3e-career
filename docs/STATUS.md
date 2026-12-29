@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-28, milestones 7 to 10 built. Update this file when a milestone ends.
+**Updated:** 2026-12-29, milestones 7 to 11 built. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
 the result comes back by itself. Version 0.1.0 is released: one Clio Cup season at a time. Version 0.2, on
@@ -17,10 +17,10 @@ levels. It is not released and no year of it was played in the game: see "Next".
 | 7   | Career rules: series, grids, dates, offers, levels  | Built, 339 unit tests                                  |
 | 8   | Host: save version 3, races with chosen rivals      | Built, 339 unit tests. Chosen rivals tried in the game |
 | 9   | Screens: many championships, garage, withdrawing    | Built, 4 app tests. Not tried with the real game       |
-| 10  | Simulated careers to fix the numbers                | Done, every wish passes (`npm run game-check`)         |
-| 11  | Sponsors and paying drivers                         | Built, 400 unit tests. Not tried with the real game    |
+| 10  | Simulated careers to fix the numbers                | Done (`npm run game-check`). One wish given up in 11   |
+| 11  | Sponsors and paying drivers                         | Built, 403 unit tests. Not tried with the real game    |
 
-The counts are of the whole project on 28 December 2026. An app test plays a year of two championships
+The counts are of the whole project when each was built. An app test plays a year of two championships
 through the screens, with result files it writes itself.
 
 ## What was verified on the real game

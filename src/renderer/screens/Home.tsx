@@ -14,7 +14,6 @@ import {
   racesOf,
   sponsorStatusOf,
   standingsOf,
-  teamOffersOf,
   trustOf,
   type RaceOfYear,
 } from "../../core/championship";
@@ -190,7 +189,7 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
         <h1>{t("home.offersTitle", { year: number })}</h1>
         <p>
           {t("home.offers", {
-            count: teamOffersOf(year),
+            count: year.offers.length,
           })}
         </p>
         <div className="actions">

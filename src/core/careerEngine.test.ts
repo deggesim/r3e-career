@@ -492,12 +492,13 @@ describe("the end of a year", () => {
       isRenewal: true,
     });
     expect(second.history).toEqual([{ ...first.year, offers: [] }]);
-    const free = freeIn(second.year.offers);
-    // A seat for sale is not a team that wants the driver
-    expect(free.length).toBeLessThan(second.year.offers.length);
+    // A team that asks for money wants the driver too
+    expect(freeIn(second.year.offers).length).toBeLessThan(
+      second.year.offers.length,
+    );
     expect(second.messages.at(-1)).toMatchObject({
       id: "2028-offers-open",
-      params: { offers: free.length },
+      params: { offers: second.year.offers.length },
     });
   });
 
@@ -818,7 +819,7 @@ const problemsOf = (career: Career): string[] => {
         (item) =>
           item.kind === "offers-open" &&
           item.year === year.number &&
-          item.params.offers !== freeIn(year.offers).length,
+          item.params.offers !== year.offers.length,
       ),
     "nothing can be done":
       year.phase === "racing" && nextRaceOf(year) === undefined,

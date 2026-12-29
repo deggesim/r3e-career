@@ -65,7 +65,6 @@ const Summary = ({
         ]}
       />
       {/* What to do next is said only of the running year */}
-      {isRunningYear && result?.debtCleared && <p>{t("money.debtCleared")}</p>}
       {isRunningYear &&
         isAiTooStrong(championship) &&
         aiLevel !== undefined &&

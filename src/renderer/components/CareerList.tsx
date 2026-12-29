@@ -68,6 +68,7 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
                 { dateStyle: "long" },
               ).format(new Date(saved.createdAt)),
             })}
+            {saved.isBankrupt && ` · ${t("bank.bankruptTitle")}`}
           </p>
         ) : (
           "problem" in career && (

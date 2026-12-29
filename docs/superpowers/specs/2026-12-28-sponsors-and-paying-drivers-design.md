@@ -63,7 +63,7 @@ At most one a year, on one of the championships signed that winter. It is option
 - Each goal has one invented sponsor name, the same in every language.
 
 Accepted: a player can spend the advance of one championship on a seat in another, then withdraw from the
-first. The worst case is a debt, which the end of the year clears.
+first. The worst case is a debt, and now the bank: see `2026-12-29-bank-design.md`.
 
 ## Paying drivers
 

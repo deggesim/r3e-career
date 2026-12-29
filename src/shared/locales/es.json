@@ -238,8 +238,25 @@
     "hits_one": "{{count}} golpe.",
     "hits_other": "{{count}} golpes.",
     "share": "Las reparaciones cuestan {{cost}}: pagas el {{share}}.",
-    "notRead": "Los daños no se leyeron, así que no pagas nada. Deja la app abierta mientras corres.",
-    "debtCleared": "Terminaste el año con una deuda: se ha cancelado y vuelves a empezar de cero."
+    "notRead": "Los daños no se leyeron, así que no pagas nada. Deja la app abierta mientras corres."
+  },
+  "bank": {
+    "title": "Banco",
+    "loan": "Préstamo",
+    "interest": "Intereses al año",
+    "after": "Saldo después",
+    "neededTitle": "Estás en números rojos",
+    "needed": "Te faltan {{missing}}. Pide un préstamo para seguir.",
+    "rule": "Solo puedes tener un préstamo abierto. Al final del año pagas los intereses y, si el saldo alcanza, devuelves todo el préstamo. Si antes vuelves a bajar de cero, o no puedes pagar los intereses, entras en bancarrota y la carrera termina.",
+    "tooSmall": "No alcanza para lo que te falta.",
+    "take": "Pedir {{amount}}",
+    "taken": "El banco ha cobrado {{interest}} de intereses.",
+    "repaid": "Has devuelto el préstamo de {{amount}}.",
+    "bankruptTitle": "Bancarrota",
+    "bankrupt": "{{driver}} no puede pagar al banco y se retira. La carrera ha terminado, pero aún puedes repasarla.",
+    "look": "Repasar la carrera",
+    "first": "Pide un préstamo antes del nuevo año",
+    "over": "El piloto está en bancarrota: esta carrera ha terminado."
   },
   "sponsor": {
     "title": "Patrocinador",

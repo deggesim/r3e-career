@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { readAiSamples, suggestAiLevel, type AiSample } from "../core/aiLevel";
+import { bankStatusOf } from "../core/bank";
 import { applyCareerEvent, startCareer } from "../core/careerEngine";
 import type { Career, CareerEvent, Championship } from "../core/careerYear";
 import {
@@ -152,7 +153,8 @@ const hasLayout = ({ tracks }: CareerCatalog, layoutId: number): boolean =>
 /** The installed game cannot give a race still to run, or in winter a seat without a price. */
 const isOutOfStep = (career: Career, catalog: CareerCatalog): boolean => {
   const { phase, offers, championships } = career.year;
-  if (awaitingRace(career)) return false;
+  // A career that is over has no race to run
+  if (awaitingRace(career) || bankStatusOf(career) === "bankrupt") return false;
   const toRace =
     phase === "offers"
       ? offers.flatMap(({ rounds }) => rounds)
@@ -199,17 +201,18 @@ const carOf = (
     .flatMap(({ report }) => report?.entries ?? [])
     .findLast((entry) => entry.liveryId === liveryId)?.carId;
 
-const entryOf = (
-  id: string,
-  { name, driverName, createdAt, reputation, year }: Career,
-): CareerEntry => ({
-  id,
-  name,
-  driverName,
-  createdAt,
-  reputation,
-  year: year.number,
-});
+const entryOf = (id: string, career: Career): CareerEntry => {
+  const { name, driverName, createdAt, reputation, year } = career;
+  return {
+    id,
+    name,
+    driverName,
+    createdAt,
+    reputation,
+    year: year.number,
+    ...(bankStatusOf(career) === "bankrupt" && { isBankrupt: true }),
+  };
+};
 
 /** Owns the state of the app. The window only shows it and sends commands. */
 export const createAppHost = ({
@@ -750,6 +753,12 @@ export const createAppHost = ({
       }
     }
     if (state.status !== "ready") return fail(t("noCareer"));
+    if (
+      bankStatusOf(state.career) === "bankrupt" &&
+      command.type !== "mark-read" &&
+      command.type !== "mark-all-read"
+    )
+      return fail(t("bank.over"));
     const race = awaitingRace(state.career);
 
     switch (command.type) {
@@ -772,6 +781,12 @@ export const createAppHost = ({
         const { seriesId } = command;
         if (typeof seriesId !== "string") return fail(t("unknownCommand"));
         await apply(state, { type: "championship-withdrawn", seriesId });
+        return OK;
+      }
+      case "take-loan": {
+        const { amount } = command;
+        if (!Number.isInteger(amount)) return fail(t("unknownCommand"));
+        await apply(state, { type: "loan-taken", amount });
         return OK;
       }
       case "change-ownership": {

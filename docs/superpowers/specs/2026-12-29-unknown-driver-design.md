@@ -42,8 +42,7 @@ is not a matter of years: it lasts until the reputation is there, and comes back
 
 ## Simulation
 
-`npm run game-check` fails in 6 of its 17 files, all because of these rules. Its limits wait for the bank, which
-changes the same numbers.
+Measured without the bank, with debts still cleared. The limits of `npm run game-check` were set again with the bank.
 
 - **Usually 16th:** 97% of the years end in debt, against 3% before. The limit is 50%.
 - **Usually 10th, one championship a year:** level 3 opens in 35% of the careers with MIXED rivals, against 58%, so no
@@ -51,4 +50,4 @@ changes the same numbers.
 
 ## Not here
 
-Loans and bankruptcy, which come next and end the clearing of debts.
+Loans and bankruptcy: see `2026-12-29-bank-design.md`, which ends the clearing of debts.

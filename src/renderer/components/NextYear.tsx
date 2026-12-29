@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
+import { bankStatusOf } from "../../core/bank";
 import type { ScreenProps } from "../screen";
 
 /** The end of a year: the last moment to update the cars and tracks that the new offers follow. */
@@ -22,6 +23,15 @@ export const NextYear = ({
         state: { focusHeading: true },
       });
   };
+  const status = bankStatusOf(career);
+  if (status)
+    return (
+      <p>
+        <Link to="/">
+          {t(status === "bankrupt" ? "bank.bankruptTitle" : "bank.first")}
+        </Link>
+      </p>
+    );
   return (
     <>
       <p>

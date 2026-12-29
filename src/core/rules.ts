@@ -19,6 +19,12 @@ export const clamp = (value: number, min: number, max: number): number =>
 
 /** All the money is in whole euros. Checked on simulated careers: see the economy spec. */
 export const START_BALANCE = 5000;
+/** One at a time. The rate is for a year. */
+export const LOANS = [
+  { amount: 5000, rate: 0.05 },
+  { amount: 10_000, rate: 0.1 },
+  { amount: 20_000, rate: 0.15 },
+];
 export const PRIZE_PER_POINT = 100;
 /** For each point of prestige that the reputation does not cover, multiplied by the level. */
 export const SEAT_PRICE = 525;

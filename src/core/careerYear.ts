@@ -65,9 +65,12 @@ export type Year = {
   phase: "offers" | "racing" | "finished";
   offers: Offer[];
   championships: Championship[];
-  /** Set when the year closes. */
-  result?: { reputation: number; debtCleared: boolean };
+  /** Set when the year closes. The last two are what the bank took. */
+  result?: { reputation: number; interest?: number; repaid?: number };
 };
+
+/** With the rate it had when it was taken. */
+export type Loan = { amount: number; rate: number };
 
 /** The interface writes the text from `kind` and `params`. */
 export type CareerMessage = {
@@ -101,8 +104,10 @@ export type Career = {
   raceFormat?: RaceFormat;
   /** From 0 to 100. Changes only at the end of a year. */
   reputation: number;
-  /** Money at the start of the running year, in euros. `balanceOf` gives today's. */
+  /** Money at the start of the running year, and the loan taken since. `balanceOf` gives today's. */
   balance: number;
+  /** The open one: see `bankStatusOf`. */
+  loan?: Loan;
   /** By series id, then by team name. */
   prestige: Record<string, Record<string, number>>;
   year: Year;
@@ -133,6 +138,7 @@ export type CareerEvent =
       damage?: Damage;
     }
   | { type: "championship-withdrawn"; seriesId: string }
+  | { type: "loan-taken"; amount: number }
   | {
       type: "ownership-changed";
       ownedCarIds: number[];

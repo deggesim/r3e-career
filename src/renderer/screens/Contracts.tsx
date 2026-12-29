@@ -7,6 +7,7 @@ import {
   MAX_CONTRACTS,
   signingProblem,
 } from "../../core/careerEngine";
+import { bankStatusOf } from "../../core/bank";
 import type { Championship, Offer } from "../../core/careerYear";
 import {
   balanceOf,
@@ -298,7 +299,15 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
       {offers.some(
         ({ contract }) => contract.price !== undefined && !contract.rookie,
       ) && <p>{t("contracts.market")}</p>}
-      <Facts items={[[t("money.balance"), money(balance)]]} />
+      <Facts
+        items={[
+          [t("money.balance"), money(balance)],
+          career.loan !== undefined && [
+            t("bank.loan"),
+            money(career.loan.amount),
+          ],
+        ]}
+      />
       {levels.sort().map((level) => (
         <section key={level} className={styles.level}>
           <h2>{t("level", { level })}</h2>
@@ -598,6 +607,7 @@ const Withdraw = ({
 export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
   const { t } = useTranslation();
   const { career } = state;
+  const isOver = bankStatusOf(career) === "bankrupt";
   const title = useRef<HTMLHeadingElement>(null);
   const { phase, number: year, championships } = state.career.year;
   if (phase === "offers")
@@ -638,6 +648,8 @@ export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
             <Sponsor championship={championship} />
             {championship.withdrawn ? (
               <h3>{t("home.withdrawn")}</h3>
+            ) : isOver ? (
+              <h3>{t("bank.bankruptTitle")}</h3>
             ) : (
               <>
                 <h3>{t("contracts.level")}</h3>
@@ -648,7 +660,7 @@ export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
                 />
               </>
             )}
-            {!isClosed(championship) && (
+            {!isOver && !isClosed(championship) && (
               <Withdraw
                 championship={championship}
                 state={state}

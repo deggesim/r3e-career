@@ -226,6 +226,7 @@ describe("export", () => {
     ["a name that is not a text", exported({ ...career(), name: {} })],
     ["no past years", exported({ ...career(), history: undefined })],
     ["a damaged past year", exported({ ...career(), history: [{}] })],
+    ["a loan without an amount", exported({ ...career(), loan: {} })],
     ["a null message", exported({ ...career(), messages: [null] })],
     ["no prestige", exported({ ...career(), prestige: undefined })],
     [

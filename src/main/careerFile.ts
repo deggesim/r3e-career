@@ -216,7 +216,12 @@ const canBeImported = (career: Career): boolean =>
   [career.createdAt, career.seed, career.driverName, career.name ?? ""].every(
     (text) => typeof text === "string",
   ) &&
-  [career.reputation, career.balance].every(Number.isFinite) &&
+  [
+    career.reputation,
+    career.balance,
+    career.loan ? career.loan.amount : 0,
+    career.loan ? career.loan.rate : 0,
+  ].every(Number.isFinite) &&
   [career.ownedCarIds, career.ownedTrackIds].every(Array.isArray) &&
   isObject(career.prestige) &&
   isYear(career.year) &&

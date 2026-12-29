@@ -84,6 +84,10 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
                 : "–",
             ],
             [t("money.balance"), money(balanceOf(career))],
+            career.loan !== undefined && [
+              t("bank.loan"),
+              money(career.loan.amount),
+            ],
           ]}
         />
       </section>

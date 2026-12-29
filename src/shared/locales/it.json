@@ -238,8 +238,25 @@
     "hits_one": "{{count}} urto.",
     "hits_other": "{{count}} urti.",
     "share": "Le riparazioni costano {{cost}}: ne paghi il {{share}}.",
-    "notRead": "I danni non sono stati letti, quindi non paghi nulla. Tieni aperta l’app mentre corri.",
-    "debtCleared": "Hai chiuso l’anno in debito: è stato cancellato e riparti da zero."
+    "notRead": "I danni non sono stati letti, quindi non paghi nulla. Tieni aperta l’app mentre corri."
+  },
+  "bank": {
+    "title": "Banca",
+    "loan": "Prestito",
+    "interest": "Interessi ogni anno",
+    "after": "Saldo dopo",
+    "neededTitle": "Sei sotto zero",
+    "needed": "Ti mancano {{missing}}. Prendi un prestito per andare avanti.",
+    "rule": "Puoi avere un solo prestito aperto. A fine anno paghi gli interessi e, se il saldo basta, restituisci tutto il prestito. Se prima torni sotto zero, o non riesci a pagare gli interessi, sei in bancarotta e la carriera finisce.",
+    "tooSmall": "Non basta a coprire quello che manca.",
+    "take": "Prendi {{amount}}",
+    "taken": "La banca ha preso {{interest}} di interessi.",
+    "repaid": "Hai restituito il prestito di {{amount}}.",
+    "bankruptTitle": "Bancarotta",
+    "bankrupt": "{{driver}} non riesce a pagare la banca e si ritira. La carriera è finita, ma puoi ancora riguardarla.",
+    "look": "Riguarda la carriera",
+    "first": "Prendi un prestito prima del nuovo anno",
+    "over": "Il pilota è in bancarotta: questa carriera è finita."
   },
   "sponsor": {
     "title": "Sponsor",

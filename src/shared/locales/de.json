@@ -238,8 +238,25 @@
     "hits_one": "{{count}} Treffer.",
     "hits_other": "{{count}} Treffer.",
     "share": "Die Reparaturen kosten {{cost}}: Du zahlst {{share}}.",
-    "notRead": "Der Schaden wurde nicht gelesen, du zahlst also nichts. Lass die App offen, während du fährst.",
-    "debtCleared": "Du hast das Jahr mit Schulden beendet: Sie wurden gestrichen, du fängst wieder bei null an."
+    "notRead": "Der Schaden wurde nicht gelesen, du zahlst also nichts. Lass die App offen, während du fährst."
+  },
+  "bank": {
+    "title": "Bank",
+    "loan": "Kredit",
+    "interest": "Zinsen pro Jahr",
+    "after": "Kontostand danach",
+    "neededTitle": "Du bist im Minus",
+    "needed": "Dir fehlen {{missing}}. Nimm einen Kredit auf, um weiterzumachen.",
+    "rule": "Es kann nur ein Kredit offen sein. Am Jahresende zahlst du die Zinsen und, wenn dein Kontostand reicht, den ganzen Kredit zurück. Rutschst du vorher wieder ins Minus oder kannst du die Zinsen nicht zahlen, bist du bankrott und die Karriere ist vorbei.",
+    "tooSmall": "Zu wenig für das, was dir fehlt.",
+    "take": "{{amount}} aufnehmen",
+    "taken": "Die Bank hat {{interest}} Zinsen eingezogen.",
+    "repaid": "Du hast den Kredit von {{amount}} zurückgezahlt.",
+    "bankruptTitle": "Bankrott",
+    "bankrupt": "{{driver}} kann die Bank nicht bezahlen und hört auf. Die Karriere ist vorbei, aber du kannst sie dir noch ansehen.",
+    "look": "Karriere ansehen",
+    "first": "Nimm vor dem neuen Jahr einen Kredit auf",
+    "over": "Der Fahrer ist bankrott: Diese Karriere ist vorbei."
   },
   "sponsor": {
     "title": "Sponsor",

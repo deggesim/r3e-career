@@ -238,8 +238,25 @@
     "hits_one": "{{count}} hit.",
     "hits_other": "{{count}} hits.",
     "share": "The repairs cost {{cost}}: you pay {{share}}.",
-    "notRead": "The damage was not read, so you pay nothing. Keep the app open while you race.",
-    "debtCleared": "You ended the year in debt: it was cleared, and you start again from zero."
+    "notRead": "The damage was not read, so you pay nothing. Keep the app open while you race."
+  },
+  "bank": {
+    "title": "Bank",
+    "loan": "Loan",
+    "interest": "Interest each year",
+    "after": "Balance after",
+    "neededTitle": "You are below zero",
+    "needed": "You are {{missing}} short. Take a loan to go on.",
+    "rule": "Only one loan can be open. At the end of the year you pay the interest and, if the balance covers it, give back the whole loan. If you go below zero again before that, or cannot pay the interest, you are bankrupt and the career is over.",
+    "tooSmall": "Not enough to cover it.",
+    "take": "Take {{amount}}",
+    "taken": "The bank took {{interest}} of interest.",
+    "repaid": "You gave back the loan of {{amount}}.",
+    "bankruptTitle": "Bankrupt",
+    "bankrupt": "{{driver}} cannot pay the bank and retires. The career is over, but you can still look back at it.",
+    "look": "Look back at the career",
+    "first": "Take a loan before the new year",
+    "over": "The driver is bankrupt: this career is over."
   },
   "sponsor": {
     "title": "Sponsor",

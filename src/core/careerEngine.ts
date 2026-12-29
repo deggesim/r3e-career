@@ -8,6 +8,7 @@ import type {
   Year,
 } from "./careerYear";
 import type { CareerCatalog } from "./catalog";
+import { bankStatusOf, closeYear, covers } from "./bank";
 import {
   averagePlaceOf,
   balanceOf,
@@ -39,6 +40,7 @@ import {
   AI_LEVEL,
   AI_LEVEL_LOCK,
   isFalseStart,
+  LOANS,
   RENEWAL_TRUST,
   START_BALANCE,
   START_REPUTATION,
@@ -228,7 +230,7 @@ const reschedule = (
   });
 };
 
-/** Closes the year if no championship is still open: reputation moves and a debt is cleared. */
+/** Closes the year if no championship is still open: reputation moves and the bank takes its part. */
 const finishIfOver = (career: Career): Career => {
   const { year } = career;
   if (!year.championships.every(isClosed)) return career;
@@ -236,16 +238,16 @@ const finishIfOver = (career: Career): Career => {
     career.reputation,
     year.championships.map((each) => reputationGainOf(each, career.reputation)),
   );
-  const balance = balanceOf(career);
+  const { balance, loan, ...bank } = closeYear(balanceOf(career), career.loan);
   return {
     ...career,
     reputation,
-    // Without this, a driver who crashes often in a weak team would never leave the debt
-    balance: Math.max(0, balance),
+    balance,
+    loan,
     year: {
       ...year,
       phase: "finished",
-      result: { reputation, debtCleared: balance < 0 },
+      result: { reputation, ...bank },
     },
     messages: [
       ...career.messages,
@@ -349,6 +351,13 @@ export const applyCareerEvent = (
   catalog: CareerCatalog,
 ): Career => {
   const { year } = career;
+  const status = bankStatusOf(career);
+  if (
+    status === "bankrupt" &&
+    event.type !== "message-read" &&
+    event.type !== "all-messages-read"
+  )
+    return refuse("the driver is bankrupt");
 
   const requireChampionship = (seriesId: string): Championship => {
     const found = year.championships.find((each) => each.seriesId === seriesId);
@@ -423,7 +432,14 @@ export const applyCareerEvent = (
         aiLevel: event.level,
       });
     }
+    case "loan-taken": {
+      const loan = LOANS.find(({ amount }) => amount === event.amount);
+      if (status !== "loan-needed" || !loan || !covers(loan, balanceOf(career)))
+        return refuse(`the bank does not lend ${event.amount}`);
+      return { ...career, loan, balance: career.balance + loan.amount };
+    }
     case "race-launched": {
+      if (status) return refuse("the driver needs a loan first");
       const { championship, round } = requireNext(event, "scheduled");
       if (championship.aiLevel === undefined)
         return refuse("the AI level is not set");
@@ -469,6 +485,7 @@ export const applyCareerEvent = (
     }
     case "next-year-started": {
       if (year.phase !== "finished") return refuse("the year is not finished");
+      if (status) return refuse("the driver needs a loan first");
       const history = [...career.history, { ...year, offers: [] }];
       const next = openWinter({ ...career, history }, year.number + 1, catalog);
       const offersOpen = message(next.year.number, "offers-open", {

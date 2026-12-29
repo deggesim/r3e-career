@@ -14,8 +14,10 @@ const MAIN = "career.json";
 const BACKUP = "career.bak.json";
 const TEMPORARY = "career.tmp.json";
 const SCHEMA_VERSION = 3;
+const EXPORT_FORMAT = "r3e-career-export";
+const EXPORT_VERSION = 1;
 
-type LoadedCareer =
+export type LoadedCareer =
   | { kind: "none" }
   | { kind: "career"; career: Career; fromBackup: boolean }
   /** Written by a newer version of the app: never write over it. */
@@ -28,16 +30,8 @@ type LoadedCareer =
 const isMissing = (error: unknown): boolean =>
   (error as NodeJS.ErrnoException).code === "ENOENT";
 
-/** The career in a file, or why it cannot be used. */
-const read = async (
-  file: string,
-): Promise<LoadedCareer | "missing" | "unreadable"> => {
-  let value: unknown;
-  try {
-    value = JSON.parse(await readFile(file, "utf8"));
-  } catch (error) {
-    return isMissing(error) ? "missing" : "unreadable";
-  }
+/** The career in the content of a file, or why it cannot be used. */
+const careerIn = (value: unknown): LoadedCareer | "unreadable" => {
   const { schemaVersion, year } = (value ?? {}) as {
     schemaVersion?: unknown;
     year?: unknown;
@@ -54,6 +48,16 @@ const read = async (
   )
     return "unreadable";
   return { kind: "career", career: value as Career, fromBackup: false };
+};
+
+const read = async (
+  file: string,
+): Promise<LoadedCareer | "missing" | "unreadable"> => {
+  try {
+    return careerIn(JSON.parse(await readFile(file, "utf8")));
+  } catch (error) {
+    return isMissing(error) ? "missing" : "unreadable";
+  }
 };
 
 /** The save in `folder`, or its backup when the save cannot be read. */
@@ -85,41 +89,155 @@ export const saveCareer = async (
   await rename(path.join(folder, TEMPORARY), path.join(folder, MAIN));
 };
 
-/**
- * Moves the save and its backup to `archive`, named after the career's start. Nothing is deleted or
- * replaced: a career started when an unreadable save was archived has the same name.
- */
-export const archiveCareer = async (
-  folder: string,
-  now: Date,
-): Promise<void> => {
-  const main = await read(path.join(folder, MAIN));
-  const createdAt =
-    typeof main === "object" && main.kind === "career"
-      ? main.career.createdAt
-      : now.toISOString();
-  // Windows refuses ":" in file names
-  const start = createdAt.replace(/[:.]/g, "-");
-  const archive = path.join(folder, "archive");
-  await mkdir(archive, { recursive: true });
-  const taken = await readdir(archive);
-  let name = start;
-  for (
-    let copy = 2;
-    taken.includes(`${name}.json`) || taken.includes(`${name}.bak.json`);
-    copy++
-  )
-    name = `${start}-${copy}`;
-
-  for (const [file, archived] of [
-    [MAIN, `${name}.json`],
-    [BACKUP, `${name}.bak.json`],
-  ] as const) {
-    await rename(path.join(folder, file), path.join(archive, archived)).catch(
-      (error: unknown) => {
-        if (!isMissing(error)) throw error;
-      },
-    );
+/** Makes a folder named after the career's start, or that name with a number when it is taken. */
+const makeFolder = async (
+  careersFolder: string,
+  createdAt: string,
+): Promise<string> => {
+  await mkdir(careersFolder, { recursive: true });
+  // Read as a date: an imported text must not lead to another folder. Windows refuses ":" in names
+  const start = new Date(createdAt).toISOString().replace(/[:.]/g, "-");
+  for (let copy = 1; ; copy++) {
+    const id = copy === 1 ? start : `${start}-${copy}`;
+    try {
+      await mkdir(path.join(careersFolder, id));
+      return id;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    }
   }
-  await rm(path.join(folder, TEMPORARY), { force: true });
+};
+
+/** Saves a career in a new folder of `careersFolder`, and answers its id: the name of the folder. */
+export const createCareer = async (
+  careersFolder: string,
+  career: Career,
+): Promise<string> => {
+  const id = await makeFolder(careersFolder, career.createdAt);
+  const folder = path.join(careersFolder, id);
+  try {
+    await saveCareer(folder, career);
+  } catch (error) {
+    await rm(folder, { recursive: true, force: true });
+    throw error;
+  }
+  return id;
+};
+
+/** All the careers, the one started first at the top, also those that cannot be opened. */
+export const listCareers = async (
+  careersFolder: string,
+): Promise<{ id: string; saved: LoadedCareer }[]> => {
+  const names = await readdir(careersFolder).catch((error: unknown) => {
+    if (isMissing(error)) return [];
+    throw error;
+  });
+  const careers = await Promise.all(
+    names.sort().map(async (id) => ({
+      id,
+      saved: await loadCareer(path.join(careersFolder, id)),
+    })),
+  );
+  return careers.filter(({ saved }) => saved.kind !== "none");
+};
+
+/** Moves the save of a version with a single career, and its backup, to a folder of its own. */
+export const adoptOldSave = async (
+  userDataFolder: string,
+  careersFolder: string,
+  now: Date,
+): Promise<string | undefined> => {
+  const old = await loadCareer(userDataFolder);
+  if (old.kind === "none") return undefined;
+  const id = await makeFolder(
+    careersFolder,
+    old.kind === "career" ? old.career.createdAt : now.toISOString(),
+  );
+  for (const file of [BACKUP, MAIN])
+    await rename(
+      path.join(userDataFolder, file),
+      path.join(careersFolder, id, file),
+    ).catch((error: unknown) => {
+      if (!isMissing(error)) throw error;
+    });
+  await rm(path.join(userDataFolder, TEMPORARY), { force: true });
+  return id;
+};
+
+/** Writes to a temporary file first: an older export is replaced only by a whole one. */
+export const writeExport = async (
+  file: string,
+  careers: Career[],
+): Promise<void> => {
+  const temporary = `${file}.tmp`;
+  try {
+    await writeFile(
+      temporary,
+      JSON.stringify({
+        format: EXPORT_FORMAT,
+        version: EXPORT_VERSION,
+        careers,
+      }),
+    );
+    await rename(temporary, file);
+  } catch (error) {
+    await rm(temporary, { force: true });
+    throw error;
+  }
+};
+
+/** More than for a save of this folder: the file comes from outside. */
+const canBeImported = ({
+  createdAt,
+  seed,
+  driverName,
+  name,
+  reputation,
+  balance,
+  year,
+  ...lists
+}: Career): boolean =>
+  typeof createdAt === "string" &&
+  !Number.isNaN(Date.parse(createdAt)) &&
+  [seed, driverName, name ?? ""].every((text) => typeof text === "string") &&
+  [reputation, balance, year.number].every(Number.isFinite) &&
+  [
+    lists.ownedCarIds,
+    lists.ownedTrackIds,
+    lists.history,
+    lists.messages,
+    year.offers,
+    year.championships,
+  ].every(Array.isArray);
+
+/** The careers of an export. One that cannot be opened refuses the whole file. */
+export const parseExport = (
+  text: string,
+): { careers: Career[] } | { failure: "not-export" | "too-new" } => {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return { failure: "not-export" };
+  }
+  const { format, version, careers } = (value ?? {}) as Record<string, unknown>;
+  if (format !== EXPORT_FORMAT || typeof version !== "number")
+    return { failure: "not-export" };
+  if (version > EXPORT_VERSION) return { failure: "too-new" };
+  if (!Array.isArray(careers) || careers.length === 0)
+    return { failure: "not-export" };
+
+  const read = careers.map(careerIn);
+  if (read.some((each) => typeof each === "object" && each.kind === "too-new"))
+    return { failure: "too-new" };
+  const valid = read.flatMap((each) =>
+    typeof each === "object" &&
+    each.kind === "career" &&
+    canBeImported(each.career)
+      ? [each.career]
+      : [],
+  );
+  return valid.length === careers.length
+    ? { careers: valid }
+    : { failure: "not-export" };
 };

@@ -89,6 +89,8 @@ export type Career = {
   schemaVersion: 3;
   createdAt: string;
   seed: string;
+  /** Given by the player to tell the careers apart. Without it, the driver's name does. */
+  name?: string;
   driverName: string;
   ownedCarIds: number[];
   ownedTrackIds: number[];

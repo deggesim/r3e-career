@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T07:23:40.017Z",
+  "title": "Design System: R3E Career",
+  "extensions": {
+    "colorMeta": {
+      "flag-yellow": {
+        "role": "primary",
+        "displayName": "Flag Yellow",
+        "canonical": "#f5c400",
+        "tonalRamp": [
+          "oklch(15% 0.095 90)",
+          "oklch(26% 0.138 90)",
+          "oklch(37% 0.172 90)",
+          "oklch(49% 0.172 90)",
+          "oklch(60% 0.172 90)",
+          "oklch(72% 0.155 90)",
+          "oklch(84% 0.120 90)",
+          "oklch(95% 0.060 90)"
+        ]
+      },
+      "racing-green": {
+        "role": "neutral",
+        "displayName": "Racing Green",
+        "canonical": "#0e3b2c",
+        "tonalRamp": [
+          "oklch(15% 0.031 167)",
+          "oklch(26% 0.045 167)",
+          "oklch(37% 0.056 167)",
+          "oklch(49% 0.056 167)",
+          "oklch(60% 0.056 167)",
+          "oklch(72% 0.050 167)",
+          "oklch(84% 0.039 167)",
+          "oklch(95% 0.020 167)"
+        ]
+      },
+      "deep-green": {
+        "role": "neutral",
+        "displayName": "Deep Green",
+        "canonical": "#092a1f",
+        "tonalRamp": [
+          "oklch(15% 0.024 167)",
+          "oklch(26% 0.035 167)",
+          "oklch(37% 0.044 167)",
+          "oklch(49% 0.044 167)",
+          "oklch(60% 0.044 167)",
+          "oklch(72% 0.040 167)",
+          "oklch(84% 0.031 167)",
+          "oklch(95% 0.015 167)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line Green",
+        "canonical": "#2b5b49",
+        "tonalRamp": [
+          "oklch(15% 0.034 167)",
+          "oklch(26% 0.049 167)",
+          "oklch(37% 0.061 167)",
+          "oklch(49% 0.061 167)",
+          "oklch(60% 0.061 167)",
+          "oklch(72% 0.055 167)",
+          "oklch(84% 0.043 167)",
+          "oklch(95% 0.021 167)"
+        ]
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Chalk",
+        "canonical": "#f4f6f1",
+        "tonalRamp": [
+          "oklch(15% 0.004 124)",
+          "oklch(26% 0.006 124)",
+          "oklch(37% 0.007 124)",
+          "oklch(49% 0.007 124)",
+          "oklch(60% 0.007 124)",
+          "oklch(72% 0.006 124)",
+          "oklch(84% 0.005 124)",
+          "oklch(95% 0.002 124)"
+        ]
+      },
+      "moss": {
+        "role": "neutral",
+        "displayName": "Moss",
+        "canonical": "#b3c9be",
+        "tonalRamp": [
+          "oklch(15% 0.015 164)",
+          "oklch(26% 0.022 164)",
+          "oklch(37% 0.028 164)",
+          "oklch(49% 0.028 164)",
+          "oklch(60% 0.028 164)",
+          "oklch(72% 0.025 164)",
+          "oklch(84% 0.020 164)",
+          "oklch(95% 0.010 164)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0a0f0d",
+        "tonalRamp": [
+          "oklch(15% 0.005 169)",
+          "oklch(26% 0.007 169)",
+          "oklch(37% 0.009 169)",
+          "oklch(49% 0.009 169)",
+          "oklch(60% 0.009 169)",
+          "oklch(72% 0.008 169)",
+          "oklch(84% 0.006 169)",
+          "oklch(95% 0.003 169)"
+        ]
+      },
+      "flag-red": {
+        "role": "status",
+        "displayName": "Flag Red",
+        "canonical": "#ff9b8a",
+        "tonalRamp": [
+          "oklch(15% 0.068 30)",
+          "oklch(26% 0.098 30)",
+          "oklch(37% 0.123 30)",
+          "oklch(49% 0.123 30)",
+          "oklch(60% 0.123 30)",
+          "oklch(72% 0.111 30)",
+          "oklch(84% 0.086 30)",
+          "oklch(95% 0.043 30)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one title of a screen, at 80% width."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Values of the facts, track layout, waiting state."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section titles, series names, app name."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Buttons, menu, filters."
+      },
+      "plate": {
+        "displayName": "Plate",
+        "purpose": "Only car numbers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Sentences and tables, up to 62 characters a line."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Names above values, details, senders."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "title-bar-compact",
+        "value": "62rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The next step of the screen or form.",
+      "html": "<button class=\"ds-primary\">Race</button>",
+      "css": ".ds-primary { box-sizing: border-box; padding: 0.6rem 1.1rem; border: 1px solid var(--moss, #b3c9be); border-radius: 3px; background: none; color: var(--chalk, #f4f6f1); font: 600 1rem var(--font-display, Bahnschrift, \"DIN Alternate\", \"Arial Narrow\", sans-serif); cursor: pointer; } .ds-primary:hover { background: var(--deep-green, #092a1f); } .ds-primary:disabled { opacity: 0.5; cursor: not-allowed; } .ds-primary:focus-visible { outline: 3px solid var(--chalk, #f4f6f1); outline-offset: 3px; } .ds-primary { border-color: var(--flag-yellow, #f5c400); background: var(--flag-yellow, #f5c400); color: var(--ink, #0a0f0d); } .ds-primary:hover { border-color: var(--chalk, #f4f6f1); background: var(--chalk, #f4f6f1); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every other action.",
+      "html": "<button class=\"ds-secondary\">Cancel</button>",
+      "css": ".ds-secondary { box-sizing: border-box; padding: 0.6rem 1.1rem; border: 1px solid var(--moss, #b3c9be); border-radius: 3px; background: none; color: var(--chalk, #f4f6f1); font: 600 1rem var(--font-display, Bahnschrift, \"DIN Alternate\", \"Arial Narrow\", sans-serif); cursor: pointer; } .ds-secondary:hover { background: var(--deep-green, #092a1f); } .ds-secondary:disabled { opacity: 0.5; cursor: not-allowed; } .ds-secondary:focus-visible { outline: 3px solid var(--chalk, #f4f6f1); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A field with its label above and its help below.",
+      "html": "<label class=\"ds-field\">Driver name<input class=\"ds-input\" type=\"text\" value=\"Ada\"></label>",
+      "css": ".ds-field { display: grid; justify-items: start; gap: 0.35rem; color: var(--chalk, #f4f6f1); font: 1rem/1.55 var(--font-text, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); } .ds-input { box-sizing: border-box; width: 20rem; max-width: 100%; padding: 0.55rem 0.7rem; border: 1px solid var(--moss, #b3c9be); border-radius: 3px; background: var(--deep-green, #092a1f); color: var(--chalk, #f4f6f1); font: 1rem var(--font-text, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); } .ds-input:focus-visible { outline: 3px solid var(--chalk, #f4f6f1); outline-offset: 3px; }"
+    },
+    {
+      "name": "Title Bar Menu",
+      "kind": "nav",
+      "refersTo": "title-bar",
+      "description": "The screens of the app, in the bar the app draws itself.",
+      "html": "<nav class=\"ds-menu\"><a class=\"ds-menu-item\" href=\"#\" aria-current=\"page\">Home</a><a class=\"ds-menu-item\" href=\"#\">Season</a><a class=\"ds-menu-item\" href=\"#\">Contracts</a></nav>",
+      "css": ".ds-menu { display: flex; height: 2.5rem; background: var(--deep-green, #092a1f); } .ds-menu-item { display: flex; align-items: center; padding: 0 0.8rem; border-top: 3px solid transparent; border-bottom: 3px solid transparent; color: var(--chalk, #f4f6f1); font: 600 1rem var(--font-display, Bahnschrift, \"DIN Alternate\", \"Arial Narrow\", sans-serif); text-decoration: none; } .ds-menu-item:hover { background: var(--racing-green, #0e3b2c); } .ds-menu-item[aria-current] { border-bottom-color: var(--flag-yellow, #f5c400); } .ds-menu-item:focus-visible { outline: 3px solid var(--chalk, #f4f6f1); outline-offset: -3px; }"
+    },
+    {
+      "name": "Offer Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A seat the player can choose. The yellow border says it is chosen.",
+      "html": "<div class=\"ds-offer\"><label class=\"ds-pick\"><input class=\"ds-check\" type=\"checkbox\" checked>Renault Clio Cup</label><p class=\"ds-team\"><span class=\"ds-plate\">23</span>Team name</p></div>",
+      "css": ".ds-offer { padding: 1rem 1.25rem; border: 1px solid var(--flag-yellow, #f5c400); border-radius: 3px; background: var(--deep-green, #092a1f); color: var(--chalk, #f4f6f1); font: 1rem/1.55 var(--font-text, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); } .ds-pick { display: flex; align-items: center; gap: 0.6rem; font: 600 1.125rem/1.3 var(--font-display, Bahnschrift, \"DIN Alternate\", \"Arial Narrow\", sans-serif); } .ds-check { flex: none; width: 1.1rem; height: 1.1rem; accent-color: var(--flag-yellow, #f5c400); } .ds-check:focus-visible { outline: 3px solid var(--chalk, #f4f6f1); outline-offset: 3px; } .ds-team { display: flex; align-items: center; gap: 0.6rem; margin: 0.75rem 0 0; } .ds-plate { display: inline-block; box-sizing: border-box; min-width: 2.75rem; padding: 0.1rem 0.4rem; border-radius: 2px; background: var(--chalk, #f4f6f1); color: var(--ink, #0a0f0d); font: 700 1.25rem/1.3 var(--font-display, Bahnschrift, \"DIN Alternate\", \"Arial Narrow\", sans-serif); font-variant-numeric: tabular-nums; text-align: center; }"
+    },
+    {
+      "name": "Number Plate",
+      "kind": "custom",
+      "refersTo": "number-plate",
+      "description": "The number of a car, and only that.",
+      "html": "<span class=\"ds-plate\">23</span>",
+      "css": ".ds-plate { display: inline-block; box-sizing: border-box; min-width: 2.75rem; padding: 0.1rem 0.4rem; border-radius: 2px; background: var(--chalk, #f4f6f1); color: var(--ink, #0a0f0d); font: 700 1.25rem/1.3 var(--font-display, Bahnschrift, \"DIN Alternate\", \"Arial Narrow\", sans-serif); font-variant-numeric: tabular-nums; text-align: center; }"
+    },
+    {
+      "name": "Facts",
+      "kind": "custom",
+      "description": "Labelled values in a row, without boxes.",
+      "html": "<dl class=\"ds-facts\"><div><dt class=\"ds-fact-label\">Result</dt><dd class=\"ds-fact-value\">P7</dd></div><div><dt class=\"ds-fact-label\">Trust</dt><dd class=\"ds-fact-value\">+3 → 53</dd></div></dl>",
+      "css": ".ds-facts { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 0; } .ds-fact-label { color: var(--moss, #b3c9be); font: 0.875rem/1.55 var(--font-text, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); } .ds-fact-value { margin: 0; color: var(--chalk, #f4f6f1); font: 600 1.375rem/1.3 var(--font-display, Bahnschrift, \"DIN Alternate\", \"Arial Narrow\", sans-serif); }"
+    },
+    {
+      "name": "Standings Row",
+      "kind": "custom",
+      "description": "Thin lines between rows; the player's row is yellow.",
+      "html": "<table class=\"ds-table\"><tr><th class=\"ds-th\">Pos.</th><th class=\"ds-th\">Driver</th><th class=\"ds-th\">Points</th></tr><tr class=\"ds-you\"><td class=\"ds-td\">6</td><td class=\"ds-td\">You</td><td class=\"ds-td\">41</td></tr><tr><td class=\"ds-td\">7</td><td class=\"ds-td\">Rival</td><td class=\"ds-td\">38</td></tr></table>",
+      "css": ".ds-table { width: 100%; border-collapse: collapse; color: var(--chalk, #f4f6f1); font: 1rem/1.55 var(--font-text, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-th { padding: 0 1rem 0.5rem 0; color: var(--moss, #b3c9be); font-weight: 400; text-align: left; } .ds-td { padding: 0.45rem 1rem 0.45rem 0; border-top: 1px solid var(--line, #2b5b49); } .ds-you { color: var(--flag-yellow, #f5c400); font-weight: 600; }"
+    },
+    {
+      "name": "Notice",
+      "kind": "custom",
+      "refersTo": "notice",
+      "description": "A question, a warning, or what was just done.",
+      "html": "<p class=\"ds-notice\">Finish or cancel the race first.</p>",
+      "css": ".ds-notice { margin: 0; padding: 1rem; border-left: 3px solid var(--flag-yellow, #f5c400); background: var(--deep-green, #092a1f); color: var(--chalk, #f4f6f1); font: 1rem/1.55 var(--font-text, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); }"
+    },
+    {
+      "name": "Season Flag",
+      "kind": "custom",
+      "description": "One column for each race of the year; finished ones turn ink and chalk.",
+      "html": "<div class=\"ds-flag\" aria-hidden=\"true\"><span class=\"ds-column ds-done\"></span><span class=\"ds-column ds-done\"></span><span class=\"ds-column ds-done\"></span><span class=\"ds-column\"></span><span class=\"ds-column\"></span><span class=\"ds-column\"></span><span class=\"ds-column\"></span><span class=\"ds-column\"></span></div>",
+      "css": ".ds-flag { display: grid; grid-auto-columns: 1.5rem; grid-auto-flow: column; } .ds-column { height: 4.5rem; background: repeating-linear-gradient(var(--deep-green, #092a1f) 0 1.5rem, var(--line, #2b5b49) 1.5rem 3rem); background-size: 100% 3rem; } .ds-column:nth-child(even) { background-position-y: 1.5rem; } .ds-done { background-image: repeating-linear-gradient(var(--ink, #0a0f0d) 0 1.5rem, var(--chalk, #f4f6f1) 1.5rem 3rem); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Paddock Office",
+    "overview": "The desk behind the garage, where the team keeps the contracts, the calendar, the mail and the accounts. The driver comes in between two races, reads what changed, signs what has to be signed, and goes back to the car. Everything is in its place and nothing is there for show.\n\nThe room is painted in racing green, from edge to edge. Papers are only a darker green with a thin line around them. White number plates are the brightest objects in the lists, because a car is known by its number. One yellow says where the driver is and what to do next. The lettering is that of road signs.\n\nThe app must never look like neon esports (glows, gradients, carbon fibre, slanted panels, RGB accents), nor like a copy of RaceRoom's menu: nobody may take it for the official game.",
+    "keyCharacteristics": [
+      "One dark theme, flat, with two greens and no shadow.",
+      "One yellow, for the player and the next step.",
+      "Rows and thin lines before boxes.",
+      "Road-sign lettering for names, numbers and actions; the Windows text face for everything else.",
+      "The chequered flag fills up as the year goes on."
+    ],
+    "rules": [
+      {
+        "name": "The One Yellow Rule",
+        "body": "Yellow means \"this is you\" or \"this needs you now\". A yellow thing that is neither is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plate Rule",
+        "body": "A solid chalk rectangle is a car number. Nothing else in the app looks like one.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Hands Rule",
+        "body": "Bahnschrift writes what is read at a glance: names, values, numbers, actions. Segoe writes what is read as a sentence. A sentence in Bahnschrift is wrong.",
+        "section": "typography"
+      },
+      {
+        "name": "The Aligned Figures Rule",
+        "body": "Figures in tables, dates and amounts are tabular, so columns can be compared.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Rule",
+        "body": "No shadow, no gradient that imitates light, no blur. The squares of the flag are drawn with gradients, but they have hard edges.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Real Change Rule",
+        "body": "Motion may mark something that really changed, such as a new result or a completed column of the flag. Motion for its own sake is wrong.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the tokens of `src/renderer/tokens.css`. A new colour needs a reason that no token covers.",
+      "Do keep yellow for the player and the next step.",
+      "Do show values as facts or rows first. Use a card only for something the player can sign or has signed.",
+      "Do write the reason next to a number that changed and next to a button that cannot be pressed.",
+      "Do try every new text in the five languages at 900 × 520.",
+      "Do keep the space of a missing picture, and put a text next to every picture."
+    ],
+    "donts": [
+      "Don't use glows, gradients, carbon fibre, slanted panels or RGB accents: that is neon esports.",
+      "Don't imitate RaceRoom's menu, its logo or its layout.",
+      "Don't add shadows, or motion that marks no real change.",
+      "Don't set anything but a car number on a solid chalk plate.",
+      "Don't write sentences in Bahnschrift, or longer than 62 characters a line.",
+      "Don't use `style` attributes in HTML: the built app blocks them. Use CSS modules."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "e912a2b4052318aba9b1b49250dc4d5ef6a6a85550c11be0053122b971a8a956"
+  }
+}

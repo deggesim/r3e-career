@@ -1,3 +1,10 @@
+# [0.8.0](https://github.com/deggesim/r3e-career/compare/v0.7.0...v0.8.0) (2026-12-29)
+
+
+### Features
+
+* many careers, with export and import ([#18](https://github.com/deggesim/r3e-career/issues/18)) ([f48c02e](https://github.com/deggesim/r3e-career/commit/f48c02e2b20add9389125b72f6166c6b9d53c3de))
+
 # [0.7.0](https://github.com/deggesim/r3e-career/compare/v0.6.0...v0.7.0) (2026-12-29)
 
 

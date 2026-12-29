@@ -34,6 +34,7 @@ import { LoanPicker, OpenLoan } from "../components/Bank";
 import { Facts } from "../components/Facts";
 import { NextYear } from "../components/NextYear";
 import { OwnershipForm } from "../components/OwnershipForm";
+import { Picture } from "../components/Picture";
 import { Standings } from "../components/Standings";
 import { layoutOf } from "../lookup";
 import type { ScreenProps } from "../screen";
@@ -382,10 +383,15 @@ const Championships = ({
               aria-current={championship === next?.championship || undefined}
             >
               <td>
-                <Link to={`/season/${number}/${seriesId}`}>
-                  {seriesOf(seriesId).name}
-                </Link>
-                <div className={styles.team}>{contract.teamName}</div>
+                <div className={styles.series}>
+                  <Picture id={contract.liveryId} kind="car" />
+                  <div>
+                    <Link to={`/season/${number}/${seriesId}`}>
+                      {seriesOf(seriesId).name}
+                    </Link>
+                    <div className={styles.team}>{contract.teamName}</div>
+                  </div>
+                </div>
               </td>
               <td>
                 {hasResult(championship)

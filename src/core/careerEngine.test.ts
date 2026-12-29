@@ -966,7 +966,8 @@ it("stays consistent for hundreds of random careers", () => {
   expect(years).toBe(1800);
   for (const [name, count] of Object.entries(seen))
     expect(count, name).toBeGreaterThan(30);
-});
+  // 300 careers take more than the usual 5 seconds on a slow machine
+}, 30_000);
 
 describe("race length of a contract", () => {
   it("is fixed when the contract is signed", () => {

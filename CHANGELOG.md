@@ -1,3 +1,10 @@
+# [0.7.0](https://github.com/deggesim/r3e-career/compare/v0.6.0...v0.7.0) (2026-12-29)
+
+
+### Features
+
+* sponsors and paying drivers ([#17](https://github.com/deggesim/r3e-career/issues/17)) ([fbe5a3c](https://github.com/deggesim/r3e-career/commit/fbe5a3c1120d275804b6590161e796468b52fc9f))
+
 # [0.6.0](https://github.com/deggesim/r3e-career/compare/v0.5.1...v0.6.0) (2026-12-28)
 
 

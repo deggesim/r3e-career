@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-29, milestones 7 to 12 built. Update this file when a milestone ends.
+**Updated:** 2026-12-29, milestones 7 to 13 built. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
 the result comes back by itself. Version 0.8.0 is released: dated years with up to three championships among
@@ -19,6 +19,7 @@ the result comes back by itself. Version 0.8.0 is released: dated years with up 
 | 10  | Simulated careers to fix the numbers                | Done (`npm run game-check`). One wish given up in 11   |
 | 11  | Sponsors and paying drivers                         | Built, 403 unit tests. Not tried with the real game    |
 | 12  | Many careers: switch, rename, delete, export        | Built, 438 unit tests. Real save opened from a copy    |
+| 13  | The unknown driver: one free seat, no salary        | Built, 442 unit tests. Not tried with the real game    |
 
 The counts are of the whole project when each was built. An app test plays a year of two championships
 through the screens, with result files it writes itself.
@@ -69,6 +70,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 
 ## Not verified
 
+- **`npm run game-check` fails in 6 files** since milestone 13: see "Simulation" in
+  `docs/superpowers/specs/2026-12-29-unknown-driver-design.md`. To be set again with loans and bankruptcy.
 - **A long race** (45 minutes or more) started by the app in the real game.
 - **The import of owned content** with the game closed, from the installed app, and with a menu not in
   English. Which of the 130 cars has no picture is not known.
@@ -133,6 +136,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
   never came out of it.
 - Above level 1 a seat costs money, renewals included, unless the reputation is well above the level (`freeReachOf`).
   A free seat at the highest level every year would undo it: not paying was then always better.
+- Below a reputation of 30 (`isUnknown`) level 1 gives one free seat, at random, and no salary. The terms are written
+  in the contract (`rookie`): derived from the reputation, they would change the past years.
 - A seat that only a sponsor can pay can be ticked: `canBeSigned` opens the box, `signingProblem` opens Sign.
 
 ## Next

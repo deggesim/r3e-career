@@ -1326,7 +1326,7 @@ describe("app host: after a game update", () => {
     await update(host, {});
     await send(host, { type: "start-next-year" });
     expect((await ready(host)).career.year).toMatchObject({
-      number: 2028,
+      number: 2027,
       phase: "offers",
     });
   });

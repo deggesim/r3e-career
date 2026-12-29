@@ -3,6 +3,7 @@ import type { Championship, Offer, Year } from "./careerYear";
 import { seatsOf, type CareerCatalog } from "./catalog";
 import { careerCatalog, raceResult } from "./fixtures";
 import { freeReachOf, reachOf, seatPriceOf } from "./ladder";
+import { ROOKIE_SEAT_PRICE } from "./rules";
 import { SERIES, seriesOf } from "./series";
 import { drawWinter, MAX_OFFERS } from "./winter";
 
@@ -150,7 +151,6 @@ describe("the first winter", () => {
       expect(new Set(offers.map(({ turn }) => turn)).size).toBe(3);
       for (const { contract, isRenewal } of offers) {
         expect(contract).toMatchObject({ band: "weak", level: 1, target: 16 });
-        expect(contract.price).toBeUndefined();
         expect(isRenewal).toBeUndefined();
       }
     }
@@ -160,6 +160,54 @@ describe("the first winter", () => {
     const level1 = SERIES.filter(({ level }) => level === 1);
     const ids = level1.map(({ id }) => id);
     expect(idsOf(winter({}, catalogOf(ids)).offers)).toEqual(ids);
+  });
+});
+
+describe("an unknown driver", () => {
+  const isFree = ({ contract }: Offer) => contract.price === undefined;
+  const last = lastYear(raced("clio-cup", 1001), raced("mazda-mx5-cup", 2005));
+
+  it("gets one seat for free, any of them, and buys the others", () => {
+    for (const lastYear of [undefined, last]) {
+      const free = new Set<string>();
+      for (const seed of SEEDS) {
+        const { offers } = winter({ seed, reputation: 29, last: lastYear });
+        expect(offers.length).toBeGreaterThan(1);
+        expect(offers.filter(isFree)).toHaveLength(1);
+        free.add(offers.find(isFree)!.seriesId);
+        for (const { contract } of offers) {
+          expect(contract.rookie).toBe(true);
+          expect([undefined, ROOKIE_SEAT_PRICE]).toContain(contract.price);
+        }
+      }
+      expect(free.size).toBe(3);
+    }
+  });
+
+  it("pays the normal price for a renewal above level 1, and still has a free seat", () => {
+    for (const seed of SEEDS) {
+      const { offers, prestige } = winter({
+        seed,
+        reputation: 25,
+        last: lastYear(raced("bmw-m2-cup", 4001)),
+      });
+      const [renewal, ...others] = offers;
+      expect(renewal?.contract).toMatchObject({
+        level: 2,
+        price: seatPriceOf(2, prestige["bmw-m2-cup"]!["Team 1"]!, 25),
+      });
+      expect(renewal?.contract.rookie).toBeUndefined();
+      expect(others.filter(isFree)).toHaveLength(1);
+    }
+  });
+
+  it("is known from reputation 30", () => {
+    for (const seed of SEEDS)
+      for (const { contract } of winter({ seed, reputation: 30, last })
+        .offers) {
+        expect(contract.rookie).toBeUndefined();
+        if (contract.level === 1) expect(contract.price).toBeUndefined();
+      }
   });
 });
 

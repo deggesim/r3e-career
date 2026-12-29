@@ -22,6 +22,8 @@ export const START_BALANCE = 5000;
 export const PRIZE_PER_POINT = 100;
 /** For each point of prestige that the reputation does not cover, multiplied by the level. */
 export const SEAT_PRICE = 525;
+/** Of every level 1 seat but one, for a driver nobody knows yet. */
+export const ROOKIE_SEAT_PRICE = 2500;
 const PART_PRICES: Record<Part, number> = {
   engine: 10_000,
   transmission: 5000,

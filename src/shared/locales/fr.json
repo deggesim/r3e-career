@@ -319,6 +319,7 @@
     "raceMinutes": "Durée de la course en minutes",
     "offers": "Offres pour {{year}}",
     "choose": "Choisissez de 1 à {{max}} baquets, puis signez-les ensemble. Vous prenez le baquet du pilote indiqué pour toute l’année. Les championnats aux mêmes dates s’excluent.",
+    "rookie": "Tant que votre réputation n’atteint pas {{reputation}}, aucune équipe ne vous verse de salaire. Une seule vous offre son baquet, les autres demandent {{price}}. Vous gardez les primes et payez {{share}} des réparations.",
     "market": "À partir du niveau 2, le pilote paie son baquet chaque année, même en cas de renouvellement, et ne reçoit pas de salaire. Une équipe ne vous engage sans demander d’argent, et avec un salaire, que si votre réputation dépasse largement celle que demande le niveau.",
     "current": "Vos contrats",
     "renewal": "Votre équipe actuelle",

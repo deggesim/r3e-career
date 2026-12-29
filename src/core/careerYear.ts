@@ -15,6 +15,8 @@ export type Contract = {
   target: number;
   /** Paid when signing. Missing when the team pays the driver. */
   price?: number;
+  /** Signed by a driver nobody knew yet: see `isUnknown`. */
+  rookie?: true;
 };
 
 export type Round = {

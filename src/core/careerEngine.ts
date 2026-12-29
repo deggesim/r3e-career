@@ -33,7 +33,7 @@ import {
   replaceLostLayouts,
   type Owned,
 } from "./ownership";
-import { firstYearOf } from "./raceDates";
+import { FIRST_YEAR } from "./raceDates";
 import type { RaceReport } from "./raceReport";
 import {
   AI_LEVEL,
@@ -116,7 +116,7 @@ export const startCareer = (
       history: [],
       messages: [],
     },
-    firstYearOf(options.createdAt),
+    FIRST_YEAR,
     catalog,
   );
 };

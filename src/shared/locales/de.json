@@ -319,6 +319,7 @@
     "raceMinutes": "Rennlänge in Minuten",
     "offers": "Angebote für {{year}}",
     "choose": "Wähle 1 bis {{max}} Cockpits und unterschreibe sie zusammen. Du übernimmst das Cockpit des genannten Fahrers für das ganze Jahr. Meisterschaften mit denselben Terminen schließen sich aus.",
+    "rookie": "Bis dein Ansehen {{reputation}} erreicht, zahlt dir kein Team ein Gehalt. Eines gibt dir sein Cockpit umsonst, die anderen verlangen {{price}}. Du behältst die Preisgelder und zahlst {{share}} der Reparaturen.",
     "market": "Ab Stufe 2 bezahlt der Fahrer sein Cockpit jedes Jahr, auch bei einer Verlängerung, und bekommt kein Gehalt. Ein Team nimmt dich nur dann ohne Geld und mit Gehalt, wenn dein Ansehen weit über dem liegt, was die Stufe verlangt.",
     "current": "Deine Verträge",
     "renewal": "Dein aktuelles Team",

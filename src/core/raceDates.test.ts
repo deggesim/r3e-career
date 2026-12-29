@@ -1,17 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { datesByTurn, firstYearOf } from "./raceDates";
-
-describe("firstYearOf", () => {
-  it("starts in the same year before March, otherwise in the next", () => {
-    expect(firstYearOf("2027-02-28T23:00:00.000Z")).toBe(2027);
-    expect(firstYearOf("2027-03-01T00:00:00.000Z")).toBe(2028);
-    expect(firstYearOf("2026-12-27T20:00:00.000Z")).toBe(2027);
-  });
-});
+import { datesByTurn, FIRST_YEAR } from "./raceDates";
 
 describe("datesByTurn", () => {
   it("gives each turn 8 Sundays from March to October, none shared", () => {
-    for (let year = 2027; year < 2047; year++) {
+    for (let year = FIRST_YEAR; year < 2047; year++) {
       const turns = datesByTurn(year, "seed");
       const all = turns.flat();
       expect(turns.map((dates) => dates.length)).toEqual([8, 8, 8, 8]);

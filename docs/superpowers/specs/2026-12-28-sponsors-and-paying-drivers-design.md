@@ -12,7 +12,8 @@ driver who usually finishes 3rd has 1 to 2 million after 10 years, and the only 
 
 - A sponsor is a decision with a risk, not one more income.
 - Above level 1 a driver usually pays for the seat, as in real racing. Only talent is hired without money.
-- Level 1 stays free, so a poor driver can always race and save.
+- Level 1 stays free, so a poor driver can always race and save. (Below a reputation of 30 only one seat is, without
+  a salary: see `2026-12-29-unknown-driver-design.md`.)
 - Every amount is still explained by one simple rule.
 
 **Not wanted:** negotiation, several sponsors at once, a relation with a sponsor over the years, logos, real

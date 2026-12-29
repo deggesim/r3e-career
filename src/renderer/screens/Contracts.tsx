@@ -16,13 +16,15 @@ import {
   nextRaceOf,
 } from "../../core/championship";
 import {
+  LEVELS,
+  ROOKIE_REPAIR_SHARE,
   SPONSOR_GOALS,
   sponsorAmountOf,
   termsOf,
   WITHDRAWAL_COST,
   type SponsorGoal,
 } from "../../core/ladder";
-import { AI_LEVEL, AI_LEVEL_LOCK } from "../../core/rules";
+import { AI_LEVEL, AI_LEVEL_LOCK, ROOKIE_SEAT_PRICE } from "../../core/rules";
 import { proposedMinutesOf, raceMinutesOf, seriesOf } from "../../core/series";
 import { dateText, percentText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
@@ -188,7 +190,7 @@ const SponsorPicker = ({
 
 const Offers = ({ state, catalog, onSend }: ScreenProps) => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const money = useMoney();
   const { career } = state;
   const { number: year, offers } = career.year;
@@ -284,9 +286,18 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
         {t("contracts.offers", { year })}
       </h1>
       <p>{t("contracts.choose", { max: MAX_CONTRACTS })}</p>
-      {offers.some(({ contract }) => contract.price !== undefined) && (
-        <p>{t("contracts.market")}</p>
+      {offers.some(({ contract }) => contract.rookie) && (
+        <p>
+          {t("contracts.rookie", {
+            reputation: LEVELS[2].opensAt,
+            price: money(ROOKIE_SEAT_PRICE),
+            share: percentText(i18n.language, ROOKIE_REPAIR_SHARE),
+          })}
+        </p>
       )}
+      {offers.some(
+        ({ contract }) => contract.price !== undefined && !contract.rookie,
+      ) && <p>{t("contracts.market")}</p>}
       <Facts items={[[t("money.balance"), money(balance)]]} />
       {levels.sort().map((level) => (
         <section key={level} className={styles.level}>

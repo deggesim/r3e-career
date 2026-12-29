@@ -148,7 +148,7 @@ winter ── offers, choose 1 to 3 seats, AI levels ──▶ March … October
 
 ### Dates
 
-- The first year is the calendar year of `createdAt` if that is before 1 March, otherwise the next one.
+- The first year is 2026 for every career. (Until 2026-12-29 it depended on `createdAt`.)
 - A season has 32 race Sundays from the first Sunday of March, so it ends in October. They form 8 blocks of 4.
 - Each series has a **turn** from 0 to 3 for the year and races once in each block. In every block the four
   turns are shuffled onto the four Sundays, the same way for all series. So two series with the same turn
@@ -167,6 +167,7 @@ One offer is one seat: series, team, livery, target, dates, salary, share of rep
 The target is shown as "on average in the top N": see "The average place".
 
 **First winter:** one offer from each level 1 series the player owns, up to 8. The limit of 6 starts from the second.
+While the driver is unknown only one level 1 seat is free: see `2026-12-29-unknown-driver-design.md`.
 
 **Every later winter,** in this order, until there are 6:
 

@@ -11,3 +11,7 @@ r3e-data.json
 # Written by tools/menu-probe.mjs
 r3e-snapshot-*.json
 r3e-record-*.ndjson
+
+# Written on each computer by the Impeccable design hook
+.impeccable/hook.*.json
+.impeccable/config.local.json

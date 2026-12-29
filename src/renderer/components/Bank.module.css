@@ -20,6 +20,8 @@
 }
 
 .loans dl {
+  /* The rows of the three cards stay in line */
+  align-content: start;
   margin-top: 0;
 }
 
@@ -29,4 +31,8 @@
 
 .open {
   margin-top: 3rem;
+}
+
+.open button {
+  margin-top: 0.75rem;
 }

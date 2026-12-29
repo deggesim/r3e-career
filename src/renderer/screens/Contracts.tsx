@@ -7,7 +7,7 @@ import {
   MAX_CONTRACTS,
   signingProblem,
 } from "../../core/careerEngine";
-import { bankStatusOf } from "../../core/bank";
+import { bankStatusOf, leftOf } from "../../core/bank";
 import type { Championship, Offer } from "../../core/careerYear";
 import {
   balanceOf,
@@ -303,8 +303,8 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
         items={[
           [t("money.balance"), money(balance)],
           career.loan !== undefined && [
-            t("bank.loan"),
-            money(career.loan.amount),
+            t("bank.left"),
+            money(leftOf(career.loan)),
           ],
         ]}
       />

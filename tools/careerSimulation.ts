@@ -11,7 +11,7 @@ import type {
   Offer,
 } from "../src/core/careerYear";
 import { readCareerCatalog, type CareerCatalog } from "../src/core/catalog";
-import { bankStatusOf, covers } from "../src/core/bank";
+import { bankStatusOf, covers, payoffOf } from "../src/core/bank";
 import { balanceOf, nextRaceOf } from "../src/core/championship";
 import { PARTS, type Damage } from "../src/core/damage";
 import { raceResult } from "../src/core/fixtures";
@@ -261,7 +261,10 @@ const playCareer = (
           ])
         : [],
     );
-    /** The middle loan, or the large one when it is not enough. False when the career is over. */
+    /**
+     * The middle loan, or the large one when it is not enough, paid off when the money for the
+     * repairs is left. False when the career is over.
+     */
     const goesOn = (): boolean => {
       if (bankStatusOf(career) === "loan-needed")
         step({
@@ -270,6 +273,8 @@ const playCareer = (
             covers(loan, balanceOf(career)),
           )!.amount,
         });
+      if (career.loan && balanceOf(career) >= payoffOf(career.loan) + RESERVE)
+        step({ type: "loan-repaid" });
       return bankStatusOf(career) === undefined;
     };
     for (
@@ -427,7 +432,7 @@ const WISHES = {
 } satisfies Record<number, (summary: Summary) => void>;
 
 /** The most that can end bankrupt in all the years. The driver who is usually 16th always does. */
-const MOST_BANKRUPT = { 3: 0.05, 6: 0.1, 10: 0.7, 16: 1 };
+const MOST_BANKRUPT = { 3: 0.05, 6: 0.1, 10: 0.75, 16: 1 };
 
 /** One row for each file: Vitest runs files in parallel, not the tests of one file. */
 export const simulateRow = (

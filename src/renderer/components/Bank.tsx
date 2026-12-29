@@ -1,5 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { covers, interestOf } from "../../core/bank";
+import {
+  bankStatusOf,
+  covers,
+  instalmentOf,
+  interestOf,
+  leftOf,
+  payoffOf,
+} from "../../core/bank";
 import type { Loan } from "../../core/careerYear";
 import { balanceOf } from "../../core/championship";
 import { LOANS } from "../../core/rules";
@@ -37,6 +44,13 @@ export const LoanPicker = ({
                 items={[
                   [t("bank.loan"), money(amount)],
                   [t("bank.interest"), money(interestOf(loan))],
+                  [
+                    t("bank.instalments"),
+                    t("bank.perRace", {
+                      count: loan.races,
+                      amount: money(instalmentOf({ ...loan, paid: 0 })),
+                    }),
+                  ],
                   isEnough && [t("bank.after"), money(balance + amount)],
                 ]}
               />
@@ -56,9 +70,19 @@ export const LoanPicker = ({
   );
 };
 
-export const OpenLoan = ({ loan }: { loan: Loan }) => {
+export const OpenLoan = ({
+  loan,
+  state: { career },
+  onSend,
+}: Pick<ScreenProps, "state" | "onSend"> & { loan: Loan }) => {
   const { t } = useTranslation();
   const money = useMoney();
+  const missing = payoffOf(loan) - balanceOf(career);
+  const payOff = async () => {
+    if (await onSend({ type: "repay-loan" }))
+      // This section goes away: the mail is always there
+      document.getElementById("mail")?.focus({ preventScroll: true });
+  };
   return (
     <section aria-labelledby="bank" className={styles.open}>
       <h2 id="bank" tabIndex={-1}>
@@ -67,10 +91,31 @@ export const OpenLoan = ({ loan }: { loan: Loan }) => {
       <Facts
         items={[
           [t("bank.loan"), money(loan.amount)],
-          [t("bank.interest"), money(interestOf(loan))],
+          [t("bank.left"), money(leftOf(loan))],
+          [t("bank.instalment"), money(instalmentOf(loan))],
+          [t("bank.racesLeft"), loan.races - loan.paid],
         ]}
       />
       <p>{t("bank.rule")}</p>
+      {bankStatusOf(career) === undefined && (
+        <>
+          <p id="payoff">
+            {t("bank.payoff", {
+              amount: money(payoffOf(loan)),
+              saved: money(leftOf(loan) - payoffOf(loan)),
+            })}
+            {missing > 0 &&
+              ` ${t("bank.payoffMissing", { missing: money(missing) })}`}
+          </p>
+          <button
+            disabled={missing > 0}
+            aria-describedby="payoff"
+            onClick={() => void payOff()}
+          >
+            {t("bank.payOff")}
+          </button>
+        </>
+      )}
     </section>
   );
 };

@@ -195,12 +195,17 @@ export const isAiTooStrong = (championship: Championship): boolean =>
   championship.contract.band === "weak" &&
   !isTargetMet(championship);
 
+/** Not a part of the earnings: a loan says nothing about the championship. */
+const instalmentsOf = ({ rounds }: Championship): number =>
+  rounds.reduce((total, { instalment }) => total + (instalment ?? 0), 0);
+
 /** Today's money. The end of a year moves its earnings into `balance`. */
 export const balanceOf = ({ balance, year }: Career): number =>
   year.phase === "finished"
     ? balance
     : year.championships.reduce(
-        (total, championship) => total + earningsOf(championship),
+        (total, championship) =>
+          total + earningsOf(championship) - instalmentsOf(championship),
         balance,
       );
 

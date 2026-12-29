@@ -20,7 +20,7 @@ the result comes back by itself. Version 0.8.0 is released: dated years with up 
 | 11  | Sponsors and paying drivers                         | Built, 403 unit tests. Not tried with the real game    |
 | 12  | Many careers: switch, rename, delete, export        | Built, 438 unit tests. Real save opened from a copy    |
 | 13  | The unknown driver: one free seat, no salary        | Built, 442 unit tests. Not tried with the real game    |
-| 14  | The bank: loans and bankruptcy                      | Built, 454 unit tests. Not tried with the real game    |
+| 14  | The bank: loans in instalments, bankruptcy          | Built, 461 unit tests. Not tried with the real game    |
 
 The counts are of the whole project when each was built. An app test plays a year of two championships
 through the screens, with result files it writes itself.
@@ -135,6 +135,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - Damage missing from a round means "not read", not "no damage": nothing is charged and Home says so.
 - Below zero a loan is needed before the next race and the next year, one at a time. Bankruptcy is worked out from
   balance and loan (`bankStatusOf` in `src/core/bank.ts`), never saved.
+- The instalment of a race is saved in its round and is not in the earnings of the championship: only `balanceOf` takes
+  it away.
 - Above level 1 a seat costs money, renewals included, unless the reputation is well above the level (`freeReachOf`).
   A free seat at the highest level every year would undo it: not paying was then always better.
 - Below a reputation of 30 (`isUnknown`) level 1 gives one free seat, at random, and no salary. The terms are written

@@ -174,7 +174,6 @@ const NextRace = ({
 const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const money = useMoney();
   const { year, driverName } = state.career;
   const { number, phase } = year;
   const race = nextRaceOf(year);
@@ -231,13 +230,6 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
     return (
       <>
         <h1>{t("home.finishedTitle", { year: number })}</h1>
-        {year.result?.interest !== undefined && (
-          <p>
-            {t("bank.taken", { interest: money(year.result.interest) })}
-            {year.result.repaid !== undefined &&
-              ` ${t("bank.repaid", { amount: money(year.result.repaid) })}`}
-          </p>
-        )}
         <NextYear state={state} onSend={onSend}>
           <button onClick={() => void navigate("/season")}>
             {t("home.seeSummary")}
@@ -285,6 +277,7 @@ const LastResult = ({
     trust,
     money: { salary, prize, repairs },
   } = debriefsOf(championship)[index]!;
+  const { instalment } = rounds[index]!;
   const isLast = isClosed(championship) && index === rounds.length - 1;
   const sponsor = isLast ? sponsorStatusOf(championship) : undefined;
   const placeAfter = (races: number) =>
@@ -329,6 +322,10 @@ const LastResult = ({
           sponsor !== undefined && [
             t("sponsor.title"),
             money(sponsor.settlement, true),
+          ],
+          instalment !== undefined && [
+            t("bank.instalment"),
+            money(-instalment, true),
           ],
           [t("money.balance"), money(balance)],
         ]}
@@ -512,7 +509,13 @@ export const Home = (props: ScreenProps) => {
       </div>
       <NextStep {...props} />
       {last && <LastResult race={last} balance={balance} />}
-      {career.loan && <OpenLoan loan={career.loan} />}
+      {career.loan && (
+        <OpenLoan
+          loan={career.loan}
+          state={props.state}
+          onSend={props.onSend}
+        />
+      )}
       {championships.length > 0 && (
         <section className={styles.block}>
           <h2 id="championships">{t("championships")}</h2>

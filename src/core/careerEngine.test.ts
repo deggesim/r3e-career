@@ -6,7 +6,7 @@ import {
   startCareer,
   type NewCareer,
 } from "./careerEngine";
-import { bankStatusOf, covers } from "./bank";
+import { bankStatusOf, covers, payoffOf } from "./bank";
 import type { Career, CareerEvent, Championship, Offer } from "./careerYear";
 import type { CareerCatalog } from "./catalog";
 import {
@@ -893,6 +893,7 @@ it("stays consistent for hundreds of random careers", () => {
       }
       const startBalance = career.balance;
       let borrowed = 0;
+      let repaid = 0;
       // As many seats as chance allows, one at least
       const wanted = 1 + Math.floor(rng() * 3);
       const seats: Offer[] = [];
@@ -917,6 +918,12 @@ it("stays consistent for hundreds of random careers", () => {
 
       while (career.year.phase === "racing") {
         borrowed += borrow();
+        const { loan } = career;
+        if (loan && rng() < 0.2 && balanceOf(career) >= payoffOf(loan)) {
+          seen.repaid++;
+          repaid += payoffOf(loan);
+          step({ type: "loan-repaid" });
+        }
         if (bankStatusOf(career) === "bankrupt") break;
         const { championship, index } = nextRaceOf(career.year)!;
         const { seriesId, contract, grid } = championship;
@@ -959,8 +966,9 @@ it("stays consistent for hundreds of random careers", () => {
         break;
       }
       years++;
-      const { interest = 0, repaid = 0 } = career.year.result!;
-      if (repaid) seen.repaid++;
+      const instalments = career.year.championships
+        .flatMap(({ rounds }) => rounds)
+        .reduce((total, { instalment }) => total + (instalment ?? 0), 0);
       for (const each of career.year.championships) {
         expect(trustOf(each)).toBeGreaterThanOrEqual(0);
         expect(trustOf(each)).toBeLessThanOrEqual(100);
@@ -969,7 +977,7 @@ it("stays consistent for hundreds of random careers", () => {
       expect(career.balance).toBe(
         earnings.reduce(
           (total, each) => total + each,
-          startBalance + borrowed - interest - repaid,
+          startBalance + borrowed - instalments - repaid,
         ),
       );
       borrow();
@@ -987,7 +995,7 @@ it("stays consistent for hundreds of random careers", () => {
     // The save file loses nothing
     expect(JSON.parse(JSON.stringify(career))).toEqual(career);
   }
-  expect(years).toBeGreaterThan(900);
+  expect(years).toBeGreaterThan(700);
   for (const [name, count] of Object.entries(seen))
     expect(count, name).toBeGreaterThan(30);
   // 300 careers take more than the usual 5 seconds on a slow machine

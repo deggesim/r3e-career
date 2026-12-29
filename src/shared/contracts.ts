@@ -114,6 +114,8 @@ export type AppCommand =
   | { type: "set-ai-level"; seriesId: string; level: number }
   | { type: "withdraw"; seriesId: string }
   | { type: "take-loan"; amount: number }
+  /** Before the last instalment. */
+  | { type: "repay-loan" }
   | {
       type: "change-ownership";
       ownedCarIds: number[];

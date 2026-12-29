@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { leftOf } from "../../core/bank";
 import {
   balanceOf,
   earningsOf,
@@ -85,8 +86,8 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
             ],
             [t("money.balance"), money(balanceOf(career))],
             career.loan !== undefined && [
-              t("bank.loan"),
-              money(career.loan.amount),
+              t("bank.left"),
+              money(leftOf(career.loan)),
             ],
           ]}
         />

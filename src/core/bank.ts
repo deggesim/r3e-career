@@ -2,11 +2,33 @@ import type { Career, Loan } from "./careerYear";
 import { balanceOf } from "./championship";
 import { LOANS } from "./rules";
 
-/** Paid at the end of every year in which the loan is open. */
-export const interestOf = ({ amount, rate }: Loan): number =>
+type Terms = Omit<Loan, "paid">;
+
+/** Of the whole loan, when it is paid back race by race. */
+export const interestOf = ({ amount, rate }: Terms): number =>
   Math.round(amount * rate);
 
-export const covers = ({ amount }: Loan, balance: number): boolean =>
+/** Equal ones but the last, which takes the rounding. */
+const usualInstalmentOf = (loan: Terms): number =>
+  Math.ceil((loan.amount + interestOf(loan)) / loan.races);
+
+/** What the instalments not paid yet add up to. */
+export const leftOf = (loan: Loan): number =>
+  loan.amount + interestOf(loan) - usualInstalmentOf(loan) * loan.paid;
+
+/** The next one. */
+export const instalmentOf = (loan: Loan): number =>
+  Math.min(usualInstalmentOf(loan), leftOf(loan));
+
+/** To close the loan now: the capital of the instalments not paid yet, without their interest. */
+export const payoffOf = ({ amount, races, paid }: Loan): number =>
+  Math.round((amount * (races - paid)) / races);
+
+/** Undefined after the last one. */
+export const afterInstalment = (loan: Loan): Loan | undefined =>
+  loan.paid + 1 < loan.races ? { ...loan, paid: loan.paid + 1 } : undefined;
+
+export const covers = ({ amount }: Terms, balance: number): boolean =>
   balance < 0 && amount + balance >= 0;
 
 /**
@@ -21,17 +43,4 @@ export const bankStatusOf = (
   return !career.loan && LOANS.some((loan) => covers(loan, balance))
     ? "loan-needed"
     : "bankrupt";
-};
-
-/** The bank takes the interest, then the whole loan if the balance covers it. */
-export const closeYear = (
-  balance: number,
-  loan: Loan | undefined,
-): { balance: number; loan?: Loan; interest?: number; repaid?: number } => {
-  if (!loan) return { balance };
-  const interest = interestOf(loan);
-  const left = balance - interest;
-  return left >= loan.amount
-    ? { balance: left - loan.amount, interest, repaid: loan.amount }
-    : { balance: left, loan, interest };
 };

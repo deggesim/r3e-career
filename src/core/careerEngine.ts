@@ -8,7 +8,13 @@ import type {
   Year,
 } from "./careerYear";
 import type { CareerCatalog } from "./catalog";
-import { bankStatusOf, closeYear, covers } from "./bank";
+import {
+  afterInstalment,
+  bankStatusOf,
+  covers,
+  instalmentOf,
+  payoffOf,
+} from "./bank";
 import {
   averagePlaceOf,
   balanceOf,
@@ -230,7 +236,7 @@ const reschedule = (
   });
 };
 
-/** Closes the year if no championship is still open: reputation moves and the bank takes its part. */
+/** Closes the year if no championship is still open: the reputation moves. */
 const finishIfOver = (career: Career): Career => {
   const { year } = career;
   if (!year.championships.every(isClosed)) return career;
@@ -238,16 +244,14 @@ const finishIfOver = (career: Career): Career => {
     career.reputation,
     year.championships.map((each) => reputationGainOf(each, career.reputation)),
   );
-  const { balance, loan, ...bank } = closeYear(balanceOf(career), career.loan);
   return {
     ...career,
     reputation,
-    balance,
-    loan,
+    balance: balanceOf(career),
     year: {
       ...year,
       phase: "finished",
-      result: { reputation, ...bank },
+      result: { reputation },
     },
     messages: [
       ...career.messages,
@@ -301,7 +305,19 @@ const acceptResult = (
       averagePlace: Math.round(averagePlaceOf(raced) * 10) / 10,
       target,
     });
-  return finishIfOver({ ...withChampionship(career, raced), messages });
+  const { loan } = career;
+  const after = { ...withChampionship(career, raced), messages };
+  if (!loan) return finishIfOver(after);
+  const charged = withChampionship(
+    after,
+    withRound(raced, index, { instalment: instalmentOf(loan) }),
+  );
+  // An instalment that cannot be paid leaves the loan open below zero: the driver is bankrupt
+  return finishIfOver(
+    balanceOf(charged) < 0
+      ? charged
+      : { ...charged, loan: afterInstalment(loan) },
+  );
 };
 
 const changeOwnership = (
@@ -436,7 +452,21 @@ export const applyCareerEvent = (
       const loan = LOANS.find(({ amount }) => amount === event.amount);
       if (status !== "loan-needed" || !loan || !covers(loan, balanceOf(career)))
         return refuse(`the bank does not lend ${event.amount}`);
-      return { ...career, loan, balance: career.balance + loan.amount };
+      return {
+        ...career,
+        loan: { ...loan, paid: 0 },
+        balance: career.balance + loan.amount,
+      };
+    }
+    case "loan-repaid": {
+      const { loan } = career;
+      if (!loan || balanceOf(career) < payoffOf(loan))
+        return refuse("there is no loan to pay off, or no money for it");
+      return {
+        ...career,
+        loan: undefined,
+        balance: career.balance - payoffOf(loan),
+      };
     }
     case "race-launched": {
       if (status) return refuse("the driver needs a loan first");

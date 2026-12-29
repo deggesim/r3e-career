@@ -1085,19 +1085,42 @@ it("lends money to a driver below zero, once, and ends the career of who falls a
     window.getByRole("button", { name: `Take ${amount}` });
   expect(await loan("€5,000").isDisabled()).toBe(true);
   await text("Not enough to cover it.");
+  await text("€688, 16 times");
   await loan("€10,000").click();
   await expectFocusOn(window.getByRole("heading", { name: "Bank" }));
   await window.getByRole("button", { name: "Race" }).waitFor();
   expect(balanceOf(await getCareer(window))).toBe(4000);
+  await text("Pay it off now with €10,000, and you save the €1,000");
+  await text("You are €6,000 short.");
+  const payOff = () => window.getByRole("button", { name: "Pay off the loan" });
+  expect(await payOff().isDisabled()).toBe(true);
   await open("Driver");
-  await text("€10,000");
+  await text("€11,000");
   const saved = await getCareer(window);
   await app!.close();
 
-  // As if the next repairs had cost all the money of the loan, and more
+  // The first instalment is paid, and there is just the money for the rest
   const [id] = await readdir(path.join(root, "user", "careers"));
+  const file = path.join(root, "user", "careers", id!, "career.json");
+  const paid = structuredClone(saved);
+  paid.loan!.paid = 1;
+  paid.year.championships[0]!.rounds[0]!.instalment = 688;
+  paid.balance += 688 + 9375 - balanceOf(saved);
+  await writeFile(file, JSON.stringify(paid));
+  window = await launch();
+  ({ press, heading, text, open } = screenOf(window));
+  await text("Loan instalment-€688");
+  await text("Pay it off now with €9,375, and you save the €937");
+  await payOff().click();
+  await expectFocusOn(window.getByRole("heading", { name: "Mail" }));
+  expect(await window.getByRole("heading", { name: "Bank" }).count()).toBe(0);
+  const free = await getCareer(window);
+  expect([free.loan, balanceOf(free)]).toEqual([undefined, 0]);
+  await app!.close();
+
+  // As if the next repairs had cost all the money of the loan, and more
   await writeFile(
-    path.join(root, "user", "careers", id!, "career.json"),
+    file,
     JSON.stringify({ ...saved, balance: saved.balance - 4001 }),
   );
   window = await launch();

@@ -31,6 +31,8 @@ export type Round = {
   report?: RaceReport;
   /** Of the player's car. Missing when it was not read: then nothing is charged. */
   damage?: Damage;
+  /** Of the loan open then, taken by the bank after this race. */
+  instalment?: number;
 };
 
 /** Everything needed to turn it into a championship: nothing is drawn again when signing. */
@@ -65,12 +67,17 @@ export type Year = {
   phase: "offers" | "racing" | "finished";
   offers: Offer[];
   championships: Championship[];
-  /** Set when the year closes. The last two are what the bank took. */
-  result?: { reputation: number; interest?: number; repaid?: number };
+  /** Set when the year closes. */
+  result?: { reputation: number };
 };
 
-/** With the rate it had when it was taken. */
-export type Loan = { amount: number; rate: number };
+/** With the terms it had when it was taken. `paid`: how many instalments. */
+export type Loan = {
+  amount: number;
+  rate: number;
+  races: number;
+  paid: number;
+};
 
 /** The interface writes the text from `kind` and `params`. */
 export type CareerMessage = {
@@ -139,6 +146,7 @@ export type CareerEvent =
     }
   | { type: "championship-withdrawn"; seriesId: string }
   | { type: "loan-taken"; amount: number }
+  | { type: "loan-repaid" }
   | {
       type: "ownership-changed";
       ownedCarIds: number[];

@@ -56,7 +56,7 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-ca
   `schemaVersion` and a migration in `careerFile.ts`, unless it is optional.
 - Money is derived from contracts and results, the sponsor included (`sponsorStatusOf`). Only the
   price of a seat and `rookie` (no salary) are written in the contract: a new number for the rest changes the past years too.
-- The loan is saved (`Career.loan`) with its rate, and its money goes in `balance`. Bankruptcy is derived
+- The loan is saved (`Career.loan`) with its terms, its money goes in `balance` and each instalment in its round. Bankruptcy is derived
   (`bankStatusOf`): the engine then refuses every event but the mail.
 - A car is identified by its livery id. A team is identified by its **name**: one car can have the team
   id of another team. Driver names and car numbers repeat, so they identify nothing.

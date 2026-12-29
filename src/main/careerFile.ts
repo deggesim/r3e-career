@@ -219,8 +219,14 @@ const canBeImported = (career: Career): boolean =>
   [
     career.reputation,
     career.balance,
-    career.loan ? career.loan.amount : 0,
-    career.loan ? career.loan.rate : 0,
+    ...(career.loan
+      ? [
+          career.loan.amount,
+          career.loan.rate,
+          career.loan.races,
+          career.loan.paid,
+        ]
+      : []),
   ].every(Number.isFinite) &&
   [career.ownedCarIds, career.ownedTrackIds].every(Array.isArray) &&
   isObject(career.prestige) &&

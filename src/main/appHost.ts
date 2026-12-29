@@ -789,6 +789,9 @@ export const createAppHost = ({
         await apply(state, { type: "loan-taken", amount });
         return OK;
       }
+      case "repay-loan":
+        await apply(state, { type: "loan-repaid" });
+        return OK;
       case "change-ownership": {
         const { ownedCarIds, ownedTrackIds } = command;
         if (!isIdList(ownedCarIds) || !isIdList(ownedTrackIds))

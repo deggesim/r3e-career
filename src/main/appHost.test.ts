@@ -636,9 +636,18 @@ describe("app host: career", () => {
     await send(host, { type: "take-loan", amount: 10_000 });
     expect((await ready(host)).career).toMatchObject({
       balance: 7000,
-      loan: { amount: 10_000, rate: 0.1 },
+      loan: { amount: 10_000, rate: 0.1, races: 16, paid: 0 },
     });
     await send(host, { type: "race" });
+  });
+
+  it("pays off a loan", async () => {
+    const loan = { amount: 10_000, rate: 0.1, races: 16, paid: 8 };
+    const { host } = await inDebt({ balance: 5001, loan });
+    await send(host, { type: "repay-loan" });
+    const { career } = await ready(host);
+    expect(career.balance).toBe(1);
+    expect(career.loan).toBeUndefined();
   });
 
   it("closes a bankrupt career, and lets another one start", async () => {

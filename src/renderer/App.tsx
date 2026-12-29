@@ -141,8 +141,8 @@ export const App = () => {
                 ownedImport={state.ownedImport}
                 onSend={send}
               />
-              <section className={styles.careers}>
-                <h1>{t("careers.title")}</h1>
+              <section className={styles.careers} aria-labelledby="careers">
+                <h2 id="careers">{t("careers.title")}</h2>
                 <CareerList careers={state.careers} onSend={send} />
               </section>
             </>

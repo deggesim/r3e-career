@@ -78,3 +78,14 @@
 .bar :focus-visible {
   outline-offset: -3px;
 }
+
+/* The smallest window must hold the menu and the update button in every language */
+@media (max-width: 62rem) {
+  .flag {
+    display: none;
+  }
+
+  .menu a {
+    padding: 0 0.5rem;
+  }
+}

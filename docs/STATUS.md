@@ -118,7 +118,7 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - A championship left before its first result disappears and costs nothing. Later it costs 10 points of
   reputation.
 - Career races always have qualifying. Without it the player starts from a fixed place. Practice comes
-  first: 10 minutes each, in `src/core/series.ts`.
+  first: 30 minutes of practice, 10 of qualifying, in `src/core/series.ts`.
 - The season summary suggests a lower AI level only when the target of a weak team was missed. A missed
   harder target says nothing: the next offers come from weaker teams.
 - When a race is launched, the text "Waiting for the result" takes the place of the Race button. With

@@ -388,7 +388,7 @@ describe("app host: career", () => {
       Difficulty: 95,
       NumberOfOpponents: 23,
       OpponentCarLiveryFilter: rivals,
-      PracticeSessionLength: 10,
+      PracticeSessionLength: 30,
       QualifyingSessionLength: 10,
       Race1SessionLength: 15,
       TrackLayout: race.round.layoutId,

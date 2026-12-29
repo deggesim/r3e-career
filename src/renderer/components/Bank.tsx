@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   bankStatusOf,
@@ -23,10 +24,19 @@ export const LoanPicker = ({
   const { t } = useTranslation();
   const money = useMoney();
   const balance = balanceOf(career);
+  const isTaking = useRef(false);
+  // The buttons go away: the open loan takes the focus, but the next race stays in view. The answer
+  // to the command can come before the loan is on the page, so this waits for the buttons to leave
+  useEffect(
+    () => () => {
+      if (isTaking.current)
+        document.getElementById("bank")?.focus({ preventScroll: true });
+    },
+    [],
+  );
   const take = async (amount: number) => {
-    if (await onSend({ type: "take-loan", amount }))
-      // The button goes away: the open loan takes the focus, but the next race stays in view
-      document.getElementById("bank")?.focus({ preventScroll: true });
+    isTaking.current = true;
+    isTaking.current = await onSend({ type: "take-loan", amount });
   };
   return (
     <>

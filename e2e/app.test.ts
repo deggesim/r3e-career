@@ -1086,8 +1086,12 @@ it("lends money to a driver below zero, once, and ends the career of who falls a
   expect(await loan("€5,000").isDisabled()).toBe(true);
   await text("Not enough to cover it.");
   await text("€688, 16 times");
+  // On a slow computer the answer comes before the loan is on the page
+  const devTools = await window.context().newCDPSession(window);
+  await devTools.send("Emulation.setCPUThrottlingRate", { rate: 20 });
   await loan("€10,000").click();
   await expectFocusOn(window.getByRole("heading", { name: "Bank" }));
+  await devTools.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await window.getByRole("button", { name: "Race" }).waitFor();
   expect(balanceOf(await getCareer(window))).toBe(4000);
   await text("Pay it off now with €10,000, and you save the €1,000");

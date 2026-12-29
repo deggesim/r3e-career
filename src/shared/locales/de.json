@@ -202,11 +202,7 @@
     "hits_other": "{{count}} Treffer.",
     "share": "Die Reparaturen kosten {{cost}}: Du zahlst {{share}}.",
     "notRead": "Der Schaden wurde nicht gelesen, du zahlst also nichts. Lass die App offen, während du fährst.",
-    "debtCleared": "Du hast das Jahr mit Schulden beendet: Sie wurden gestrichen, du fängst wieder bei null an.",
-    "beforeCosts": "Kontostand vor den Lebenskosten",
-    "livingCosts": "Lebenskosten",
-    "livingCostsRule": "Jedes Jahr gibst du {{share}} von dem aus, was du über {{above}} hast.",
-    "livingCostsNow": "Lebenskosten, wenn das Jahr heute endete"
+    "debtCleared": "Du hast das Jahr mit Schulden beendet: Sie wurden gestrichen, du fängst wieder bei null an."
   },
   "sponsor": {
     "title": "Sponsor",
@@ -286,6 +282,7 @@
     "raceMinutes": "Rennlänge in Minuten",
     "offers": "Angebote für {{year}}",
     "choose": "Wähle 1 bis {{max}} Cockpits und unterschreibe sie zusammen. Du übernimmst das Cockpit des genannten Fahrers für das ganze Jahr. Meisterschaften mit denselben Terminen schließen sich aus.",
+    "market": "Ab Stufe 2 bezahlt der Fahrer sein Cockpit jedes Jahr, auch bei einer Verlängerung, und bekommt kein Gehalt. Kostenlos nehmen dich Teams nur, wenn dein Ansehen weit über dem liegt, was die Stufe verlangt.",
     "current": "Deine Verträge",
     "renewal": "Dein aktuelles Team",
     "seatOf": "Cockpit von {{driver}}",

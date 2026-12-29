@@ -19,7 +19,7 @@ import {
   type RaceOfYear,
 } from "../../core/championship";
 import { termsOf } from "../../core/ladder";
-import { LIVING_COSTS, RENEWAL_TRUST, ROUNDS } from "../../core/rules";
+import { RENEWAL_TRUST, ROUNDS } from "../../core/rules";
 import { seriesOf, SESSIONS, raceMinutesOf } from "../../core/series";
 import type { ReadyState } from "../../shared/contracts";
 import {
@@ -169,41 +169,12 @@ const NextRace = ({
   );
 };
 
-/** What the end of the year took from the balance. */
-const LivingCosts = ({
-  costs,
-  balance,
-}: {
-  costs: number;
-  balance: number;
-}) => {
-  const { t, i18n } = useTranslation();
-  const money = useMoney();
-  return (
-    <>
-      <Facts
-        items={[
-          [t("money.beforeCosts"), money(balance + costs)],
-          [t("money.livingCosts"), money(-costs, true)],
-          [t("money.balance"), money(balance)],
-        ]}
-      />
-      <p>
-        {t("money.livingCostsRule", {
-          share: percentText(i18n.language, LIVING_COSTS.share),
-          above: money(LIVING_COSTS.above),
-        })}
-      </p>
-    </>
-  );
-};
-
 /** The one thing to do now. */
 const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { year } = state.career;
-  const { number, phase, result } = year;
+  const { number, phase } = year;
   const race = nextRaceOf(year);
   if (state.needsOwnership)
     return (
@@ -236,13 +207,7 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
     return (
       <>
         <h1>{t("home.finishedTitle", { year: number })}</h1>
-        {result?.debtCleared && <p>{t("money.debtCleared")}</p>}
-        {result?.livingCosts ? (
-          <LivingCosts
-            costs={result.livingCosts}
-            balance={state.career.balance}
-          />
-        ) : null}
+        {year.result?.debtCleared && <p>{t("money.debtCleared")}</p>}
         <NextYear state={state} onSend={onSend}>
           <button onClick={() => void navigate("/season")}>
             {t("home.seeSummary")}
@@ -279,7 +244,6 @@ const LastResult = ({
   balance,
 }: {
   race: RaceOfYear;
-  /** Before the living costs: they are not of this race. */
   balance: number;
 }) => {
   const { t, i18n } = useTranslation();
@@ -516,12 +480,7 @@ export const Home = (props: ScreenProps) => {
         ))}
       </div>
       <NextStep {...props} />
-      {last && (
-        <LastResult
-          race={last}
-          balance={balance + (career.year.result?.livingCosts ?? 0)}
-        />
-      )}
+      {last && <LastResult race={last} balance={balance} />}
       {championships.length > 0 && (
         <section className={styles.block}>
           <h2 id="championships">{t("championships")}</h2>

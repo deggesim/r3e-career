@@ -20,15 +20,8 @@ export const clamp = (value: number, min: number, max: number): number =>
 /** All the money is in whole euros. Checked on simulated careers: see the economy spec. */
 export const START_BALANCE = 5000;
 export const PRIZE_PER_POINT = 100;
-/** For each point of prestige above the teams that want the player. */
-export const SEAT_PRICE = 1500;
-/** `above` is the highest price of a level 1 seat: a beginner can always save for one. */
-export const LIVING_COSTS = { above: 30_000, share: 0.35 } as const;
-
-/** Once a year. The balance settles near `above` plus about two years of earnings. */
-export const livingCostsOf = (balance: number): number =>
-  Math.round(LIVING_COSTS.share * Math.max(0, balance - LIVING_COSTS.above));
-
+/** For each point of prestige that the reputation does not cover, multiplied by the level. */
+export const SEAT_PRICE = 525;
 const PART_PRICES: Record<Part, number> = {
   engine: 10_000,
   transmission: 5000,

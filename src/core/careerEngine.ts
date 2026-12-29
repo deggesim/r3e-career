@@ -40,7 +40,6 @@ import {
   AI_LEVEL,
   AI_LEVEL_LOCK,
   isFalseStart,
-  livingCostsOf,
   RENEWAL_TRUST,
   START_BALANCE,
   START_REPUTATION,
@@ -230,7 +229,7 @@ const reschedule = (
   });
 };
 
-/** Closes the year if no championship is still open: reputation, debt, then the living costs. */
+/** Closes the year if no championship is still open: reputation moves and a debt is cleared. */
 const finishIfOver = (career: Career): Career => {
   const { year } = career;
   if (!year.championships.every(isClosed)) return career;
@@ -239,16 +238,15 @@ const finishIfOver = (career: Career): Career => {
     year.championships.map((each) => reputationGainOf(each, career.reputation)),
   );
   const balance = balanceOf(career);
-  const livingCosts = livingCostsOf(balance);
   return {
     ...career,
     reputation,
     // Without this, a driver who crashes often in a weak team would never leave the debt
-    balance: Math.max(0, balance) - livingCosts,
+    balance: Math.max(0, balance),
     year: {
       ...year,
       phase: "finished",
-      result: { reputation, debtCleared: balance < 0, livingCosts },
+      result: { reputation, debtCleared: balance < 0 },
     },
     messages: [
       ...career.messages,

@@ -202,11 +202,7 @@
     "hits_other": "{{count}} urti.",
     "share": "Le riparazioni costano {{cost}}: ne paghi il {{share}}.",
     "notRead": "I danni non sono stati letti, quindi non paghi nulla. Tieni aperta l’app mentre corri.",
-    "debtCleared": "Hai chiuso l’anno in debito: è stato cancellato e riparti da zero.",
-    "beforeCosts": "Saldo prima delle spese personali",
-    "livingCosts": "Spese personali",
-    "livingCostsRule": "Ogni anno spendi il {{share}} di quello che hai oltre {{above}}.",
-    "livingCostsNow": "Spese personali se l’anno finisse oggi"
+    "debtCleared": "Hai chiuso l’anno in debito: è stato cancellato e riparti da zero."
   },
   "sponsor": {
     "title": "Sponsor",
@@ -286,6 +282,7 @@
     "raceMinutes": "Durata della gara in minuti",
     "offers": "Offerte per il {{year}}",
     "choose": "Scegli da 1 a {{max}} sedili, poi firmali insieme. Prendi il sedile del pilota indicato per tutto l’anno. I campionati con le stesse date si escludono a vicenda.",
+    "market": "Dal livello 2 in su il pilota paga il sedile ogni anno, rinnovi compresi, e non riceve lo stipendio. Le squadre ti ingaggiano gratis solo se la tua reputazione supera di molto quella richiesta dal livello.",
     "current": "I tuoi contratti",
     "renewal": "La tua squadra attuale",
     "seatOf": "Sedile di {{driver}}",

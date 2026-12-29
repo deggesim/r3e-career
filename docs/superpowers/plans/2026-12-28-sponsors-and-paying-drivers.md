@@ -1,5 +1,8 @@
 # Sponsors and Living Costs Implementation Plan
 
+> **Changed on 29 December 2026:** Task 2 and every line about living costs were built, then removed. Paying drivers took
+> their place: see "Paying drivers" in the spec. The tasks about the sponsor stand.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** One optional sponsor a year bets on a championship, and living costs take 35% of the balance above 30,000 when a year closes.
@@ -8,7 +11,7 @@
 
 **Tech Stack:** TypeScript strict, React, i18next, Electron, Vitest, Playwright.
 
-**Spec:** `docs/superpowers/specs/2026-12-28-sponsors-and-living-costs-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-28-sponsors-and-paying-drivers-design.md`
 
 ## Global Constraints
 

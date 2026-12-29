@@ -10,9 +10,9 @@ import { trustOf } from "./championship";
 import { drawGrid, gridSizeOf } from "./grid";
 import {
   bandOf,
+  freeReachOf,
   isOpen,
   MAX_FIRST_OFFERS,
-  PAID_REACH,
   PRESTIGE,
   reachOf,
   seatPriceOf,
@@ -21,7 +21,7 @@ import {
 import { datesByTurn, TURNS } from "./raceDates";
 import { createRng, shuffle } from "./random";
 import { RENEWAL_TRUST } from "./rules";
-import { seriesOf } from "./series";
+import { ALL_LEVELS, seriesOf } from "./series";
 
 export const MAX_OFFERS = 6;
 
@@ -98,6 +98,8 @@ const drawSeats = (
   const prestigeOf = (seriesId: string, teamName: string) =>
     prestige[seriesId]?.[teamName] ?? PRESTIGE.min;
   const reachIn = (seriesId: string) => reachOf(levelOf(seriesId), reputation);
+  const freeReachIn = (seriesId: string) =>
+    freeReachOf(levelOf(seriesId), reputation);
 
   const raced = last?.championships ?? [];
   const lastTeams = new Map(
@@ -127,8 +129,11 @@ const drawSeats = (
     teamName: string,
     liveryId: number,
   ): Seat => {
-    const band = bandOf(prestigeOf(seriesId, teamName));
+    const prestige = prestigeOf(seriesId, teamName);
+    const level = levelOf(seriesId);
+    const band = bandOf(prestige);
     const cars = gridSizeOf(seatsOf(catalog, seriesId));
+    const price = seatPriceOf(level, prestige, reputation);
     return {
       seriesId,
       turn: turns.get(seriesId)!,
@@ -136,13 +141,14 @@ const drawSeats = (
         teamName,
         liveryId,
         band,
-        level: levelOf(seriesId),
+        level,
         target: targetOf(band, cars),
+        ...(price !== undefined && { price }),
       },
     };
   };
 
-  // The price is not renewed: a seat is bought once
+  // A renewal costs too: above level 1 the driver pays every year
   const offers = renewed.map(({ seriesId, contract }): Seat => ({
     ...seatFor(seriesId, contract.teamName, contract.liveryId),
     isRenewal: true,
@@ -187,6 +193,8 @@ const drawSeats = (
   };
   const seatsWithinReach = (seriesId: string) =>
     seatsBetween(seriesId, -Infinity, reachIn(seriesId));
+  const freeSeats = (seriesId: string) =>
+    seatsBetween(seriesId, -Infinity, freeReachIn(seriesId));
 
   /** The seats of the most prestigious team, at random among equals. */
   const bestTeam = (candidates: Candidate[]): Candidate[] => {
@@ -202,29 +210,20 @@ const drawSeats = (
   };
 
   /** A seat of that team. False if there is none. */
-  const offerBest = (candidates: Candidate[], isForSale = false): boolean => {
+  const offerBest = (candidates: Candidate[]): boolean => {
     const [best] = shuffle(bestTeam(candidates), rng);
     if (!best) return false;
-    const { seriesId, seat, prestige } = best;
-    const offer = seatFor(seriesId, seat.teamName, seat.liveryId);
-    if (isForSale)
-      offer.contract.price = seatPriceOf(
-        levelOf(seriesId),
-        prestige,
-        reputation,
-      );
-    offers.push(offer);
+    const { seriesId, seat } = best;
+    offers.push(seatFor(seriesId, seat.teamName, seat.liveryId));
     return true;
   };
 
-  /** Goes through the series at random until one gives a seat. */
+  /** Goes through the series at random until one gives a seat. False if none does. */
   const offerFromAny = (
     seriesIds: string[],
     candidatesIn: (seriesId: string) => Candidate[],
-  ): void => {
-    for (const id of shuffle(seriesIds, rng))
-      if (offerBest(candidatesIn(id))) return;
-  };
+  ): boolean =>
+    shuffle(seriesIds, rng).some((id) => offerBest(candidatesIn(id)));
 
   if (last) {
     const highest = Math.max(...open.map(levelOf));
@@ -232,22 +231,25 @@ const drawSeats = (
       open.filter((id) => levelOf(id) === highest),
       seatsWithinReach,
     );
+    // Talent: a seat without a price, as high as a team gives one. Level 1 comes last, with the others
+    ALL_LEVELS.toReversed().some(
+      (level) =>
+        level > 1 &&
+        offerFromAny(
+          open.filter((id) => levelOf(id) === level),
+          freeSeats,
+        ),
+    );
     offerFromAny(
       open.filter((id) => lastTeams.has(id)),
       (id) => seatsBetween(id, prestigeOf(id, lastTeams.get(id)!), reachIn(id)),
-    );
-    offerBest(
-      open.flatMap((id) =>
-        seatsBetween(id, reachIn(id), reachIn(id) + PAID_REACH),
-      ),
-      true,
     );
     const waiting = shuffle(open, rng);
     while (offers.length < MAX_OFFERS && waiting.length > 0) {
       const used = new Set(offers.map(({ turn }) => turn));
       const free = waiting.findIndex((id) => !used.has(turns.get(id)!));
       const [next] = waiting.splice(Math.max(0, free), 1);
-      offerBest(seatsWithinReach(next!));
+      offerBest(freeSeats(next!));
     }
   } else {
     open
@@ -261,22 +263,9 @@ const drawSeats = (
     ({ contract }) => contract.price !== undefined,
   );
   const level1 = open.filter((id) => levelOf(id) === 1).flatMap(ownedSeats);
-  if (isFreeMissing && level1.length > 0) {
+  if (isFreeMissing) {
     const lowest = Math.min(...level1.map(({ prestige }) => prestige));
-    const weakest = level1.filter(({ prestige }) => prestige === lowest);
-    const isSeller = ({ seriesId, seat }: Candidate) =>
-      offers.some(
-        (offer) =>
-          offer.seriesId === seriesId &&
-          offer.contract.teamName === seat.teamName,
-      );
-    const others = weakest.filter(
-      (candidate) => !isSeller(candidate) && !isTaken(candidate),
-    );
-    const forSale = offers.splice(0);
-    offerBest(others.length > 0 ? others : weakest);
-    // A team never sells a seat while it gives one: the free seat replaces the one for sale
-    if (others.length > 0) offers.push(...forSale);
+    offerBest(level1.filter(({ prestige }) => prestige === lowest));
   }
   return offers;
 };

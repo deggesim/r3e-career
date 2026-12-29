@@ -21,7 +21,6 @@ import { careerCatalog, raceResult } from "./fixtures";
 import { SPONSOR_GOALS, type SponsorGoal } from "./ladder";
 import type { RaceReport } from "./raceReport";
 import { createRng, shuffle, type Rng } from "./random";
-import { livingCostsOf } from "./rules";
 import { proposedMinutesOf } from "./series";
 
 const CLIO = "clio-cup";
@@ -450,8 +449,8 @@ describe("the end of a year", () => {
       phase: "finished",
       result: { reputation: 37, debtCleared: false },
     });
-    // 5,000 and 16 wins of 4,000, less the living costs
-    expect(career.balance).toBe(69_000 - 13_650);
+    // 5,000 and 16 wins of 4,000
+    expect(career.balance).toBe(69_000);
     expect(kindsOf(career).slice(-2)).toEqual([
       "championship-closed",
       "year-summary",
@@ -473,24 +472,10 @@ describe("the end of a year", () => {
     ).toBe(3.4);
   });
 
-  it("takes the living costs from what is above 30,000", () => {
-    // 5,000 and eight wins with the salary: 37,000
-    const career = playYear(started(), 1);
-    expect(career.year.result).toMatchObject({
-      debtCleared: false,
-      livingCosts: 2450,
-    });
-    expect(career.balance).toBe(34_550);
-    expect(balanceOf(nextYear(career))).toBe(34_550);
-  });
-
-  it("clears a debt and says so, without living costs", () => {
+  it("clears a debt and says so", () => {
     const career = playYear(started(), 20, brokenEngine);
     expect(career.balance).toBe(0);
-    expect(career.year.result).toMatchObject({
-      debtCleared: true,
-      livingCosts: 0,
-    });
+    expect(career.year.result?.debtCleared).toBe(true);
     expect(balanceOf(nextYear(career))).toBe(0);
   });
 
@@ -961,11 +946,12 @@ it("stays consistent for hundreds of random careers", () => {
         expect(trustOf(each)).toBeLessThanOrEqual(100);
       }
       const earnings = career.year.championships.map(earningsOf);
-      const closing = Math.max(
-        0,
-        earnings.reduce((total, each) => total + each, startBalance),
+      expect(career.balance).toBe(
+        Math.max(
+          0,
+          earnings.reduce((total, each) => total + each, startBalance),
+        ),
       );
-      expect(career.balance).toBe(closing - livingCostsOf(closing));
       step({ type: "next-year-started" });
       expect(career.history).toHaveLength(year);
       expect(freeIn(career.year.offers)).not.toHaveLength(0);
@@ -978,7 +964,7 @@ it("stays consistent for hundreds of random careers", () => {
   }
   expect(years).toBe(1800);
   for (const [name, count] of Object.entries(seen))
-    expect(count, name).toBeGreaterThan(50);
+    expect(count, name).toBeGreaterThan(30);
 });
 
 describe("race length of a contract", () => {

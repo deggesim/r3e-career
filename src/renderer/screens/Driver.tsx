@@ -9,7 +9,6 @@ import {
 } from "../../core/championship";
 import { isOpen, LEVELS } from "../../core/ladder";
 import { ownsCarOf } from "../../core/ownership";
-import { livingCostsOf } from "../../core/rules";
 import { ALL_LEVELS, seriesOf } from "../../core/series";
 import { positionText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
@@ -33,8 +32,6 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
     .flatMap(({ championships }) => championships)
     .filter(({ withdrawn }) => !withdrawn);
   const positions = complete.map(finalPositionOf);
-  const balance = balanceOf(career);
-  const livingCosts = livingCostsOf(balance);
 
   const newCareer = (
     <button onClick={() => void navigate("/new-career")}>
@@ -93,12 +90,7 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
                 ? positionText(t, Math.min(...positions))
                 : "–",
             ],
-            [t("money.balance"), money(balance)],
-            year.phase !== "finished" &&
-              livingCosts > 0 && [
-                t("money.livingCostsNow"),
-                money(livingCosts),
-              ],
+            [t("money.balance"), money(balanceOf(career))],
           ]}
         />
       </section>

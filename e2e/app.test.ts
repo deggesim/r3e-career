@@ -496,9 +496,6 @@ it("plays a year of two championships through the screens", async () => {
 
   await heading(`${year} is over`);
   // 5,000, 16 wins of 4,000 and twice 1,000 from the sponsor
-  for (const amount of ["€71,000", "-€14,350", "€56,650"])
-    await window.getByText(amount, { exact: true }).first().waitFor();
-  // The debrief of the race does not hold the living costs
   await debrief.getByText("€71,000", { exact: true }).waitFor();
   // 16 races, 2 championships and the year
   expect(await letters.count()).toBe(5);
@@ -577,8 +574,7 @@ it("plays a year of two championships through the screens", async () => {
 
   await open("Driver");
   await heading("Ada");
-  // After the living costs
-  await text("€56,650");
+  await text("€71,000");
   for (const earnings of ["+€34,000", "+€32,000"])
     await window.getByRole("cell", { name: earnings }).waitFor();
   // The wins of the year opened level 2, where the player has no car
@@ -798,6 +794,7 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   const offerOf = (offer = first) =>
     window.getByRole("listitem").filter({ has: seat(offer) });
   await text("Price of the seat");
+  await text("From level 2 up a driver pays for the seat every year");
   await text("You have €5,000: €1,000 short.");
   // The advance of a sponsor can pay what is missing
   const sign = window.getByRole("button", { name: "Sign", exact: true });

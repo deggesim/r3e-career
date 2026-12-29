@@ -13,7 +13,7 @@ export type Contract = {
   level: Level;
   /** The team expects this place or a better one, on average over the races. */
   target: number;
-  /** Paid when signing. Only for a seat that the player buys. */
+  /** Paid when signing. Missing when the team pays the driver. */
   price?: number;
 };
 
@@ -64,12 +64,7 @@ export type Year = {
   offers: Offer[];
   championships: Championship[];
   /** Set when the year closes. */
-  result?: {
-    reputation: number;
-    debtCleared: boolean;
-    /** Already taken from the balance. Missing in older saves, which had none. */
-    livingCosts?: number;
-  };
+  result?: { reputation: number; debtCleared: boolean };
 };
 
 /** The interface writes the text from `kind` and `params`. */

@@ -173,7 +173,8 @@ The target is shown as "on average in the top N": see "The average place".
 1. The renewals of last year's championships with trust of at least 40, up to 3.
 2. One offer from the highest open level, if the player owns a car there.
 3. One better team, by prestige, in a series raced last year.
-4. One seat for sale: see "Paid seats".
+4. One seat for sale: see "Paid seats". (Steps 2 to 5 and the paid seats changed with
+   `2026-12-28-sponsors-and-paying-drivers-design.md`: above level 1 a seat usually costs money.)
 5. Other open series, drawn at random, first those whose turn is not in the list yet.
 
 - Steps 2 and 5 choose the best team within reach that has an owned car.
@@ -316,7 +317,7 @@ only one offer without a price; the 10th place and better always have at least 5
 **Known limits**
 
 - Money piles up without a use: about 2 million for a 3rd place driver with 3 championships a year. Slowed down
-  since then by `2026-12-28-sponsors-and-living-costs-design.md`: the balances above are from before it.
+  since then by `2026-12-28-sponsors-and-paying-drivers-design.md`: the balances above are from before it.
 - The margins of the 3rd place are thin: with 1 championship and EQUAL rivals the median reputation after year 4 is 81, and level 5
   opens at 82; with 3 championships and MIXED rivals it opens in year 8, the last one wanted.
 - Debts are rare above level 1: 1.1% of the years at most.

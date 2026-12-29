@@ -284,6 +284,9 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
         {t("contracts.offers", { year })}
       </h1>
       <p>{t("contracts.choose", { max: MAX_CONTRACTS })}</p>
+      {offers.some(({ contract }) => contract.price !== undefined) && (
+        <p>{t("contracts.market")}</p>
+      )}
       <Facts items={[[t("money.balance"), money(balance)]]} />
       {levels.sort().map((level) => (
         <section key={level} className={styles.level}>

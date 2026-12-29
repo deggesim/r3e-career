@@ -159,9 +159,12 @@ const seatsIn = (offers: Offer[]) =>
 const freeIn = (offers: Offer[]) =>
   offers.filter(({ contract }) => contract.price === undefined);
 
+/** Kept for the repairs of the year when buying a seat. */
+const RESERVE = 10_000;
+
 /**
- * Highest level first, then the best band, which stands in for the team's prestige. It never
- * buys.
+ * Highest level first, then the best band, which stands in for the team's prestige. It pays for a
+ * seat whenever the balance allows it.
  */
 const chooseSeats = (
   career: Career,
@@ -169,13 +172,21 @@ const chooseSeats = (
   catalog: CareerCatalog,
 ): Offer[] => {
   const chosen: Offer[] = [];
-  const wanted = freeIn(career.year.offers).sort(
+  const canPay = (offers: Offer[]) => {
+    const total = offers.reduce(
+      (sum, { contract }) => sum + (contract.price ?? 0),
+      0,
+    );
+    return total === 0 || total + RESERVE <= career.balance;
+  };
+  const wanted = career.year.offers.toSorted(
     ({ contract: a }, { contract: b }) =>
       b.level - a.level || BAND_ORDER[b.band] - BAND_ORDER[a.band],
   );
   for (const offer of wanted)
     if (
       chosen.length < most &&
+      (offer.contract.price === undefined || canPay([...chosen, offer])) &&
       !signingProblem(career, seatsIn([...chosen, offer]), catalog)
     )
       chosen.push(offer);
@@ -378,11 +389,17 @@ const WISHES = {
   },
   // Nothing wished: its rows are there to be read
   6: () => {},
-  10: ({ levels }: Summary) =>
-    expect(levels[2]!.openYear, "year level 3 opens").toBeLessThan(NEVER),
+  // With 3 seats to pay the money is not enough for level 3: accepted by the owner
+  10: ({ levels }: Summary, championships: number) => {
+    const level = championships === 1 ? 3 : 2;
+    expect(
+      levels[level - 1]!.openYear,
+      `year level ${level} opens`,
+    ).toBeLessThan(NEVER);
+  },
   16: ({ finalLevel }: Summary) =>
     expect(finalLevel, "level at the end").toBeLessThanOrEqual(2),
-} satisfies Record<number, (summary: Summary) => void>;
+} satisfies Record<number, (summary: Summary, championships: number) => void>;
 
 /** One row for each file: Vitest runs files in parallel, not the tests of one file. */
 export const simulateRow = (
@@ -404,10 +421,10 @@ export const simulateRow = (
     for (const { level, racedYears, debts } of summary.levels)
       if (racedYears > 0)
         expect(debts, `years in debt at level ${level}`).toBeLessThan(0.5);
-    WISHES[usualPlace](summary);
+    WISHES[usualPlace](summary, championships);
     if (usualPlace === 3 && championships === 1)
       expect(summary.finalBalance, "balance after 10 years").toBeLessThan(
-        400_000,
+        200_000,
       );
   });
 };

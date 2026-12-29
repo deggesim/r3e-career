@@ -1,3 +1,10 @@
+## [0.8.1](https://github.com/deggesim/r3e-career/compare/v0.8.0...v0.8.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* polish the screens and document the design ([#20](https://github.com/deggesim/r3e-career/issues/20)) ([98042b6](https://github.com/deggesim/r3e-career/commit/98042b67d06ced8358d78e61dffcae35f1f6dfd5))
+
 # [0.8.0](https://github.com/deggesim/r3e-career/compare/v0.7.0...v0.8.0) (2026-12-29)
 
 

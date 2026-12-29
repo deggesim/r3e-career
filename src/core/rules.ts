@@ -20,14 +20,17 @@ export const clamp = (value: number, min: number, max: number): number =>
 /** All the money is in whole euros. Checked on simulated careers: see the economy spec. */
 export const START_BALANCE = 5000;
 export const PRIZE_PER_POINT = 100;
-/** For each point of prestige above the teams that want the player. */
-export const SEAT_PRICE = 1500;
+/** For each point of prestige that the reputation does not cover, multiplied by the level. */
+export const SEAT_PRICE = 525;
 const PART_PRICES: Record<Part, number> = {
   engine: 10_000,
   transmission: 5000,
   aerodynamics: 2000,
   suspension: 4000,
 };
+
+/** Of the whole championship, for the sponsor who wants a clean driver. */
+export const MAX_CLEAN_HITS = 4;
 
 export const repairCost = ({ parts }: Damage): number =>
   Math.round(

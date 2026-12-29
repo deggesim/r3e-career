@@ -35,8 +35,15 @@ export const reachOf = (level: Level, reputation: number): number => {
   return Math.round(35 + slope * (reputation - opensAt));
 };
 
-/** How far above the reach a seat can be bought. */
-export const PAID_REACH = 20;
+/** How much less a team above level 1 wants the driver when it gets no money. */
+const UNPAID_REACH = -40;
+
+/**
+ * Up to this prestige a team hires the driver and pays a salary. Above it, up to `reachOf`, the
+ * driver pays for the seat. The ceilings make every way up cost money, except into level 3.
+ */
+export const freeReachOf = (level: Level, reputation: number): number =>
+  reachOf(level, reputation) + (level === 1 ? 0 : UNPAID_REACH);
 
 export const bandOf = (prestige: number): Band => {
   if (prestige >= 70) return "strong";
@@ -70,13 +77,36 @@ export const termsOf = ({
   repairShare: BANDS[band].repairShare,
 });
 
-/** Only for a team above the reach. */
+/** In hundreds. Undefined when the team hires the driver, as every team of level 1 does. */
 export const seatPriceOf = (
   level: Level,
   prestige: number,
   reputation: number,
-): number =>
-  SEAT_PRICE * (prestige - reachOf(level, reputation)) * LEVELS[level].money;
+): number | undefined => {
+  const missing = prestige - freeReachOf(level, reputation);
+  return level === 1 || missing <= 0
+    ? undefined
+    : Math.round((SEAT_PRICE * missing * LEVELS[level].money) / 100) * 100;
+};
+
+export const SPONSOR_GOALS = ["reliability", "clean", "results"] as const;
+export type SponsorGoal = (typeof SPONSOR_GOALS)[number];
+
+export const isSponsorGoal = (value: unknown): value is SponsorGoal =>
+  SPONSOR_GOALS.some((goal) => goal === value);
+
+/** Strong teams have the hardest targets, so only that goal pays by band. */
+const SPONSOR_AMOUNTS: Record<SponsorGoal, Record<Band, number>> = {
+  reliability: { weak: 1500, middle: 1500, strong: 1500 },
+  clean: { weak: 2000, middle: 2000, strong: 2000 },
+  results: { weak: 1000, middle: 2000, strong: 3000 },
+};
+
+/** Paid when signing. A goal met pays it again, one missed costs it twice. */
+export const sponsorAmountOf = (
+  { band, level }: { band: Band; level: Level },
+  goal: SponsorGoal,
+): number => SPONSOR_AMOUNTS[goal][band] * LEVELS[level].money;
 
 export const WITHDRAWAL_COST = 10;
 

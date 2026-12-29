@@ -204,6 +204,32 @@
     "notRead": "Der Schaden wurde nicht gelesen, du zahlst also nichts. Lass die App offen, während du fährst.",
     "debtCleared": "Du hast das Jahr mit Schulden beendet: Sie wurden gestrichen, du fängst wieder bei null an."
   },
+  "sponsor": {
+    "title": "Sponsor",
+    "choose": "Sponsor (freiwillig, einer pro Jahr)",
+    "championship": "Gesponserte Meisterschaft",
+    "none": "Kein Sponsor",
+    "names": {
+      "reliability": "Kelthram",
+      "clean": "Dromvaska",
+      "results": "Ostrellon"
+    },
+    "goal": "Ziel",
+    "goals": {
+      "reliability": "In jedem Rennen gewertet",
+      "clean": "Höchstens {{max}} Treffer in der Meisterschaft"
+    },
+    "soFar": "Bisher",
+    "advanceLabel": "Vorschuss",
+    "rule": "Du bekommst den Betrag jetzt und noch einmal, wenn du es schaffst. Schaffst du es nicht, zahlst du das Doppelte zurück.",
+    "advance": "Vom Sponsor: {{amount}}",
+    "hits": "Treffer: {{hits}} von {{max}}",
+    "unclassified": "Rennen ohne Wertung: {{races}}",
+    "met": "Ziel erreicht: noch einmal {{amount}}.",
+    "missed": "Ziel verfehlt: Du hast {{amount}} zurückgezahlt.",
+    "withdrawFree": "Der Vorschuss des Sponsors geht zurück.",
+    "withdrawCost": "Du zahlst auch {{amount}} an den Sponsor zurück."
+  },
   "mail": {
     "missed": "Wir brauchen dich im Ziel. Ein nicht gewertetes Auto bringt nichts nach Hause.",
     "met": "P{{position}}: dafür haben wir dich geholt.",
@@ -256,6 +282,7 @@
     "raceMinutes": "Rennlänge in Minuten",
     "offers": "Angebote für {{year}}",
     "choose": "Wähle 1 bis {{max}} Cockpits und unterschreibe sie zusammen. Du übernimmst das Cockpit des genannten Fahrers für das ganze Jahr. Meisterschaften mit denselben Terminen schließen sich aus.",
+    "market": "Ab Stufe 2 bezahlt der Fahrer sein Cockpit jedes Jahr, auch bei einer Verlängerung, und bekommt kein Gehalt. Ein Team nimmt dich nur dann ohne Geld und mit Gehalt, wenn dein Ansehen weit über dem liegt, was die Stufe verlangt.",
     "current": "Deine Verträge",
     "renewal": "Dein aktuelles Team",
     "seatOf": "Cockpit von {{driver}}",

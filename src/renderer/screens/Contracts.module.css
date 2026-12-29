@@ -16,7 +16,8 @@
 }
 
 .offer,
-.contract {
+.contract,
+.sponsor {
   padding: 1rem 1.25rem;
   border: 1px solid var(--line);
   border-radius: 3px;
@@ -58,9 +59,37 @@
   width: 6rem;
 }
 
+.sponsor {
+  margin: 1.5rem 0 0;
+}
+
+.sponsor legend {
+  padding: 0 0.4rem;
+  font: 600 1.125rem/1.3 var(--font-display);
+}
+
+.sponsor p {
+  margin: 0;
+}
+
+.goal {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+/* The amount */
+.goal span + span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
 /* The bar with Sign must not cover the box that has the focus */
 .pick input,
-.length input {
+.length input,
+.length select,
+.goal input {
   scroll-margin-bottom: 5rem;
 }
 

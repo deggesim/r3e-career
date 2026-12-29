@@ -204,6 +204,32 @@
     "notRead": "Los daños no se leyeron, así que no pagas nada. Deja la app abierta mientras corres.",
     "debtCleared": "Terminaste el año con una deuda: se ha cancelado y vuelves a empezar de cero."
   },
+  "sponsor": {
+    "title": "Patrocinador",
+    "choose": "Patrocinador (opcional, uno al año)",
+    "championship": "Campeonato patrocinado",
+    "none": "Sin patrocinador",
+    "names": {
+      "reliability": "Kelthram",
+      "clean": "Dromvaska",
+      "results": "Ostrellon"
+    },
+    "goal": "Objetivo",
+    "goals": {
+      "reliability": "Clasificado en todas las carreras",
+      "clean": "Como máximo {{max}} golpes en el campeonato"
+    },
+    "soFar": "Hasta ahora",
+    "advanceLabel": "Anticipo",
+    "rule": "Recibes el importe ahora y otra vez si lo consigues. Si fallas, devuelves el doble.",
+    "advance": "Del patrocinador: {{amount}}",
+    "hits": "Golpes: {{hits}} de {{max}}",
+    "unclassified": "Carreras sin clasificar: {{races}}",
+    "met": "Objetivo cumplido: {{amount}} más.",
+    "missed": "Objetivo fallido: devolviste {{amount}}.",
+    "withdrawFree": "El anticipo del patrocinador se devuelve.",
+    "withdrawCost": "También devuelves {{amount}} al patrocinador."
+  },
   "mail": {
     "missed": "Necesitamos que llegues a la meta. Un coche sin clasificar no trae nada a casa.",
     "met": "P{{position}}: para eso te fichamos.",
@@ -256,6 +282,7 @@
     "raceMinutes": "Duración de la carrera en minutos",
     "offers": "Ofertas para {{year}}",
     "choose": "Elige de 1 a {{max}} asientos y fírmalos juntos. Ocupas el asiento del piloto indicado durante todo el año. Los campeonatos con las mismas fechas se excluyen entre sí.",
+    "market": "Desde el nivel 2 el piloto paga su asiento cada año, también al renovar, y no cobra sueldo. Un equipo te ficha sin pedirte dinero, y te paga un sueldo, solo si tu reputación supera con mucho la que pide el nivel.",
     "current": "Tus contratos",
     "renewal": "Tu equipo actual",
     "seatOf": "Asiento de {{driver}}",

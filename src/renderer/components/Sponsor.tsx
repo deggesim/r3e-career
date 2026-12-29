@@ -1,0 +1,41 @@
+import { useTranslation } from "react-i18next";
+import type { Championship } from "../../core/careerYear";
+import { sponsorStatusOf } from "../../core/championship";
+import { MAX_CLEAN_HITS } from "../../core/rules";
+import { useAverage } from "../useAverage";
+import { useMoney } from "../useMoney";
+import { useSponsorGoal } from "../useSponsorGoal";
+import { Facts } from "./Facts";
+
+/** The sponsor of a signed championship: what it asks, how it is going and how it ended. */
+export const Sponsor = ({ championship }: { championship: Championship }) => {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const average = useAverage();
+  const goalText = useSponsorGoal();
+  const status = sponsorStatusOf(championship);
+  if (!status) return null;
+  const { goal, amount, hits, unclassified, outcome, settlement } = status;
+  const soFar = {
+    reliability: t("sponsor.unclassified", { races: unclassified }),
+    clean: t("sponsor.hits", { hits, max: MAX_CLEAN_HITS }),
+    results: average(championship),
+  }[goal];
+  return (
+    <>
+      <Facts
+        items={[
+          [t("sponsor.title"), t(`sponsor.names.${goal}`)],
+          [t("sponsor.goal"), goalText(championship.contract, goal)],
+          [t("sponsor.soFar"), soFar],
+          [t("sponsor.advanceLabel"), money(amount)],
+        ]}
+      />
+      {outcome !== "running" && (
+        <p>
+          {t(`sponsor.${outcome}`, { amount: money(Math.abs(settlement)) })}
+        </p>
+      )}
+    </>
+  );
+};

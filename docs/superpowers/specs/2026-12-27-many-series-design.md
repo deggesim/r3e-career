@@ -173,10 +173,11 @@ The target is shown as "on average in the top N": see "The average place".
 1. The renewals of last year's championships with trust of at least 40, up to 3.
 2. One offer from the highest open level, if the player owns a car there.
 3. One better team, by prestige, in a series raced last year.
-4. One seat for sale: see "Paid seats".
+4. One seat for sale: see "Paid seats". (Steps 2 to 5 and the paid seats changed with
+   `2026-12-28-sponsors-and-paying-drivers-design.md`: above level 1 a seat usually costs money.)
 5. Other open series, drawn at random, first those whose turn is not in the list yet.
 
-- Steps 2 and 5 choose the best team within reach that has an owned car.
+- Steps 2 and 5 choose the best team within reach that has an owned car. (Step 5 now only among the free seats.)
 - A step that finds nothing is skipped. If no offer is without a price, one of the weakest teams of the owned
   level 1 series offers a seat.
 - One contract at most for each series.
@@ -272,7 +273,8 @@ have a correlation of 0 to 0.15 in one-make series and of 0.3 to 0.5 with severa
 
 - Salary, prize, repairs and seat prices are multiplied by the level. The rest of the economy does not change.
 - **Paid seats:** the best team with an owned car, in any open series, with prestige above its reach and at
-  most 20 points above. Price: 1,500 × the points above the reach × the level.
+  most 20 points above. Price: 1,500 × the points above the reach × the level. **Replaced** by "Paying drivers" in
+  `2026-12-28-sponsors-and-paying-drivers-design.md`.
 
 ### To check by simulation before building the screens
 
@@ -287,7 +289,8 @@ at every level: a stronger player raises the AI level instead. `npm run game-che
 If a wish fails, change only the openings, the ceilings, the reach and the money multipliers, and write the new
 numbers here. If that is not enough, go back to the owner before touching the change of reputation or the targets.
 
-**Done on 28 December 2026: every wish passes.** With the final position no numbers could satisfy the 10th place, so
+**Done on 28 December 2026: every wish passes.** Since the drivers pay, the 10th place with 3 championships does not
+reach level 3: see `2026-12-28-sponsors-and-paying-drivers-design.md`. With the final position no numbers could satisfy the 10th place, so
 the average place was tried and approved. Two kinds of rivals, and the wishes must hold with both: EQUAL ones are
 shuffled in each race; MIXED ones have a hidden strength for each championship, with a correlation of 0.4 between two races.
 
@@ -315,7 +318,8 @@ only one offer without a price; the 10th place and better always have at least 5
 
 **Known limits**
 
-- Money piles up without a use: about 2 million for a 3rd place driver with 3 championships a year.
+- Money piles up without a use: about 2 million for a 3rd place driver with 3 championships a year. Slowed down
+  since then by `2026-12-28-sponsors-and-paying-drivers-design.md`: the balances above are from before it.
 - The margins of the 3rd place are thin: with 1 championship and EQUAL rivals the median reputation after year 4 is 81, and level 5
   opens at 82; with 3 championships and MIXED rivals it opens in year 8, the last one wanted.
 - Debts are rare above level 1: 1.1% of the years at most.

@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-27
 **Status:** Built and released in 0.1.0. Since then `2026-12-27-many-series-design.md` multiplies the amounts
-by level and changes the price of a seat. What is still to be tried in the game: see `docs/STATUS.md`.
+by level and changes the price of a seat, and `2026-12-28-sponsors-and-paying-drivers-design.md` adds sponsors,
+a non-goal here, and replaces "Paid seats". What is still to be tried in the game: see `docs/STATUS.md`.
 **Extends:** `2026-12-26-career-app-design.md`, which left money and car damage out of v1.
 
 ## Intent

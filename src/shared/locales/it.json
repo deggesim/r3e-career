@@ -204,6 +204,32 @@
     "notRead": "I danni non sono stati letti, quindi non paghi nulla. Tieni aperta l’app mentre corri.",
     "debtCleared": "Hai chiuso l’anno in debito: è stato cancellato e riparti da zero."
   },
+  "sponsor": {
+    "title": "Sponsor",
+    "choose": "Sponsor (facoltativo, uno all’anno)",
+    "championship": "Campionato da sponsorizzare",
+    "none": "Nessuno sponsor",
+    "names": {
+      "reliability": "Kelthram",
+      "clean": "Dromvaska",
+      "results": "Ostrellon"
+    },
+    "goal": "Obiettivo",
+    "goals": {
+      "reliability": "Classificato in tutte le gare",
+      "clean": "Al massimo {{max}} urti nel campionato"
+    },
+    "soFar": "Finora",
+    "advanceLabel": "Anticipo",
+    "rule": "Ricevi l’importo adesso e un’altra volta se ci riesci. Se fallisci, ne restituisci il doppio.",
+    "advance": "Dallo sponsor: {{amount}}",
+    "hits": "Urti: {{hits}} su {{max}}",
+    "unclassified": "Gare non classificate: {{races}}",
+    "met": "Obiettivo raggiunto: altri {{amount}}.",
+    "missed": "Obiettivo mancato: hai restituito {{amount}}.",
+    "withdrawFree": "L’anticipo dello sponsor torna indietro.",
+    "withdrawCost": "Restituisci anche {{amount}} allo sponsor."
+  },
   "mail": {
     "missed": "Ci serve che tu arrivi al traguardo. Un’auto non classificata non porta a casa nulla.",
     "met": "P{{position}}: è per questo che ti abbiamo ingaggiato.",
@@ -256,6 +282,7 @@
     "raceMinutes": "Durata della gara in minuti",
     "offers": "Offerte per il {{year}}",
     "choose": "Scegli da 1 a {{max}} sedili, poi firmali insieme. Prendi il sedile del pilota indicato per tutto l’anno. I campionati con le stesse date si escludono a vicenda.",
+    "market": "Dal livello 2 in su il pilota paga il sedile ogni anno, rinnovi compresi, e non riceve lo stipendio. Una squadra ti ingaggia senza chiederti soldi, e ti paga uno stipendio, solo se la tua reputazione supera di molto quella richiesta dal livello.",
     "current": "I tuoi contratti",
     "renewal": "La tua squadra attuale",
     "seatOf": "Sedile di {{driver}}",

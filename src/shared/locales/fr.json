@@ -204,6 +204,32 @@
     "notRead": "Les dégâts n’ont pas été lus, vous ne payez donc rien. Laissez l’app ouverte pendant la course.",
     "debtCleared": "Vous avez terminé l’année avec une dette : elle est effacée et vous repartez de zéro."
   },
+  "sponsor": {
+    "title": "Sponsor",
+    "choose": "Sponsor (facultatif, un par an)",
+    "championship": "Championnat sponsorisé",
+    "none": "Aucun sponsor",
+    "names": {
+      "reliability": "Kelthram",
+      "clean": "Dromvaska",
+      "results": "Ostrellon"
+    },
+    "goal": "Objectif",
+    "goals": {
+      "reliability": "Classé à toutes les courses",
+      "clean": "Au plus {{max}} chocs dans le championnat"
+    },
+    "soFar": "Jusqu’ici",
+    "advanceLabel": "Avance",
+    "rule": "Vous recevez le montant maintenant, et encore une fois si vous réussissez. Sinon, vous rendez le double.",
+    "advance": "Du sponsor : {{amount}}",
+    "hits": "Chocs : {{hits}} sur {{max}}",
+    "unclassified": "Courses non classées : {{races}}",
+    "met": "Objectif atteint : {{amount}} de plus.",
+    "missed": "Objectif manqué : vous avez rendu {{amount}}.",
+    "withdrawFree": "L’avance du sponsor est rendue.",
+    "withdrawCost": "Vous rendez aussi {{amount}} au sponsor."
+  },
   "mail": {
     "missed": "Il nous faut vous voir à l’arrivée. Une voiture non classée ne rapporte rien.",
     "met": "P{{position}} : c’est pour cela que nous vous avons engagé.",
@@ -256,6 +282,7 @@
     "raceMinutes": "Durée de la course en minutes",
     "offers": "Offres pour {{year}}",
     "choose": "Choisissez de 1 à {{max}} baquets, puis signez-les ensemble. Vous prenez le baquet du pilote indiqué pour toute l’année. Les championnats aux mêmes dates s’excluent.",
+    "market": "À partir du niveau 2, le pilote paie son baquet chaque année, même en cas de renouvellement, et ne reçoit pas de salaire. Une équipe ne vous engage sans demander d’argent, et avec un salaire, que si votre réputation dépasse largement celle que demande le niveau.",
     "current": "Vos contrats",
     "renewal": "Votre équipe actuelle",
     "seatOf": "Baquet de {{driver}}",

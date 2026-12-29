@@ -11,6 +11,7 @@ import {
 } from "../core/catalog";
 import { debriefsOf, nextRaceOf, type RaceOfYear } from "../core/championship";
 import type { Damage } from "../core/damage";
+import { isSponsorGoal } from "../core/ladder";
 import { matchResult } from "../core/matchResult";
 import { ownedFrom } from "../core/ownedContent";
 import { isCarOwned, type Owned } from "../core/ownership";
@@ -101,7 +102,7 @@ const BASE_RACE_MINUTES = 20;
 
 const isSeatList = (
   value: unknown,
-): value is { seriesId: string; liveryId: number; raceMinutes?: number }[] =>
+): value is Extract<AppCommand, { type: "sign-contracts" }>["seats"] =>
   Array.isArray(value) &&
   value.every(
     (
@@ -109,11 +110,13 @@ const isSeatList = (
         seriesId?: unknown;
         liveryId?: unknown;
         raceMinutes?: unknown;
+        sponsor?: unknown;
       } | null,
     ) =>
       typeof seat?.seriesId === "string" &&
       Number.isInteger(seat.liveryId) &&
-      (seat.raceMinutes === undefined || isRaceMinutes(seat.raceMinutes)),
+      (seat.raceMinutes === undefined || isRaceMinutes(seat.raceMinutes)) &&
+      (seat.sponsor === undefined || isSponsorGoal(seat.sponsor)),
   );
 
 const awaitingRace = ({ year }: Career): RaceOfYear | undefined => {

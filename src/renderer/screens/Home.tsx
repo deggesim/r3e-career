@@ -8,11 +8,12 @@ import {
   debriefsOf,
   finalPositionOf,
   hasResult,
+  isClosed,
   lastRaceOf,
   nextRaceOf,
   racesOf,
+  sponsorStatusOf,
   standingsOf,
-  teamOffersOf,
   trustOf,
   type RaceOfYear,
 } from "../../core/championship";
@@ -188,7 +189,7 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
         <h1>{t("home.offersTitle", { year: number })}</h1>
         <p>
           {t("home.offers", {
-            count: teamOffersOf(year),
+            count: year.offers.length,
           })}
         </p>
         <div className="actions">
@@ -253,6 +254,8 @@ const LastResult = ({
     trust,
     money: { salary, prize, repairs },
   } = debriefsOf(championship)[index]!;
+  const isLast = isClosed(championship) && index === rounds.length - 1;
+  const sponsor = isLast ? sponsorStatusOf(championship) : undefined;
   const placeAfter = (races: number) =>
     standingsOf({ ...championship, rounds: rounds.slice(0, races) }).findIndex(
       ({ liveryId }) => liveryId === contract.liveryId,
@@ -291,6 +294,10 @@ const LastResult = ({
           repairs !== undefined && [
             t("money.repairs"),
             money(-repairs.paid, true),
+          ],
+          sponsor !== undefined && [
+            t("sponsor.title"),
+            money(sponsor.settlement, true),
           ],
           [t("money.balance"), money(balance)],
         ]}

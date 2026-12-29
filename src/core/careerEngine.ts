@@ -17,10 +17,15 @@ import {
   isClosed,
   nextRaceOf,
   reputationGainOf,
-  teamOffersOf,
 } from "./championship";
 import type { Damage } from "./damage";
-import { reputationAfter } from "./ladder";
+import {
+  isSponsorGoal,
+  reputationAfter,
+  SPONSOR_GOALS,
+  sponsorAmountOf,
+  type SponsorGoal,
+} from "./ladder";
 import { seatPlayer } from "./matchResult";
 import {
   isCarOwned,
@@ -120,6 +125,7 @@ type SeatChoice = {
   seriesId: string;
   liveryId: number;
   raceMinutes?: number;
+  sponsor?: SponsorGoal;
 };
 
 const offerOf = ({ offers }: Year, { seriesId, liveryId }: SeatChoice): Offer =>
@@ -157,8 +163,32 @@ export const signingProblem = (
     (sum, { contract }) => sum + (contract.price ?? 0),
     0,
   );
-  return total > balanceOf(career) ? "too-expensive" : undefined;
+  // The advance of the sponsor comes at once, so it pays for the seats too
+  const advance = seats.reduce(
+    (sum, { sponsor }, i) =>
+      sum + (sponsor ? sponsorAmountOf(offers[i]!.contract, sponsor) : 0),
+    0,
+  );
+  return total > balanceOf(career) + advance ? "too-expensive" : undefined;
 };
+
+/** With the sponsor chosen, or with another one: a seat that only a sponsor can pay stays open. */
+export const canBeSigned = (
+  career: Career,
+  seats: SeatChoice[],
+  catalog: CareerCatalog,
+): boolean =>
+  [
+    seats,
+    ...seats.flatMap((sponsored) =>
+      SPONSOR_GOALS.map((sponsor) =>
+        seats.map((seat) => ({
+          ...seat,
+          sponsor: seat === sponsored ? sponsor : undefined,
+        })),
+      ),
+    ),
+  ].some((choice) => signingProblem(career, choice, catalog) === undefined);
 
 const withChampionship = (career: Career, changed: Championship): Career => ({
   ...career,
@@ -306,7 +336,7 @@ const changeOwnership = (
     ...again,
     messages: again.messages.map((item) =>
       item.kind === "offers-open" && item.year === year.number
-        ? { ...item, params: { offers: teamOffersOf(again.year) } }
+        ? { ...item, params: { offers: again.year.offers.length } }
         : item,
     ),
   };
@@ -347,6 +377,9 @@ export const applyCareerEvent = (
   switch (event.type) {
     case "contracts-signed": {
       if (year.phase !== "offers") return refuse("the winter is over");
+      const sponsors = event.seats.flatMap(({ sponsor }) => sponsor ?? []);
+      if (sponsors.length > 1 || !sponsors.every(isSponsorGoal))
+        return refuse("a year has one sponsor at most, among those that exist");
       const problem = signingProblem(career, event.seats, catalog);
       if (problem) return refuse(`these seats cannot be signed: ${problem}`);
       if (
@@ -363,6 +396,7 @@ export const applyCareerEvent = (
           contract,
           grid,
           raceMinutes: seat.raceMinutes ?? proposedMinutesOf(career, seriesId),
+          ...(seat.sponsor && { sponsor: seat.sponsor }),
           rounds: rounds.map((round) => ({
             ...round,
             status: "scheduled",
@@ -438,7 +472,7 @@ export const applyCareerEvent = (
       const history = [...career.history, { ...year, offers: [] }];
       const next = openWinter({ ...career, history }, year.number + 1, catalog);
       const offersOpen = message(next.year.number, "offers-open", {
-        offers: teamOffersOf(next.year),
+        offers: next.year.offers.length,
       });
       return { ...next, messages: [...next.messages, offersOpen] };
     }

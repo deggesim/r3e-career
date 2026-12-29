@@ -1,15 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
   bandOf,
+  freeReachOf,
   isOpen,
   LEVELS,
+  PRESTIGE,
   reachOf,
   reputationAfter,
   reputationChangeOf,
   reputationGain,
   seatPriceOf,
+  SPONSOR_GOALS,
+  sponsorAmountOf,
   targetOf,
   termsOf,
+  type Band,
 } from "./ladder";
 import type { Level } from "./series";
 
@@ -65,7 +70,40 @@ describe("ladder", () => {
       repairShare: 0.1,
     });
     expect(termsOf({ band: "weak", level: 3, price: 1 }).salary).toBe(0);
-    expect(seatPriceOf(2, 40, 30)).toBe(11_250);
+  });
+
+  it("hires without money only a driver with much more reputation than the level asks", () => {
+    const hires = (level: Level, reputation: number) =>
+      freeReachOf(level, reputation) >= PRESTIGE.min;
+    expect([45, 0].map((value) => freeReachOf(1, value))).toEqual(
+      [45, 0].map((value) => reachOf(1, value)),
+    );
+    expect(
+      (
+        [
+          [2, 38],
+          [3, 46],
+          [4, 63],
+          [5, 87],
+        ] as const
+      ).map(([level, from]) => [hires(level, from - 1), hires(level, from)]),
+    ).toEqual(Array(4).fill([false, true]));
+    // The most that the level below can give: only the way into level 3 can be free
+    expect(
+      ([2, 3, 4, 5] as const).map((level) =>
+        hires(level, LEVELS[(level - 1) as Level].ceiling),
+      ),
+    ).toEqual([false, true, false, false]);
+  });
+
+  it("prices a seat by what is missing, and never in level 1", () => {
+    expect(seatPriceOf(1, 95, 0)).toBeUndefined();
+    expect(seatPriceOf(2, 10, 30)).toBe(11_800);
+    expect(seatPriceOf(3, 35, 38)).toBe(42_000);
+    expect(seatPriceOf(5, 35, 82)).toBe(84_000);
+    // At reputation 54 the reach without money is 27
+    expect(seatPriceOf(3, 27, 54)).toBeUndefined();
+    expect(seatPriceOf(3, 28, 54)).toBe(1100);
   });
 
   it("judges the average place, and adds 10 for the title", () => {
@@ -89,4 +127,12 @@ describe("ladder", () => {
     expect(reputationAfter(20, [])).toBe(20);
     expect(reputationAfter(3, [-10])).toBe(0);
   });
+});
+
+it("pays a sponsor by goal, band and level", () => {
+  const amounts = (band: Band, level: Level) =>
+    SPONSOR_GOALS.map((goal) => sponsorAmountOf({ band, level }, goal));
+  expect(amounts("weak", 1)).toEqual([1500, 2000, 1000]);
+  expect(amounts("middle", 2)).toEqual([2250, 3000, 3000]);
+  expect(amounts("strong", 5)).toEqual([6000, 8000, 12_000]);
 });

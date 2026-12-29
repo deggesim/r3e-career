@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Championship, Offer, Year } from "./careerYear";
 import { seatsOf, type CareerCatalog } from "./catalog";
 import { careerCatalog, raceResult } from "./fixtures";
-import { PAID_REACH, reachOf, seatPriceOf } from "./ladder";
+import { freeReachOf, reachOf, seatPriceOf } from "./ladder";
 import { SERIES, seriesOf } from "./series";
 import { drawWinter, MAX_OFFERS } from "./winter";
 
@@ -275,25 +275,13 @@ describe("later winters", () => {
   });
 
   it("does not offer a weaker team as the better one", () => {
-    for (const seed of SEEDS.slice(0, 50)) {
-      const { offers } = winter({
-        seed,
-        reputation: 30,
-        last,
-        ownedCarIds: [1000, 4000, 4050],
-        prestige: clioPrestige(50, 40, 60, 90, 95, 95, 95, 95),
-      });
-      // Team 2 would take the place of the seat for sale
-      expect(offers.map(({ seriesId }) => seriesId)).toEqual([
-        "clio-cup",
-        "bmw-m2-cup",
-        "clio-cup",
-      ]);
-      expect(offers[2]?.contract).toMatchObject({
-        teamName: "Team 3",
-        price: 7500,
-      });
-    }
+    // Team 2 is within reach, but Team 3 and the others are not
+    const prestige = clioPrestige(50, 40, 60, 90, 95, 95, 95, 95);
+    const third = SEEDS.map(
+      (seed) => winter({ seed, reputation: 30, last, prestige }).offers[2],
+    );
+    // As a better team it would always be there, right after the highest level
+    expect(third.some((offer) => offer?.seriesId !== "clio-cup")).toBe(true);
   });
 
   it("never makes more than 6 offers, and always one", () => {
@@ -378,42 +366,97 @@ describe("later winters", () => {
     }
   });
 
-  it("sells one seat just out of reach", () => {
-    // prestige is 10, 22, 34, 46, 59, 71…: in level 1 the reach is 55, in level 2 it is 35
-    const reputation = 30;
-    for (const seed of SEEDS) {
+  it("asks above level 1 what the reputation does not cover, and offers nothing beyond the reach", () => {
+    let paid = 0;
+    for (const [index, seed] of SEEDS.entries()) {
+      const reputation = 30 + (index % 71);
       const { offers, prestige } = winter({
         seed,
         reputation,
-        last: lastYear(raced("bmw-m2-cup", 4001)),
+        last: lastYear(raced("clio-cup", 1001), raced("bmw-m2-cup", 4001)),
       });
-      const forSale = offers.filter(
-        ({ contract }) => contract.price !== undefined,
-      );
-      expect(forSale).toHaveLength(1);
-      const [{ seriesId, contract }] = forSale as [Offer];
-      const value = prestige[seriesId]![contract.teamName]!;
-      expect(value).toBe(71);
-      expect(contract.price).toBe(
-        seatPriceOf(contract.level, value, reputation),
-      );
+      for (const { seriesId, contract, isRenewal } of offers) {
+        const value = prestige[seriesId]![contract.teamName]!;
+        // A renewal too: the driver pays every year
+        expect(contract.price).toBe(
+          seatPriceOf(contract.level, value, reputation),
+        );
+        if (contract.level === 1) expect(contract.price).toBeUndefined();
+        if (!isRenewal)
+          expect(value).toBeLessThanOrEqual(
+            reachOf(contract.level, reputation),
+          );
+        if (contract.price !== undefined) paid++;
+      }
+    }
+    expect(paid).toBeGreaterThan(0);
+  });
+
+  it("offers one paid seat of the highest level, and free ones in the other series", () => {
+    for (const seed of SEEDS) {
+      const { offers } = winter({ seed, reputation: 30, last: lastYear() });
+      expect(
+        offers.map(({ contract }) => contract.price !== undefined),
+      ).toEqual([true, false, false, false]);
     }
   });
 
-  it("sells up to 20 points above the reach, not beyond", () => {
-    const reach = reachOf(1, 20);
-    const teamsForSale = (prestige: number) =>
-      teamsOf(
-        winter({
-          last,
-          ownedCarIds: [1000],
-          prestige: clioPrestige(10, prestige, 95, 95, 95, 95, 95, 95),
-        }).offers.filter(({ contract }) => contract.price !== undefined),
+  it("offers one free seat of the highest level that gives one, before the others", () => {
+    const idsAt = (level: number, count: number) =>
+      SERIES.filter((series) => series.level === level && !series.family)
+        .slice(0, count)
+        .map(({ id }) => id);
+    const catalog = catalogOf([...idsAt(1, 4), ...idsAt(2, 4), ...idsAt(3, 2)]);
+    for (const seed of SEEDS) {
+      const { offers } = winter(
+        { seed, reputation: 54, last: lastYear() },
+        catalog,
       );
-    expect(teamsForSale(reach)).toEqual([]);
-    expect(teamsForSale(reach + 1)).toEqual(["Team 2"]);
-    expect(teamsForSale(reach + PAID_REACH)).toEqual(["Team 2"]);
-    expect(teamsForSale(reach + PAID_REACH + 1)).toEqual([]);
+      const top = offers.slice(0, 2).map(({ contract }) => ({
+        level: contract.level,
+        isPaid: contract.price !== undefined,
+      }));
+      expect(top).toEqual([
+        { level: 3, isPaid: true },
+        { level: 3, isPaid: false },
+      ]);
+      expect(offers).toHaveLength(MAX_OFFERS);
+    }
+  });
+
+  it("sells a better team below the highest level too", () => {
+    const idAt = (level: number) =>
+      SERIES.find((series) => series.level === level && !series.family)!.id;
+    const [raced2, highest] = [idAt(2), idAt(3)];
+    const catalog = catalogOf([idAt(1), raced2, highest]);
+    // Reputation 38: at level 2 the reach is 51, without money 11
+    const prestige = {
+      [raced2]: clioPrestige(10, 30, 50, 90, 90, 90, 90, 90)["clio-cup"],
+    };
+    const { offers } = winter(
+      {
+        reputation: 38,
+        last: lastYear(raced(raced2, 1001 + 1000, TRUST_60, catalog)),
+        prestige,
+      },
+      catalog,
+    );
+    expect(
+      offers.find((each) => each.seriesId === raced2 && !each.isRenewal)
+        ?.contract,
+    ).toMatchObject({ teamName: "Team 3", price: 30_700 });
+  });
+
+  it("offers a talented driver a free seat of the highest level that wants them", () => {
+    const freeIn = (seed: string, reputation: number) =>
+      winter({ seed, reputation, last }).offers.filter(
+        ({ contract }) => contract.level === 2 && contract.price === undefined,
+      );
+    expect([freeReachOf(2, 37), freeReachOf(2, 38)]).toEqual([9, 11]);
+    for (const seed of SEEDS) {
+      expect(freeIn(seed, 37)).toEqual([]);
+      expect(freeIn(seed, 38)).not.toEqual([]);
+    }
   });
 
   it("does not offer two seats of the same driver in a series", () => {
@@ -482,105 +525,38 @@ describe("an offer without a price", () => {
       ),
     })),
   });
-  // At reputation 0 the reach is -5: Team 1 is for sale, and also the weakest
+  // At reputation 0 the reach is -5: no team wants the driver
   const poor = {
     reputation: 0,
     ownedCarIds: [1],
     prestige: clioPrestige(10, 20, 30, 40, 50, 60, 70, 80),
   };
 
-  it("is there every winter, before the seat for sale", () => {
+  it("is there every winter", () => {
     const reputations = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 40, 60, 80, 100];
-    let both = 0;
     for (const seed of SEEDS)
       for (const reputation of reputations)
         for (const last of [undefined, nobody]) {
           const { offers } = winter({ seed, reputation, last });
           expect(offers.some(isFree)).toBe(true);
           expect(offers.length).toBeLessThanOrEqual(last ? MAX_OFFERS : 8);
-          if (reputation > 7 || offers.length === 1) continue;
-          both++;
-          expect(offers.map(isFree)).toEqual([true, false]);
-          const [free, forSale] = offers.map(
-            ({ seriesId, contract }) => `${seriesId} ${contract.teamName}`,
-          );
-          expect(free).not.toBe(forSale);
         }
-    expect(both).toBeGreaterThan(0);
   });
 
-  it("is the only seat the player can drive, even if it was for sale", () => {
-    for (const last of [undefined, nobody]) {
-      const { offers } = winter({ ...poor, last }, withOwnCar([1001]));
-      expect(offers.map(({ contract }) => contract.liveryId)).toEqual([1001]);
-      expect(offers.every(isFree)).toBe(true);
-    }
-  });
-
-  it("comes from another of the weakest teams, so the seat for sale stays", () => {
-    const catalog = {
-      ...careerCatalog,
-      series: careerCatalog.series.map(({ id, seats }) => ({
-        id,
-        seats: seats.map((seat) =>
-          [1001, 2001].includes(seat.liveryId) ? { ...seat, carId: 1 } : seat,
-        ),
-      })),
-    };
-    const prestige = {
-      ...poor.prestige,
-      "mazda-mx5-cup": poor.prestige["clio-cup"],
-    };
-    for (const seed of SEEDS) {
-      const { offers } = winter(
-        { ...poor, seed, prestige, last: nobody },
-        catalog,
-      );
-      expect(offers.map(isFree)).toEqual([true, false]);
-      expect(idsOf(offers).sort()).toEqual(["clio-cup", "mazda-mx5-cup"]);
-    }
-  });
-
-  it("replaces the seat for sale of the only weakest team", () => {
+  it("comes from the weakest team when all the others ask for money", () => {
     for (const seed of SEEDS.slice(0, 50)) {
-      const { offers } = winter(
-        { ...poor, seed, last: nobody },
-        withOwnCar([1001, 1002]),
-      );
-      expect(teamsOf(offers)).toEqual(["Team 1"]);
-      expect(offers.every(isFree)).toBe(true);
+      const { offers } = winter({
+        seed,
+        reputation: 30,
+        last: nobody,
+        ownedCarIds: [1000, 1050, 4000, 4050],
+        prestige: clioPrestige(70, 60, 80, 90, 95, 95, 95, 95),
+      });
+      expect(
+        offers.filter(isFree).map(({ contract }) => contract.teamName),
+      ).toEqual(["Team 2"]);
+      expect(offers.length).toBeGreaterThan(1);
     }
-  });
-
-  it("never has the driver of the seat for sale in the same series", () => {
-    const prestige = clioPrestige(10, 10, 30, 40, 50, 60, 70, 80);
-    for (const seed of SEEDS.slice(0, 50)) {
-      const draw = (driverName?: string) =>
-        winter(
-          { ...poor, seed, prestige, last: nobody },
-          withOwnCar([1001, 1004], driverName),
-        ).offers;
-      expect(draw().map(isFree)).toEqual([true, false]);
-      expect(draw("Twin").map(isFree)).toEqual([true]);
-    }
-  });
-
-  it("leaves the seat for sale when the player owns no car of level 1", () => {
-    const { offers } = winter({
-      reputation: 30,
-      last: nobody,
-      ownedCarIds: [4000],
-      prestige: {
-        "bmw-m2-cup": {
-          "Team 1": 50,
-          "Team 2": 80,
-          "Team 3": 80,
-          "Team 4": 80,
-        },
-      },
-    });
-    expect(teamsOf(offers)).toEqual(["Team 1"]);
-    expect(offers[0]?.contract.price).toBe(33750);
   });
 
   it("gives equal teams the same chance, whatever their cars", () => {

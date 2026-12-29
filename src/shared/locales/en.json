@@ -204,6 +204,32 @@
     "notRead": "The damage was not read, so you pay nothing. Keep the app open while you race.",
     "debtCleared": "You ended the year in debt: it was cleared, and you start again from zero."
   },
+  "sponsor": {
+    "title": "Sponsor",
+    "choose": "Sponsor (optional, one a year)",
+    "championship": "Championship to sponsor",
+    "none": "No sponsor",
+    "names": {
+      "reliability": "Kelthram",
+      "clean": "Dromvaska",
+      "results": "Ostrellon"
+    },
+    "goal": "Goal",
+    "goals": {
+      "reliability": "Classified in every race",
+      "clean": "At most {{max}} hits in the championship"
+    },
+    "soFar": "So far",
+    "advanceLabel": "Advance",
+    "rule": "You get the amount now, and again if you make it. If you miss, you give back twice as much.",
+    "advance": "From the sponsor: {{amount}}",
+    "hits": "Hits: {{hits}} of {{max}}",
+    "unclassified": "Races not classified: {{races}}",
+    "met": "Goal met: {{amount}} more.",
+    "missed": "Goal missed: you gave back {{amount}}.",
+    "withdrawFree": "The advance of the sponsor goes back.",
+    "withdrawCost": "You also give back {{amount}} to the sponsor."
+  },
   "mail": {
     "missed": "We need you at the finish. A car that is not classified brings nothing home.",
     "met": "P{{position}}: that is what we signed you for.",
@@ -256,6 +282,7 @@
     "raceMinutes": "Race length in minutes",
     "offers": "Offers for {{year}}",
     "choose": "Choose from 1 to {{max}} seats, then sign them together. You take the seat of the driver named here for the whole year. Championships with the same dates exclude each other.",
+    "market": "From level 2 up a driver pays for the seat every year, renewals included, and gets no salary. A team hires you without asking for money, and pays you a salary, only when your reputation is well above what the level asks.",
     "current": "Your contracts",
     "renewal": "Your current team",
     "seatOf": "Seat of {{driver}}",

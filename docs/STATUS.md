@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-28, milestones 7 to 10 built. Update this file when a milestone ends.
+**Updated:** 2026-12-29, milestones 7 to 11 built. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
 the result comes back by itself. Version 0.1.0 is released: one Clio Cup season at a time. Version 0.2, on
@@ -17,9 +17,10 @@ levels. It is not released and no year of it was played in the game: see "Next".
 | 7   | Career rules: series, grids, dates, offers, levels  | Built, 339 unit tests                                  |
 | 8   | Host: save version 3, races with chosen rivals      | Built, 339 unit tests. Chosen rivals tried in the game |
 | 9   | Screens: many championships, garage, withdrawing    | Built, 4 app tests. Not tried with the real game       |
-| 10  | Simulated careers to fix the numbers                | Done, every wish passes (`npm run game-check`)         |
+| 10  | Simulated careers to fix the numbers                | Done (`npm run game-check`). One wish given up in 11   |
+| 11  | Sponsors and paying drivers                         | Built, 403 unit tests. Not tried with the real game    |
 
-The counts are of the whole project on 28 December 2026. An app test plays a year of two championships
+The counts are of the whole project when each was built. An app test plays a year of two championships
 through the screens, with result files it writes itself.
 
 ## What was verified on the real game
@@ -82,6 +83,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - **`npm run race-test` after its last changes:** reading the result again and checking the options.
 - **German, French and Spanish texts:** not read by native speakers.
 - **Trust, reputation, offers and amounts with a real player.** They were balanced on simulated careers.
+- **The sponsor who wants at most 4 hits.** The hits of a race are an assumption of the simulation: count them in
+  real races, then correct `MAX_CLEAN_HITS` in `src/core/rules.ts`.
 - **A part repaired in the pits, and damage to the suspension.** Never seen. A hit after the finish cannot be
   tried: the game's AI drives the car on the cool-down lap.
 - **The pictures without a network.** The tests answer 404, which hides them in the same way.
@@ -124,6 +127,9 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - Damage missing from a round means "not read", not "no damage": nothing is charged and Home says so.
 - A debt is cleared at the end of the year. Without it, simulated drivers who crash often in weak teams
   never came out of it.
+- Above level 1 a seat costs money, renewals included, unless the reputation is well above the level (`freeReachOf`).
+  A free seat at the highest level every year would undo it: not paying was then always better.
+- A seat that only a sponsor can pay can be ticked: `canBeSigned` opens the box, `signingProblem` opens Sign.
 
 ## Next
 
@@ -140,7 +146,7 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 2. **Merge** `feat/many-series`, after asking the owner: the merge publishes 0.2.0 by itself. Squash with a
    `feat:` title, not `feat!:`, which would make 1.0.0. Careers of 0.1 are archived, not converted.
 
-Later ideas: a use for the money that piles up, and a ranking of the rivals from real results.
+Later ideas: a ranking of the rivals from real results.
 
 ## Real files to test with
 

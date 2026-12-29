@@ -15,6 +15,8 @@ export type Contract = {
   target: number;
   /** Paid when signing. Missing when the team pays the driver. */
   price?: number;
+  /** Signed by a driver nobody knew yet: see `isUnknown`. */
+  rookie?: true;
 };
 
 export type Round = {
@@ -29,6 +31,8 @@ export type Round = {
   report?: RaceReport;
   /** Of the player's car. Missing when it was not read: then nothing is charged. */
   damage?: Damage;
+  /** Of the loan open then, taken by the bank after this race. */
+  instalment?: number;
 };
 
 /** Everything needed to turn it into a championship: nothing is drawn again when signing. */
@@ -64,7 +68,15 @@ export type Year = {
   offers: Offer[];
   championships: Championship[];
   /** Set when the year closes. */
-  result?: { reputation: number; debtCleared: boolean };
+  result?: { reputation: number };
+};
+
+/** With the terms it had when it was taken. `paid`: how many instalments. */
+export type Loan = {
+  amount: number;
+  rate: number;
+  races: number;
+  paid: number;
 };
 
 /** The interface writes the text from `kind` and `params`. */
@@ -99,8 +111,10 @@ export type Career = {
   raceFormat?: RaceFormat;
   /** From 0 to 100. Changes only at the end of a year. */
   reputation: number;
-  /** Money at the start of the running year, in euros. `balanceOf` gives today's. */
+  /** Money at the start of the running year, and the loan taken since. `balanceOf` gives today's. */
   balance: number;
+  /** The open one: see `bankStatusOf`. */
+  loan?: Loan;
   /** By series id, then by team name. */
   prestige: Record<string, Record<string, number>>;
   year: Year;
@@ -131,6 +145,8 @@ export type CareerEvent =
       damage?: Damage;
     }
   | { type: "championship-withdrawn"; seriesId: string }
+  | { type: "loan-taken"; amount: number }
+  | { type: "loan-repaid" }
   | {
       type: "ownership-changed";
       ownedCarIds: number[];

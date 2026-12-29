@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Offer } from "../core/careerYear";
+import type { Career, Offer } from "../core/careerYear";
 import { nextRaceOf, type RaceOfYear } from "../core/championship";
 import type { Damage } from "../core/damage";
 import {
@@ -621,6 +621,68 @@ describe("app host: career", () => {
     expect((await ready(host)).career).toEqual(career);
   });
 
+  /** A career in its first year, as if the repairs had cost this much. */
+  const inDebt = async (changes: Partial<Career>) => {
+    const host = await signed();
+    const { career } = await ready(host);
+    await saveCareer(await openFolder(host), { ...career, ...changes });
+    const again = createHost();
+    return { host: again, careerId: (await ready(again)).careerId };
+  };
+
+  it("takes a loan before the next race", async () => {
+    const { host } = await inDebt({ balance: -3000 });
+    expect(await host.handle({ type: "race" })).toMatchObject({ ok: false });
+    await send(host, { type: "take-loan", amount: 10_000 });
+    expect((await ready(host)).career).toMatchObject({
+      balance: 7000,
+      loan: { amount: 10_000, rate: 0.1, races: 16, paid: 0 },
+    });
+    await send(host, { type: "race" });
+  });
+
+  it("pays off a loan", async () => {
+    const loan = { amount: 10_000, rate: 0.1, races: 16, paid: 8 };
+    const { host } = await inDebt({ balance: 5001, loan });
+    await send(host, { type: "repay-loan" });
+    const { career } = await ready(host);
+    expect(career.balance).toBe(1);
+    expect(career.loan).toBeUndefined();
+  });
+
+  it("closes a bankrupt career, and lets another one start", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { host } = await inDebt({ balance: -20_001 });
+    const { ownedCarIds, ownedTrackIds } = newCareer;
+    expect(
+      await host.handle({
+        type: "change-ownership",
+        ownedCarIds,
+        ownedTrackIds,
+      }),
+    ).toEqual({
+      ok: false,
+      message: "The driver is bankrupt: this career is over.",
+    });
+    // Nothing is asked of a career that is over, whatever the game has lost
+    await installGame(
+      gameWithout({ tracks: newCareer.ownedTrackIds.slice(1) }),
+    );
+    await send(host, { type: "search-again" });
+    expect((await ready(host)).needsOwnership).toBeUndefined();
+    await installGame();
+    await send(host, { type: "search-again" });
+    await send(host, { ...newCareer, driverName: "Bo" });
+    expect(
+      (await host.getState()).careers.map((entry) =>
+        "problem" in entry ? undefined : [entry.driverName, entry.isBankrupt],
+      ),
+    ).toEqual([
+      [newCareer.driverName, true],
+      ["Bo", undefined],
+    ]);
+  });
+
   it("refuses seats and series of the wrong type", async () => {
     await installGame();
     const host = createHost();
@@ -640,6 +702,7 @@ describe("app host: career", () => {
       },
       { type: "set-ai-level", seriesId: ["clio-cup"], level: 95 },
       { type: "withdraw", seriesId: null },
+      { type: "take-loan", amount: "5000" },
       { type: "mark-read", messageId: 1 },
     ] as unknown as AppCommand[])
       expect(await host.handle(command)).toEqual({
@@ -1326,7 +1389,7 @@ describe("app host: after a game update", () => {
     await update(host, {});
     await send(host, { type: "start-next-year" });
     expect((await ready(host)).career.year).toMatchObject({
-      number: 2028,
+      number: 2027,
       phase: "offers",
     });
   });

@@ -4,11 +4,8 @@ export const TURNS = 4;
 /** One round of each turn falls in each block of 4 Sundays. */
 const BLOCKS = 8;
 
-/** A season starts in March: a career created later starts the next year. */
-export const firstYearOf = (createdAt: string): number => {
-  const date = new Date(createdAt);
-  return date.getUTCFullYear() + (date.getUTCMonth() < 2 ? 0 : 1);
-};
+/** Of every career, whenever it is created. */
+export const FIRST_YEAR = 2026;
 
 /** The 8 dates of each turn: datesByTurn(…)[turn][round]. */
 export const datesByTurn = (year: number, seed: string): string[][] => {

@@ -6,6 +6,7 @@ import {
   startCareer,
   type NewCareer,
 } from "./careerEngine";
+import { bankStatusOf, covers, payoffOf } from "./bank";
 import type { Career, CareerEvent, Championship, Offer } from "./careerYear";
 import type { CareerCatalog } from "./catalog";
 import {
@@ -21,6 +22,7 @@ import { careerCatalog, raceResult } from "./fixtures";
 import { SPONSOR_GOALS, type SponsorGoal } from "./ladder";
 import type { RaceReport } from "./raceReport";
 import { createRng, shuffle, type Rng } from "./random";
+import { LOANS } from "./rules";
 import { proposedMinutesOf } from "./series";
 
 const CLIO = "clio-cup";
@@ -203,7 +205,7 @@ describe("a new career", () => {
       balance: 5000,
       history: [],
       messages: [],
-      year: { number: 2027, phase: "offers", championships: [] },
+      year: { number: 2026, phase: "offers", championships: [] },
     });
     expect(career.year.offers.map(({ seriesId }) => seriesId)).toEqual([
       CLIO,
@@ -258,9 +260,12 @@ describe("signing", () => {
     contract: { ...a.contract, liveryId: a.contract.liveryId + 1 },
   };
   const clash = { ...b, turn: a.turn };
-  const withoutClio = own(career, {
-    cars: ALL_CARS.filter((id) => id !== CAR_OF.get(a.contract.liveryId)),
-  });
+  const withoutClio = {
+    ...career,
+    ownedCarIds: ALL_CARS.filter(
+      (id) => id !== CAR_OF.get(a.contract.liveryId),
+    ),
+  };
 
   it.each<[string, Career, Offer[]]>([
     ["none", career, []],
@@ -379,8 +384,8 @@ describe("a race", () => {
     expect(championshipOf(after).rounds[0]?.damage).toEqual(brokenEngine);
     expect(after.messages).toEqual([
       {
-        id: "2027-clio-cup-0-race-comment",
-        year: 2027,
+        id: "2026-clio-cup-0-race-comment",
+        year: 2026,
         seriesId: CLIO,
         round: 0,
         kind: "race-comment",
@@ -447,16 +452,16 @@ describe("the end of a year", () => {
     expect(career.reputation).toBe(37);
     expect(career.year).toMatchObject({
       phase: "finished",
-      result: { reputation: 37, debtCleared: false },
+      result: { reputation: 37 },
     });
-    // 5,000 and 16 wins of 4,000
-    expect(career.balance).toBe(69_000);
+    // 5,000, the seat of 2,500 next to the free one, and 16 wins of 2,500 without a salary
+    expect(career.balance).toBe(42_500);
     expect(kindsOf(career).slice(-2)).toEqual([
       "championship-closed",
       "year-summary",
     ]);
     expect(career.messages.at(-1)).toMatchObject({
-      id: "2027-year-summary",
+      id: "2026-year-summary",
       params: { reputationChange: 17, reputation: 37 },
     });
   });
@@ -472,18 +477,11 @@ describe("the end of a year", () => {
     ).toBe(3.4);
   });
 
-  it("clears a debt and says so", () => {
-    const career = playYear(started(), 20, brokenEngine);
-    expect(career.balance).toBe(0);
-    expect(career.year.result?.debtCleared).toBe(true);
-    expect(balanceOf(nextYear(career))).toBe(0);
-  });
-
   it("is followed by a winter, and the year stays in the history", () => {
     const first = playYear(started(), 1);
     const second = nextYear(first);
     expect(second.year).toMatchObject({
-      number: 2028,
+      number: 2027,
       phase: "offers",
       championships: [],
     });
@@ -497,7 +495,7 @@ describe("the end of a year", () => {
       second.year.offers.length,
     );
     expect(second.messages.at(-1)).toMatchObject({
-      id: "2028-offers-open",
+      id: "2027-offers-open",
       params: { offers: second.year.offers.length },
     });
   });
@@ -566,10 +564,10 @@ describe("withdrawing", () => {
     expect(left.year).toMatchObject({
       phase: "finished",
       championships: [],
-      result: { reputation: 20, debtCleared: false },
+      result: { reputation: 20 },
     });
     expect(nextYear(left).year).toMatchObject({
-      number: 2028,
+      number: 2027,
       phase: "offers",
     });
   });
@@ -681,7 +679,7 @@ describe("what the player owns", () => {
     const second = nextYear(own(mazda, { cars: [CLIO_CAR] }));
     expect(second.year.offers.some((offer) => offer.isRenewal)).toBe(false);
     const again = own(second, { cars: [MAZDA_CAR] });
-    expect(again.year.number).toBe(2028);
+    expect(again.year.number).toBe(2027);
     expect(again.year.offers[0]).toMatchObject({
       seriesId: MAZDA,
       isRenewal: true,
@@ -837,9 +835,9 @@ const randomOwnership = (rng: Rng): CareerEvent => ({
   ownedTrackIds: shuffle(ALL_TRACKS, rng).slice(0, 2 + Math.floor(rng() * 9)),
 });
 
-/** Often enough to end some years in debt. */
+/** Often enough to need the bank, not to end every career. */
 const randomDamage = (rng: Rng): Damage | undefined =>
-  rng() < 0.4
+  rng() < 0.12
     ? {
         parts: {
           engine: rng(),
@@ -859,7 +857,9 @@ it("stays consistent for hundreds of random careers", () => {
     movedRounds: 0,
     bought: 0,
     redrawn: 0,
-    debts: 0,
+    loans: 0,
+    repaid: 0,
+    bankrupt: 0,
     sponsored: 0,
   };
   let years = 0;
@@ -872,6 +872,17 @@ it("stays consistent for hundreds of random careers", () => {
       if (problems.length > 0)
         throw new Error(`Career ${i}, ${event.type}: ${problems.join(", ")}`);
     };
+    /** The money borrowed. */
+    const borrow = (): number => {
+      if (bankStatusOf(career) !== "loan-needed") return 0;
+      const [loan] = shuffle(
+        LOANS.filter((each) => covers(each, balanceOf(career))),
+        rng,
+      );
+      seen.loans++;
+      step({ type: "loan-taken", amount: loan!.amount });
+      return loan!.amount;
+    };
 
     for (let year = 1; year <= 6; year++) {
       if (rng() < 0.3) {
@@ -881,6 +892,8 @@ it("stays consistent for hundreds of random careers", () => {
         if (JSON.stringify(after) !== JSON.stringify(before)) seen.redrawn++;
       }
       const startBalance = career.balance;
+      let borrowed = 0;
+      let repaid = 0;
       // As many seats as chance allows, one at least
       const wanted = 1 + Math.floor(rng() * 3);
       const seats: Offer[] = [];
@@ -904,6 +917,14 @@ it("stays consistent for hundreds of random careers", () => {
         step({ type: "ai-level-set", seriesId, level: 95 });
 
       while (career.year.phase === "racing") {
+        borrowed += borrow();
+        const { loan } = career;
+        if (loan && rng() < 0.2 && balanceOf(career) >= payoffOf(loan)) {
+          seen.repaid++;
+          repaid += payoffOf(loan);
+          step({ type: "loan-repaid" });
+        }
+        if (bankStatusOf(career) === "bankrupt") break;
         const { championship, index } = nextRaceOf(career.year)!;
         const { seriesId, contract, grid } = championship;
         if (rng() < 0.03) {
@@ -940,19 +961,30 @@ it("stays consistent for hundreds of random careers", () => {
         });
       }
 
+      if (career.year.phase === "racing") {
+        seen.bankrupt++;
+        break;
+      }
       years++;
-      if (career.year.result!.debtCleared) seen.debts++;
+      const instalments = career.year.championships
+        .flatMap(({ rounds }) => rounds)
+        .reduce((total, { instalment }) => total + (instalment ?? 0), 0);
       for (const each of career.year.championships) {
         expect(trustOf(each)).toBeGreaterThanOrEqual(0);
         expect(trustOf(each)).toBeLessThanOrEqual(100);
       }
       const earnings = career.year.championships.map(earningsOf);
       expect(career.balance).toBe(
-        Math.max(
-          0,
-          earnings.reduce((total, each) => total + each, startBalance),
+        earnings.reduce(
+          (total, each) => total + each,
+          startBalance + borrowed - instalments - repaid,
         ),
       );
+      borrow();
+      if (bankStatusOf(career) === "bankrupt") {
+        seen.bankrupt++;
+        break;
+      }
       step({ type: "next-year-started" });
       expect(career.history).toHaveLength(year);
       expect(freeIn(career.year.offers)).not.toHaveLength(0);
@@ -963,7 +995,7 @@ it("stays consistent for hundreds of random careers", () => {
     // The save file loses nothing
     expect(JSON.parse(JSON.stringify(career))).toEqual(career);
   }
-  expect(years).toBe(1800);
+  expect(years).toBeGreaterThan(700);
   for (const [name, count] of Object.entries(seen))
     expect(count, name).toBeGreaterThan(30);
   // 300 careers take more than the usual 5 seconds on a slow machine
@@ -1006,7 +1038,7 @@ describe("signing with a sponsor", () => {
     });
 
   it("gives the advance at once, and takes it back with a free withdrawal", () => {
-    const signed = signWith(newCareer(), "clean", undefined);
+    const signed = signWith(withPrices(), "clean", undefined);
     expect(championshipOf(signed).sponsor).toBe("clean");
     expect(championshipOf(signed, MAZDA)).not.toHaveProperty("sponsor");
     expect(balanceOf(signed)).toBe(7000);

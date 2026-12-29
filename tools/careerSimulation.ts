@@ -11,12 +11,14 @@ import type {
   Offer,
 } from "../src/core/careerYear";
 import { readCareerCatalog, type CareerCatalog } from "../src/core/catalog";
-import { nextRaceOf } from "../src/core/championship";
+import { bankStatusOf, covers, payoffOf } from "../src/core/bank";
+import { balanceOf, nextRaceOf } from "../src/core/championship";
 import { PARTS, type Damage } from "../src/core/damage";
 import { raceResult } from "../src/core/fixtures";
 import { isOpen, type Band } from "../src/core/ladder";
 import type { RaceReport } from "../src/core/raceReport";
 import { createRng, shuffle, type Rng } from "../src/core/random";
+import { LOANS } from "../src/core/rules";
 import { ALL_LEVELS, SERIES, type Level } from "../src/core/series";
 import { findGame, findSteamFolders } from "../src/main/gameFiles";
 
@@ -203,7 +205,9 @@ type YearSummary = {
   /** Both at the end of the year. */
   reputation: number;
   balance: number;
-  debt: boolean;
+  hasLoan: boolean;
+  /** The last year, not raced to the end. */
+  isBankrupt: boolean;
 };
 
 const playCareer = (
@@ -257,9 +261,25 @@ const playCareer = (
           ])
         : [],
     );
+    /**
+     * The middle loan, or the large one when it is not enough, paid off when the money for the
+     * repairs is left. False when the career is over.
+     */
+    const goesOn = (): boolean => {
+      if (bankStatusOf(career) === "loan-needed")
+        step({
+          type: "loan-taken",
+          amount: LOANS.slice(1).find((loan) =>
+            covers(loan, balanceOf(career)),
+          )!.amount,
+        });
+      if (career.loan && balanceOf(career) >= payoffOf(career.loan) + RESERVE)
+        step({ type: "loan-repaid" });
+      return bankStatusOf(career) === undefined;
+    };
     for (
       let next = nextRaceOf(career.year);
-      next;
+      next && goesOn();
       next = nextRaceOf(career.year)
     ) {
       const { championship, index: round } = next;
@@ -278,6 +298,7 @@ const playCareer = (
         damage: drawDamage(rng),
       });
     }
+    const isBankrupt = !goesOn();
     years.push({
       offers: offers.length,
       freeOffers: freeIn(offers).length,
@@ -285,8 +306,10 @@ const playCareer = (
       level: Math.max(...seats.map(({ contract }) => contract.level)) as Level,
       reputation: career.reputation,
       balance: career.balance,
-      debt: career.year.result!.debtCleared,
+      hasLoan: career.loan !== undefined,
+      isBankrupt,
     });
+    if (isBankrupt) break;
     step({ type: "next-year-started" });
   }
   return years;
@@ -313,6 +336,14 @@ const closingsIn = (years: YearSummary[]): number =>
 const summarize = (careers: YearSummary[][]) => {
   const all = careers.flat();
   const last = careers.map((years) => years.at(-1)!);
+  /** Of the careers not over before that year. */
+  const medians = (valueOf: (year: YearSummary) => number) =>
+    Array.from({ length: YEARS }, (_, i) => {
+      const values = careers.flatMap((years) =>
+        years[i] ? [valueOf(years[i])] : [],
+      );
+      return values.length > 0 ? median(values) : "-";
+    });
   const levels = ALL_LEVELS.map((level) => {
     const opened = careers.map((years) => {
       const index = years.findIndex(({ reputation }) =>
@@ -326,7 +357,7 @@ const summarize = (careers: YearSummary[][]) => {
       openYear: median(opened),
       opened: shareOf(opened, (year) => year < NEVER),
       racedYears: raced.length,
-      debts: shareOf(raced, ({ debt }) => debt),
+      loans: shareOf(raced, ({ hasLoan }) => hasLoan),
       endsHere: shareOf(last, (year) => topLevel(year) === level),
     };
   });
@@ -339,17 +370,20 @@ const summarize = (careers: YearSummary[][]) => {
     medianFreeOffers: median(all.map(({ freeOffers }) => freeOffers)),
     oneFreeOffer: shareOf(all, ({ freeOffers }) => freeOffers === 1),
     signed: all.reduce((total, { signed }) => total + signed, 0) / all.length,
-    debts: shareOf(all, ({ debt }) => debt),
+    loans: shareOf(all, ({ hasLoan }) => hasLoan),
+    /** By the end of the 1st, 3rd, 5th and last year. */
+    bankrupt: [1, 3, 5, YEARS].map((year) =>
+      shareOf(
+        careers,
+        (years) => years.length <= year && years.at(-1)!.isBankrupt,
+      ),
+    ),
     finalBalance: median(last.map(({ balance }) => balance)),
     closings:
       careers.reduce((total, years) => total + closingsIn(years), 0) /
       careers.length,
-    reputations: Array.from({ length: YEARS }, (_, i) =>
-      median(careers.map((years) => years[i]!.reputation)),
-    ),
-    balances: Array.from({ length: YEARS }, (_, i) =>
-      median(careers.map((years) => years[i]!.balance)),
-    ),
+    reputations: medians(({ reputation }) => reputation),
+    balances: medians(({ balance }) => balance),
   };
 };
 
@@ -358,7 +392,7 @@ type Summary = ReturnType<typeof summarize>;
 const tableOf = (title: string, summary: Summary): string =>
   [
     `\n${title}`,
-    "level  opens in year  careers that open it  years raced  in debt  top level at the end",
+    "level  opens in year  careers that open it  years raced  loan open  top level at the end",
     ...summary.levels.map((each) =>
       [
         String(each.level).padEnd(5),
@@ -367,15 +401,16 @@ const tableOf = (title: string, summary: Summary): string =>
         ),
         percent(each.opened).padStart(20),
         String(each.racedYears).padStart(11),
-        percent(each.debts).padStart(7),
+        percent(each.loans).padStart(9),
         percent(each.endsHere).padStart(20),
       ].join("  "),
     ),
     `offers a winter: at least ${summary.fewestOffers}, median ${summary.medianOffers}; ` +
       `without a price: at least ${summary.fewestFreeOffers}, median ${summary.medianFreeOffers}, ` +
       `only one in ${percent(summary.oneFreeOffer)}`,
-    `championships a year ${summary.signed.toFixed(2)}, years in debt ${percent(summary.debts)}, ` +
+    `championships a year ${summary.signed.toFixed(2)}, years with a loan open ${percent(summary.loans)}, ` +
       `times a level closes again ${summary.closings.toFixed(2)} a career`,
+    `bankrupt within 1, 3, 5 and ${YEARS} years: ${summary.bankrupt.map(percent).join(" ")}`,
     `reputation by year: ${summary.reputations.join(" ")}`,
     `balance by year: ${summary.balances.join(" ")}`,
   ].join("\n");
@@ -389,17 +424,15 @@ const WISHES = {
   },
   // Nothing wished: its rows are there to be read
   6: () => {},
-  // With 3 seats to pay the money is not enough for level 3: accepted by the owner
-  10: ({ levels }: Summary, championships: number) => {
-    const level = championships === 1 ? 3 : 2;
-    expect(
-      levels[level - 1]!.openYear,
-      `year level ${level} opens`,
-    ).toBeLessThan(NEVER);
-  },
+  // More than half end bankrupt, so the median one does not see level 3: accepted by the owner
+  10: ({ levels }: Summary) =>
+    expect(levels[1]!.openYear, "year level 2 opens").toBeLessThan(NEVER),
   16: ({ finalLevel }: Summary) =>
     expect(finalLevel, "level at the end").toBeLessThanOrEqual(2),
-} satisfies Record<number, (summary: Summary, championships: number) => void>;
+} satisfies Record<number, (summary: Summary) => void>;
+
+/** The most that can end bankrupt in all the years. The driver who is usually 16th always does. */
+const MOST_BANKRUPT = { 3: 0.05, 6: 0.1, 10: 0.75, 16: 1 };
 
 /** One row for each file: Vitest runs files in parallel, not the tests of one file. */
 export const simulateRow = (
@@ -418,10 +451,10 @@ export const simulateRow = (
     console.log(tableOf(title, summary));
 
     expect(summary.fewestFreeOffers).toBeGreaterThan(0);
-    for (const { level, racedYears, debts } of summary.levels)
-      if (racedYears > 0)
-        expect(debts, `years in debt at level ${level}`).toBeLessThan(0.5);
-    WISHES[usualPlace](summary, championships);
+    WISHES[usualPlace](summary);
+    expect(summary.bankrupt.at(-1), "bankrupt").toBeLessThanOrEqual(
+      MOST_BANKRUPT[usualPlace],
+    );
     if (usualPlace === 3 && championships === 1)
       expect(summary.finalBalance, "balance after 10 years").toBeLessThan(
         200_000,

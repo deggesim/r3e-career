@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -9,8 +9,8 @@ import {
   type Page,
 } from "playwright-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { startCareer } from "../src/core/careerEngine";
-import type { Championship, Year } from "../src/core/careerYear";
+import { applyCareerEvent, startCareer } from "../src/core/careerEngine";
+import type { CareerEvent, Championship, Year } from "../src/core/careerYear";
 import {
   balanceOf,
   nextRaceOf,
@@ -264,7 +264,6 @@ it("plays a year of two championships through the screens", async () => {
 
   await heading("Start a career");
   await startWithTwoSeries(window);
-  // The first year depends on the day of the test
   const { number: year } = (await getCareer(window)).year;
   await heading(`${year}: choose your championships`);
   await press("See the offers");
@@ -283,7 +282,9 @@ it("plays a year of two championships through the screens", async () => {
     expect(await datesIn(offer)).toHaveLength(8);
   await text("On average in the top 16");
   await text("Salary per race");
-  await text("€1,500");
+  await text("Until your reputation reaches 30 no team pays you a salary.");
+  // One of the two seats is free, at random
+  expect(await offers.getByText("You bring the money").count()).toBe(1);
   const sign = window.getByRole("button", { name: "Sign", exact: true });
   expect(await sign.isDisabled()).toBe(true);
   await window.getByRole("checkbox", { name: CLIO }).check();
@@ -400,9 +401,9 @@ it("plays a year of two championships through the screens", async () => {
   await press("Count it");
   await heading(first.title);
   await text("P1: that is what we signed you for.");
-  // The test never reads a real game. 5,000, the advance, the salary and the prize of a win
+  // The test never reads a real game. 5,000, a seat of 2,500, the advance and the prize of a win
   await text("The damage was not read");
-  await text("€10,000");
+  await text("€6,000");
   const letters = window
     .getByRole("region", { name: "Mail" })
     .getByRole("listitem");
@@ -450,7 +451,7 @@ it("plays a year of two championships through the screens", async () => {
     .sort();
   expect(allDates).toHaveLength(16);
   expect(await datesOf("Calendar")).toEqual(allDates);
-  expect(await rowsOf("Calendar").nth(0).innerText()).toContain("+€4,000");
+  expect(await rowsOf("Calendar").nth(0).innerText()).toContain("+€2,500");
   expect(await rowsOf("Calendar").nth(1).getAttribute("aria-current")).toBe(
     "true",
   );
@@ -495,8 +496,8 @@ it("plays a year of two championships through the screens", async () => {
   }
 
   await heading(`${year} is over`);
-  // 5,000, 16 wins of 4,000 and twice 1,000 from the sponsor
-  await debrief.getByText("€71,000", { exact: true }).waitFor();
+  // 5,000, a seat of 2,500, 16 wins of 2,500 and twice 1,000 from the sponsor
+  await debrief.getByText("€44,500", { exact: true }).waitFor();
   // 16 races, 2 championships and the year
   expect(await letters.count()).toBe(5);
   await press("Show all (19)");
@@ -574,8 +575,14 @@ it("plays a year of two championships through the screens", async () => {
 
   await open("Driver");
   await heading("Ada");
-  await text("€71,000");
-  for (const earnings of ["+€34,000", "+€32,000"])
+  await text("€44,500");
+  // The sponsor was on the Clio Cup
+  const isClioFree =
+    championships.find(({ seriesId }) => seriesId === "clio-cup")!.contract
+      .price === undefined;
+  for (const earnings of isClioFree
+    ? ["+€22,000", "+€17,500"]
+    : ["+€19,500", "+€20,000"])
     await window.getByRole("cell", { name: earnings }).waitFor();
   // The wins of the year opened level 2, where the player has no car
   const { reputation } = await getCareer(window);
@@ -818,10 +825,11 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
     phase: "finished",
     offers: [],
     championships,
-    result: { reputation: 20, debtCleared: false },
+    result: { reputation: 20 },
   });
-  const history = [pastYear(2025, []), pastYear(2026, [bought])];
+  const history = [pastYear(2024, []), pastYear(2025, [bought])];
   clash!.turn = first!.turn;
+  delete first!.contract.price;
   clash!.contract.price = 2000;
   dear!.contract.price = 6000;
   first!.rounds[0]!.layoutId = 9999;
@@ -849,7 +857,7 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   const offerOf = (offer = first) =>
     window.getByRole("listitem").filter({ has: seat(offer) });
   await text("Price of the seat");
-  await text("From level 2 up a driver pays for the seat every year");
+  await text("One gives you its seat for free, the others ask for €2,500.");
   await text("You have €5,000: €1,000 short.");
   // The advance of a sponsor can pay what is missing
   const sign = window.getByRole("button", { name: "Sign", exact: true });
@@ -918,7 +926,7 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   await text("Hits: 0 of 4");
 
   await open("Driver");
-  await text("There is no championship in 2025.");
+  await text("There is no championship in 2024.");
   await open(nameOf());
   await heading("How it went");
   await text("Price of the seat-€3,000");
@@ -961,6 +969,7 @@ it.each([0, 1])(
     );
     // The balance is 5,000, and Ostrellon gives 3,000 only with a strong team
     const { offers } = career.year;
+    for (const { contract } of offers) delete contract.price;
     Object.assign(offers[dearest]!.contract, { band: "strong", price: 7500 });
     await writeFile(
       path.join(root, "user", "career.json"),
@@ -998,6 +1007,141 @@ it.each([0, 1])(
   },
   60_000,
 );
+
+it("lends money to a driver below zero, once, and ends the career of who falls again", async () => {
+  const career = startCareer(
+    {
+      createdAt: "2026-12-28T06:00:00.000Z",
+      seed: "seed",
+      driverName: "Ada",
+      ownedCarIds: careerCatalog.series.flatMap(({ seats }) =>
+        seats.map(({ carId }) => carId),
+      ),
+      ownedTrackIds: careerCatalog.tracks.map(({ id }) => id),
+      raceMinutes: 20,
+    },
+    careerCatalog,
+  );
+  const offer = career.year.offers.find(
+    ({ contract }) => contract.price === undefined,
+  )!;
+  const { seriesId, contract, grid } = offer;
+  const lastOf = (championship: Championship): Championship => ({
+    ...championship,
+    rounds: championship.rounds.map((round, index) =>
+      index > 0
+        ? round
+        : {
+            ...round,
+            status: "done",
+            attempts: 1,
+            report: raceResult(
+              [
+                ...grid.filter((id) => id !== contract.liveryId),
+                contract.liveryId,
+              ],
+              contract.liveryId,
+            ),
+            // The driver pays half of 22,000
+            damage: {
+              parts: {
+                engine: 2,
+                transmission: 0.4,
+                aerodynamics: 0,
+                suspension: 0,
+              },
+              hits: 2,
+            },
+          },
+    ),
+  });
+  const events: CareerEvent[] = [
+    {
+      type: "contracts-signed",
+      seats: [{ seriesId, liveryId: contract.liveryId }],
+    },
+    { type: "ai-level-set", seriesId, level: 95 },
+  ];
+  const signed = events.reduce(
+    (each, event) => applyCareerEvent(each, event, careerCatalog),
+    career,
+  );
+  const broke = {
+    ...signed,
+    year: {
+      ...signed.year,
+      championships: signed.year.championships.map(lastOf),
+    },
+  };
+  const save = path.join(root, "user", "career.json");
+  await writeFile(save, JSON.stringify(broke));
+
+  let window = await launch();
+  let { press, heading, text, open } = screenOf(window);
+  await heading("You are below zero");
+  await text("You are €6,000 short.");
+  expect(await window.getByRole("button", { name: "Race" }).count()).toBe(0);
+  const loan = (amount: string) =>
+    window.getByRole("button", { name: `Take ${amount}` });
+  expect(await loan("€5,000").isDisabled()).toBe(true);
+  await text("Not enough to cover it.");
+  await text("€688, 16 times");
+  // On a slow computer the answer comes before the loan is on the page
+  const devTools = await window.context().newCDPSession(window);
+  await devTools.send("Emulation.setCPUThrottlingRate", { rate: 20 });
+  await loan("€10,000").click();
+  await expectFocusOn(window.getByRole("heading", { name: "Bank" }));
+  await devTools.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  await window.getByRole("button", { name: "Race" }).waitFor();
+  expect(balanceOf(await getCareer(window))).toBe(4000);
+  await text("Pay it off now with €10,000, and you save the €1,000");
+  await text("You are €6,000 short.");
+  const payOff = () => window.getByRole("button", { name: "Pay off the loan" });
+  expect(await payOff().isDisabled()).toBe(true);
+  await open("Driver");
+  await text("€11,000");
+  const saved = await getCareer(window);
+  await app!.close();
+
+  // The first instalment is paid, and there is just the money for the rest
+  const [id] = await readdir(path.join(root, "user", "careers"));
+  const file = path.join(root, "user", "careers", id!, "career.json");
+  const paid = structuredClone(saved);
+  paid.loan!.paid = 1;
+  paid.year.championships[0]!.rounds[0]!.instalment = 688;
+  paid.balance += 688 + 9375 - balanceOf(saved);
+  await writeFile(file, JSON.stringify(paid));
+  window = await launch();
+  ({ press, heading, text, open } = screenOf(window));
+  await text("Loan instalment-€688");
+  await text("Pay it off now with €9,375, and you save the €937");
+  await payOff().click();
+  await expectFocusOn(window.getByRole("heading", { name: "Mail" }));
+  expect(await window.getByRole("heading", { name: "Bank" }).count()).toBe(0);
+  const free = await getCareer(window);
+  expect([free.loan, balanceOf(free)]).toEqual([undefined, 0]);
+  await app!.close();
+
+  // As if the next repairs had cost all the money of the loan, and more
+  await writeFile(
+    file,
+    JSON.stringify({ ...saved, balance: saved.balance - 4001 }),
+  );
+  window = await launch();
+  ({ press, heading, text, open } = screenOf(window));
+  await heading("Bankrupt");
+  await text("Ada cannot pay the bank and retires.");
+  expect(await window.getByRole("button", { name: "Race" }).count()).toBe(0);
+  await open("Contracts");
+  await heading("Your contracts");
+  expect(await window.getByRole("button", { name: "Withdraw…" }).count()).toBe(
+    0,
+  );
+  await open("Careers");
+  await text("· Bankrupt");
+  await press("New career…");
+  await heading("Start a career");
+}, 60_000);
 
 it("offers a new version of the app and shows its download", async () => {
   const window = await launch();

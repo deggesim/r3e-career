@@ -30,6 +30,7 @@ export type AppState = CareerState & {
 export type CareerEntry = { id: string; isOpen?: true } & (
   | (Pick<Career, "name" | "driverName" | "createdAt" | "reputation"> & {
       year: number;
+      isBankrupt?: true;
     })
   | { problem: "too-new" | "too-old" | "damaged" }
 );
@@ -112,6 +113,9 @@ export type AppCommand =
     }
   | { type: "set-ai-level"; seriesId: string; level: number }
   | { type: "withdraw"; seriesId: string }
+  | { type: "take-loan"; amount: number }
+  /** Before the last instalment. */
+  | { type: "repay-loan" }
   | {
       type: "change-ownership";
       ownedCarIds: number[];

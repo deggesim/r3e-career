@@ -29,6 +29,10 @@ export const MAX_FIRST_OFFERS = 8;
 export const isOpen = (level: Level, reputation: number): boolean =>
   level === 1 || reputation >= LEVELS[level].opensAt;
 
+/** Nobody pays this driver, and only one team asks for no money: see `drawWinter`. */
+export const isUnknown = (reputation: number): boolean =>
+  !isOpen(2, reputation);
+
 /** A team wants the player when its prestige is not above this. */
 export const reachOf = (level: Level, reputation: number): number => {
   const { opensAt, slope } = LEVELS[level];
@@ -63,21 +67,29 @@ const BANDS: Record<
 export const targetOf = (band: Band, cars: number): number =>
   Math.round((BANDS[band].target * Math.min(cars, 24)) / 24);
 
-/** Per race, multiplied by the level. Who buys the seat gets no salary. */
+/** Whatever the team. */
+export const ROOKIE_REPAIR_SHARE = 0.5;
+
+/** Per race, multiplied by the level. Who buys the seat gets no salary, nor does a rookie. */
 export const termsOf = ({
   band,
   level,
   price,
+  rookie,
 }: {
   band: Band;
   level: Level;
   price?: number;
+  rookie?: true;
 }): { salary: number; repairShare: number } => ({
-  salary: price === undefined ? BANDS[band].salary * LEVELS[level].money : 0,
-  repairShare: BANDS[band].repairShare,
+  salary:
+    price === undefined && !rookie
+      ? BANDS[band].salary * LEVELS[level].money
+      : 0,
+  repairShare: rookie ? ROOKIE_REPAIR_SHARE : BANDS[band].repairShare,
 });
 
-/** In hundreds. Undefined when the team hires the driver, as every team of level 1 does. */
+/** In hundreds. Undefined when the team hires the driver, as every team of level 1 does once it knows them. */
 export const seatPriceOf = (
   level: Level,
   prestige: number,

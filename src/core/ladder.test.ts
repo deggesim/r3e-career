@@ -3,6 +3,7 @@ import {
   bandOf,
   freeReachOf,
   isOpen,
+  isUnknown,
   LEVELS,
   PRESTIGE,
   reachOf,
@@ -70,6 +71,18 @@ describe("ladder", () => {
       repairShare: 0.1,
     });
     expect(termsOf({ band: "weak", level: 3, price: 1 }).salary).toBe(0);
+  });
+
+  it("pays no salary to an unknown driver, who pays half of the repairs in any team", () => {
+    for (const band of ["weak", "middle", "strong"] as const)
+      expect(termsOf({ band, level: 1, rookie: true })).toEqual({
+        salary: 0,
+        repairShare: 0.5,
+      });
+  });
+
+  it("knows a driver from the reputation that opens level 2", () => {
+    expect([0, 29, 30, 100].map(isUnknown)).toEqual([true, true, false, false]);
   });
 
   it("hires without money only a driver with much more reputation than the level asks", () => {

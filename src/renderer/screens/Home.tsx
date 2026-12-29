@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import type { CareerMessage, Championship, Year } from "../../core/careerYear";
+import { bankStatusOf } from "../../core/bank";
 import {
   balanceOf,
   debriefsOf,
@@ -29,6 +30,7 @@ import {
   positionText,
   signed,
 } from "../../shared/texts";
+import { LoanPicker, OpenLoan } from "../components/Bank";
 import { Facts } from "../components/Facts";
 import { NextYear } from "../components/NextYear";
 import { OwnershipForm } from "../components/OwnershipForm";
@@ -172,9 +174,31 @@ const NextRace = ({
 const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { year } = state.career;
+  const { year, driverName } = state.career;
   const { number, phase } = year;
   const race = nextRaceOf(year);
+  const status = bankStatusOf(state.career);
+  if (status === "bankrupt")
+    return (
+      <>
+        <h1>{t("bank.bankruptTitle")}</h1>
+        <p>{t("bank.bankrupt", { driver: driverName })}</p>
+        <div className="actions">
+          <button
+            className="primary"
+            onClick={() => void navigate("/new-career")}
+          >
+            {t("careers.new")}
+          </button>
+          <button onClick={() => void navigate("/driver")}>
+            {t("bank.look")}
+          </button>
+        </div>
+      </>
+    );
+  // A race launched before there was a bank is not interrupted
+  if (status && race?.round.status !== "awaiting-result")
+    return <LoanPicker state={state} onSend={onSend} />;
   if (state.needsOwnership)
     return (
       <>
@@ -206,7 +230,6 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
     return (
       <>
         <h1>{t("home.finishedTitle", { year: number })}</h1>
-        {year.result?.debtCleared && <p>{t("money.debtCleared")}</p>}
         <NextYear state={state} onSend={onSend}>
           <button onClick={() => void navigate("/season")}>
             {t("home.seeSummary")}
@@ -254,6 +277,7 @@ const LastResult = ({
     trust,
     money: { salary, prize, repairs },
   } = debriefsOf(championship)[index]!;
+  const { instalment } = rounds[index]!;
   const isLast = isClosed(championship) && index === rounds.length - 1;
   const sponsor = isLast ? sponsorStatusOf(championship) : undefined;
   const placeAfter = (races: number) =>
@@ -298,6 +322,10 @@ const LastResult = ({
           sponsor !== undefined && [
             t("sponsor.title"),
             money(sponsor.settlement, true),
+          ],
+          instalment !== undefined && [
+            t("bank.instalment"),
+            money(-instalment, true),
           ],
           [t("money.balance"), money(balance)],
         ]}
@@ -481,6 +509,13 @@ export const Home = (props: ScreenProps) => {
       </div>
       <NextStep {...props} />
       {last && <LastResult race={last} balance={balance} />}
+      {career.loan && (
+        <OpenLoan
+          loan={career.loan}
+          state={props.state}
+          onSend={props.onSend}
+        />
+      )}
       {championships.length > 0 && (
         <section className={styles.block}>
           <h2 id="championships">{t("championships")}</h2>

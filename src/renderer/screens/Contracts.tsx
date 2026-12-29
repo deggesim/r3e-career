@@ -7,6 +7,7 @@ import {
   MAX_CONTRACTS,
   signingProblem,
 } from "../../core/careerEngine";
+import { bankStatusOf, leftOf } from "../../core/bank";
 import type { Championship, Offer } from "../../core/careerYear";
 import {
   balanceOf,
@@ -16,13 +17,15 @@ import {
   nextRaceOf,
 } from "../../core/championship";
 import {
+  LEVELS,
+  ROOKIE_REPAIR_SHARE,
   SPONSOR_GOALS,
   sponsorAmountOf,
   termsOf,
   WITHDRAWAL_COST,
   type SponsorGoal,
 } from "../../core/ladder";
-import { AI_LEVEL, AI_LEVEL_LOCK } from "../../core/rules";
+import { AI_LEVEL, AI_LEVEL_LOCK, ROOKIE_SEAT_PRICE } from "../../core/rules";
 import { proposedMinutesOf, raceMinutesOf, seriesOf } from "../../core/series";
 import { dateText, percentText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
@@ -188,7 +191,7 @@ const SponsorPicker = ({
 
 const Offers = ({ state, catalog, onSend }: ScreenProps) => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const money = useMoney();
   const { career } = state;
   const { number: year, offers } = career.year;
@@ -284,10 +287,27 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
         {t("contracts.offers", { year })}
       </h1>
       <p>{t("contracts.choose", { max: MAX_CONTRACTS })}</p>
-      {offers.some(({ contract }) => contract.price !== undefined) && (
-        <p>{t("contracts.market")}</p>
+      {offers.some(({ contract }) => contract.rookie) && (
+        <p>
+          {t("contracts.rookie", {
+            reputation: LEVELS[2].opensAt,
+            price: money(ROOKIE_SEAT_PRICE),
+            share: percentText(i18n.language, ROOKIE_REPAIR_SHARE),
+          })}
+        </p>
       )}
-      <Facts items={[[t("money.balance"), money(balance)]]} />
+      {offers.some(
+        ({ contract }) => contract.price !== undefined && !contract.rookie,
+      ) && <p>{t("contracts.market")}</p>}
+      <Facts
+        items={[
+          [t("money.balance"), money(balance)],
+          career.loan !== undefined && [
+            t("bank.left"),
+            money(leftOf(career.loan)),
+          ],
+        ]}
+      />
       {levels.sort().map((level) => (
         <section key={level} className={styles.level}>
           <h2>{t("level", { level })}</h2>
@@ -587,6 +607,7 @@ const Withdraw = ({
 export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
   const { t } = useTranslation();
   const { career } = state;
+  const isOver = bankStatusOf(career) === "bankrupt";
   const title = useRef<HTMLHeadingElement>(null);
   const { phase, number: year, championships } = state.career.year;
   if (phase === "offers")
@@ -627,6 +648,8 @@ export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
             <Sponsor championship={championship} />
             {championship.withdrawn ? (
               <h3>{t("home.withdrawn")}</h3>
+            ) : isOver ? (
+              <h3>{t("bank.bankruptTitle")}</h3>
             ) : (
               <>
                 <h3>{t("contracts.level")}</h3>
@@ -637,7 +660,7 @@ export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
                 />
               </>
             )}
-            {!isClosed(championship) && (
+            {!isOver && !isClosed(championship) && (
               <Withdraw
                 championship={championship}
                 state={state}

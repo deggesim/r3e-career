@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-29, milestones 7 to 12 built. Update this file when a milestone ends.
+**Updated:** 2026-12-29, milestones 7 to 14 built. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
 the result comes back by itself. Version 0.8.0 is released: dated years with up to three championships among
@@ -19,6 +19,8 @@ the result comes back by itself. Version 0.8.0 is released: dated years with up 
 | 10  | Simulated careers to fix the numbers                | Done (`npm run game-check`). One wish given up in 11   |
 | 11  | Sponsors and paying drivers                         | Built, 403 unit tests. Not tried with the real game    |
 | 12  | Many careers: switch, rename, delete, export        | Built, 438 unit tests. Real save opened from a copy    |
+| 13  | The unknown driver: one free seat, no salary        | Built, 442 unit tests. Not tried with the real game    |
+| 14  | The bank: loans in instalments, bankruptcy          | Built, 461 unit tests. Not tried with the real game    |
 
 The counts are of the whole project when each was built. An app test plays a year of two championships
 through the screens, with result files it writes itself.
@@ -69,6 +71,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 
 ## Not verified
 
+- **How often a real driver goes bankrupt.** The hits of a race are an assumption, and half of them would halve the
+  bankruptcies: see `docs/superpowers/specs/2026-12-29-bank-design.md`.
 - **A long race** (45 minutes or more) started by the app in the real game.
 - **The import of owned content** with the game closed, from the installed app, and with a menu not in
   English. Which of the 130 cars has no picture is not known.
@@ -129,10 +133,14 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - The pictures of the cars and tracks are asked to RaceRoom's site with an address found by trying, the same as
   R3E Toolbox. If it stops answering, only the pictures disappear.
 - Damage missing from a round means "not read", not "no damage": nothing is charged and Home says so.
-- A debt is cleared at the end of the year. Without it, simulated drivers who crash often in weak teams
-  never came out of it.
+- Below zero a loan is needed before the next race and the next year, one at a time. Bankruptcy is worked out from
+  balance and loan (`bankStatusOf` in `src/core/bank.ts`), never saved.
+- The instalment of a race is saved in its round and is not in the earnings of the championship: only `balanceOf` takes
+  it away.
 - Above level 1 a seat costs money, renewals included, unless the reputation is well above the level (`freeReachOf`).
   A free seat at the highest level every year would undo it: not paying was then always better.
+- Below a reputation of 30 (`isUnknown`) level 1 gives one free seat, at random, and no salary. The terms are written
+  in the contract (`rookie`): derived from the reputation, they would change the past years.
 - A seat that only a sponsor can pay can be ticked: `canBeSigned` opens the box, `signingProblem` opens Sign.
 
 ## Next

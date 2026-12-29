@@ -12,6 +12,7 @@ import {
   bandOf,
   freeReachOf,
   isOpen,
+  isUnknown,
   MAX_FIRST_OFFERS,
   PRESTIGE,
   reachOf,
@@ -20,7 +21,7 @@ import {
 } from "./ladder";
 import { datesByTurn, TURNS } from "./raceDates";
 import { createRng, shuffle } from "./random";
-import { RENEWAL_TRUST } from "./rules";
+import { RENEWAL_TRUST, ROOKIE_SEAT_PRICE } from "./rules";
 import { ALL_LEVELS, seriesOf } from "./series";
 
 export const MAX_OFFERS = 6;
@@ -267,7 +268,24 @@ const drawSeats = (
     const lowest = Math.min(...level1.map(({ prestige }) => prestige));
     offerBest(level1.filter(({ prestige }) => prestige === lowest));
   }
-  return offers;
+  if (!isUnknown(reputation)) return offers;
+
+  const [free] = shuffle(
+    offers.filter(({ contract }) => contract.level === 1),
+    rng,
+  );
+  return offers.map((offer) =>
+    offer.contract.level === 1
+      ? {
+          ...offer,
+          contract: {
+            ...offer.contract,
+            rookie: true,
+            ...(offer !== free && { price: ROOKIE_SEAT_PRICE }),
+          },
+        }
+      : offer,
+  );
 };
 
 /** Prestige gains the series and teams that had none; the others keep theirs. */

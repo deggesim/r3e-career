@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import {
   balanceOf,
   earningsOf,
@@ -20,7 +20,6 @@ import ownStyles from "./Driver.module.css";
 import styles from "./Season.module.css";
 
 export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
-  const navigate = useNavigate();
   const { t } = useTranslation();
   const money = useMoney();
   const average = useAverage();
@@ -32,12 +31,6 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
     .flatMap(({ championships }) => championships)
     .filter(({ withdrawn }) => !withdrawn);
   const positions = complete.map(finalPositionOf);
-
-  const newCareer = (
-    <button onClick={() => void navigate("/new-career")}>
-      {t("driver.newCareer")}
-    </button>
-  );
 
   return (
     <>
@@ -153,13 +146,7 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
           </table>
         )}
       </section>
-      {year.phase === "finished" ? (
-        <NextYear state={state} onSend={onSend}>
-          {newCareer}
-        </NextYear>
-      ) : (
-        <div className="actions">{newCareer}</div>
-      )}
+      {year.phase === "finished" && <NextYear state={state} onSend={onSend} />}
     </>
   );
 };

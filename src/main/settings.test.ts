@@ -24,7 +24,9 @@ it("reads back what it saved and leaves no temporary file", async () => {
 it("changes one setting and keeps the others", async () => {
   await saveSettings(file, { gameFolder: "game" });
   await updateSettings(file, { language: "it" });
+  await updateSettings(file, { careerId: "id" });
   expect(await loadSettings(file)).toEqual({
+    careerId: "id",
     gameFolder: "game",
     language: "it",
   });
@@ -34,10 +36,14 @@ it("starts empty when there is no file", async () => {
   expect(await loadSettings(file)).toEqual({});
 });
 
-it.each(["{", "null", "[]", '{"gameFolder":5}', '{"language":"xx"}'])(
-  "ignores damaged settings: %s",
-  async (text) => {
-    await writeFile(file, text);
-    expect(await loadSettings(file)).toEqual({});
-  },
-);
+it.each([
+  "{",
+  "null",
+  "[]",
+  '{"gameFolder":5}',
+  '{"language":"xx"}',
+  '{"careerId":5}',
+])("ignores damaged settings: %s", async (text) => {
+  await writeFile(file, text);
+  expect(await loadSettings(file)).toEqual({});
+});

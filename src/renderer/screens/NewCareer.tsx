@@ -14,8 +14,7 @@ import styles from "./NewCareer.module.css";
 
 type NewCareerProps = {
   catalog: CareerCatalog;
-  problem?: Extract<AppState, { status: "no-career" }>["problem"];
-  /** The career that the new one replaces: its choices fill the form. */
+  /** The open career: its choices fill the form. */
   current?: Career;
   ownedImport?: AppState["ownedImport"];
   onSend: Send;
@@ -38,7 +37,7 @@ const KeepCareer = ({ onSend }: Pick<NewCareerProps, "onSend">) => {
   const { t } = useTranslation();
   const keep = () => {
     void onSend({ type: "cancel-import" });
-    void navigate("/driver");
+    void navigate("/careers");
   };
   return (
     <button type="button" onClick={keep}>
@@ -159,7 +158,6 @@ const CareerForm = ({
 /** First what the player owns, read from RaceRoom or ticked by hand, then the career. */
 export const NewCareer = ({
   catalog,
-  problem,
   current,
   ownedImport,
   onSend,
@@ -183,14 +181,6 @@ export const NewCareer = ({
       <h1 ref={title} tabIndex={-1}>
         {t("newCareer.title")}
       </h1>
-      {problem && (
-        <p className="notice">{t(`newCareer.problems.${problem}`)}</p>
-      )}
-      {current && (
-        <p className="notice">
-          {t("newCareer.replaces", { driver: current.driverName })}
-        </p>
-      )}
       {step === "career" ? (
         <CareerForm
           catalog={catalog}

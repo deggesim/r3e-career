@@ -4,9 +4,11 @@ import { Route, Routes, useLocation } from "react-router";
 import type { CareerCatalog } from "../core/catalog";
 import type { AppState } from "../shared/contracts";
 import styles from "./App.module.css";
+import { CareerList } from "./components/CareerList";
 import { TitleBar } from "./components/TitleBar";
 import { UpdateDialog } from "./components/UpdateDialog";
 import type { Send } from "./screen";
+import { Careers } from "./screens/Careers";
 import { Contracts } from "./screens/Contracts";
 import { Driver } from "./screens/Driver";
 import { Garage } from "./screens/Garage";
@@ -20,15 +22,18 @@ export const App = () => {
   const { t, i18n } = useTranslation();
   const [state, setState] = useState<AppState>();
   const [error, setError] = useState<string>();
+  /** What the last command did, when the screen does not show it. */
+  const [done, setDone] = useState<string>();
   const [isUpdateOpen, setIsUpdateOpen] = useState(true);
   const { key } = useLocation();
   const content = useRef<HTMLDivElement>(null);
 
-  // An error belongs to the screen where it happened
+  // An error, like what was done, belongs to the screen where it happened
   const [errorScreen, setErrorScreen] = useState(key);
   if (errorScreen !== key) {
     setErrorScreen(key);
     setError(undefined);
+    setDone(undefined);
   }
 
   useEffect(() => {
@@ -77,9 +82,11 @@ export const App = () => {
     if (pending.current.has(key)) return false;
     pending.current.add(key);
     setError(undefined);
+    setDone(undefined);
     try {
       const result = await window.app.send(command);
-      if (!result.ok) setError(result.message);
+      if (result.ok) setDone(result.message);
+      else setError(result.message);
       return result.ok;
     } finally {
       pending.current.delete(key);
@@ -122,13 +129,23 @@ export const App = () => {
               {problems.join(" ")}
             </p>
           )}
+          {done && (
+            <p role="status" className={`notice ${styles.done}`}>
+              {done}
+            </p>
+          )}
           {state?.status === "no-career" && catalog && (
-            <NewCareer
-              catalog={catalog}
-              problem={state.problem}
-              ownedImport={state.ownedImport}
-              onSend={send}
-            />
+            <>
+              <NewCareer
+                catalog={catalog}
+                ownedImport={state.ownedImport}
+                onSend={send}
+              />
+              <section className={styles.careers} aria-labelledby="careers">
+                <h2 id="careers">{t("careers.title")}</h2>
+                <CareerList careers={state.careers} onSend={send} />
+              </section>
+            </>
           )}
           {ready && catalog && (
             <Routes>
@@ -161,6 +178,16 @@ export const App = () => {
                 path="driver"
                 element={
                   <Driver state={ready} catalog={catalog} onSend={send} />
+                }
+              />
+              <Route
+                path="careers"
+                element={
+                  <Careers
+                    state={ready}
+                    careers={state?.careers ?? []}
+                    onSend={send}
+                  />
                 }
               />
               <Route

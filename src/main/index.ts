@@ -5,11 +5,12 @@ import {
   ipcMain,
   Menu,
   Notification,
+  shell,
   type OpenDialogOptions,
 } from "electron";
 import electronUpdater, { type ProgressInfo } from "electron-updater";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import type { AppCommand } from "../shared/contracts";
 import { createAppHost } from "./appHost";
@@ -90,6 +91,23 @@ const start = async (): Promise<void> => {
         filters: [{ name: filterName, extensions: ["txt", "json"] }],
         properties: ["openFile"],
       }),
+    chooseCareersFile: (title, filterName) =>
+      choose({
+        title,
+        defaultPath: app.getPath("documents"),
+        filters: [{ name: filterName, extensions: ["json"] }],
+        properties: ["openFile"],
+      }),
+    chooseExportFile: async (title, filterName) =>
+      (
+        await dialog.showSaveDialog(window, {
+          title,
+          defaultPath: path.join(app.getPath("documents"), "r3e-careers.json"),
+          filters: [{ name: filterName, extensions: ["json"] }],
+        })
+      ).filePath || undefined,
+    trashFolder: (folder) =>
+      testResults ? rm(folder, { recursive: true }) : shell.trashItem(folder),
     launch: async (address, isWanted) =>
       testResults ? "guided" : launcher.launchRace(address, isWanted),
     readOwnedPictures: async (isWanted) => {

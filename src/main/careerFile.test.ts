@@ -12,7 +12,15 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { startCareer } from "../core/careerEngine";
 import type { Career } from "../core/careerYear";
 import { careerCatalog } from "../core/fixtures";
-import { archiveCareer, loadCareer, saveCareer } from "./careerFile";
+import {
+  adoptOldSave,
+  createCareer,
+  listCareers,
+  loadCareer,
+  parseExport,
+  saveCareer,
+  writeExport,
+} from "./careerFile";
 
 let folder: string;
 
@@ -101,95 +109,152 @@ describe("career file", () => {
     });
   });
 
-  it.each([1, 2])(
-    "does not open a save of version %i, and archives it when a new career starts",
-    async (schemaVersion) => {
-      // Only this app reads these files: the spaces show that nobody wrote them again
-      const text = `{ "schemaVersion": ${schemaVersion}, "season": {} }`;
-      await writeFile(file("career.json"), text);
-      await writeFile(file("career.bak.json"), `${text} `);
-      expect(await loadCareer(folder)).toEqual({
-        kind: "too-old",
-        schemaVersion,
-      });
-      expect((await readdir(folder)).sort()).toEqual([
-        "career.bak.json",
-        "career.json",
-      ]);
-
-      await archiveCareer(folder, new Date("2027-01-01T00:00:00Z"));
-      await saveCareer(folder, career());
-      expect(await readdir(folder)).not.toContain("career.bak.json");
-      const archived = file("archive/2027-01-01T00-00-00-000Z");
-      expect(await readFile(`${archived}.json`, "utf8")).toBe(text);
-      expect(await readFile(`${archived}.bak.json`, "utf8")).toBe(`${text} `);
-    },
-  );
+  it.each([1, 2])("does not open a save of version %i", async (version) => {
+    await writeFile(file("career.json"), `{"schemaVersion":${version}}`);
+    expect(await loadCareer(folder)).toEqual({
+      kind: "too-old",
+      schemaVersion: version,
+    });
+  });
 
   it("tells that only an old backup is left", async () => {
     await writeFile(file("career.json"), "{");
     await writeFile(file("career.bak.json"), '{"schemaVersion":2}');
     expect(await loadCareer(folder)).toMatchObject({ kind: "too-old" });
   });
+});
 
-  it("archives the save and its backup under the career's start", async () => {
-    await saveCareer(folder, career());
-    await saveCareer(folder, career());
-    await archiveCareer(folder, new Date("2027-01-01T00:00:00Z"));
-    expect(await loadCareer(folder)).toEqual({ kind: "none" });
-    expect((await readdir(file("archive"))).sort()).toEqual([
-      "2026-12-26T06-00-00-000Z.bak.json",
-      "2026-12-26T06-00-00-000Z.json",
+const START = "2026-12-26T06-00-00-000Z";
+const LATER = new Date("2027-01-01T00:00:00Z");
+
+describe("folder of careers", () => {
+  it("is empty before the first career", async () => {
+    expect(await listCareers(file("careers"))).toEqual([]);
+  });
+
+  it("gives each career its own folder, also when two started together", async () => {
+    expect(await createCareer(file("careers"), career("First"))).toBe(START);
+    expect(await createCareer(file("careers"), career("Second"))).toBe(
+      `${START}-2`,
+    );
+    expect(await listCareers(file("careers"))).toEqual([
+      {
+        id: START,
+        saved: { kind: "career", career: career("First"), fromBackup: false },
+      },
+      {
+        id: `${START}-2`,
+        saved: { kind: "career", career: career("Second"), fromBackup: false },
+      },
     ]);
   });
 
-  it("archives a damaged save under the current time", async () => {
-    await writeFile(file("career.json"), "{");
-    await archiveCareer(folder, new Date("2027-01-01T00:00:00Z"));
-    expect(await readdir(file("archive"))).toEqual([
-      "2027-01-01T00-00-00-000Z.json",
+  it("lists a damaged career next to the others, and no empty folder", async () => {
+    await createCareer(file("careers"), career());
+    await mkdir(file("careers/damaged"));
+    await writeFile(file("careers/damaged/career.json"), "{");
+    await mkdir(file("careers/empty"));
+    expect(
+      (await listCareers(file("careers"))).map(({ id, saved }) => [
+        id,
+        saved.kind,
+      ]),
+    ).toEqual([
+      [START, "career"],
+      ["damaged", "damaged"],
     ]);
+  });
+
+  it("leaves nothing behind when a career cannot be written", async () => {
+    // JSON has no such number: the save fails after its folder is made
+    const broken = { ...career(), balance: 1n } as unknown as Career;
+    await expect(createCareer(file("careers"), broken)).rejects.toThrow();
+    expect(await readdir(file("careers"))).toEqual([]);
+  });
+});
+
+describe("save of the version with one career", () => {
+  it("moves with its backup to its own folder", async () => {
+    await saveCareer(folder, career("First"));
+    await saveCareer(folder, career("Second"));
+    expect(await adoptOldSave(folder, file("careers"), LATER)).toBe(START);
+    expect(await readdir(folder)).toEqual(["careers"]);
+    expect((await readdir(file(`careers/${START}`))).sort()).toEqual([
+      "career.bak.json",
+      "career.json",
+    ]);
+    expect(await loadCareer(file(`careers/${START}`))).toMatchObject({
+      career: { driverName: "Second" },
+    });
+    expect(await adoptOldSave(folder, file("careers"), LATER)).toBeUndefined();
+  });
+
+  it("moves under the current time when it cannot be read", async () => {
+    await writeFile(file("career.json"), "{");
+    const id = "2027-01-01T00-00-00-000Z";
+    expect(await adoptOldSave(folder, file("careers"), LATER)).toBe(id);
+    expect(await readFile(file(`careers/${id}/career.json`), "utf8")).toBe("{");
+  });
+});
+
+describe("export", () => {
+  const exported = (...careers: unknown[]) =>
+    JSON.stringify({ format: "r3e-career-export", version: 1, careers });
+
+  it("reads back what it wrote, over an older export", async () => {
+    const careers = [career("First"), { ...career("Second"), name: "GT" }];
+    await writeFile(file("careers.json"), "old");
+    await writeExport(file("careers.json"), careers);
+    expect(parseExport(await readFile(file("careers.json"), "utf8"))).toEqual({
+      careers,
+    });
+    expect(await readdir(folder)).toEqual(["careers.json"]);
   });
 
   it.each([
-    ["of version 2", '{ "schemaVersion": 2 }', '{ "schemaVersion": 2 } '],
-    ["damaged", "{", ""],
-  ])(
-    "never writes over an archived career: a save %s, then a career started at the same time",
-    async (_case, save, backup) => {
-      await writeFile(file("career.json"), save);
-      await writeFile(file("career.bak.json"), backup);
-      const now = new Date(career().createdAt);
-      await archiveCareer(folder, now);
-      await saveCareer(folder, career("First"));
-      await saveCareer(folder, career("Second"));
-      await archiveCareer(folder, new Date("2027-01-01T00:00:00Z"));
+    ["half a file", "{"],
+    ["null", "null"],
+    ["another file", "{}"],
+    ["a save", JSON.stringify(career())],
+    ["no career", exported()],
+    ["no list", '{"format":"r3e-career-export","version":1,"careers":5}'],
+    ["a null career", exported(career(), null)],
+    ["a career without a year", exported({ ...career(), year: undefined })],
+    ["a career of version 2", exported({ schemaVersion: 2 })],
+    ["a start that is a path", exported({ ...career(), createdAt: "../../x" })],
+    ["a driver without a name", exported({ ...career(), driverName: 5 })],
+    ["a name that is not a text", exported({ ...career(), name: {} })],
+    ["no past years", exported({ ...career(), history: undefined })],
+    ["a damaged past year", exported({ ...career(), history: [{}] })],
+    ["a null message", exported({ ...career(), messages: [null] })],
+    ["no prestige", exported({ ...career(), prestige: undefined })],
+    [
+      "a phase it does not know",
+      exported({ ...career(), year: { ...career().year, phase: "x" } }),
+    ],
+    [
+      "an offer without a contract",
+      exported({
+        ...career(),
+        year: { ...career().year, offers: [{ seriesId: "clio-cup" }] },
+      }),
+    ],
+  ])("refuses %s", (_case, text) => {
+    expect(parseExport(text)).toEqual({ failure: "not-export" });
+  });
 
-      const archived = (name: string) =>
-        readFile(file(`archive/2026-12-26T06-00-00-000Z${name}`), "utf8");
-      expect(await readdir(file("archive"))).toHaveLength(4);
-      expect(await archived(".json")).toBe(save);
-      expect(await archived(".bak.json")).toBe(backup);
-      expect(await archived("-2.json")).toBe(JSON.stringify(career("Second")));
-      expect(await archived("-2.bak.json")).toBe(
-        JSON.stringify(career("First")),
-      );
-    },
-  );
-
-  it("gives the save and its backup the same free name", async () => {
-    const taken = "archive/2026-12-26T06-00-00-000Z";
-    await mkdir(file("archive"));
-    await writeFile(file(`${taken}.json`), "1");
-    await writeFile(file(`${taken}-2.bak.json`), "2");
-    await saveCareer(folder, career());
-    await saveCareer(folder, career());
-    await archiveCareer(folder, new Date("2027-01-01T00:00:00Z"));
-    expect((await readdir(file("archive"))).sort()).toEqual([
-      "2026-12-26T06-00-00-000Z-2.bak.json",
-      "2026-12-26T06-00-00-000Z-3.bak.json",
-      "2026-12-26T06-00-00-000Z-3.json",
-      "2026-12-26T06-00-00-000Z.json",
-    ]);
+  it.each([
+    exported({ ...career(), schemaVersion: 4 }),
+    // A series added without a new version of the save
+    exported({
+      ...career(),
+      year: {
+        ...career().year,
+        offers: [{ ...career().year.offers[0], seriesId: "nope" }],
+      },
+    }),
+    '{"format":"r3e-career-export","version":2}',
+  ])("tells that a file comes from a newer version", (text) => {
+    expect(parseExport(text)).toEqual({ failure: "too-new" });
   });
 });

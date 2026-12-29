@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -715,18 +715,73 @@ it("plays a year of two championships through the screens", async () => {
   expect((await openRace(8))[0]).toContain("15:00.000");
 }, 180_000);
 
-it("archives a career of an older version when a new one starts", async () => {
-  await writeFile(
-    path.join(root, "user", "career.json"),
-    JSON.stringify({ schemaVersion: 2, season: { number: 1 } }),
-  );
-  const window = await launch();
-  const { heading, text } = screenOf(window);
+it("keeps many careers, and takes them to another installation", async () => {
+  const exported = path.join(root, "careers.json");
+  /** The dialogs of Windows, answered with that file. */
+  const answerDialogs = () =>
+    app!.evaluate(({ dialog }, filePath) => {
+      dialog.showSaveDialog = async () => ({ canceled: false, filePath });
+      dialog.showOpenDialog = async () => ({
+        canceled: false,
+        filePaths: [filePath],
+      });
+    }, exported);
+  // A damaged save of the version with one career is listed, and nothing else
+  await writeFile(path.join(root, "user", "career.json"), "{");
+
+  let window = await launch();
+  let { press, heading, text, open } = screenOf(window);
   await heading("Start a career");
-  await text(/comes from an older version of this app/);
+  await text("The save and its backup are damaged and cannot be opened.");
   await startWithTwoSeries(window);
-  expect(await readdir(path.join(root, "user", "archive"))).toHaveLength(1);
-}, 60_000);
+
+  await open("Careers");
+  await heading("Ada");
+  await press(/^Delete: Career \d{4}-\d\d-\d\d$/);
+  await expectFocusOn(window.getByRole("group", { name: /^Delete Career/ }));
+  await press("Delete");
+  await text("Open now");
+  expect(await window.getByRole("heading", { level: 2 }).count()).toBe(1);
+
+  await press("Rename: Ada");
+  await window.getByLabel("Career name").fill("From Clio to GT3");
+  await press("Save");
+  await heading("From Clio to GT3");
+  await expectFocusOn(
+    window.getByRole("button", { name: "Rename: From Clio to GT3" }),
+  );
+
+  // The second career starts from the choices of the first
+  await press("New career…");
+  await heading("Start a career");
+  await press("Choose by hand");
+  await window.getByLabel("Driver name").fill("Bo");
+  await press("Start the career");
+  await heading(/: choose your championships$/);
+  expect((await getCareer(window)).driverName).toBe("Bo");
+  await open("Careers");
+  await press("Open: From Clio to GT3");
+  await heading(/: choose your championships$/);
+  expect((await getCareer(window)).driverName).toBe("Ada");
+
+  await answerDialogs();
+  await open("Careers");
+  await press("Export careers…");
+  await text("2 careers exported.");
+  await app!.close();
+
+  // The same computer after Windows was installed again
+  await rm(path.join(root, "user", "careers"), { recursive: true });
+  window = await launch();
+  ({ press, heading, text, open } = screenOf(window));
+  await heading("Start a career");
+  await answerDialogs();
+  await press("Import careers…");
+  await text("2 careers added.");
+  await press("Open: Bo");
+  await heading(/: choose your championships$/);
+  expect((await getCareer(window)).driverName).toBe("Bo");
+}, 90_000);
 
 it("asks again for the tracks that a game update took, and sells a seat", async () => {
   const career = startCareer(

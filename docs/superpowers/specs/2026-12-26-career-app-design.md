@@ -41,7 +41,7 @@ licences are already covered by others, so v1 leaves them out.
 | 6   | A contract is a livery                                          | In RaceRoom data, team and driver belong to the livery                                     |
 | 7   | Fixed AI level for the season                                   | An adaptive level follows the player and hides progress                                    |
 | 8   | First matching result counts, no re-run after import            | Simplest honest rule. A restart inside the game leaves no trace, so it cannot be prevented |
-| 9   | One career at a time; starting a new one archives the old file  | No career list, no extra screens                                                           |
+| 9   | Replaced by `2026-12-29-many-careers-design.md`                 | It was one career at a time, with the old file in an archive                               |
 | 10  | Interface in de, en, es, fr, it (i18next), one file a language  | Follows the system language; the player can change it in the title bar                     |
 
 ## Scope
@@ -368,7 +368,7 @@ come back: position, trust change with its reason, standings change.
 - `%APPDATA%\R3E Career\career.json`, plus `settings.json` for the game folder.
 - Write to a temporary file, keep the previous save as `career.bak.json`, then rename.
 - If the main file does not parse, use the backup and tell the player.
-- A new career moves the old one to `archive\<createdAt>.json`.
+- Many careers, each in its own folder: see `2026-12-29-many-careers-design.md`.
 - Migrations are pure functions indexed by `schemaVersion`; the original is copied first. A save from
   a newer version is refused, never rewritten.
 - Only one instance of the app can run, so two windows cannot write the same save.

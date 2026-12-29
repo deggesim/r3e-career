@@ -86,16 +86,11 @@
     "home": "Accueil",
     "season": "Saison",
     "contracts": "Contrats",
-    "driver": "Pilote"
+    "driver": "Pilote",
+    "careers": "Carrières"
   },
   "newCareer": {
     "title": "Commencer une carrière",
-    "problems": {
-      "career-too-new": "Votre carrière vient d’une version plus récente de l’application, elle n’a donc pas été ouverte. Mettez l’application à jour pour la continuer. En commencer une nouvelle la déplace dans les archives.",
-      "career-too-old": "Votre carrière vient d’une version plus ancienne de l’application, avec un seul championnat à la fois : elle ne peut pas continuer ici. En commencer une nouvelle la déplace dans les archives.",
-      "career-damaged": "Votre carrière et sa copie de secours sont endommagées, elles n’ont donc pas été ouvertes. Commencer une nouvelle carrière déplace la sauvegarde dans les archives."
-    },
-    "replaces": "Cela met fin à la carrière de {{driver}}. Son fichier part dans le dossier d’archives, mais l’application ne pourra plus l’ouvrir.",
     "driverName": "Nom du pilote",
     "raceFormat": "Durée des courses",
     "formats": {
@@ -106,6 +101,48 @@
     "raceHelp": "Chaque série propose sa propre durée. Vous pouvez la changer à la signature.",
     "start": "Commencer la carrière",
     "keep": "Garder la carrière actuelle"
+  },
+  "careers": {
+    "title": "Carrières",
+    "new": "Nouvelle carrière…",
+    "export": "Exporter les carrières…",
+    "import": "Importer des carrières…",
+    "help": "Exportez vos carrières avant de réinstaller Windows, puis importez-les dans la nouvelle installation.",
+    "fileType": "Carrières de R3E Career",
+    "isOpen": "En cours",
+    "open": "Ouvrir",
+    "rename": "Renommer",
+    "delete": "Supprimer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "name": "Nom de la carrière",
+    "nameHelp": "Laissez-le vide pour afficher le nom du pilote.",
+    "details": "{{year}} · Réputation {{reputation}} · Commencée le {{date}}",
+    "unnamed": "Carrière {{id}}",
+    "problems": {
+      "too-new": "Elle vient d’une version plus récente de l’application. Mettez l’application à jour pour l’ouvrir.",
+      "too-old": "Elle vient d’une version plus ancienne de l’application et ne peut pas être ouverte.",
+      "damaged": "La sauvegarde et sa copie de secours sont endommagées et ne peuvent pas être ouvertes."
+    },
+    "deleteTitle": "Supprimer {{career}} ?",
+    "deleteBody": "La carrière part dans la corbeille de Windows.",
+    "deleteFailed": "La carrière n’a pas pu être supprimée : {{reason}}",
+    "raceWaiting": "Une course attend son résultat. Terminez-la ou annulez-la avant de changer de carrière.",
+    "unreadable": "Cette carrière ne peut pas être ouverte.",
+    "nothingToExport": "Il n’y a aucune carrière à exporter.",
+    "exported_one": "{{count}} carrière exportée.",
+    "exported_other": "{{count}} carrières exportées.",
+    "notExported_one": "{{count}} est illisible et a été laissée de côté.",
+    "notExported_other": "{{count}} sont illisibles et ont été laissées de côté.",
+    "exportFailed": "Les carrières n’ont pas pu être exportées : {{reason}}",
+    "imported_one": "{{count}} carrière ajoutée.",
+    "imported_other": "{{count}} carrières ajoutées.",
+    "skipped_one": "{{count}} était déjà dans la liste.",
+    "skipped_other": "{{count}} étaient déjà dans la liste.",
+    "importFailed": {
+      "not-export": "Ce fichier ne contient pas de carrières exportées par cette application, ou il est endommagé. Rien n’a été ajouté.",
+      "too-new": "Ce fichier vient d’une version plus récente de l’application. Mettez l’application à jour pour l’importer. Rien n’a été ajouté."
+    }
   },
   "owned": {
     "cars": "Vos voitures",
@@ -342,7 +379,6 @@
     "level": "Niveau de l’IA",
     "result": "Résultat",
     "trust": "Confiance",
-    "newCareer": "Commencer une nouvelle carrière…",
     "levels": "Niveaux",
     "open": "Ouvert",
     "opensAt": "S’ouvre à {{reputation}} de réputation",

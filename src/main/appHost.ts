@@ -33,23 +33,33 @@ import {
   type Language,
 } from "../shared/i18n";
 import { missingTexts, positionText, signed } from "../shared/texts";
-import type {
-  AppBridge,
-  AppCommand,
-  AppState,
-  CareerState,
-  CommandResult,
-  ReadyState,
+import {
+  MAX_CAREER_NAME,
+  type AppBridge,
+  type AppCommand,
+  type AppState,
+  type CareerEntry,
+  type CareerState,
+  type CommandResult,
+  type ReadyState,
 } from "../shared/contracts";
 import type { DamageReader } from "./damageReader";
 import { findGame, readGameData } from "./gameFiles";
 import type { ImportOutcome } from "./ownedImporter";
 import { createResultWatcher, type ResultWatcher } from "./resultWatcher";
 import { loadSettings, updateSettings } from "./settings";
-import { archiveCareer, loadCareer, saveCareer } from "./careerFile";
+import {
+  adoptOldSave,
+  createCareer,
+  listCareers,
+  loadCareer,
+  parseExport,
+  saveCareer,
+  writeExport,
+} from "./careerFile";
 
 type HostOptions = {
-  /** Holds career.json, settings.json and the archive. */
+  /** Holds settings.json and the folder of the careers. */
   userDataFolder: string;
   resultsFolder: string;
   aiAdaptationFile: string;
@@ -63,6 +73,18 @@ type HostOptions = {
     title: string,
     filterName: string,
   ) => Promise<string | undefined>;
+  /** Asks the player for a file of exported careers. Undefined when they cancel. */
+  chooseCareersFile: (
+    title: string,
+    filterName: string,
+  ) => Promise<string | undefined>;
+  /** Asks the player where to write the exported careers. Undefined when they cancel. */
+  chooseExportFile: (
+    title: string,
+    filterName: string,
+  ) => Promise<string | undefined>;
+  /** Moves a folder where the player can still find it. */
+  trashFolder: (folder: string) => Promise<void>;
   /** Asks `isWanted` just before it sends the race: the player can cancel while the menu opens. */
   launch: (
     address: string,
@@ -177,6 +199,18 @@ const carOf = (
     .flatMap(({ report }) => report?.entries ?? [])
     .findLast((entry) => entry.liveryId === liveryId)?.carId;
 
+const entryOf = (
+  id: string,
+  { name, driverName, createdAt, reputation, year }: Career,
+): CareerEntry => ({
+  id,
+  name,
+  driverName,
+  createdAt,
+  reputation,
+  year: year.number,
+});
+
 /** Owns the state of the app. The window only shows it and sends commands. */
 export const createAppHost = ({
   userDataFolder,
@@ -186,6 +220,9 @@ export const createAppHost = ({
   preferredLanguages,
   chooseFolder,
   chooseResultFile,
+  chooseCareersFile,
+  chooseExportFile,
+  trashFolder,
   launch,
   createDamageReader,
   installUpdate,
@@ -197,14 +234,38 @@ export const createAppHost = ({
   watchIntervalMs,
 }: HostOptions): AppHost => {
   const settingsFile = path.join(userDataFolder, "settings.json");
+  const careersFolder = path.join(userDataFolder, "careers");
+  const folderOf = (id: string) => path.join(careersFolder, id);
   let state: CareerState;
+  /** As they are in their files: `view` takes the open one from the state. */
+  let careers: CareerEntry[] = [];
   let update: AppState["update"];
   let ownedImport: AppState["ownedImport"];
   const i18n = createI18n(resolveSystemLanguage(preferredLanguages));
   const { t } = i18n;
+  /** The open career is taken as it is now: its last save may have failed. */
+  const readCareers = async () =>
+    (await listCareers(careersFolder)).map(({ id, saved }) =>
+      state?.status === "ready" && state.careerId === id
+        ? { id, career: state.career }
+        : saved.kind === "career"
+          ? { id, career: saved.career }
+          : // The list leaves out the folders without a save
+            { id, problem: saved.kind === "none" ? "damaged" : saved.kind },
+    );
+  const refreshCareers = async () => {
+    careers = (await readCareers()).map(({ id, career, problem }) =>
+      career ? entryOf(id, career) : { id, problem },
+    );
+  };
   /** The state as the window gets it. */
   const view = (): AppState => ({
     ...state,
+    careers: careers.map((entry) =>
+      state.status === "ready" && state.careerId === entry.id
+        ? { ...entryOf(entry.id, state.career), isOpen: true }
+        : entry,
+    ),
     language: i18n.language as Language,
     update,
     ownedImport,
@@ -235,7 +296,7 @@ export const createAppHost = ({
 
   /** The state of a career, with all that depends on it and on the game worked out again. */
   const readyWith = (
-    base: Pick<ReadyState, "gameFolder"> & Partial<ReadyState>,
+    base: Pick<ReadyState, "gameFolder" | "careerId"> & Partial<ReadyState>,
     changed: Career,
   ): ReadyState => {
     const career = adaptToGame(changed, catalog);
@@ -266,9 +327,26 @@ export const createAppHost = ({
     };
   };
 
+  /** The state with that career open, or with none when it is not there or cannot be read. */
+  const opened = async (
+    gameFolder: string,
+    careerId: string | undefined,
+  ): Promise<CareerState> => {
+    await refreshCareers();
+    const id = careers.find((entry) => entry.id === careerId)?.id;
+    const saved = id === undefined ? undefined : await loadCareer(folderOf(id));
+    if (id === undefined || saved?.kind !== "career")
+      return { status: "no-career", gameFolder, catalogVersion };
+    const { career, fromBackup } = saved;
+    return readyWith(
+      { gameFolder, careerId: id, fromBackup, launch: "guided" },
+      career,
+    );
+  };
+
   /** An open career is kept as it is: its last change may not be in the file. */
   const load = async (open?: ReadyState): Promise<CareerState> => {
-    const { gameFolder } = await loadSettings(settingsFile);
+    const { gameFolder, careerId } = await loadSettings(settingsFile);
     const { game, searched } = await findGame(
       await findSteamFolders(),
       gameFolder,
@@ -285,18 +363,9 @@ export const createAppHost = ({
       return { status: "game-outdated", gameFolder: game.folder };
 
     await readSamples();
-    const base = { gameFolder: game.folder, catalogVersion };
-    if (open) return readyWith({ ...open, ...base }, open.career);
-    const loaded = await loadCareer(userDataFolder);
-    if (loaded.kind === "none") return { status: "no-career", ...base };
-    if (loaded.kind !== "career")
-      return {
-        status: "no-career",
-        ...base,
-        problem: `career-${loaded.kind}`,
-      };
-    const { career, fromBackup } = loaded;
-    return readyWith({ ...base, fromBackup, launch: "guided" }, career);
+    return open
+      ? readyWith({ ...open, gameFolder: game.folder }, open.career)
+      : opened(game.folder, careerId);
   };
 
   /** Watches the results folder and the car only while a round awaits its result. */
@@ -340,6 +409,16 @@ export const createAppHost = ({
 
   const loaded = loadSettings(settingsFile).then(async ({ language }) => {
     if (language) await i18n.changeLanguage(language);
+    try {
+      const careerId = await adoptOldSave(
+        userDataFolder,
+        careersFolder,
+        new Date(now()),
+      );
+      if (careerId) await updateSettings(settingsFile, { careerId });
+    } catch (error) {
+      console.warn("Old save not moved:", (error as Error).message);
+    }
     state = await load();
     syncWatcher();
   });
@@ -354,11 +433,14 @@ export const createAppHost = ({
 
   /** Saves and shows a career. A failed save keeps it in memory: the next one tries again. */
   const commit = async (
-    base: Pick<ReadyState, "gameFolder"> & Partial<ReadyState>,
+    base: Pick<ReadyState, "gameFolder" | "careerId"> & Partial<ReadyState>,
     career: Career,
   ): Promise<void> => {
     const ready = readyWith(base, career);
-    const saveError = await saveCareer(userDataFolder, ready.career).then(
+    const saveError = await saveCareer(
+      folderOf(ready.careerId),
+      ready.career,
+    ).then(
       () => undefined,
       (error: Error) => t("saveFailed", { reason: error.message }),
     );
@@ -533,6 +615,82 @@ export const createAppHost = ({
   const missingOwnership = (owned: Owned): string =>
     missingTexts(owned, catalog, t).join(" ");
 
+  /** Why the open career cannot make room for another one. */
+  const leavingProblem = async (): Promise<string | undefined> => {
+    if (state.status !== "ready") return undefined;
+    if (awaitingRace(state.career)) return t("careers.raceWaiting");
+    // Also without an error: a game update may have changed it only in memory
+    await commit(state, state.career);
+    return state.saveError;
+  };
+
+  /** Shows that career, and remembers it for the next start. */
+  const switchTo = async (
+    gameFolder: string,
+    id: string,
+  ): Promise<CommandResult> => {
+    // First: one that cannot be opened must not be what the next start finds
+    const next = await opened(gameFolder, id);
+    if (next.status !== "ready") {
+      onState(view());
+      return fail(t("careers.unreadable"));
+    }
+    await updateSettings(settingsFile, { careerId: id }).catch((error: Error) =>
+      console.warn("The next start opens another career:", error.message),
+    );
+    importToken++;
+    ownedImport = undefined;
+    set(next);
+    return OK;
+  };
+
+  const openCareer = async (id: string): Promise<CommandResult> => {
+    if (state.status !== "no-career" && state.status !== "ready")
+      return fail(t("unknownCommand"));
+    const problem = await leavingProblem();
+    if (problem) return fail(problem);
+    await readSamples();
+    return switchTo(state.gameFolder, id);
+  };
+
+  const renameCareer = async (
+    id: string,
+    newName: unknown,
+  ): Promise<CommandResult> => {
+    if (typeof newName !== "string" || newName.trim().length > MAX_CAREER_NAME)
+      return fail(t("unknownCommand"));
+    const name = newName.trim() || undefined;
+    if (state.status === "ready" && state.careerId === id) {
+      await commit(state, { ...state.career, name });
+      return OK;
+    }
+    const saved = await loadCareer(folderOf(id));
+    if (saved.kind !== "career") return fail(t("careers.unreadable"));
+    try {
+      await saveCareer(folderOf(id), { ...saved.career, name });
+    } catch (error) {
+      return fail(t("saveFailed", { reason: (error as Error).message }));
+    }
+    await refreshCareers();
+    onState(view());
+    return OK;
+  };
+
+  const deleteCareer = async (id: string): Promise<CommandResult> => {
+    if (state.status === "ready" && state.careerId === id)
+      return fail(t("unknownCommand"));
+    try {
+      await trashFolder(folderOf(id));
+    } catch (error) {
+      return fail(
+        t("careers.deleteFailed", { reason: (error as Error).message }),
+      );
+    }
+    await refreshCareers();
+    onState(view());
+    return OK;
+  };
+
   const createNewCareer = async (
     command: Extract<AppCommand, { type: "create-career" }>,
   ): Promise<CommandResult> => {
@@ -564,15 +722,33 @@ export const createAppHost = ({
       },
       catalog,
     );
-    await archiveCareer(userDataFolder, createdAt);
-    importToken++;
-    ownedImport = undefined;
-    await commit({ gameFolder }, career);
-    return OK;
+    const problem = await leavingProblem();
+    if (problem) return fail(problem);
+    let id: string;
+    try {
+      id = await createCareer(careersFolder, career);
+    } catch (error) {
+      return fail(t("saveFailed", { reason: (error as Error).message }));
+    }
+    return switchTo(gameFolder, id);
   };
 
   const change = async (command: AppCommand): Promise<CommandResult> => {
-    if (command.type === "create-career") return createNewCareer(command);
+    switch (command.type) {
+      case "create-career":
+        return createNewCareer(command);
+      case "open-career":
+      case "rename-career":
+      case "delete-career": {
+        const { id } = command;
+        // It becomes a path: only what the list gave to the window
+        if (!careers.some((entry) => entry.id === id))
+          return fail(t("unknownCommand"));
+        if (command.type === "open-career") return openCareer(id);
+        if (command.type === "delete-career") return deleteCareer(id);
+        return renameCareer(id, command.name);
+      }
+    }
     if (state.status !== "ready") return fail(t("noCareer"));
     const race = awaitingRace(state.career);
 
@@ -680,6 +856,74 @@ export const createAppHost = ({
     return serial(() => importResult(content));
   };
 
+  const exportCareers = async (): Promise<CommandResult> => {
+    const file = await chooseExportFile(
+      t("careers.export"),
+      t("careers.fileType"),
+    );
+    if (!file) return OK;
+    return serial(async () => {
+      const all = await readCareers();
+      const readable = all.flatMap(({ career }) => career ?? []);
+      if (readable.length === 0) return fail(t("careers.nothingToExport"));
+      try {
+        await writeExport(file, readable);
+      } catch (error) {
+        return fail(
+          t("careers.exportFailed", { reason: (error as Error).message }),
+        );
+      }
+      const left = all.length - readable.length;
+      return {
+        ok: true,
+        message: [
+          t("careers.exported", { count: readable.length }),
+          ...(left > 0 ? [t("careers.notExported", { count: left })] : []),
+        ].join(" "),
+      };
+    });
+  };
+
+  const importCareers = async (): Promise<CommandResult> => {
+    const file = await chooseCareersFile(
+      t("careers.import"),
+      t("careers.fileType"),
+    );
+    if (!file) return OK;
+    const read = parseExport(await readFile(file, "utf8"));
+    if ("failure" in read)
+      return fail(t(`careers.importFailed.${read.failure}`));
+    return serial(async () => {
+      const known = new Set(
+        (await readCareers()).map(({ career }) => JSON.stringify(career)),
+      );
+      let added = 0;
+      try {
+        for (const career of read.careers) {
+          const text = JSON.stringify(career);
+          if (known.has(text)) continue;
+          await createCareer(careersFolder, career);
+          known.add(text);
+          added++;
+        }
+      } catch (error) {
+        return fail(t("saveFailed", { reason: (error as Error).message }));
+      } finally {
+        // Those written before a failure are there
+        await refreshCareers();
+        onState(view());
+      }
+      const skipped = read.careers.length - added;
+      return {
+        ok: true,
+        message: [
+          t("careers.imported", { count: added }),
+          ...(skipped > 0 ? [t("careers.skipped", { count: skipped })] : []),
+        ].join(" "),
+      };
+    });
+  };
+
   /** It works without a game and without a career. */
   const setLanguage = (language: unknown) =>
     serial(async () => {
@@ -719,6 +963,10 @@ export const createAppHost = ({
         return reload();
       case "import-result-file":
         return importFile();
+      case "export-careers":
+        return exportCareers();
+      case "import-careers":
+        return importCareers();
       case "race":
         return race();
       case "import-owned":

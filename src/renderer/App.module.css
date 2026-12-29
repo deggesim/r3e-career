@@ -12,11 +12,15 @@
   overflow-y: auto;
 }
 
-/* In sight wherever the button that failed is */
-.alert {
+/* In sight wherever the button that was pressed is */
+.alert,
+.done {
   position: sticky;
   z-index: 1;
   top: 0;
+}
+
+.alert {
   margin: 0 0 1.5rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--flag-red);
@@ -28,6 +32,14 @@
   width: 100%;
   max-width: 64rem;
   padding: 3rem 2.5rem;
+}
+
+.careers {
+  margin-top: 3.5rem;
+}
+
+.careers > h2 {
+  font-size: 1.75rem;
 }
 
 .footer {

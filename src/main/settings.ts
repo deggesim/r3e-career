@@ -7,16 +7,22 @@ type Settings = {
   gameFolder?: string;
   /** Only when the player chose it: until then the app follows the system. */
   language?: Language;
+  /** The open career: the name of its folder. */
+  careerId?: string;
 };
 
 /** Damaged or missing settings are not worth an error: the app can ask again. */
 export const loadSettings = async (file: string): Promise<Settings> => {
   try {
     const value: unknown = JSON.parse(await readFile(file, "utf8"));
-    const { gameFolder, language } = (value ?? {}) as Record<string, unknown>;
+    const { gameFolder, language, careerId } = (value ?? {}) as Record<
+      string,
+      unknown
+    >;
     return {
       ...(typeof gameFolder === "string" && { gameFolder }),
       ...(isLanguage(language) && { language }),
+      ...(typeof careerId === "string" && { careerId }),
     };
   } catch {
     return {};

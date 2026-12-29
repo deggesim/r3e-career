@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-29, milestones 7 to 11 built. Update this file when a milestone ends.
+**Updated:** 2026-12-29, milestones 7 to 12 built. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
 the result comes back by itself. Version 0.1.0 is released: one Clio Cup season at a time. Version 0.2, on
@@ -19,6 +19,7 @@ levels. It is not released and no year of it was played in the game: see "Next".
 | 9   | Screens: many championships, garage, withdrawing    | Built, 4 app tests. Not tried with the real game       |
 | 10  | Simulated careers to fix the numbers                | Done (`npm run game-check`). One wish given up in 11   |
 | 11  | Sponsors and paying drivers                         | Built, 403 unit tests. Not tried with the real game    |
+| 12  | Many careers: switch, rename, delete, export        | Built, 438 unit tests. Real save opened from a copy    |
 
 The counts are of the whole project when each was built. An app test plays a year of two championships
 through the screens, with result files it writes itself.
@@ -72,6 +73,7 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - **A long race** (45 minutes or more) started by the app in the real game.
 - **The import of owned content** with the game closed, from the installed app, and with a menu not in
   English. Which of the 130 cars has no picture is not known.
+- **Export and import of careers** through the real dialogs of Windows: the test answers them by itself.
 - **A whole year in the game**, with two championships.
 - **A race with 24 cars imported by the app.** The one seen in the game was read outside the app.
 - **A series that drops under 16 liveries after a game update** during its championship. Only in tests.
@@ -107,6 +109,9 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - A grid is drawn in winter and saved. A result matches when it has every rival still installed and no car
   outside the grid, so an update between launch and import raises no question.
 - Offers are drawn again only when no offer without a price can be signed any more.
+- A career is left only when its last change is saved and no race waits for its result: the damage is read
+  only while the career is open.
+- Imported careers never replace one: a career that has gone on differently is added next to it.
 - A championship left before its first result disappears and costs nothing. Later it costs 10 points of
   reputation.
 - Career races always have qualifying. Without it the player starts from a fixed place. Practice comes
@@ -144,7 +149,7 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
    If the real repairs are far from the simulation, change only `PART_PRICES` in `src/core/rules.ts`.
 
 2. **Merge** `feat/many-series`, after asking the owner: the merge publishes 0.2.0 by itself. Squash with a
-   `feat:` title, not `feat!:`, which would make 1.0.0. Careers of 0.1 are archived, not converted.
+   `feat:` title, not `feat!:`, which would make 1.0.0. Careers of 0.1 are listed but cannot be opened.
 
 Later ideas: a ranking of the rivals from real results.
 

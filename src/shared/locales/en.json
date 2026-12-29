@@ -86,16 +86,11 @@
     "home": "Home",
     "season": "Season",
     "contracts": "Contracts",
-    "driver": "Driver"
+    "driver": "Driver",
+    "careers": "Careers"
   },
   "newCareer": {
     "title": "Start a career",
-    "problems": {
-      "career-too-new": "Your saved career comes from a newer version of this app, so it was not opened. Update the app to continue it. Starting a new career moves it to the archive.",
-      "career-too-old": "Your saved career comes from an older version of this app, with one championship at a time, so it cannot go on here. Starting a new career moves it to the archive.",
-      "career-damaged": "Your saved career and its backup are damaged, so they were not opened. Starting a new career moves the save to the archive."
-    },
-    "replaces": "This ends the career of {{driver}}. Its file moves to the archive folder, but the app cannot open it again.",
     "driverName": "Driver name",
     "raceFormat": "Race length",
     "formats": {
@@ -106,6 +101,48 @@
     "raceHelp": "Each series proposes its own length. You can change it when you sign.",
     "start": "Start the career",
     "keep": "Keep the current career"
+  },
+  "careers": {
+    "title": "Careers",
+    "new": "New career…",
+    "export": "Export careers…",
+    "import": "Import careers…",
+    "help": "Export your careers before you install Windows again, then import them in the new installation.",
+    "fileType": "Careers of R3E Career",
+    "isOpen": "Open now",
+    "open": "Open",
+    "rename": "Rename",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "name": "Career name",
+    "nameHelp": "Leave it empty to show the driver’s name.",
+    "details": "{{year}} · Reputation {{reputation}} · Started on {{date}}",
+    "unnamed": "Career {{id}}",
+    "problems": {
+      "too-new": "It comes from a newer version of this app. Update the app to open it.",
+      "too-old": "It comes from an older version of this app and cannot be opened.",
+      "damaged": "The save and its backup are damaged and cannot be opened."
+    },
+    "deleteTitle": "Delete {{career}}?",
+    "deleteBody": "The career moves to the Windows recycle bin.",
+    "deleteFailed": "The career could not be deleted: {{reason}}",
+    "raceWaiting": "A race is waiting for its result. Finish it or cancel it before you change career.",
+    "unreadable": "This career cannot be opened.",
+    "nothingToExport": "There is no career to export.",
+    "exported_one": "{{count}} career exported.",
+    "exported_other": "{{count}} careers exported.",
+    "notExported_one": "{{count}} cannot be read and was left out.",
+    "notExported_other": "{{count}} cannot be read and were left out.",
+    "exportFailed": "The careers could not be exported: {{reason}}",
+    "imported_one": "{{count}} career added.",
+    "imported_other": "{{count}} careers added.",
+    "skipped_one": "{{count}} was already in the list.",
+    "skipped_other": "{{count}} were already in the list.",
+    "importFailed": {
+      "not-export": "This file does not hold careers exported by this app, or it is damaged. Nothing was added.",
+      "too-new": "This file comes from a newer version of the app. Update the app to import it. Nothing was added."
+    }
   },
   "owned": {
     "cars": "Cars you own",
@@ -342,7 +379,6 @@
     "level": "AI level",
     "result": "Result",
     "trust": "Trust",
-    "newCareer": "Start a new career…",
     "levels": "Levels",
     "open": "Open",
     "opensAt": "Opens at {{reputation}} of reputation",

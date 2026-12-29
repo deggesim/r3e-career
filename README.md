@@ -9,7 +9,7 @@ Unofficial app, not affiliated with KW Studios. Windows only.
 
 A career of years, each with up to three championships chosen among 79 series on five levels: contracts,
 dated calendars, results imported from the game, standings and new offers. A career started with version 0.1
-(one Clio Cup season at a time) is archived, not converted. See [the current status](docs/STATUS.md) and
+(one Clio Cup season at a time) is listed but cannot be opened. See [the current status](docs/STATUS.md) and
 [the design spec](docs/superpowers/specs/2026-12-27-many-series-design.md).
 
 ## Install

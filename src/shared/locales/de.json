@@ -86,16 +86,11 @@
     "home": "Start",
     "season": "Saison",
     "contracts": "Verträge",
-    "driver": "Fahrer"
+    "driver": "Fahrer",
+    "careers": "Karrieren"
   },
   "newCareer": {
     "title": "Karriere starten",
-    "problems": {
-      "career-too-new": "Deine gespeicherte Karriere stammt aus einer neueren Version der App und wurde daher nicht geöffnet. Aktualisiere die App, um sie fortzusetzen. Eine neue Karriere verschiebt sie ins Archiv.",
-      "career-too-old": "Deine gespeicherte Karriere stammt aus einer älteren Version der App mit nur einer Meisterschaft auf einmal und kann hier nicht weitergehen. Eine neue Karriere verschiebt sie ins Archiv.",
-      "career-damaged": "Deine gespeicherte Karriere und ihre Sicherung sind beschädigt und wurden daher nicht geöffnet. Eine neue Karriere verschiebt den Spielstand ins Archiv."
-    },
-    "replaces": "Damit endet die Karriere von {{driver}}. Die Datei wird in den Archivordner verschoben, aber die App kann sie nicht wieder öffnen.",
     "driverName": "Fahrername",
     "raceFormat": "Rennlänge",
     "formats": {
@@ -106,6 +101,48 @@
     "raceHelp": "Jede Serie schlägt ihre eigene Länge vor. Du kannst sie beim Unterschreiben ändern.",
     "start": "Karriere starten",
     "keep": "Aktuelle Karriere behalten"
+  },
+  "careers": {
+    "title": "Karrieren",
+    "new": "Neue Karriere…",
+    "export": "Karrieren exportieren…",
+    "import": "Karrieren importieren…",
+    "help": "Exportiere deine Karrieren, bevor du Windows neu installierst, und importiere sie danach wieder.",
+    "fileType": "Karrieren von R3E Career",
+    "isOpen": "Geöffnet",
+    "open": "Öffnen",
+    "rename": "Umbenennen",
+    "delete": "Löschen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "name": "Name der Karriere",
+    "nameHelp": "Leer lassen, um den Namen des Fahrers zu zeigen.",
+    "details": "{{year}} · Ansehen {{reputation}} · Begonnen am {{date}}",
+    "unnamed": "Karriere {{id}}",
+    "problems": {
+      "too-new": "Sie stammt aus einer neueren Version der App. Aktualisiere die App, um sie zu öffnen.",
+      "too-old": "Sie stammt aus einer älteren Version der App und kann nicht geöffnet werden.",
+      "damaged": "Der Spielstand und seine Sicherung sind beschädigt und können nicht geöffnet werden."
+    },
+    "deleteTitle": "{{career}} löschen?",
+    "deleteBody": "Die Karriere wird in den Papierkorb von Windows verschoben.",
+    "deleteFailed": "Die Karriere konnte nicht gelöscht werden: {{reason}}",
+    "raceWaiting": "Ein Rennen wartet auf sein Ergebnis. Beende es oder brich es ab, bevor du die Karriere wechselst.",
+    "unreadable": "Diese Karriere kann nicht geöffnet werden.",
+    "nothingToExport": "Es gibt keine Karriere zum Exportieren.",
+    "exported_one": "{{count}} Karriere exportiert.",
+    "exported_other": "{{count}} Karrieren exportiert.",
+    "notExported_one": "{{count}} ist nicht lesbar und wurde ausgelassen.",
+    "notExported_other": "{{count}} sind nicht lesbar und wurden ausgelassen.",
+    "exportFailed": "Die Karrieren konnten nicht exportiert werden: {{reason}}",
+    "imported_one": "{{count}} Karriere hinzugefügt.",
+    "imported_other": "{{count}} Karrieren hinzugefügt.",
+    "skipped_one": "{{count}} war schon in der Liste.",
+    "skipped_other": "{{count}} waren schon in der Liste.",
+    "importFailed": {
+      "not-export": "Diese Datei enthält keine von dieser App exportierten Karrieren oder ist beschädigt. Nichts wurde hinzugefügt.",
+      "too-new": "Diese Datei stammt aus einer neueren Version der App. Aktualisiere die App, um sie zu importieren. Nichts wurde hinzugefügt."
+    }
   },
   "owned": {
     "cars": "Deine Autos",
@@ -342,7 +379,6 @@
     "level": "KI-Stärke",
     "result": "Ergebnis",
     "trust": "Vertrauen",
-    "newCareer": "Neue Karriere starten…",
     "levels": "Stufen",
     "open": "Offen",
     "opensAt": "Öffnet ab {{reputation}} Ansehen",

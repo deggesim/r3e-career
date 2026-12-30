@@ -1,3 +1,10 @@
+# [0.11.0](https://github.com/deggesim/r3e-career/compare/v0.10.0...v0.11.0) (2026-12-30)
+
+
+### Features
+
+* car pictures by the championship titles, full-width window opened maximized ([#24](https://github.com/deggesim/r3e-career/issues/24)) ([c97d11f](https://github.com/deggesim/r3e-career/commit/c97d11f1a40e8fffe7603651ef9adb68161a1012))
+
 # [0.10.0](https://github.com/deggesim/r3e-career/compare/v0.9.0...v0.10.0) (2026-12-29)
 
 

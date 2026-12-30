@@ -40,7 +40,7 @@ const Times = ({ title, catalog, driverName, marks, isFinish }: TimesProps) => {
       {marks.length === 0 ? (
         <p>{t("race.noTimes")}</p>
       ) : (
-        <table className={styles.times}>
+        <table className={`table ${styles.times}`}>
           <thead>
             <tr>
               <th scope="col">{t("standings.position")}</th>

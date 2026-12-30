@@ -27,7 +27,7 @@
 .offer,
 .columns {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
   align-content: flex-start;
   gap: 0.75rem 2rem;
 }
@@ -44,15 +44,6 @@
 
 .terms {
   flex: 999 1 20rem;
-}
-
-.offer,
-.contract,
-.sponsor {
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--deep-green);
 }
 
 /* The seat that costs nothing, among seats that do */

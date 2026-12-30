@@ -150,7 +150,7 @@ export const Season = ({
       <section className={styles.block}>
         {chosen && <h2 id={titleId}>{t("season.calendar")}</h2>}
         <table
-          className={`${styles.calendar} ${styles.dense}`}
+          className={`table ${styles.calendar} ${styles.dense}`}
           aria-labelledby={titleId}
         >
           <thead>

@@ -1,17 +1,18 @@
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 import type { Send } from "../screen";
+import { Icon } from "./Icon";
 import { LanguageMenu } from "./LanguageMenu";
 import styles from "./TitleBar.module.css";
 
 /** The screens in the menu, in order. */
 const MENU = [
-  ["/", "home"],
-  ["/season", "season"],
-  ["/contracts", "contracts"],
-  ["/driver", "driver"],
-  ["/careers", "careers"],
-  ["/help", "help"],
+  ["/", "home", "house-door"],
+  ["/season", "season", "calendar3"],
+  ["/contracts", "contracts", "file-earmark-text"],
+  ["/driver", "driver", "person-vcard"],
+  ["/careers", "careers", "folder2"],
+  ["/help", "help", "question-circle"],
 ] as const;
 
 type TitleBarProps = {
@@ -44,8 +45,9 @@ export const TitleBar = ({
       <nav className={styles.menu} aria-label={t("screens.label")}>
         {MENU.filter(
           ([path]) => hasCareer || path === "/" || path === "/help",
-        ).map(([path, screen]) => (
+        ).map(([path, screen, icon]) => (
           <NavLink key={screen} to={path} end={path === "/"}>
+            <Icon name={icon} />
             {t(`screens.${screen}`)}
           </NavLink>
         ))}
@@ -53,10 +55,11 @@ export const TitleBar = ({
       <div className={styles.controls}>
         {newVersion && (
           <button
-            className={styles.update}
+            className={`btn ${styles.update}`}
             title={t("update.available", { version: newVersion })}
             onClick={onUpdate}
           >
+            <Icon name="arrow-up-circle" />
             {t("update.open")}
           </button>
         )}
@@ -64,7 +67,7 @@ export const TitleBar = ({
         {controls.map(([name, run, shape]) => (
           <button
             key={name}
-            className={`${styles.control} ${name === "close" ? styles.close : ""}`}
+            className={`btn ${styles.control} ${name === "close" ? styles.close : ""}`}
             title={t(`window.${name}`)}
             aria-label={t(`window.${name}`)}
             onClick={run}

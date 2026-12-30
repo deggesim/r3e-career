@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AppState } from "../../shared/contracts";
 import type { Send } from "../screen";
+import { Icon } from "./Icon";
 import styles from "./UpdateDialog.module.css";
 
 type UpdateDialogProps = {
@@ -51,10 +52,14 @@ export const UpdateDialog = ({
         <>
           <p>{t("update.body", { version })}</p>
           <div className="actions">
-            <button className="primary" onClick={() => void install()}>
+            <button className="btn btn-primary" onClick={() => void install()}>
+              <Icon name="download" />
               {t("update.install")}
             </button>
-            <button onClick={close}>{t("update.later")}</button>
+            <button className="btn btn-outline-secondary" onClick={close}>
+              <Icon name="clock-history" />
+              {t("update.later")}
+            </button>
           </div>
         </>
       )}

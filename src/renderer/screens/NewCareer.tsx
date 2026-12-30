@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { RACE_FORMATS, type RaceFormat } from "../../core/series";
 import { CarPicker } from "../components/CarPicker";
+import { Icon } from "../components/Icon";
 import { MissingTexts } from "../components/MissingTexts";
 import { TrackPicker } from "../components/TrackPicker";
 import { missingTexts } from "../../shared/texts";
@@ -40,7 +41,8 @@ const KeepCareer = ({ onSend }: Pick<NewCareerProps, "onSend">) => {
     void navigate("/careers");
   };
   return (
-    <button type="button" onClick={keep}>
+    <button className="btn btn-outline-secondary" type="button" onClick={keep}>
+      <Icon name="arrow-return-left" />
       {t("newCareer.keep")}
     </button>
   );
@@ -104,6 +106,7 @@ const CareerForm = ({
         <div className={styles.field}>
           <label htmlFor="driver-name">{t("newCareer.driverName")}</label>
           <input
+            className="form-control"
             id="driver-name"
             required
             pattern=".*\S.*"
@@ -115,6 +118,7 @@ const CareerForm = ({
         <div className={styles.field}>
           <label htmlFor="career-name">{t("careers.name")}</label>
           <input
+            className="form-control"
             id="career-name"
             maxLength={MAX_CAREER_NAME}
             value={name}
@@ -129,7 +133,7 @@ const CareerForm = ({
           <label htmlFor="race-format">{t("newCareer.raceFormat")}</label>
           <select
             id="race-format"
-            className={styles.format}
+            className={`form-select ${styles.format}`}
             value={raceFormat}
             aria-describedby="race-help"
             onChange={(event) =>
@@ -159,7 +163,8 @@ const CareerForm = ({
         <div>
           <MissingTexts texts={missing} />
           <div className="actions">
-            <button className="primary" disabled={missing.length > 0}>
+            <button className="btn btn-primary" disabled={missing.length > 0}>
+              <Icon name="skip-forward-fill" />
               {t("newCareer.start")}
             </button>
             {current && <KeepCareer onSend={onSend} />}
@@ -218,23 +223,30 @@ export const NewCareer = ({
           )}
           <div className="actions">
             {step === "reading" ? (
-              <button onClick={() => void onSend({ type: "cancel-import" })}>
+              <button
+                className="btn btn-outline-secondary"
+                onClick={() => void onSend({ type: "cancel-import" })}
+              >
+                <Icon name="x-lg" />
                 {t("import.cancel")}
               </button>
             ) : (
               <>
                 <button
-                  className="primary"
+                  className="btn btn-primary"
                   onClick={() => void onSend({ type: "import-owned" })}
                 >
+                  <Icon name="box-arrow-in-down" />
                   {t("import.start")}
                 </button>
                 <button
+                  className="btn btn-outline-secondary"
                   onClick={() => {
                     void onSend({ type: "cancel-import" });
                     setIsByHand(true);
                   }}
                 >
+                  <Icon name="hand-index" />
                   {t("import.manual")}
                 </button>
               </>

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { AppCommand, AppState } from "../../shared/contracts";
 import styles from "./GameProblem.module.css";
+import { Icon } from "../components/Icon";
 
 type GameProblemProps = {
   state: Extract<AppState, { status: "game-not-found" | "game-outdated" }>;
@@ -21,16 +22,18 @@ export const GameProblem = ({ state, error, onSend }: GameProblemProps) => {
       <div className="actions">
         {missing && (
           <button
-            className="primary"
+            className="btn btn-primary"
             onClick={() => onSend({ type: "locate-game" })}
           >
+            <Icon name="search" />
             {t("locate")}
           </button>
         )}
         <button
-          className={missing ? undefined : "primary"}
+          className={`btn ${missing ? "btn-outline-secondary" : "btn-primary"}`}
           onClick={() => onSend({ type: "search-again" })}
         >
+          <Icon name="arrow-clockwise" />
           {t("searchAgain")}
         </button>
       </div>

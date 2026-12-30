@@ -198,6 +198,16 @@ it("opens on a new career when the game is known", async () => {
     "default-src 'self'; img-src 'self' https://game.raceroom.com https://game.raceroomracing.com",
   );
 
+  // That policy lets the icons in: without their font every icon is an empty box
+  expect(
+    await window.evaluate(async () =>
+      (await document.fonts.load("1rem bootstrap-icons")).map(
+        ({ status }) => status,
+      ),
+    ),
+  ).toEqual(["loaded"]);
+  expect(await window.locator("nav i.bi").count()).toBe(2);
+
   // The window has no frame: its own bar holds the buttons and the language
   const isMaximized = () =>
     app!.evaluate(({ BrowserWindow }) =>

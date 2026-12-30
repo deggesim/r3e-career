@@ -4,6 +4,7 @@ import type { Owned } from "../../core/ownership";
 import { missingTexts } from "../../shared/texts";
 import type { ScreenProps } from "../screen";
 import { CarPicker } from "./CarPicker";
+import { Icon } from "./Icon";
 import { MissingTexts } from "./MissingTexts";
 import styles from "./OwnershipForm.module.css";
 import { TrackPicker } from "./TrackPicker";
@@ -45,7 +46,8 @@ export const OwnershipForm = ({
       <div>
         <MissingTexts texts={missing} />
         <div className="actions">
-          <button className="primary" disabled={missing.length > 0}>
+          <button className="btn btn-primary" disabled={missing.length > 0}>
+            <Icon name="floppy" />
             {t("owned.save")}
           </button>
           <p role="status" className={styles.saved}>

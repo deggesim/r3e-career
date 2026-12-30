@@ -2,6 +2,7 @@ import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import type { CareerCatalog, CatalogSeries } from "../../core/catalog";
 import { ALL_LEVELS, seriesOf } from "../../core/series";
+import { Icon } from "./Icon";
 import styles from "./Picker.module.css";
 
 export type PickerProps = {
@@ -101,12 +102,15 @@ export const CarPicker = memo(({ catalog, owned, onChange }: PickerProps) => {
                   <button
                     key={choice}
                     type="button"
-                    className="small"
+                    className="btn btn-sm btn-outline-secondary"
                     aria-label={`${t(`owned.${choice}`)}: ${name}`}
                     onClick={() =>
                       onChange(change(owned, all, choice === "all"))
                     }
                   >
+                    <Icon
+                      name={choice === "all" ? "check2-square" : "square"}
+                    />
                     {t(`owned.${choice}`)}
                   </button>
                 ))}

@@ -10,6 +10,7 @@ import type { ScreenProps } from "../screen";
 import { useMoney } from "../useMoney";
 import ownStyles from "./Balance.module.css";
 import styles from "./Season.module.css";
+import { Icon } from "../components/Icon";
 
 /** Every movement of money, one by one or summed up year by year. */
 export const Balance = ({ state: { career } }: ScreenProps) => {
@@ -32,8 +33,14 @@ export const Balance = ({ state: { career } }: ScreenProps) => {
 
   return (
     <>
-      <Link to="/driver">{t("ledger.back")}</Link>
-      <h1>{t("ledger.title")}</h1>
+      <Link to="/driver">
+        <Icon name="arrow-left" />
+        {t("ledger.back")}
+      </Link>
+      <h1>
+        <Icon name="receipt" />
+        {t("ledger.title")}
+      </h1>
       <Facts items={[[t("money.balance"), money(balanceOf(career))]]} />
       <label className={ownStyles.toggle}>
         <input
@@ -47,7 +54,7 @@ export const Balance = ({ state: { career } }: ScreenProps) => {
         annualOf(movements).map(({ year, lines, total }) => (
           <section key={year} className={styles.block}>
             <h2>{year}</h2>
-            <table>
+            <table className="table">
               <thead>
                 <tr>
                   <th scope="col">{t("ledger.reason")}</th>
@@ -74,7 +81,7 @@ export const Balance = ({ state: { career } }: ScreenProps) => {
           </section>
         ))
       ) : (
-        <table className={styles.block}>
+        <table className={`table ${styles.block}`}>
           <thead>
             <tr>
               <th scope="col">{t("season.date")}</th>

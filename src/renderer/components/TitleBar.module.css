@@ -79,6 +79,13 @@
   outline-offset: -3px;
 }
 
+/* With the update button and the icons, Spanish needs 1265px */
+@media (max-width: 80rem) {
+  .bar :global(.bi) {
+    display: none;
+  }
+}
+
 /* The smallest window must hold the menu and the update button in every language */
 @media (max-width: 62rem) {
   .flag {

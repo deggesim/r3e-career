@@ -20,6 +20,8 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-ca
 - `src/renderer/`: React. Shows the last state and sends commands, never paths, URLs or results.
   React Router (`MemoryRouter`) picks the screen; the screens that depend on the state (game missing, no
   career) stay outside the routes. The window has no frame: `components/TitleBar.tsx`. The built app's CSP blocks `style` attributes in HTML: use CSS modules.
+  Bootstrap (CSS only) and its icons are in a cascade layer of `tokens.css`: any style of ours wins over them. That CSP blocks
+  Bootstrap's `data:` pictures, so checkboxes and the arrow of a select stay native.
   It lets in only the pictures of RaceRoom's site (`components/Picture.tsx`): cars by livery id, tracks by layout id.
 - `src/shared/`: types that cross processes, and the texts: i18next with one file per language in
   `locales/` (`en.json` types the keys), `texts.ts` for the sentences that need logic. The main process owns

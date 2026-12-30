@@ -4,6 +4,7 @@ import { nextRaceOf } from "../../core/championship";
 import type { AppState, ReadyState } from "../../shared/contracts";
 import { CareerList } from "../components/CareerList";
 import type { Send } from "../screen";
+import { Icon } from "../components/Icon";
 
 type CareersProps = {
   state: ReadyState;
@@ -26,6 +27,7 @@ export const Careers = ({ state, careers, onSend }: CareersProps) => {
           disabled={isWaiting}
           onClick={() => void navigate("/new-career")}
         >
+          <Icon name="plus-lg" />
           {t("careers.new")}
         </button>
       </div>

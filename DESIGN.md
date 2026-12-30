@@ -215,6 +215,7 @@ in place and only what is under it scrolls. The window opens at 1120 × 780 and 
 - **Home** puts the standings next to the mail over 62rem, three parts to two: names of drivers and teams need the room.
 - **Offers** have a fixed first column of 17rem for the seat, so the terms line up from one offer to the next.
 - **Under 62rem** the title bar drops its flag, keeps 1rem before the name and tightens the menu, so that every language fits.
+- **Under 80rem** the title bar shows no icons: with them and the update button, Spanish needs 1265px.
 
 Buttons and facts wrap onto a new line. Texts change length with the language: never give them a fixed height.
 
@@ -244,6 +245,33 @@ The square of the chequered flag is the only ornament: 1.5rem on Home, 0.625rem 
 pixels: a fraction tears the edges.
 
 ## Components
+
+Buttons, fields, tables and cards are Bootstrap's (`btn`, `form-control`, `form-select`, `table`, `card`), in the
+colours above. `tokens.css` gives them to Bootstrap's variables:
+
+| Bootstrap                                | Colour                     |
+| ---------------------------------------- | -------------------------- |
+| `--bs-body-bg`                           | racing green               |
+| `--bs-body-color`, `--bs-emphasis-color` | chalk                      |
+| `--bs-secondary-bg`, `--bs-tertiary-bg`  | deep green                 |
+| `--bs-border-color`                      | line green                 |
+| `--bs-primary`                           | flag yellow, with ink text |
+| `--bs-secondary`, `--bs-secondary-color` | moss                       |
+| `--bs-danger`                            | flag red                   |
+
+Bootstrap's `success`, `info` and `warning` keep colours that are not of this palette: they are not used. Neither
+are its glows, its transitions and its JavaScript.
+
+### Icons
+
+Bootstrap Icons, through `components/Icon.tsx`: on the menu, on the buttons and on the title of the mail, the bank,
+the balance sheet and the owned content.
+
+- **The Word Rule.** An icon comes before a word and takes its colour. An icon alone is wrong; only the window buttons
+  have no word.
+- **The Same Icon Rule.** One action has one icon everywhere: `x-lg` cancels, `check-lg` confirms, `floppy` saves,
+  `box-arrow-in-down` imports, `trash3` deletes. A button that opens a screen has the icon of that screen.
+- Facts, tables and links inside a sentence have no icons.
 
 ### Buttons
 
@@ -328,6 +356,7 @@ decoration for screen readers: the same facts are in the text below.
 - **Don't** use glows, gradients, carbon fibre, slanted panels or RGB accents: that is neon esports.
 - **Don't** imitate RaceRoom's menu, its logo or its layout.
 - **Don't** add shadows, or motion that marks no real change.
+- **Don't** use an icon without its word, or a second icon for the same action.
 - **Don't** set anything but a car number on a solid chalk plate.
 - **Don't** write sentences in Bahnschrift, or longer than 62 characters a line.
 - **Don't** use `style` attributes in HTML: the built app blocks them. Use CSS modules.

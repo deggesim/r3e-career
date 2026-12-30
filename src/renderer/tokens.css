@@ -169,6 +169,11 @@ legend + * {
   color: var(--bs-btn-color);
 }
 
+/* Every icon has a word after it */
+.bi {
+  margin-right: 0.5rem;
+}
+
 .btn:disabled {
   cursor: not-allowed;
   pointer-events: auto;

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { Icon } from "../components/Icon";
 import { OwnershipForm } from "../components/OwnershipForm";
 import type { ScreenProps } from "../screen";
 
@@ -8,8 +9,14 @@ export const Garage = (props: ScreenProps) => {
   const { t } = useTranslation();
   return (
     <>
-      <Link to="/driver">{t("garage.back")}</Link>
-      <h1>{t("garage.title")}</h1>
+      <Link to="/driver">
+        <Icon name="arrow-left" />
+        {t("garage.back")}
+      </Link>
+      <h1>
+        <Icon name="car-front" />
+        {t("garage.title")}
+      </h1>
       <p>{t("garage.added")}</p>
       {props.state.career.year.phase === "offers" && (
         <p>{t("garage.offersOpen")}</p>

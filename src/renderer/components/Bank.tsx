@@ -15,6 +15,7 @@ import type { ScreenProps } from "../screen";
 import { useMoney } from "../useMoney";
 import styles from "./Bank.module.css";
 import { Facts } from "./Facts";
+import { Icon } from "./Icon";
 
 /** Below zero: nothing goes on until one of the three is taken. */
 export const LoanPicker = ({
@@ -71,6 +72,7 @@ export const LoanPicker = ({
                 aria-describedby={isEnough ? undefined : reasonId}
                 onClick={() => void take(amount)}
               >
+                <Icon name="cash-coin" />
                 {t("bank.take", { amount: money(amount) })}
               </button>
             </li>
@@ -97,6 +99,7 @@ export const OpenLoan = ({
   return (
     <section aria-labelledby="bank" className={styles.open}>
       <h2 id="bank" tabIndex={-1}>
+        <Icon name="bank" />
         {t("bank.title")}
       </h2>
       <Facts
@@ -124,6 +127,7 @@ export const OpenLoan = ({
             aria-describedby="payoff"
             onClick={() => void payOff()}
           >
+            <Icon name="cash-coin" />
             {t("bank.payOff")}
           </button>
         </>

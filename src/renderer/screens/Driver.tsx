@@ -13,6 +13,7 @@ import { ownsCarOf } from "../../core/ownership";
 import { ALL_LEVELS, seriesOf } from "../../core/series";
 import { positionText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
+import { Icon } from "../components/Icon";
 import { NextYear } from "../components/NextYear";
 import type { ScreenProps } from "../screen";
 import { useAverage } from "../useAverage";
@@ -52,7 +53,10 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
                   {!ownsCarOf(level, ownedCarIds, catalog) && (
                     <p>
                       {t("driver.noCar")}{" "}
-                      <Link to="/garage">{t("driver.addCar")}</Link>
+                      <Link to="/garage">
+                        <Icon name="car-front" />
+                        {t("driver.addCar")}
+                      </Link>
                     </p>
                   )}
                 </div>
@@ -65,7 +69,10 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
           ))}
         </ul>
         <p>
-          <Link to="/garage">{t("driver.garage")}</Link>
+          <Link to="/garage">
+            <Icon name="car-front" />
+            {t("driver.garage")}
+          </Link>
         </p>
       </section>
       <section className={styles.block}>
@@ -89,6 +96,7 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
               <>
                 {money(balanceOf(career))}{" "}
                 <Link to="/balance" className={ownStyles.ledger}>
+                  <Icon name="receipt" />
                   {t("ledger.title")}
                 </Link>
               </>,

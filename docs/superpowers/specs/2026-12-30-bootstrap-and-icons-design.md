@@ -46,7 +46,8 @@ entry, main section and button. **Non-goals:** Bootstrap's JavaScript, its grid,
 - An icon always comes before a word and takes its colour. It is hidden from screen readers.
 - The same action has the same icon everywhere.
 - Facts have no icons.
-- Under 62rem the menu drops its icons, so that every language fits.
+- Under 80rem the title bar drops its icons, so that every language fits. (62rem in the approved version: measured,
+  Spanish needs 1265px with the icons and the update button.)
 
 | Where     | Icon                                                                                                                                   |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------- |

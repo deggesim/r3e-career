@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { RACE_FORMATS, type RaceFormat } from "../../core/series";
 import { CarPicker } from "../components/CarPicker";
+import { Icon } from "../components/Icon";
 import { MissingTexts } from "../components/MissingTexts";
 import { TrackPicker } from "../components/TrackPicker";
 import { missingTexts } from "../../shared/texts";
@@ -41,6 +42,7 @@ const KeepCareer = ({ onSend }: Pick<NewCareerProps, "onSend">) => {
   };
   return (
     <button className="btn btn-outline-secondary" type="button" onClick={keep}>
+      <Icon name="arrow-return-left" />
       {t("newCareer.keep")}
     </button>
   );
@@ -162,6 +164,7 @@ const CareerForm = ({
           <MissingTexts texts={missing} />
           <div className="actions">
             <button className="btn btn-primary" disabled={missing.length > 0}>
+              <Icon name="skip-forward-fill" />
               {t("newCareer.start")}
             </button>
             {current && <KeepCareer onSend={onSend} />}
@@ -224,6 +227,7 @@ export const NewCareer = ({
                 className="btn btn-outline-secondary"
                 onClick={() => void onSend({ type: "cancel-import" })}
               >
+                <Icon name="x-lg" />
                 {t("import.cancel")}
               </button>
             ) : (
@@ -232,6 +236,7 @@ export const NewCareer = ({
                   className="btn btn-primary"
                   onClick={() => void onSend({ type: "import-owned" })}
                 >
+                  <Icon name="box-arrow-in-down" />
                   {t("import.start")}
                 </button>
                 <button
@@ -241,6 +246,7 @@ export const NewCareer = ({
                     setIsByHand(true);
                   }}
                 >
+                  <Icon name="hand-index" />
                   {t("import.manual")}
                 </button>
               </>

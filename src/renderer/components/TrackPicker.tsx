@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import type { PickerProps } from "./CarPicker";
+import { Icon } from "./Icon";
 import styles from "./Picker.module.css";
 
 export const TrackPicker = memo(
@@ -18,6 +19,7 @@ export const TrackPicker = memo(
             className="btn btn-sm btn-outline-secondary"
             onClick={() => onChange(tracks.map(({ id }) => id))}
           >
+            <Icon name="check2-square" />
             {t("owned.all")}
           </button>
           <button
@@ -25,6 +27,7 @@ export const TrackPicker = memo(
             className="btn btn-sm btn-outline-secondary"
             onClick={() => onChange([])}
           >
+            <Icon name="square" />
             {t("owned.none")}
           </button>
         </div>

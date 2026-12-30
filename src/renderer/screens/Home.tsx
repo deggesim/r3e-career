@@ -32,6 +32,7 @@ import {
 } from "../../shared/texts";
 import { LoanPicker, OpenLoan } from "../components/Bank";
 import { Facts } from "../components/Facts";
+import { Icon } from "../components/Icon";
 import { NextYear } from "../components/NextYear";
 import { OwnershipForm } from "../components/OwnershipForm";
 import { Picture } from "../components/Picture";
@@ -96,12 +97,14 @@ const DoubtfulResult = ({
           className="btn btn-outline-secondary"
           onClick={() => resolve(true)}
         >
+          <Icon name="check-lg" />
           {t("doubtful.accept")}
         </button>
         <button
           className="btn btn-outline-secondary"
           onClick={() => resolve(false)}
         >
+          <Icon name="x-lg" />
           {t("doubtful.refuse")}
         </button>
       </div>
@@ -148,6 +151,7 @@ const NextRace = ({
             className="btn btn-primary"
             onClick={() => void onSend({ type: "race" })}
           >
+            <Icon name="flag-fill" />
             {t("home.race")}
           </button>
         </div>
@@ -172,12 +176,14 @@ const NextRace = ({
               className="btn btn-outline-secondary"
               onClick={() => void onSend({ type: "import-result-file" })}
             >
+              <Icon name="box-arrow-in-down" />
               {t("importResult")}
             </button>
             <button
               className="btn btn-outline-secondary"
               onClick={() => void onSend({ type: "cancel-race" })}
             >
+              <Icon name="x-lg" />
               {t("home.cancel")}
             </button>
           </div>
@@ -205,12 +211,14 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
             className="btn btn-primary"
             onClick={() => void navigate("/new-career")}
           >
+            <Icon name="plus-lg" />
             {t("careers.new")}
           </button>
           <button
             className="btn btn-outline-secondary"
             onClick={() => void navigate("/driver")}
           >
+            <Icon name="person-vcard" />
             {t("bank.look")}
           </button>
         </div>
@@ -241,6 +249,7 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
             className="btn btn-primary"
             onClick={() => void navigate("/contracts")}
           >
+            <Icon name="file-earmark-text" />
             {t("home.seeOffers")}
           </button>
         </div>
@@ -255,6 +264,7 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
             className="btn btn-outline-secondary"
             onClick={() => void navigate("/season")}
           >
+            <Icon name="calendar3" />
             {t("home.seeSummary")}
           </button>
         </NextYear>
@@ -273,6 +283,7 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
             className="btn btn-primary"
             onClick={() => void navigate("/contracts")}
           >
+            <Icon name="sliders" />
             {t("home.setLevel")}
           </button>
         </div>
@@ -463,6 +474,7 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
   return (
     <section className={styles.block} aria-labelledby="mail">
       <h2 id="mail" ref={title} tabIndex={-1}>
+        <Icon name="envelope" />
         {t("home.mail")}
       </h2>
       {shown.length === 0 && <p>{t("home.noMail")}</p>}
@@ -472,6 +484,7 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
             className="btn btn-outline-secondary"
             onClick={() => void markAllRead()}
           >
+            <Icon name="check2-all" />
             {t("home.markAllRead")}
           </button>
         </div>
@@ -500,6 +513,7 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
                     void markRead(message, event.currentTarget.closest("li"))
                   }
                 >
+                  <Icon name="envelope-check" />
                   {t("home.markRead")}
                 </button>
               )}
@@ -510,6 +524,7 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
       {!isOpen && shown.length > NEWEST && (
         <div className={styles.more}>
           <button className="btn btn-outline-secondary" onClick={showAll}>
+            <Icon name="chevron-down" />
             {t("home.showAll", { total: shown.length })}
           </button>
         </div>

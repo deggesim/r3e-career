@@ -29,6 +29,7 @@ import { AI_LEVEL, AI_LEVEL_LOCK, ROOKIE_SEAT_PRICE } from "../../core/rules";
 import { proposedMinutesOf, raceMinutesOf, seriesOf } from "../../core/series";
 import { dateText, percentText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
+import { Icon } from "../components/Icon";
 import { NextYear } from "../components/NextYear";
 import { Picture } from "../components/Picture";
 import { Plate } from "../components/Plate";
@@ -451,6 +452,7 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
             signingProblem(career, seatsIn(chosen), catalog) !== undefined
           }
         >
+          <Icon name="pen" />
           {t("contracts.sign")}
         </button>
       </div>
@@ -531,6 +533,7 @@ const AiLevel = ({
           className={`btn ${isFirstTime ? "btn-primary" : "btn-outline-secondary"}`}
           disabled={Number(level) === aiLevel}
         >
+          <Icon name="check-lg" />
           {t("contracts.confirm")}
         </button>
         <p role="status">
@@ -583,6 +586,7 @@ const Withdraw = ({
           aria-describedby={isWaiting ? reasonId : undefined}
           onClick={() => ask(true)}
         >
+          <Icon name="box-arrow-left" />
           {t("contracts.withdraw")}
         </button>
         {isWaiting && (
@@ -624,12 +628,14 @@ const Withdraw = ({
           className="btn btn-outline-secondary"
           onClick={() => void withdraw()}
         >
+          <Icon name="box-arrow-left" />
           {t("contracts.withdrawNow")}
         </button>
         <button
           className="btn btn-outline-secondary"
           onClick={() => ask(false)}
         >
+          <Icon name="arrow-return-left" />
           {t("contracts.stay")}
         </button>
       </div>

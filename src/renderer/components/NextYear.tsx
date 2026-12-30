@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { bankStatusOf } from "../../core/bank";
 import type { ScreenProps } from "../screen";
+import { Icon } from "./Icon";
 
 /** The end of a year: the last moment to update the cars and tracks that the new offers follow. */
 export const NextYear = ({
@@ -39,6 +40,7 @@ export const NextYear = ({
       </p>
       <div className="actions">
         <button className="btn btn-primary" onClick={() => void start()}>
+          <Icon name="skip-forward-fill" />
           {t("home.nextYear", { year: career.year.number + 1 })}
         </button>
         {children}

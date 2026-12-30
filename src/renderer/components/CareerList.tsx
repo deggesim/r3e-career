@@ -9,6 +9,7 @@ import {
 } from "../../shared/contracts";
 import type { Send } from "../screen";
 import styles from "./CareerList.module.css";
+import { Icon } from "./Icon";
 
 type CareerRowProps = {
   career: CareerEntry;
@@ -86,6 +87,7 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
               disabled={isLocked}
               onClick={() => void open()}
             >
+              <Icon name="folder2-open" />
               {t("careers.open")}
             </button>
           )}
@@ -99,6 +101,7 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
                 go("rename");
               }}
             >
+              <Icon name="pencil" />
               {t("careers.rename")}
             </button>
           )}
@@ -109,6 +112,7 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
               aria-label={named(t("careers.delete"))}
               onClick={() => go("delete")}
             >
+              <Icon name="trash3" />
               {t("careers.delete")}
             </button>
           )}
@@ -127,12 +131,16 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
               aria-describedby={`help-${id}`}
               onChange={(event) => setName(event.target.value)}
             />
-            <button className="btn btn-primary">{t("careers.save")}</button>
+            <button className="btn btn-primary">
+              <Icon name="floppy" />
+              {t("careers.save")}
+            </button>
             <button
               className="btn btn-outline-secondary"
               type="button"
               onClick={() => go("show")}
             >
+              <Icon name="x-lg" />
               {t("careers.cancel")}
             </button>
           </div>
@@ -156,12 +164,14 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
               className="btn btn-outline-secondary"
               onClick={() => void remove()}
             >
+              <Icon name="trash3" />
               {t("careers.delete")}
             </button>
             <button
               className="btn btn-outline-secondary"
               onClick={() => go("show")}
             >
+              <Icon name="x-lg" />
               {t("careers.cancel")}
             </button>
           </div>
@@ -208,6 +218,7 @@ export const CareerList = ({
             className="btn btn-outline-secondary"
             onClick={() => void onSend({ type: "export-careers" })}
           >
+            <Icon name="upload" />
             {t("careers.export")}
           </button>
         )}
@@ -215,6 +226,7 @@ export const CareerList = ({
           className="btn btn-outline-secondary"
           onClick={() => void onSend({ type: "import-careers" })}
         >
+          <Icon name="box-arrow-in-down" />
           {t("careers.import")}
         </button>
       </div>

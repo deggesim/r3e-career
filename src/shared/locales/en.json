@@ -108,7 +108,7 @@
     "new": "New career…",
     "export": "Export careers…",
     "import": "Import careers…",
-    "help": "Export your careers before you install Windows again, then import them in the new installation.",
+    "help": "Export your careers, then import them in the new installation.",
     "fileType": "Careers of R3E Career",
     "isOpen": "Open now",
     "open": "Open",

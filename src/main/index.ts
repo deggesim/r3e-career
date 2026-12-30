@@ -12,6 +12,7 @@ import electronUpdater, { type ProgressInfo } from "electron-updater";
 import { randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
+import icon from "../../build/icon.png?asset";
 import type { AppCommand } from "../shared/contracts";
 import { createAppHost } from "./appHost";
 import { createDamageReader } from "./damageReader";
@@ -27,6 +28,8 @@ const createWindow = (): BrowserWindow => {
     height: 780,
     minWidth: 900,
     minHeight: 520,
+    // Without it the taskbar thumbnail shows Electron's icon under `npm run dev`
+    icon,
     backgroundColor: "#0e3b2c",
     // The window draws its own title bar
     frame: false,

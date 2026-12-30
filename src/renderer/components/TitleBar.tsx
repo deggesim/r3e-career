@@ -11,11 +11,12 @@ const MENU = [
   ["/contracts", "contracts"],
   ["/driver", "driver"],
   ["/careers", "careers"],
+  ["/help", "help"],
 ] as const;
 
 type TitleBarProps = {
-  /** Only with a career open. */
-  hasMenu: boolean;
+  /** Without a career the menu has only Home and Help. */
+  hasCareer: boolean;
   /** Of the app, when there is one to install. */
   newVersion?: string;
   onUpdate: () => void;
@@ -24,7 +25,7 @@ type TitleBarProps = {
 
 /** Replaces the title bar of Windows: drag area, menu, language and window buttons. */
 export const TitleBar = ({
-  hasMenu,
+  hasCareer,
   newVersion,
   onUpdate,
   onSend,
@@ -40,15 +41,15 @@ export const TitleBar = ({
     <header className={styles.bar}>
       <span className={styles.flag} aria-hidden="true" />
       <span className={styles.name}>{t("appName")}</span>
-      {hasMenu && (
-        <nav className={styles.menu} aria-label={t("screens.label")}>
-          {MENU.map(([path, screen]) => (
-            <NavLink key={screen} to={path} end={path === "/"}>
-              {t(`screens.${screen}`)}
-            </NavLink>
-          ))}
-        </nav>
-      )}
+      <nav className={styles.menu} aria-label={t("screens.label")}>
+        {MENU.filter(
+          ([path]) => hasCareer || path === "/" || path === "/help",
+        ).map(([path, screen]) => (
+          <NavLink key={screen} to={path} end={path === "/"}>
+            {t(`screens.${screen}`)}
+          </NavLink>
+        ))}
+      </nav>
       <div className={styles.controls}>
         {newVersion && (
           <button

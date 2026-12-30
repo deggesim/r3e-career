@@ -9,6 +9,7 @@ import {
   type Page,
 } from "playwright-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { version } from "../package.json";
 import { applyCareerEvent, startCareer } from "../src/core/careerEngine";
 import type { CareerEvent, Championship, Year } from "../src/core/careerYear";
 import {
@@ -157,8 +158,14 @@ afterEach(async () => {
 
 it("opens on a new career when the game is known", async () => {
   const window = await launch();
-  const { press, heading, text } = screenOf(window);
+  const { press, heading, text, open } = screenOf(window);
   await heading("Start a career");
+  // The manual is there before any career, and the footer says which version this is
+  await open("Help");
+  await heading("Getting started");
+  await open("Home");
+  await heading("Start a career");
+  await text(`v${version}`);
   await press("Choose by hand");
   await expectFocusOn(window.getByRole("heading", { level: 1 }));
   const start = window.getByRole("button", { name: "Start the career" });
@@ -875,6 +882,7 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
     window.getByRole("listitem").filter({ has: seat(offer) });
   await text("Price of the seat");
   await text("One gives you its seat for free, the others ask for €2,500.");
+  expect(await window.getByText("Free seat", { exact: true }).count()).toBe(1);
   await text("You have €5,000: €1,000 short.");
   // The advance of a sponsor can pay what is missing
   const sign = window.getByRole("button", { name: "Sign", exact: true });

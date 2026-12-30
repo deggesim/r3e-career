@@ -55,8 +55,23 @@
   background: var(--deep-green);
 }
 
+/* The seat that costs nothing, among seats that do */
+.free {
+  box-shadow: inset 4px 0 var(--flag-yellow);
+}
+
 .chosen {
   border-color: var(--flag-yellow);
+}
+
+.badge {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 3px;
+  background: var(--flag-yellow);
+  color: var(--ink);
+  font: 600 0.875rem var(--font-display);
 }
 
 .contract h3 {

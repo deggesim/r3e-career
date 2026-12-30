@@ -87,7 +87,8 @@
     "season": "Season",
     "contracts": "Contracts",
     "driver": "Driver",
-    "careers": "Careers"
+    "careers": "Careers",
+    "help": "Help"
   },
   "newCareer": {
     "title": "Start a career",
@@ -353,6 +354,7 @@
     "salary": "Salary per race",
     "noSalary": "none",
     "repairShare": "Your share of repairs",
+    "free": "Free seat",
     "paid": "You bring the money",
     "price": "Price of the seat",
     "dates": "Race dates",
@@ -416,5 +418,57 @@
     "offersOpen": "The offers of this winter are already open: adding cars does not change them. If no offer without a price is left for your cars, new offers are drawn.",
     "carRemoved": "If you remove a car, no new offers come for it. Contracts already signed do not change.",
     "trackRemoved": "If you remove a track, the races still to run there move to another of your tracks, on the same dates. A race already waiting for its result stays on its track."
+  },
+  "help": {
+    "title": "Help",
+    "intro": "R3E Career adds a single-player career to RaceRoom. You press Race, you drive, and the result comes back by itself.",
+    "start": {
+      "title": "Getting started",
+      "body": "Tell the app what you own: it can read your cars and tracks from RaceRoom's menu, or you tick them by hand. A career needs at least {{layouts}} track layouts and one car of a level 1 series.\n\nThen write the driver's name, choose how long the races are, and start the career."
+    },
+    "offers": {
+      "title": "Offers and contracts",
+      "body": "Every year the teams make you offers. You can sign from 1 to {{seats}} seats, each in a different series and on different dates. A championship has {{rounds}} races.\n\nA seat with a price is one you pay for, and pays no salary. A driver nobody knows yet gets one free seat; the others cost {{rookiePrice}}."
+    },
+    "level": {
+      "title": "AI level",
+      "body": "Before the first race of a championship you set the level of the AI, from {{min}} to {{max}}. The app suggests one from your lap times. You can correct it until result number {{lock}}; after that it stays until the championship ends."
+    },
+    "race": {
+      "title": "Racing",
+      "body": "In Home press Race. The app starts RaceRoom and the race: {{practice}} minutes of practice, {{qualifying}} of qualifying, then the race. Keep the app open while you drive: it is the only way it can read the damage of your car.\n\nIf the race does not start by itself, Home shows what to set in RaceRoom's menu. Close RaceRoom, cancel and press Race again to have the app do it."
+    },
+    "result": {
+      "title": "Results",
+      "body": "When the race ends, the result arrives by itself. If it does not, use Import from file… in Home.\n\nIf you leave before completing the first lap you can run the race again. From the first lap on, leaving counts as not classified. If the grid or the car are not the expected ones, the app asks you whether the result counts."
+    },
+    "trust": {
+      "title": "Trust and targets",
+      "body": "Each team asks for an average race place. Every place better than the target gains trust, every place worse loses it. You start at {{startTrust}}; with at least {{renewalTrust}} at the end, the team offers you a new contract.\n\nIn Season you find the calendar, the standings and the details of every race."
+    },
+    "money": {
+      "title": "Money",
+      "body": "You start with {{startBalance}}. Each race can bring a salary and a prize for the points you score, and costs your share of the repairs. The seat price is paid when you sign."
+    },
+    "bank": {
+      "title": "Bank",
+      "body": "When you are below zero you need a loan before the next race: {{loans}}. Only one at a time. After each race the bank takes an instalment, and you can pay the loan off early in Home.\n\nIf you fall below zero with a loan open, or cannot pay an instalment, you are bankrupt and the career ends."
+    },
+    "sponsor": {
+      "title": "Sponsors",
+      "body": "Once a year you can choose one sponsor for one of your seats. It pays when you sign and again if you reach its goal. If you fail, you give back twice the amount."
+    },
+    "reputation": {
+      "title": "Reputation and levels",
+      "body": "Your reputation starts at {{startReputation}} and changes at the end of each year, from your results against the targets. Level 1 is always open; level 2 opens at {{level2}}, level 3 at {{level3}}, level 4 at {{level4}} and level 5 at {{level5}}.\n\nWithdrawing from a championship that has results costs {{withdrawal}} points of reputation."
+    },
+    "careers": {
+      "title": "Careers and garage",
+      "body": "In Careers you can start, open, rename, delete, export and import careers. Export them before reinstalling Windows.\n\nWhen you buy cars or tracks, add them in Driver, under Garage: your cars and tracks."
+    },
+    "problems": {
+      "title": "Problems",
+      "body": "RaceRoom not found: choose the folder called “RaceRoom Racing Experience”.\n\nAfter a game update a car or a track may be gone: Home tells you what to do.\n\nWhen a new version of the app is ready, the Update button appears at the top."
+    }
   }
 }

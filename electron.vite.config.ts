@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
+import { version } from "./package.json";
 
 /** Pictures of cars and tracks: the first address redirects to the second. */
 const IMAGES =
@@ -31,5 +32,8 @@ export default defineConfig({
       rollupOptions: { output: { format: "cjs", entryFileNames: "index.cjs" } },
     },
   },
-  renderer: { plugins: [react(), contentSecurityPolicy] },
+  renderer: {
+    plugins: [react(), contentSecurityPolicy],
+    define: { __APP_VERSION__: JSON.stringify(version) },
+  },
 });

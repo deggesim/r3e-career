@@ -87,7 +87,8 @@
     "season": "Saison",
     "contracts": "Verträge",
     "driver": "Fahrer",
-    "careers": "Karrieren"
+    "careers": "Karrieren",
+    "help": "Hilfe"
   },
   "newCareer": {
     "title": "Karriere starten",
@@ -353,6 +354,7 @@
     "salary": "Gehalt pro Rennen",
     "noSalary": "keins",
     "repairShare": "Dein Anteil an Reparaturen",
+    "free": "Kostenloses Cockpit",
     "paid": "Du bringst das Geld mit",
     "price": "Preis des Cockpits",
     "dates": "Renntermine",
@@ -416,5 +418,57 @@
     "offersOpen": "Die Angebote dieses Winters stehen schon fest: Neue Autos ändern sie nicht. Bleibt für deine Autos kein Angebot ohne Preis, werden neue Angebote ausgelost.",
     "carRemoved": "Wenn du ein Auto entfernst, kommen dafür keine neuen Angebote. Unterschriebene Verträge ändern sich nicht.",
     "trackRemoved": "Wenn du eine Strecke entfernst, wechseln die noch ausstehenden Rennen dort auf eine andere deiner Strecken, an denselben Terminen. Ein Rennen, das schon auf sein Ergebnis wartet, bleibt auf seiner Strecke."
+  },
+  "help": {
+    "title": "Hilfe",
+    "intro": "R3E Career gibt RaceRoom eine Einzelspieler-Karriere. Du drückst auf Rennen starten, fährst, und das Ergebnis kommt von selbst zurück.",
+    "start": {
+      "title": "Erste Schritte",
+      "body": "Sag der App, was du besitzt: Sie kann Autos und Strecken aus dem Menü von RaceRoom lesen, oder du hakst sie selbst an. Eine Karriere braucht mindestens {{layouts}} Streckenvarianten und ein Auto einer Serie der Stufe 1.\n\nDann gib den Namen des Fahrers ein, wähle die Dauer der Rennen und starte die Karriere."
+    },
+    "offers": {
+      "title": "Angebote und Verträge",
+      "body": "Jedes Jahr machen dir die Teams Angebote. Du kannst 1 bis {{seats}} Cockpits unterschreiben, jedes in einer anderen Serie und an anderen Terminen. Eine Meisterschaft hat {{rounds}} Rennen.\n\nEin Cockpit mit Preis bezahlst du selbst und bekommst kein Gehalt. Ein noch unbekannter Fahrer bekommt ein Cockpit kostenlos; die anderen kosten {{rookiePrice}}."
+    },
+    "level": {
+      "title": "KI-Stärke",
+      "body": "Vor dem ersten Rennen einer Meisterschaft stellst du die Stärke der KI ein, von {{min}} bis {{max}}. Die App schlägt eine nach deinen Rundenzeiten vor. Du kannst sie bis zum Ergebnis Nummer {{lock}} ändern; danach bleibt sie bis zum Ende der Meisterschaft."
+    },
+    "race": {
+      "title": "Das Rennen",
+      "body": "Drücke auf der Startseite auf Rennen starten. Die App startet RaceRoom und das Rennen: {{practice}} Minuten freies Training, {{qualifying}} Minuten Qualifying, dann das Rennen. Lass die App beim Fahren offen: Nur so kann sie die Schäden deines Autos lesen.\n\nStartet das Rennen nicht von selbst, zeigt die Startseite, was du im Menü von RaceRoom einstellen musst. Soll die App es tun, schließe RaceRoom, brich ab und starte das Rennen erneut."
+    },
+    "result": {
+      "title": "Ergebnisse",
+      "body": "Nach dem Rennen kommt das Ergebnis von selbst. Kommt es nicht, nutze Aus Datei importieren… auf der Startseite.\n\nSteigst du vor dem Ende der ersten Runde aus, kannst du das Rennen wiederholen. Ab der ersten Runde zählt der Ausstieg als nicht gewertet. Passen Startfeld oder Auto nicht, fragt die App, ob das Ergebnis zählt."
+    },
+    "trust": {
+      "title": "Vertrauen und Ziele",
+      "body": "Jedes Team verlangt eine durchschnittliche Platzierung. Jeder Platz besser als das Ziel bringt Vertrauen, jeder Platz schlechter kostet es. Du beginnst bei {{startTrust}}; mit mindestens {{renewalTrust}} am Ende bietet dir das Team einen neuen Vertrag an.\n\nUnter Saison findest du Kalender, Tabelle und die Einzelheiten jedes Rennens."
+    },
+    "money": {
+      "title": "Geld",
+      "body": "Du beginnst mit {{startBalance}}. Jedes Rennen kann ein Gehalt und ein Preisgeld für deine Punkte bringen und kostet deinen Anteil an den Reparaturen. Den Preis des Cockpits zahlst du bei der Unterschrift."
+    },
+    "bank": {
+      "title": "Bank",
+      "body": "Bist du unter null, brauchst du vor dem nächsten Rennen einen Kredit: {{loans}}. Immer nur einen. Nach jedem Rennen nimmt die Bank eine Rate, und du kannst den Kredit auf der Startseite vorzeitig ablösen.\n\nRutschst du mit offenem Kredit unter null oder kannst eine Rate nicht zahlen, bist du bankrott und die Karriere ist vorbei."
+    },
+    "sponsor": {
+      "title": "Sponsoren",
+      "body": "Einmal im Jahr kannst du für eines deiner Cockpits einen Sponsor wählen. Er zahlt bei der Unterschrift und noch einmal, wenn du sein Ziel erreichst. Verfehlst du es, zahlst du das Doppelte zurück."
+    },
+    "reputation": {
+      "title": "Ansehen und Stufen",
+      "body": "Dein Ansehen beginnt bei {{startReputation}} und ändert sich am Ende jedes Jahres, je nach deinen Ergebnissen gemessen an den Zielen. Stufe 1 ist immer offen; Stufe 2 öffnet bei {{level2}}, Stufe 3 bei {{level3}}, Stufe 4 bei {{level4}} und Stufe 5 bei {{level5}}.\n\nDer Ausstieg aus einer Meisterschaft mit Ergebnissen kostet {{withdrawal}} Punkte Ansehen."
+    },
+    "careers": {
+      "title": "Karrieren und Garage",
+      "body": "Unter Karrieren kannst du Karrieren anlegen, öffnen, umbenennen, löschen, exportieren und importieren. Exportiere sie, bevor du Windows neu installierst.\n\nHast du Autos oder Strecken gekauft, trage sie unter Fahrer bei Garage: deine Autos und Strecken ein."
+    },
+    "problems": {
+      "title": "Probleme",
+      "body": "RaceRoom nicht gefunden: Wähle den Ordner „RaceRoom Racing Experience“.\n\nNach einem Update des Spiels kann ein Auto oder eine Strecke fehlen: Die Startseite sagt dir, was zu tun ist.\n\nGibt es eine neue Version der App, erscheint oben die Schaltfläche Aktualisieren."
+    }
   }
 }

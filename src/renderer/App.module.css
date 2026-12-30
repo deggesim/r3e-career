@@ -42,6 +42,9 @@
 }
 
 .footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 1rem 2.5rem;
   color: var(--moss);
   font-size: 0.875rem;

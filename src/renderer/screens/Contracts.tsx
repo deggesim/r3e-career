@@ -213,6 +213,10 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
     chosenIds.includes(contract.liveryId),
   );
   const levels = [...new Set(offers.map(({ contract }) => contract.level))];
+  // A seat without a price stands out only next to seats that cost money
+  const hasPaidSeat = offers.some(
+    ({ contract }) => contract.price !== undefined,
+  );
 
   /** The seat chosen for the sponsor. If it is not there, the first ticked one. */
   const sponsoredIn = (seats: Offer[]): Offer | undefined =>
@@ -320,12 +324,19 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
                 const isChosen = chosen.includes(offer);
                 const reason = reasonFor(offer);
                 const reasonId = `reason-${liveryId}`;
+                const isFree = hasPaidSeat && price === undefined;
+                const freeId = `free-${liveryId}`;
                 return (
                   <li
                     key={liveryId}
-                    className={`${styles.offer} ${isChosen ? styles.chosen : ""}`}
+                    className={`${styles.offer} ${isFree ? styles.free : ""} ${isChosen ? styles.chosen : ""}`}
                   >
                     <div>
+                      {isFree && (
+                        <p id={freeId} className={styles.badge}>
+                          {t("contracts.free")}
+                        </p>
+                      )}
                       <label className={styles.pick}>
                         <input
                           type="checkbox"
@@ -340,7 +351,11 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
                             )
                           }
                           aria-label={`${seriesOf(offer.seriesId).name}, ${offer.contract.teamName}`}
-                          aria-describedby={reason && reasonId}
+                          aria-describedby={
+                            [isFree && freeId, reason && reasonId]
+                              .filter(Boolean)
+                              .join(" ") || undefined
+                          }
                           onChange={() => {
                             setChosenIds(
                               isChosen

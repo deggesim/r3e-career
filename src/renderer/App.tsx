@@ -13,6 +13,7 @@ import { Contracts } from "./screens/Contracts";
 import { Driver } from "./screens/Driver";
 import { Garage } from "./screens/Garage";
 import { GameProblem } from "./screens/GameProblem";
+import { Help } from "./screens/Help";
 import { Home } from "./screens/Home";
 import { NewCareer } from "./screens/NewCareer";
 import { Race } from "./screens/Race";
@@ -25,7 +26,7 @@ export const App = () => {
   /** What the last command did, when the screen does not show it. */
   const [done, setDone] = useState<string>();
   const [isUpdateOpen, setIsUpdateOpen] = useState(true);
-  const { key } = useLocation();
+  const { key, pathname } = useLocation();
   const content = useRef<HTMLDivElement>(null);
 
   // An error, like what was done, belongs to the screen where it happened
@@ -99,7 +100,7 @@ export const App = () => {
   return (
     <div className={styles.frame}>
       <TitleBar
-        hasMenu={ready !== undefined}
+        hasCareer={ready !== undefined}
         newVersion={state?.update?.version}
         onUpdate={() => setIsUpdateOpen(true)}
         onSend={send}
@@ -113,104 +114,118 @@ export const App = () => {
       )}
       <div ref={content} className={styles.content}>
         <main className={styles.main}>
-          {(!state || (version !== undefined && !catalog)) && (
-            <p>{t("loading")}</p>
-          )}
-          {(state?.status === "game-not-found" ||
-            state?.status === "game-outdated") && (
-            <GameProblem
-              state={state}
-              error={error}
-              onSend={(command) => void send(command)}
-            />
-          )}
-          {(ready || state?.status === "no-career") && problems.length > 0 && (
-            <p role="alert" className={styles.alert}>
-              {problems.join(" ")}
-            </p>
-          )}
-          {done && (
-            <p role="status" className={`notice ${styles.done}`}>
-              {done}
-            </p>
-          )}
-          {state?.status === "no-career" && catalog && (
+          {pathname === "/help" ? (
+            <Help />
+          ) : (
             <>
-              <NewCareer
-                catalog={catalog}
-                ownedImport={state.ownedImport}
-                onSend={send}
-              />
-              <section className={styles.careers} aria-labelledby="careers">
-                <h2 id="careers">{t("careers.title")}</h2>
-                <CareerList careers={state.careers} onSend={send} />
-              </section>
-            </>
-          )}
-          {ready && catalog && (
-            <Routes>
-              <Route
-                index
-                element={
-                  <>
-                    {ready.fromBackup && (
-                      <p className="notice">{t("fromBackup")}</p>
-                    )}
-                    <Home state={ready} catalog={catalog} onSend={send} />
-                  </>
-                }
-              />
-              <Route
-                path="season/:year?/:seriesId?"
-                element={<Season state={ready} catalog={catalog} />}
-              />
-              <Route
-                path="season/:year/:seriesId/race/:round"
-                element={<Race state={ready} catalog={catalog} />}
-              />
-              <Route
-                path="contracts"
-                element={
-                  <Contracts state={ready} catalog={catalog} onSend={send} />
-                }
-              />
-              <Route
-                path="driver"
-                element={
-                  <Driver state={ready} catalog={catalog} onSend={send} />
-                }
-              />
-              <Route
-                path="careers"
-                element={
-                  <Careers
-                    state={ready}
-                    careers={state?.careers ?? []}
-                    onSend={send}
-                  />
-                }
-              />
-              <Route
-                path="garage"
-                element={
-                  <Garage state={ready} catalog={catalog} onSend={send} />
-                }
-              />
-              <Route
-                path="new-career"
-                element={
+              {(!state || (version !== undefined && !catalog)) && (
+                <p>{t("loading")}</p>
+              )}
+              {(state?.status === "game-not-found" ||
+                state?.status === "game-outdated") && (
+                <GameProblem
+                  state={state}
+                  error={error}
+                  onSend={(command) => void send(command)}
+                />
+              )}
+              {(ready || state?.status === "no-career") &&
+                problems.length > 0 && (
+                  <p role="alert" className={styles.alert}>
+                    {problems.join(" ")}
+                  </p>
+                )}
+              {done && (
+                <p role="status" className={`notice ${styles.done}`}>
+                  {done}
+                </p>
+              )}
+              {state?.status === "no-career" && catalog && (
+                <>
                   <NewCareer
                     catalog={catalog}
-                    current={ready.career}
-                    ownedImport={state?.ownedImport}
+                    ownedImport={state.ownedImport}
                     onSend={send}
                   />
-                }
-              />
-            </Routes>
+                  <section className={styles.careers} aria-labelledby="careers">
+                    <h2 id="careers">{t("careers.title")}</h2>
+                    <CareerList careers={state.careers} onSend={send} />
+                  </section>
+                </>
+              )}
+              {ready && catalog && (
+                <Routes>
+                  <Route
+                    index
+                    element={
+                      <>
+                        {ready.fromBackup && (
+                          <p className="notice">{t("fromBackup")}</p>
+                        )}
+                        <Home state={ready} catalog={catalog} onSend={send} />
+                      </>
+                    }
+                  />
+                  <Route
+                    path="season/:year?/:seriesId?"
+                    element={<Season state={ready} catalog={catalog} />}
+                  />
+                  <Route
+                    path="season/:year/:seriesId/race/:round"
+                    element={<Race state={ready} catalog={catalog} />}
+                  />
+                  <Route
+                    path="contracts"
+                    element={
+                      <Contracts
+                        state={ready}
+                        catalog={catalog}
+                        onSend={send}
+                      />
+                    }
+                  />
+                  <Route
+                    path="driver"
+                    element={
+                      <Driver state={ready} catalog={catalog} onSend={send} />
+                    }
+                  />
+                  <Route
+                    path="careers"
+                    element={
+                      <Careers
+                        state={ready}
+                        careers={state?.careers ?? []}
+                        onSend={send}
+                      />
+                    }
+                  />
+                  <Route
+                    path="garage"
+                    element={
+                      <Garage state={ready} catalog={catalog} onSend={send} />
+                    }
+                  />
+                  <Route
+                    path="new-career"
+                    element={
+                      <NewCareer
+                        catalog={catalog}
+                        current={ready.career}
+                        ownedImport={state?.ownedImport}
+                        onSend={send}
+                      />
+                    }
+                  />
+                </Routes>
+              )}
+            </>
           )}
         </main>
-        <footer className={styles.footer}>{t("disclaimer")}</footer>
+        <footer className={styles.footer}>
+          <span>{t("disclaimer")}</span>
+          <span>v{__APP_VERSION__}</span>
+        </footer>
       </div>
     </div>
   );

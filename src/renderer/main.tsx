@@ -8,6 +8,8 @@ import { App } from "./App";
 import "./tokens.css";
 
 declare global {
+  /** From package.json, set at build time. */
+  const __APP_VERSION__: string;
   // Declaration merging needs an interface
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface Window {

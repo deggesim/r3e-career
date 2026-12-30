@@ -1,0 +1,13 @@
+/* A line longer than this is tiring to read */
+.manual {
+  max-width: 45rem;
+}
+
+.manual section {
+  margin-top: 2rem;
+}
+
+/* The paragraphs of a chapter are separated by empty lines in the text */
+.manual p {
+  white-space: pre-line;
+}

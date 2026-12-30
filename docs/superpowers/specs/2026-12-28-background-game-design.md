@@ -1,6 +1,7 @@
 # RaceRoom in the background
 
-**Date:** 2026-12-28. **State:** approved and built.
+**Date:** 2026-12-28. **State:** withdrawn on 2026-12-30: RaceRoom no longer starts with the app and is never
+minimized. Only the wait for the garage, which brings the game to the front, is left.
 
 ## Intent
 

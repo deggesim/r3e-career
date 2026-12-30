@@ -116,12 +116,7 @@ const startGame = async (steamFolders: string[]): Promise<void> => {
 };
 
 /** Windows PowerShell does it, so the app needs no native library. */
-const moveWindow = async (to: "minimized" | "front"): Promise<void> => {
-  const move =
-    to === "minimized"
-      ? "[void][R3E.Window]::ShowWindowAsync($window, 6)"
-      : `if ([R3E.Window]::IsIconic($window)) { [void][R3E.Window]::ShowWindowAsync($window, 9); Start-Sleep -Milliseconds 300 }
-if (-not [R3E.Window]::SetForegroundWindow($window)) { throw 'Windows kept the game behind.' }`;
+const showGame = async (): Promise<void> => {
   await run(
     "powershell.exe",
     [
@@ -134,7 +129,8 @@ Add-Type -Namespace R3E -Name Window -MemberDefinition '
 [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int command);
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);'
 $window = (Get-Process ${path.parse(GAME_PROCESS).name}).MainWindowHandle
-${move}`,
+if ([R3E.Window]::IsIconic($window)) { [void][R3E.Window]::ShowWindowAsync($window, 9); Start-Sleep -Milliseconds 300 }
+if (-not [R3E.Window]::SetForegroundWindow($window)) { throw 'Windows kept the game behind.' }`,
     ],
     { windowsHide: true, timeout: 15_000 },
   );
@@ -144,7 +140,7 @@ ${move}`,
 export type GameSystem = {
   isGameRunning: () => Promise<boolean>;
   startGame: (steamFolders: string[]) => Promise<void>;
-  moveWindow: (to: "minimized" | "front") => Promise<void>;
+  showGame: () => Promise<void>;
 };
 
 const warn = (what: string, error: unknown): void =>
@@ -171,23 +167,10 @@ const waitForGarage = async (isWanted: () => boolean): Promise<void> => {
 
 export const createLauncher = (
   findSteamFolders: () => Promise<string[]>,
-  system: GameSystem = { isGameRunning, startGame, moveWindow },
+  system: GameSystem = { isGameRunning, startGame, showGame },
 ) => {
   // Shared by all who need the menu: Steam must not be asked twice while the game starts
   let opening: Promise<Page> | undefined;
-
-  const share = (open: () => Promise<Page>): Promise<Page> => {
-    opening ??= open().finally(() => {
-      opening = undefined;
-    });
-    return opening;
-  };
-
-  /** A window that cannot be moved never stops a race. */
-  const move = (to: "minimized" | "front"): Promise<void> =>
-    system
-      .moveWindow(to)
-      .catch((error: unknown) => warn("Game window not moved:", error));
 
   /**
    * The game's menu, ready for a race. Starts the game through Steam when it is closed. When it is
@@ -224,21 +207,11 @@ export const createLauncher = (
     );
   };
 
-  const openMenu = (): Promise<Page> => share(findOrStart);
-
-  /** Starts a closed game and leaves it minimized. One already open is the player's: it is not touched. */
-  const prepareGame = async (): Promise<void> => {
-    try {
-      if (await system.isGameRunning()) return;
-      await share(async () => {
-        const menu = await findOrStart();
-        // Before the menu is handed over: a race waiting for it must not be hidden later
-        await move("minimized");
-        return menu;
-      });
-    } catch (error) {
-      warn("RaceRoom was not prepared:", error);
-    }
+  const openMenu = (): Promise<Page> => {
+    opening ??= findOrStart().finally(() => {
+      opening = undefined;
+    });
+    return opening;
   };
 
   /**
@@ -255,7 +228,11 @@ export const createLauncher = (
         await startRace(menu, address);
         await waitForGarage(isWanted);
         // Also without a garage: a problem must be seen
-        if (isWanted()) await move("front");
+        // A window that cannot be shown never stops a race
+        if (isWanted())
+          await system
+            .showGame()
+            .catch((error: unknown) => warn("Game window not shown:", error));
       }
       return "automatic";
     } catch (error) {
@@ -264,5 +241,5 @@ export const createLauncher = (
     }
   };
 
-  return { openMenu, prepareGame, launchRace };
+  return { openMenu, launchRace };
 };

@@ -15,7 +15,7 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-ca
   the numbers of the levels. `damage.ts` turns the readings of the game into damage.
 - `src/main/`: files, dialogs, game launch. `appHost.ts` owns the state; `index.ts` only wires Electron.
   `damageReader.ts` reads the game's shared memory through PowerShell while a round awaits its result.
-  `launcher.ts` opens the game with the installed app, keeps it minimized and shows it when a race is in the garage.
+  `launcher.ts` opens the game for a race or for the import of owned content, and shows it when a race is in the garage.
 - `src/preload/`: exposes `window.app` (`getState`, `getCatalog`, `send`, `onState`, and the window buttons).
 - `src/renderer/`: React. Shows the last state and sends commands, never paths, URLs or results.
   React Router (`MemoryRouter`) picks the screen; the screens that depend on the state (game missing, no

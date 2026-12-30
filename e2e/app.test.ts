@@ -213,11 +213,10 @@ it("opens on a new career when the game is known", async () => {
     app!.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()[0]!.isMaximized(),
     );
+  await press("Maximize or restore");
   await vi.waitFor(async () => expect(await isMaximized()).toBe(true));
   await press("Maximize or restore");
   await vi.waitFor(async () => expect(await isMaximized()).toBe(false));
-  await press("Maximize or restore");
-  await vi.waitFor(async () => expect(await isMaximized()).toBe(true));
   await window.getByRole("button", { name: "Close" }).waitFor();
   await press("Language: English");
   await press("Italiano");

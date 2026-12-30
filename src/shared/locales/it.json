@@ -412,6 +412,27 @@
     "addCar": "Aggiorna i contenuti posseduti",
     "garage": "Contenuti posseduti"
   },
+  "ledger": {
+    "title": "Bilancio",
+    "back": "Indietro",
+    "byYear": "Raggruppa per anno",
+    "reason": "Causale",
+    "amount": "Importo",
+    "total": "Totale",
+    "kinds": {
+      "capital": "Capitale iniziale",
+      "seat": "Prezzo del sedile",
+      "sponsor-advance": "Anticipo dello sponsor",
+      "sponsor-bonus": "Pagamento dello sponsor",
+      "sponsor-penalty": "Penale dello sponsor",
+      "salary": "Stipendio",
+      "prize": "Premio",
+      "repairs": "Riparazioni",
+      "loan": "Accredito del prestito",
+      "instalment": "Rata del prestito",
+      "payoff": "Estinzione anticipata del prestito"
+    }
+  },
   "garage": {
     "title": "Contenuti posseduti",
     "added": "Le auto e i circuiti nuovi contano dal prossimo inverno.",

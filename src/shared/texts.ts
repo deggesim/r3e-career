@@ -28,11 +28,11 @@ export const averageText = (language: string, value: number) =>
     maximumFractionDigits: 1,
   }).format(value);
 
-/** `date` is UTC, written "2027-03-07". Long: "Sunday 7 March 2027". Short: "7 Mar". */
+/** `date` is UTC, written "2027-03-07". Long: "Sunday 7 March 2027". Short: "7 Mar". Numeric: "07/03/2027". */
 export const dateText = (
   language: string,
   date: string,
-  style: "long" | "short",
+  style: "long" | "short" | "numeric",
 ) => {
   const isEnglish = language === "en";
   const text = new Intl.DateTimeFormat(
@@ -40,10 +40,20 @@ export const dateText = (
     isEnglish ? "en-GB" : language,
     {
       timeZone: "UTC",
-      day: "numeric",
-      ...(style === "long"
-        ? { weekday: "long", month: "long", year: "numeric" }
-        : { month: "short" }),
+      ...{
+        long: {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        } as const,
+        short: { day: "numeric", month: "short" } as const,
+        numeric: {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        } as const,
+      }[style],
     },
   ).format(new Date(date));
   return isEnglish ? text.replace(",", "") : text;

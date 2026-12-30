@@ -79,6 +79,15 @@ export type Loan = {
   paid: number;
 };
 
+/** Money from or to the bank that no round holds: instalments are on their rounds. */
+export type LoanMove = {
+  kind: "loan" | "payoff";
+  amount: number;
+  date: string;
+  /** Of the career. */
+  year: number;
+};
+
 /** The interface writes the text from `kind` and `params`. */
 export type CareerMessage = {
   id: string;
@@ -115,6 +124,8 @@ export type Career = {
   balance: number;
   /** The open one: see `bankStatusOf`. */
   loan?: Loan;
+  /** Oldest first. Missing until the first loan. */
+  loanMoves?: LoanMove[];
   /** By series id, then by team name. */
   prestige: Record<string, Record<string, number>>;
   year: Year;

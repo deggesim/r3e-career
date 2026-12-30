@@ -227,7 +227,9 @@
     "worse_other": "{{count}} Plätze schlechter als das Ziel, P{{target}} im Schnitt.",
     "limit": "Ein Rennen ändert das Vertrauen nie um mehr als {{max}}.",
     "same": "P{{after}}, wie zuvor",
-    "moved": "P{{before}} → P{{after}}"
+    "moved": "P{{before}} → P{{after}}",
+    "levelAdvice": "Nach deiner schnellsten Runde passt die KI-Stufe dieses Rennens, {{level}}, nicht zu dir. Empfohlen: {{advice}}.",
+    "useLevel": "{{level}} verwenden"
   },
   "money": {
     "title": "Geld",

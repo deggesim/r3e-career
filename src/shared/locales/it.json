@@ -227,7 +227,9 @@
     "worse_other": "{{count}} posizioni peggio dell’obiettivo, P{{target}} in media.",
     "limit": "Una gara non sposta mai la fiducia di più di {{max}}.",
     "same": "P{{after}}, come prima",
-    "moved": "P{{before}} → P{{after}}"
+    "moved": "P{{before}} → P{{after}}",
+    "levelAdvice": "Stando al tuo giro veloce, il livello IA di questa gara, {{level}}, non fa per te. Consigliato: {{advice}}.",
+    "useLevel": "Usa {{level}}"
   },
   "money": {
     "title": "Denaro",

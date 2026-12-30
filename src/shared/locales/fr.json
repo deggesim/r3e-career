@@ -227,7 +227,9 @@
     "worse_other": "{{count}} places de moins bien que l’objectif, P{{target}} en moyenne.",
     "limit": "Une course ne change jamais la confiance de plus de {{max}}.",
     "same": "P{{after}}, comme avant",
-    "moved": "P{{before}} → P{{after}}"
+    "moved": "P{{before}} → P{{after}}",
+    "levelAdvice": "D’après votre meilleur tour, le niveau de l’IA de cette course, {{level}}, ne vous convient pas. Conseillé : {{advice}}.",
+    "useLevel": "Utiliser {{level}}"
   },
   "money": {
     "title": "Argent",

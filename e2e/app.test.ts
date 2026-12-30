@@ -269,6 +269,7 @@ it("plays a year of two championships through the screens", async () => {
   const finishRace = async (
     { championship, index, round }: RaceOfYear,
     changeRivals = (rivals: number[]) => rivals,
+    bestLapMs = 90_000,
   ) => {
     const { seriesId, contract, grid } = championship;
     const { liveryId } = contract;
@@ -277,7 +278,10 @@ it("plays a year of two championships through the screens", async () => {
       ...changeRivals(grid.filter((id) => id !== liveryId)),
     ];
     const cars = order.map((id) => [id, { carId: CAR_OF.get(id) }]);
-    const report = raceResult(order, liveryId, Object.fromEntries(cars));
+    const report = raceResult(order, liveryId, {
+      ...Object.fromEntries(cars),
+      [liveryId]: { carId: CAR_OF.get(liveryId), bestLapMs },
+    });
     // Nobody set a time in the first qualifying
     if (index > 0) report.entries[0]!.qualifyingMs = 89_500;
     await writeFile(
@@ -428,7 +432,12 @@ it("plays a year of two championships through the screens", async () => {
     });
   // A file older than the start of the race would be ignored
   await waiting();
-  await finishRace(first, (rivals) => [...rivals.slice(0, -1), STRANGER]);
+  // The player's best lap is 1% slower than the AI's: two levels too high
+  await finishRace(
+    first,
+    (rivals) => [...rivals.slice(0, -1), STRANGER],
+    90_900,
+  );
   await isDoubtful.waitFor();
   // The question is the only alert: the second click on Race left no error
   expect(await window.getByRole("alert").count()).toBe(1);
@@ -438,6 +447,17 @@ it("plays a year of two championships through the screens", async () => {
   // The test never reads a real game. 5,000, a seat of 2,500, the advance and the prize of a win
   await text("The damage was not read");
   await text("€6,000");
+  const advised =
+    (await getCareer(window)).year.championships.find(
+      ({ seriesId }) => seriesId === first.championship.seriesId,
+    )!.aiLevel! - 2;
+  await press(`Use ${advised}`);
+  await text(`Saved: ${advised}.`);
+  expect(
+    (await getCareer(window)).year.championships.find(
+      ({ seriesId }) => seriesId === first.championship.seriesId,
+    )!.aiLevel,
+  ).toBe(advised);
   const letters = window
     .getByRole("region", { name: "Mail" })
     .getByRole("listitem");

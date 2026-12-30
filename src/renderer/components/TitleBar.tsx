@@ -53,7 +53,7 @@ export const TitleBar = ({
       <div className={styles.controls}>
         {newVersion && (
           <button
-            className={styles.update}
+            className={`btn ${styles.update}`}
             title={t("update.available", { version: newVersion })}
             onClick={onUpdate}
           >
@@ -64,7 +64,7 @@ export const TitleBar = ({
         {controls.map(([name, run, shape]) => (
           <button
             key={name}
-            className={`${styles.control} ${name === "close" ? styles.close : ""}`}
+            className={`btn ${styles.control} ${name === "close" ? styles.close : ""}`}
             title={t(`window.${name}`)}
             aria-label={t(`window.${name}`)}
             onClick={run}

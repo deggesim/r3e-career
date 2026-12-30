@@ -92,8 +92,18 @@ const DoubtfulResult = ({
         <p key={difference}>{t(`doubtful.differences.${difference}`)}</p>
       ))}
       <div className="actions">
-        <button onClick={() => resolve(true)}>{t("doubtful.accept")}</button>
-        <button onClick={() => resolve(false)}>{t("doubtful.refuse")}</button>
+        <button
+          className="btn btn-outline-secondary"
+          onClick={() => resolve(true)}
+        >
+          {t("doubtful.accept")}
+        </button>
+        <button
+          className="btn btn-outline-secondary"
+          onClick={() => resolve(false)}
+        >
+          {t("doubtful.refuse")}
+        </button>
       </div>
     </div>
   );
@@ -135,7 +145,7 @@ const NextRace = ({
       {round.status === "scheduled" ? (
         <div className="actions">
           <button
-            className="primary"
+            className="btn btn-primary"
             onClick={() => void onSend({ type: "race" })}
           >
             {t("home.race")}
@@ -158,10 +168,16 @@ const NextRace = ({
             <Checklist race={race} state={state} catalog={catalog} />
           )}
           <div className="actions">
-            <button onClick={() => void onSend({ type: "import-result-file" })}>
+            <button
+              className="btn btn-outline-secondary"
+              onClick={() => void onSend({ type: "import-result-file" })}
+            >
               {t("importResult")}
             </button>
-            <button onClick={() => void onSend({ type: "cancel-race" })}>
+            <button
+              className="btn btn-outline-secondary"
+              onClick={() => void onSend({ type: "cancel-race" })}
+            >
               {t("home.cancel")}
             </button>
           </div>
@@ -186,12 +202,15 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
         <p>{t("bank.bankrupt", { driver: driverName })}</p>
         <div className="actions">
           <button
-            className="primary"
+            className="btn btn-primary"
             onClick={() => void navigate("/new-career")}
           >
             {t("careers.new")}
           </button>
-          <button onClick={() => void navigate("/driver")}>
+          <button
+            className="btn btn-outline-secondary"
+            onClick={() => void navigate("/driver")}
+          >
             {t("bank.look")}
           </button>
         </div>
@@ -219,7 +238,7 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
         </p>
         <div className="actions">
           <button
-            className="primary"
+            className="btn btn-primary"
             onClick={() => void navigate("/contracts")}
           >
             {t("home.seeOffers")}
@@ -232,7 +251,10 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
       <>
         <h1>{t("home.finishedTitle", { year: number })}</h1>
         <NextYear state={state} onSend={onSend}>
-          <button onClick={() => void navigate("/season")}>
+          <button
+            className="btn btn-outline-secondary"
+            onClick={() => void navigate("/season")}
+          >
             {t("home.seeSummary")}
           </button>
         </NextYear>
@@ -248,7 +270,7 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
         <p>{t("home.level")}</p>
         <div className="actions">
           <button
-            className="primary"
+            className="btn btn-primary"
             onClick={() => void navigate("/contracts")}
           >
             {t("home.setLevel")}
@@ -363,7 +385,7 @@ const Championships = ({
       : t("home.over");
   };
   return (
-    <table aria-labelledby="championships">
+    <table className="table" aria-labelledby="championships">
       <thead>
         <tr>
           <th scope="col">{t("season.series")}</th>
@@ -446,7 +468,10 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
       {shown.length === 0 && <p>{t("home.noMail")}</p>}
       {shown.some(({ read }) => !read) && (
         <div className={styles.more}>
-          <button onClick={() => void markAllRead()}>
+          <button
+            className="btn btn-outline-secondary"
+            onClick={() => void markAllRead()}
+          >
             {t("home.markAllRead")}
           </button>
         </div>
@@ -470,7 +495,7 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
               </p>
               {!read && (
                 <button
-                  className="small"
+                  className="btn btn-sm btn-outline-secondary"
                   onClick={(event) =>
                     void markRead(message, event.currentTarget.closest("li"))
                   }
@@ -484,7 +509,7 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
       </ul>
       {!isOpen && shown.length > NEWEST && (
         <div className={styles.more}>
-          <button onClick={showAll}>
+          <button className="btn btn-outline-secondary" onClick={showAll}>
             {t("home.showAll", { total: shown.length })}
           </button>
         </div>

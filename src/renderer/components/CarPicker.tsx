@@ -101,7 +101,7 @@ export const CarPicker = memo(({ catalog, owned, onChange }: PickerProps) => {
                   <button
                     key={choice}
                     type="button"
-                    className="small"
+                    className="btn btn-sm btn-outline-secondary"
                     aria-label={`${t(`owned.${choice}`)}: ${name}`}
                     onClick={() =>
                       onChange(change(owned, all, choice === "all"))

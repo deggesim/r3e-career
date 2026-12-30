@@ -1,3 +1,7 @@
+/* In a layer, Bootstrap loses to every style of ours, whatever the loading order */
+@import "bootstrap/dist/css/bootstrap.min.css" layer(bootstrap);
+@import "bootstrap-icons/font/bootstrap-icons.min.css" layer(bootstrap);
+
 :root {
   --racing-green: #0e3b2c;
   --deep-green: #092a1f;
@@ -12,12 +16,36 @@
   --font-display: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif;
   --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 
+  /* Bootstrap in the colours above. The utilities read the -rgb twins: keep them equal */
+  --bs-body-bg: var(--racing-green);
+  --bs-body-bg-rgb: 14, 59, 44;
+  --bs-body-color: var(--chalk);
+  --bs-body-color-rgb: 244, 246, 241;
+  --bs-emphasis-color: var(--chalk);
+  --bs-emphasis-color-rgb: 244, 246, 241;
+  --bs-secondary-bg: var(--deep-green);
+  --bs-secondary-bg-rgb: 9, 42, 31;
+  --bs-tertiary-bg: var(--deep-green);
+  --bs-tertiary-bg-rgb: 9, 42, 31;
+  --bs-secondary-color: var(--moss);
+  --bs-secondary-color-rgb: 179, 201, 190;
+  --bs-border-color: var(--line);
+  --bs-border-color-translucent: var(--line);
+  --bs-primary: var(--flag-yellow);
+  --bs-primary-rgb: 245, 196, 0;
+  --bs-secondary: var(--moss);
+  --bs-secondary-rgb: 179, 201, 190;
+  --bs-danger: var(--flag-red);
+  --bs-danger-rgb: 255, 155, 138;
+  --bs-link-color: var(--chalk);
+  --bs-link-color-rgb: 244, 246, 241;
+  --bs-link-hover-color: var(--chalk);
+  --bs-link-hover-color-rgb: 244, 246, 241;
+  --bs-border-radius: 3px;
+  --bs-border-radius-sm: 3px;
+
   color-scheme: dark;
   scrollbar-color: var(--moss) var(--deep-green);
-}
-
-* {
-  box-sizing: border-box;
 }
 
 ::selection {
@@ -67,54 +95,100 @@ a {
   color: inherit;
 }
 
-button {
-  padding: 0.6rem 1.1rem;
-  border: 1px solid var(--moss);
-  border-radius: 3px;
-  background: none;
-  color: var(--chalk);
-  font: 600 1rem var(--font-display);
-  cursor: pointer;
+/* Bootstrap floats a legend across the whole width: back to the line of its box */
+legend {
+  float: none;
+  width: auto;
+  margin: 0;
+  font-size: inherit;
 }
 
-/* :where() adds no weight: a component can still set its own hover */
-button:where(:enabled):hover {
-  background: var(--deep-green);
+legend + * {
+  clear: none;
 }
 
-button.primary {
-  border-color: var(--flag-yellow);
-  background: var(--flag-yellow);
-  color: var(--ink);
+.btn {
+  --bs-btn-padding-x: 1.1rem;
+  --bs-btn-padding-y: 0.6rem;
+  --bs-btn-font-family: var(--font-display);
+  --bs-btn-font-weight: 600;
+  --bs-btn-line-height: normal;
+  --bs-btn-disabled-opacity: 0.5;
 }
 
-button.primary:where(:enabled):hover {
-  background: var(--chalk);
-  border-color: var(--chalk);
+.btn-sm {
+  --bs-btn-padding-x: 0.6rem;
+  --bs-btn-padding-y: 0.25rem;
 }
 
-button.small {
-  padding: 0.25rem 0.6rem;
-  font-size: 0.875rem;
+.btn-primary {
+  --bs-btn-color: var(--ink);
+  --bs-btn-bg: var(--flag-yellow);
+  --bs-btn-border-color: var(--flag-yellow);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: var(--chalk);
+  --bs-btn-hover-border-color: var(--chalk);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-bg: var(--chalk);
+  --bs-btn-active-border-color: var(--chalk);
+  --bs-btn-disabled-color: var(--ink);
+  --bs-btn-disabled-bg: var(--flag-yellow);
+  --bs-btn-disabled-border-color: var(--flag-yellow);
 }
 
-button:disabled {
-  opacity: 0.5;
+.btn-outline-secondary {
+  --bs-btn-color: var(--chalk);
+  --bs-btn-border-color: var(--moss);
+  --bs-btn-hover-color: var(--chalk);
+  --bs-btn-hover-bg: var(--deep-green);
+  --bs-btn-hover-border-color: var(--moss);
+  --bs-btn-active-color: var(--chalk);
+  --bs-btn-active-bg: var(--deep-green);
+  --bs-btn-active-border-color: var(--moss);
+  --bs-btn-disabled-color: var(--chalk);
+  --bs-btn-disabled-border-color: var(--moss);
+}
+
+/* Bootstrap fades colours and puts a glow on the focus: here the outline is enough */
+.btn,
+.form-control,
+.form-select {
+  transition: none;
+}
+
+:is(.btn, .form-control, .form-select):focus,
+.btn:focus-visible {
+  box-shadow: none;
+}
+
+/* :where() adds no weight: a component can still set its own colours.
+   Bootstrap shows the focus as a hover: a yellow button must stay yellow */
+:where(.btn:focus-visible:not(:hover, :active)) {
+  border-color: var(--bs-btn-border-color);
+  background: var(--bs-btn-bg);
+  color: var(--bs-btn-color);
+}
+
+.btn:disabled {
   cursor: not-allowed;
+  pointer-events: auto;
 }
 
-/* :where() lets a screen set its own width */
-:where(input:not([type="checkbox"], [type="radio"]), select) {
+:where(.form-control, .form-select) {
   width: 20rem;
   max-width: 100%;
   padding: 0.55rem 0.7rem;
-  border: 1px solid var(--moss);
-  border-radius: 3px;
+  border-color: var(--moss);
   background: var(--deep-green);
-  color: var(--chalk);
   font: 1rem var(--font-text);
 }
 
+/* Bootstrap's own arrow is a data: picture, which the CSP of the built app blocks */
+.form-select {
+  appearance: auto;
+}
+
+/* The boxes stay native for the same reason */
 input:is([type="checkbox"], [type="radio"]) {
   flex: none;
   width: 1.1rem;
@@ -123,15 +197,19 @@ input:is([type="checkbox"], [type="radio"]) {
   accent-color: var(--flag-yellow);
 }
 
-table {
-  width: 100%;
-  margin-top: 1rem;
-  border-collapse: collapse;
+:where(.table) {
+  /* The colours are those of the row */
+  --bs-table-color: currentColor;
+  --bs-table-bg: transparent;
+
+  margin: 1rem 0 0;
   font-variant-numeric: tabular-nums;
+  vertical-align: middle;
 }
 
 th {
   padding: 0 1rem 0.5rem 0;
+  border: 0;
   color: var(--moss);
   font-weight: 400;
   text-align: left;
@@ -139,13 +217,20 @@ th {
 
 td {
   padding: 0.45rem 1rem 0.45rem 0;
-  border-top: 1px solid var(--line);
+  border-width: 1px 0 0;
 }
 
 /* The player's car, or the next race */
 tr[aria-current] {
   color: var(--flag-yellow);
   font-weight: 600;
+}
+
+:where(.card) {
+  --bs-card-bg: var(--deep-green);
+
+  display: block;
+  padding: 1rem 1.25rem;
 }
 
 .actions {

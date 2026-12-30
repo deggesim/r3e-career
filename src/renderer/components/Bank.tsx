@@ -49,7 +49,7 @@ export const LoanPicker = ({
           const isEnough = covers(loan, balance);
           const reasonId = `loan-${amount}`;
           return (
-            <li key={amount}>
+            <li key={amount} className="card">
               <Facts
                 items={[
                   [t("bank.loan"), money(amount)],
@@ -66,6 +66,7 @@ export const LoanPicker = ({
               />
               {!isEnough && <p id={reasonId}>{t("bank.tooSmall")}</p>}
               <button
+                className="btn btn-outline-secondary"
                 disabled={!isEnough}
                 aria-describedby={isEnough ? undefined : reasonId}
                 onClick={() => void take(amount)}
@@ -118,6 +119,7 @@ export const OpenLoan = ({
               ` ${t("bank.payoffMissing", { missing: money(missing) })}`}
           </p>
           <button
+            className="btn btn-outline-secondary"
             disabled={missing > 0}
             aria-describedby="payoff"
             onClick={() => void payOff()}

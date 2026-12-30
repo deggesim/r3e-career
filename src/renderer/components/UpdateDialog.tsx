@@ -51,10 +51,12 @@ export const UpdateDialog = ({
         <>
           <p>{t("update.body", { version })}</p>
           <div className="actions">
-            <button className="primary" onClick={() => void install()}>
+            <button className="btn btn-primary" onClick={() => void install()}>
               {t("update.install")}
             </button>
-            <button onClick={close}>{t("update.later")}</button>
+            <button className="btn btn-outline-secondary" onClick={close}>
+              {t("update.later")}
+            </button>
           </div>
         </>
       )}

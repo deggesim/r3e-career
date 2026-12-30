@@ -21,14 +21,14 @@ export const GameProblem = ({ state, error, onSend }: GameProblemProps) => {
       <div className="actions">
         {missing && (
           <button
-            className="primary"
+            className="btn btn-primary"
             onClick={() => onSend({ type: "locate-game" })}
           >
             {t("locate")}
           </button>
         )}
         <button
-          className={missing ? undefined : "primary"}
+          className={`btn ${missing ? "btn-outline-secondary" : "btn-primary"}`}
           onClick={() => onSend({ type: "search-again" })}
         >
           {t("searchAgain")}

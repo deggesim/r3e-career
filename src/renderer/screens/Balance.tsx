@@ -47,7 +47,7 @@ export const Balance = ({ state: { career } }: ScreenProps) => {
         annualOf(movements).map(({ year, lines, total }) => (
           <section key={year} className={styles.block}>
             <h2>{year}</h2>
-            <table>
+            <table className="table">
               <thead>
                 <tr>
                   <th scope="col">{t("ledger.reason")}</th>
@@ -74,7 +74,7 @@ export const Balance = ({ state: { career } }: ScreenProps) => {
           </section>
         ))
       ) : (
-        <table className={styles.block}>
+        <table className={`table ${styles.block}`}>
           <thead>
             <tr>
               <th scope="col">{t("season.date")}</th>

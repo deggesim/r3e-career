@@ -20,6 +20,7 @@
 
 .careers h3 {
   margin: 0;
+  font: 600 1rem var(--font-display);
 }
 
 .careers li[aria-current] h2 {

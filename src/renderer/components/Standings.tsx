@@ -37,7 +37,7 @@ export const Standings = ({
       .find((entry) => entry.liveryId === liveryId)?.driverName;
 
   return (
-    <table>
+    <table className="table">
       <thead>
         <tr>
           <th scope="col">{t("standings.position")}</th>

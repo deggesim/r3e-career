@@ -81,6 +81,7 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
           {isOpen && <span>{t("careers.isOpen")}</span>}
           {saved && !isOpen && (
             <button
+              className="btn btn-outline-secondary"
               aria-label={named(t("careers.open"))}
               disabled={isLocked}
               onClick={() => void open()}
@@ -90,6 +91,7 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
           )}
           {saved && (
             <button
+              className="btn btn-outline-secondary"
               ref={renameButton}
               aria-label={named(t("careers.rename"))}
               onClick={() => {
@@ -102,6 +104,7 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
           )}
           {!isOpen && (
             <button
+              className="btn btn-outline-secondary"
               ref={deleteButton}
               aria-label={named(t("careers.delete"))}
               onClick={() => go("delete")}
@@ -116,6 +119,7 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
           <label htmlFor={`name-${id}`}>{t("careers.name")}</label>
           <div className={styles.buttons}>
             <input
+              className="form-control"
               ref={input}
               id={`name-${id}`}
               maxLength={MAX_CAREER_NAME}
@@ -123,8 +127,12 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
               aria-describedby={`help-${id}`}
               onChange={(event) => setName(event.target.value)}
             />
-            <button className="primary">{t("careers.save")}</button>
-            <button type="button" onClick={() => go("show")}>
+            <button className="btn btn-primary">{t("careers.save")}</button>
+            <button
+              className="btn btn-outline-secondary"
+              type="button"
+              onClick={() => go("show")}
+            >
               {t("careers.cancel")}
             </button>
           </div>
@@ -144,8 +152,18 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
           </h3>
           <p>{t("careers.deleteBody")}</p>
           <div className="actions">
-            <button onClick={() => void remove()}>{t("careers.delete")}</button>
-            <button onClick={() => go("show")}>{t("careers.cancel")}</button>
+            <button
+              className="btn btn-outline-secondary"
+              onClick={() => void remove()}
+            >
+              {t("careers.delete")}
+            </button>
+            <button
+              className="btn btn-outline-secondary"
+              onClick={() => go("show")}
+            >
+              {t("careers.cancel")}
+            </button>
           </div>
         </div>
       )}
@@ -186,11 +204,17 @@ export const CareerList = ({
       <p>{t("careers.help")}</p>
       <div className="actions">
         {careers.some((career) => !("problem" in career)) && (
-          <button onClick={() => void onSend({ type: "export-careers" })}>
+          <button
+            className="btn btn-outline-secondary"
+            onClick={() => void onSend({ type: "export-careers" })}
+          >
             {t("careers.export")}
           </button>
         )}
-        <button onClick={() => void onSend({ type: "import-careers" })}>
+        <button
+          className="btn btn-outline-secondary"
+          onClick={() => void onSend({ type: "import-careers" })}
+        >
           {t("careers.import")}
         </button>
       </div>

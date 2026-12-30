@@ -105,7 +105,7 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
         {years.length === 0 ? (
           <p>{t("driver.noHistory")}</p>
         ) : (
-          <table className={styles.dense}>
+          <table className={`table ${styles.dense}`}>
             <thead>
               <tr>
                 <th scope="col">{t("driver.year")}</th>

@@ -133,7 +133,7 @@ const SponsorPicker = ({
   const { liveryId } = contract;
   return (
     <fieldset
-      className={styles.sponsor}
+      className={`card ${styles.sponsor}`}
       // Enter would sign every ticked seat
       onKeyDown={(event) => {
         if (event.key === "Enter") event.preventDefault();
@@ -145,6 +145,7 @@ const SponsorPicker = ({
         <label className={styles.length}>
           {t("sponsor.championship")}
           <select
+            className="form-select"
             value={liveryId}
             onChange={(event) =>
               onChange({ ...choice, liveryId: Number(event.target.value) })
@@ -334,7 +335,7 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
                 return (
                   <li
                     key={liveryId}
-                    className={`${styles.offer} ${isFree ? styles.free : ""} ${isChosen ? styles.chosen : ""}`}
+                    className={`card ${styles.offer} ${isFree ? styles.free : ""} ${isChosen ? styles.chosen : ""}`}
                   >
                     <div>
                       {isFree && (
@@ -392,6 +393,7 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
                         <label className={styles.length}>
                           {t("contracts.raceMinutes")}
                           <input
+                            className="form-control"
                             type="number"
                             required
                             min={1}
@@ -444,7 +446,7 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
             ` · ${t("sponsor.advance", { amount: money(advanceOf(chosen)) })}`}
         </p>
         <button
-          className="primary"
+          className="btn btn-primary"
           disabled={
             signingProblem(career, seatsIn(chosen), catalog) !== undefined
           }
@@ -511,6 +513,7 @@ const AiLevel = ({
       <p id={helpId}>{t("contracts.levelHelp", AI_LEVEL)}</p>
       <form className={styles.form} onSubmit={(event) => void submit(event)}>
         <input
+          className="form-control"
           id={levelInputId(seriesId)}
           type="number"
           required
@@ -525,7 +528,7 @@ const AiLevel = ({
           }}
         />
         <button
-          className={isFirstTime ? "primary" : undefined}
+          className={`btn ${isFirstTime ? "btn-primary" : "btn-outline-secondary"}`}
           disabled={Number(level) === aiLevel}
         >
           {t("contracts.confirm")}
@@ -574,6 +577,7 @@ const Withdraw = ({
     return (
       <div className="actions">
         <button
+          className="btn btn-outline-secondary"
           ref={button}
           disabled={isWaiting}
           aria-describedby={isWaiting ? reasonId : undefined}
@@ -616,10 +620,18 @@ const Withdraw = ({
         </p>
       )}
       <div className="actions">
-        <button onClick={() => void withdraw()}>
+        <button
+          className="btn btn-outline-secondary"
+          onClick={() => void withdraw()}
+        >
           {t("contracts.withdrawNow")}
         </button>
-        <button onClick={() => ask(false)}>{t("contracts.stay")}</button>
+        <button
+          className="btn btn-outline-secondary"
+          onClick={() => ask(false)}
+        >
+          {t("contracts.stay")}
+        </button>
       </div>
     </div>
   );
@@ -653,7 +665,7 @@ export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
             <section
               key={seriesId}
               aria-labelledby={titleId}
-              className={styles.contract}
+              className={`card ${styles.contract}`}
             >
               <div className={styles.columns}>
                 <div>

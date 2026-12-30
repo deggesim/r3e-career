@@ -40,7 +40,7 @@ const KeepCareer = ({ onSend }: Pick<NewCareerProps, "onSend">) => {
     void navigate("/careers");
   };
   return (
-    <button type="button" onClick={keep}>
+    <button className="btn btn-outline-secondary" type="button" onClick={keep}>
       {t("newCareer.keep")}
     </button>
   );
@@ -104,6 +104,7 @@ const CareerForm = ({
         <div className={styles.field}>
           <label htmlFor="driver-name">{t("newCareer.driverName")}</label>
           <input
+            className="form-control"
             id="driver-name"
             required
             pattern=".*\S.*"
@@ -115,6 +116,7 @@ const CareerForm = ({
         <div className={styles.field}>
           <label htmlFor="career-name">{t("careers.name")}</label>
           <input
+            className="form-control"
             id="career-name"
             maxLength={MAX_CAREER_NAME}
             value={name}
@@ -129,7 +131,7 @@ const CareerForm = ({
           <label htmlFor="race-format">{t("newCareer.raceFormat")}</label>
           <select
             id="race-format"
-            className={styles.format}
+            className={`form-select ${styles.format}`}
             value={raceFormat}
             aria-describedby="race-help"
             onChange={(event) =>
@@ -159,7 +161,7 @@ const CareerForm = ({
         <div>
           <MissingTexts texts={missing} />
           <div className="actions">
-            <button className="primary" disabled={missing.length > 0}>
+            <button className="btn btn-primary" disabled={missing.length > 0}>
               {t("newCareer.start")}
             </button>
             {current && <KeepCareer onSend={onSend} />}
@@ -218,18 +220,22 @@ export const NewCareer = ({
           )}
           <div className="actions">
             {step === "reading" ? (
-              <button onClick={() => void onSend({ type: "cancel-import" })}>
+              <button
+                className="btn btn-outline-secondary"
+                onClick={() => void onSend({ type: "cancel-import" })}
+              >
                 {t("import.cancel")}
               </button>
             ) : (
               <>
                 <button
-                  className="primary"
+                  className="btn btn-primary"
                   onClick={() => void onSend({ type: "import-owned" })}
                 >
                   {t("import.start")}
                 </button>
                 <button
+                  className="btn btn-outline-secondary"
                   onClick={() => {
                     void onSend({ type: "cancel-import" });
                     setIsByHand(true);

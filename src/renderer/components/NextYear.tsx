@@ -38,7 +38,7 @@ export const NextYear = ({
         {t("home.bought")} <Link to="/garage">{t("home.updateGarage")}</Link>
       </p>
       <div className="actions">
-        <button className="primary" onClick={() => void start()}>
+        <button className="btn btn-primary" onClick={() => void start()}>
           {t("home.nextYear", { year: career.year.number + 1 })}
         </button>
         {children}

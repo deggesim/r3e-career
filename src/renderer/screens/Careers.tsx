@@ -22,7 +22,7 @@ export const Careers = ({ state, careers, onSend }: CareersProps) => {
       {isWaiting && <p className="notice">{t("careers.raceWaiting")}</p>}
       <div className="actions">
         <button
-          className="primary"
+          className="btn btn-primary"
           disabled={isWaiting}
           onClick={() => void navigate("/new-career")}
         >

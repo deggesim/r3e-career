@@ -45,7 +45,7 @@ export const OwnershipForm = ({
       <div>
         <MissingTexts texts={missing} />
         <div className="actions">
-          <button className="primary" disabled={missing.length > 0}>
+          <button className="btn btn-primary" disabled={missing.length > 0}>
             {t("owned.save")}
           </button>
           <p role="status" className={styles.saved}>

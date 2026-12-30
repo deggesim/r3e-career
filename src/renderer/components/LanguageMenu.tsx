@@ -15,7 +15,7 @@ export const LanguageMenu = ({ onSend }: { onSend: Send }) => {
   return (
     <>
       <button
-        className={styles.toggle}
+        className={`btn ${styles.toggle}`}
         popoverTarget={ID}
         title={t("language")}
         aria-label={`${t("language")}: ${current.native}`}
@@ -26,6 +26,7 @@ export const LanguageMenu = ({ onSend }: { onSend: Send }) => {
       <div id={ID} popover="auto" className={styles.menu}>
         {LANGUAGES.map(({ code, native }) => (
           <button
+            className="btn"
             key={code}
             lang={code}
             popoverTarget={ID}

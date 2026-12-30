@@ -92,6 +92,8 @@ export type AppCommand =
   | {
       type: "create-career";
       driverName: string;
+      /** The career's name. Empty or missing, the driver's name shows. */
+      name?: string;
       ownedCarIds: number[];
       ownedTrackIds: number[];
       raceFormat: RaceFormat;

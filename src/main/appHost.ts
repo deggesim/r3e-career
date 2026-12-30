@@ -656,12 +656,14 @@ export const createAppHost = ({
     return switchTo(state.gameFolder, id);
   };
 
+  const isCareerName = (name: unknown): name is string =>
+    typeof name === "string" && name.trim().length <= MAX_CAREER_NAME;
+
   const renameCareer = async (
     id: string,
     newName: unknown,
   ): Promise<CommandResult> => {
-    if (typeof newName !== "string" || newName.trim().length > MAX_CAREER_NAME)
-      return fail(t("unknownCommand"));
+    if (!isCareerName(newName)) return fail(t("unknownCommand"));
     const name = newName.trim() || undefined;
     if (state.status === "ready" && state.careerId === id) {
       await commit(state, { ...state.career, name });
@@ -700,10 +702,17 @@ export const createAppHost = ({
     if (state.status !== "no-career" && state.status !== "ready")
       return fail(t("unknownCommand"));
     const { gameFolder } = state;
-    const { driverName, ownedCarIds, ownedTrackIds, raceFormat } = command;
+    const {
+      driverName,
+      name = "",
+      ownedCarIds,
+      ownedTrackIds,
+      raceFormat,
+    } = command;
     if (
       typeof driverName !== "string" ||
       !driverName.trim() ||
+      !isCareerName(name) ||
       !isIdList(ownedCarIds) ||
       !isIdList(ownedTrackIds) ||
       !RACE_FORMATS.includes(raceFormat)
@@ -729,7 +738,10 @@ export const createAppHost = ({
     if (problem) return fail(problem);
     let id: string;
     try {
-      id = await createCareer(careersFolder, career);
+      id = await createCareer(careersFolder, {
+        ...career,
+        name: name.trim() || undefined,
+      });
     } catch (error) {
       return fail(t("saveFailed", { reason: (error as Error).message }));
     }

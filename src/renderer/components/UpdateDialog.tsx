@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { AppState } from "../../shared/contracts";
 import type { Send } from "../screen";
 import { Icon } from "./Icon";
-import styles from "./UpdateDialog.module.css";
+import styles from "./Dialog.module.css";
 
 type UpdateDialogProps = {
   update: NonNullable<AppState["update"]>;

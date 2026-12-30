@@ -29,6 +29,7 @@ import { AI_LEVEL, AI_LEVEL_LOCK, ROOKIE_SEAT_PRICE } from "../../core/rules";
 import { proposedMinutesOf, raceMinutesOf, seriesOf } from "../../core/series";
 import { dateText, percentText } from "../../shared/texts";
 import { Bank } from "../components/Bank";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Facts } from "../components/Facts";
 import { Icon } from "../components/Icon";
 import { NextYear } from "../components/NextYear";
@@ -202,11 +203,13 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const money = useMoney();
+  const goalText = useSponsorGoal();
   const { career } = state;
   const { number: year, offers } = career.year;
   const balance = balanceOf(career);
   const [chosenIds, setChosenIds] = useState<number[]>([]);
   const [sponsor, setSponsor] = useState<SponsorChoice>({});
+  const [isAsking, setIsAsking] = useState(false);
   /** What the player typed, by livery: it stays when the seat is unticked. */
   const [typed, setTyped] = useState<Record<number, string>>({});
   const lengthOf = ({ seriesId, contract: { liveryId } }: Offer): string =>
@@ -283,8 +286,7 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
     }
   };
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const sign = async () => {
     const seats = seatsIn(chosen).map((seat, i) => ({
       ...seat,
       raceMinutes: Number(lengthOf(chosen[i]!)),
@@ -293,9 +295,15 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
     if (await onSend({ type: "sign-contracts", seats }))
       void navigate("/contracts", { replace: true });
   };
+  // A sponsor can cost money later: it is signed only after a second yes
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (sponsor.goal) setIsAsking(true);
+    else void sign();
+  };
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form onSubmit={submit}>
       <h1 ref={title} tabIndex={-1}>
         {t("contracts.offers", { year })}
       </h1>
@@ -450,6 +458,25 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
           {t("contracts.sign")}
         </button>
       </div>
+      {isAsking && sponsored && sponsor.goal && (
+        <ConfirmDialog
+          title={t("sponsor.confirmTitle", {
+            name: t(`sponsor.names.${sponsor.goal}`),
+          })}
+          confirm={t("contracts.sign")}
+          icon="pen"
+          onConfirm={() => void sign()}
+          onClose={() => setIsAsking(false)}
+        >
+          <p>{goalText(sponsored.contract, sponsor.goal)}</p>
+          <p>
+            {t("sponsor.terms", {
+              gain: money(advanceOf(chosen), true),
+              loss: money(-2 * advanceOf(chosen), true),
+            })}
+          </p>
+        </ConfirmDialog>
+      )}
     </form>
   );
 };
@@ -468,6 +495,7 @@ const AiLevel = ({
   const suggested = state.suggestedAiLevels[seriesId]!;
   const [level, setLevel] = useState(String(aiLevel ?? suggested.level));
   const [isSaved, setIsSaved] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
   const isFirstTime = aiLevel === undefined;
   const last = history
     .flatMap(({ championships }) => championships)
@@ -479,8 +507,7 @@ const AiLevel = ({
   )
     return <p>{t("contracts.locked", { level: aiLevel })}</p>;
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const save = async () => {
     const accepted = await onSend({
       type: "set-ai-level",
       seriesId,
@@ -495,6 +522,10 @@ const AiLevel = ({
     if (next) document.getElementById(levelInputId(next.seriesId))?.focus();
     else void navigate("/");
   };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    setIsAsking(true);
+  };
 
   const helpId = `help-${seriesId}`;
   return (
@@ -507,7 +538,7 @@ const AiLevel = ({
       </p>
       {last !== undefined && <p>{t("contracts.lastLevel", { level: last })}</p>}
       <p id={helpId}>{t("contracts.levelHelp", AI_LEVEL)}</p>
-      <form className={styles.form} onSubmit={(event) => void submit(event)}>
+      <form className={styles.form} onSubmit={submit}>
         <input
           className="form-control"
           id={levelInputId(seriesId)}
@@ -534,6 +565,20 @@ const AiLevel = ({
           {isSaved && t("contracts.saved", { level: aiLevel })}
         </p>
       </form>
+      {isAsking && (
+        <ConfirmDialog
+          title={t("contracts.confirmTitle", {
+            level: Number(level),
+            series: seriesOf(seriesId).name,
+          })}
+          confirm={t("contracts.confirm")}
+          icon="check-lg"
+          onConfirm={() => void save()}
+          onClose={() => setIsAsking(false)}
+        >
+          <p>{t("contracts.levelHelp", AI_LEVEL)}</p>
+        </ConfirmDialog>
+      )}
     </>
   );
 };

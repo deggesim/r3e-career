@@ -1,3 +1,10 @@
+# [0.15.0](https://github.com/deggesim/r3e-career/compare/v0.14.0...v0.15.0) (2026-12-30)
+
+
+### Features
+
+* podium sponsor, wider amounts and clearer sponsor terms ([#28](https://github.com/deggesim/r3e-career/issues/28)) ([7695f99](https://github.com/deggesim/r3e-career/commit/7695f99f18314d816a9154a067bae4645dc3d0a7))
+
 # [0.14.0](https://github.com/deggesim/r3e-career/compare/v0.13.0...v0.14.0) (2026-12-30)
 
 

@@ -1,3 +1,10 @@
+# [0.16.0](https://github.com/deggesim/r3e-career/compare/v0.15.0...v0.16.0) (2026-12-30)
+
+
+### Features
+
+* Bootstrap controls and icons in the colours of the app ([#29](https://github.com/deggesim/r3e-career/issues/29)) ([e7c860c](https://github.com/deggesim/r3e-career/commit/e7c860c70b95652013fe8da39fb11569d1b0eeac))
+
 # [0.15.0](https://github.com/deggesim/r3e-career/compare/v0.14.0...v0.15.0) (2026-12-30)
 
 

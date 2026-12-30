@@ -114,6 +114,27 @@ describe("the movements of money", () => {
     expect(sumOf(career) - balanceOf(career)).toBe(before - 10_000);
   });
 
+  it("puts a loan of the winter before the seat it pays for", () => {
+    const career = signed();
+    const [championship] = career.year.championships;
+    const contract = { ...championship!.contract, price: 2500 };
+    const paid = play(
+      {
+        ...career,
+        year: {
+          ...career.year,
+          championships: [{ ...championship!, contract }],
+        },
+      },
+      { type: "loan-taken", amount: 5000 },
+    );
+    expect(
+      movementsOf(paid)
+        .map(({ kind }) => kind)
+        .filter((kind) => kind !== "sponsor-advance"),
+    ).toEqual(["seat", "loan", "capital"]);
+  });
+
   it("add up year by year, one line for each reason", () => {
     let career = signed();
     while (career.year.phase === "racing") career = race(career);

@@ -1049,6 +1049,50 @@ it.each([0, 1])(
   60_000,
 );
 
+it("lends money for a seat to a driver who is not below zero", async () => {
+  const career = startCareer(
+    {
+      createdAt: "2026-12-28T06:00:00.000Z",
+      seed: "seed",
+      driverName: "Ada",
+      ownedCarIds: careerCatalog.series.flatMap(({ seats }) =>
+        seats.map(({ carId }) => carId),
+      ),
+      ownedTrackIds: careerCatalog.tracks.map(({ id }) => id),
+      raceMinutes: 20,
+    },
+    careerCatalog,
+  );
+  // Too dear even with the best sponsor
+  const offer = career.year.offers.find(
+    ({ contract }) => contract.price !== undefined,
+  );
+  offer!.contract.price = 10_000;
+  career.balance = 500;
+  await writeFile(
+    path.join(root, "user", "career.json"),
+    JSON.stringify(career),
+  );
+  const window = await launch();
+  const { press, heading, text } = screenOf(window);
+  await window.getByText("Ask for a loan").waitFor();
+  await press("See the offers");
+  const seat = window.getByRole("checkbox", {
+    name: seriesOf(offer!.seriesId).name,
+  });
+  expect(await seat.isDisabled()).toBe(true);
+  await window.getByText("Ask for a loan").click();
+  // The buttons are inside the form of the offers: they must not sign
+  await press("Take €10,000");
+  await expectFocusOn(window.getByRole("heading", { name: "Bank" }));
+  expect((await getCareer(window)).year.phase).toBe("offers");
+  await text("Pay it off now with €10,000");
+  await seat.check();
+  await press("Sign");
+  await heading("Your contracts");
+  expect(balanceOf(await getCareer(window))).toBe(500);
+}, 60_000);
+
 it("lends money to a driver below zero, once, and ends the career of who falls again", async () => {
   const career = startCareer(
     {
@@ -1171,8 +1215,10 @@ it("lends money to a driver below zero, once, and ends the career of who falls a
   await text("Loan instalment-€688");
   await text("Pay it off now with €9,375, and you save the €937");
   await payOff().click();
-  await expectFocusOn(window.getByRole("heading", { name: "Mail" }));
-  expect(await window.getByRole("heading", { name: "Bank" }).count()).toBe(0);
+  await expectFocusOn(window.getByRole("heading", { name: "Bank" }));
+  // Another one can be asked for at once
+  await window.getByText("Ask for a loan").waitFor();
+  expect(await payOff().count()).toBe(0);
   const free = await getCareer(window);
   expect([free.loan, balanceOf(free)]).toEqual([undefined, 0]);
   await app!.close();

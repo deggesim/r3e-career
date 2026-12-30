@@ -872,9 +872,11 @@ it("stays consistent for hundreds of random careers", () => {
       if (problems.length > 0)
         throw new Error(`Career ${i}, ${event.type}: ${problems.join(", ")}`);
     };
-    /** The money borrowed. */
+    /** The money borrowed: always below zero, at times above. */
     const borrow = (): number => {
-      if (bankStatusOf(career) !== "loan-needed") return 0;
+      const status = bankStatusOf(career);
+      if (career.loan || status === "bankrupt") return 0;
+      if (!status && rng() > 0.05) return 0;
       const [loan] = shuffle(
         LOANS.filter((each) => covers(each, balanceOf(career))),
         rng,
@@ -892,7 +894,7 @@ it("stays consistent for hundreds of random careers", () => {
         if (JSON.stringify(after) !== JSON.stringify(before)) seen.redrawn++;
       }
       const startBalance = career.balance;
-      let borrowed = 0;
+      let borrowed = borrow();
       let repaid = 0;
       // As many seats as chance allows, one at least
       const wanted = 1 + Math.floor(rng() * 3);

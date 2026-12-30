@@ -243,6 +243,7 @@
   },
   "bank": {
     "title": "Banca",
+    "ask": "Chiedi un prestito",
     "loan": "Prestito",
     "interest": "Interessi",
     "after": "Saldo dopo",
@@ -477,7 +478,7 @@
     },
     "bank": {
       "title": "Banca",
-      "body": "Quando sei sotto zero ti serve un prestito prima della gara successiva: {{loans}}. Uno solo alla volta. Dopo ogni gara la banca prende una rata, e puoi estinguere il prestito in anticipo dalla Home.\n\nSe vai sotto zero con un prestito aperto, o non riesci a pagare una rata, <strong>sei in bancarotta e la carriera finisce</strong>."
+      "body": "Puoi chiedere un prestito in qualsiasi momento, per esempio per pagare un sedile: {{loans}}. Sotto zero te ne serve uno prima della gara successiva. Uno solo alla volta. Dopo ogni gara la banca prende una rata, e puoi estinguere il prestito in anticipo dalla Home.\n\nSe vai sotto zero con un prestito aperto, o non riesci a pagare una rata, <strong>sei in bancarotta e la carriera finisce</strong>."
     },
     "sponsor": {
       "title": "Sponsor",

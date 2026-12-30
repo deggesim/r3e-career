@@ -243,6 +243,7 @@
   },
   "bank": {
     "title": "Bank",
+    "ask": "Kredit aufnehmen",
     "loan": "Kredit",
     "interest": "Zinsen",
     "after": "Kontostand danach",
@@ -477,7 +478,7 @@
     },
     "bank": {
       "title": "Bank",
-      "body": "Bist du unter null, brauchst du vor dem nächsten Rennen einen Kredit: {{loans}}. Immer nur einen. Nach jedem Rennen nimmt die Bank eine Rate, und du kannst den Kredit auf der Startseite vorzeitig ablösen.\n\nRutschst du mit offenem Kredit unter null oder kannst eine Rate nicht zahlen, <strong>bist du bankrott und die Karriere ist vorbei</strong>."
+      "body": "Du kannst jederzeit einen Kredit aufnehmen, zum Beispiel um ein Cockpit zu bezahlen: {{loans}}. Bist du unter null, brauchst du vor dem nächsten Rennen einen. Immer nur einen. Nach jedem Rennen nimmt die Bank eine Rate, und du kannst den Kredit auf der Startseite vorzeitig ablösen.\n\nRutschst du mit offenem Kredit unter null oder kannst eine Rate nicht zahlen, <strong>bist du bankrott und die Karriere ist vorbei</strong>."
     },
     "sponsor": {
       "title": "Sponsoren",

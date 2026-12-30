@@ -25,10 +25,15 @@
   grid-row: 3;
 }
 
-.open {
+.bank {
   margin-top: 3rem;
 }
 
-.open button {
+.bank summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.bank > button {
   margin-top: 0.75rem;
 }

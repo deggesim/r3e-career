@@ -467,7 +467,7 @@ export const applyCareerEvent = (
     }
     case "loan-taken": {
       const loan = LOANS.find(({ amount }) => amount === event.amount);
-      if (status !== "loan-needed" || !loan || !covers(loan, balanceOf(career)))
+      if (career.loan || !loan || !covers(loan, balanceOf(career)))
         return refuse(`the bank does not lend ${event.amount}`);
       return {
         ...career,

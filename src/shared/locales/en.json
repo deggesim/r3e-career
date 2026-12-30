@@ -243,6 +243,7 @@
   },
   "bank": {
     "title": "Bank",
+    "ask": "Ask for a loan",
     "loan": "Loan",
     "interest": "Interest",
     "after": "Balance after",
@@ -477,7 +478,7 @@
     },
     "bank": {
       "title": "Bank",
-      "body": "When you are below zero you need a loan before the next race: {{loans}}. Only one at a time. After each race the bank takes an instalment, and you can pay the loan off early in Home.\n\nIf you fall below zero with a loan open, or cannot pay an instalment, <strong>you are bankrupt and the career ends</strong>."
+      "body": "You can ask for a loan at any time, for example to pay for a seat: {{loans}}. Below zero you need one before the next race. Only one at a time. After each race the bank takes an instalment, and you can pay the loan off early in Home.\n\nIf you fall below zero with a loan open, or cannot pay an instalment, <strong>you are bankrupt and the career ends</strong>."
     },
     "sponsor": {
       "title": "Sponsors",

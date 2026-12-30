@@ -1,3 +1,10 @@
+# [0.13.0](https://github.com/deggesim/r3e-career/compare/v0.12.0...v0.13.0) (2026-12-30)
+
+
+### Features
+
+* name the career when it starts ([#26](https://github.com/deggesim/r3e-career/issues/26)) ([eb29b39](https://github.com/deggesim/r3e-career/commit/eb29b394f7d7f43f105096649f2186c95bbca7b1))
+
 # [0.12.0](https://github.com/deggesim/r3e-career/compare/v0.11.0...v0.12.0) (2026-12-30)
 
 

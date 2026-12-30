@@ -384,7 +384,7 @@ const Championships = ({
             >
               <td>
                 <div className={styles.series}>
-                  <Picture id={contract.liveryId} kind="car" />
+                  <Picture id={contract.liveryId} kind="car" isLarge />
                   <div>
                     <Link to={`/season/${number}/${seriesId}`}>
                       {seriesOf(seriesId).name}

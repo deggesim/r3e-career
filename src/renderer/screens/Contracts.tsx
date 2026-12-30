@@ -638,7 +638,11 @@ export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
               <div className={styles.columns}>
                 <div>
                   <h2 id={titleId}>
-                    <Picture id={championship.contract.liveryId} kind="car" />{" "}
+                    <Picture
+                      id={championship.contract.liveryId}
+                      kind="car"
+                      isLarge
+                    />{" "}
                     {seriesOf(seriesId).name}
                   </h2>
                   <Seat item={championship} state={state} catalog={catalog} />

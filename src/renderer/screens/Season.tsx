@@ -108,7 +108,7 @@ export const Season = ({
       <h1 id={chosen ? undefined : titleId}>
         {chosen && (
           <>
-            <Picture id={chosen.contract.liveryId} kind="car" />{" "}
+            <Picture id={chosen.contract.liveryId} kind="car" isLarge />{" "}
           </>
         )}
         {chosen ? seriesOf(chosen.seriesId).name : t("season.calendar")}

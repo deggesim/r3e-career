@@ -36,7 +36,11 @@ const createWindow = (): BrowserWindow => {
       sandbox: true,
     },
   });
-  window.once("ready-to-show", () => window.show());
+  window.once("ready-to-show", () => {
+    // Before show(), or the small window is seen for a moment
+    window.maximize();
+    window.show();
+  });
 
   // The window shows this app only: no pop-ups and no other pages
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));

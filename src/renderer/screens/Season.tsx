@@ -106,6 +106,11 @@ export const Season = ({
     <>
       <p className={styles.year}>{number}</p>
       <h1 id={chosen ? undefined : titleId}>
+        {chosen && (
+          <>
+            <Picture id={chosen.contract.liveryId} kind="car" isLarge />{" "}
+          </>
+        )}
         {chosen ? seriesOf(chosen.seriesId).name : t("season.calendar")}
       </h1>
       {hasFilter && (

@@ -68,6 +68,13 @@
   }
 }
 
+/* The team stays under the name of the series, not under the car */
+.series {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
 .team {
   color: var(--moss);
   font-weight: 400;

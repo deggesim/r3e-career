@@ -30,6 +30,7 @@ import { proposedMinutesOf, raceMinutesOf, seriesOf } from "../../core/series";
 import { dateText, percentText } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import { NextYear } from "../components/NextYear";
+import { Picture } from "../components/Picture";
 import { Plate } from "../components/Plate";
 import { Sponsor } from "../components/Sponsor";
 import { seatOf } from "../lookup";
@@ -624,54 +625,63 @@ export const Contracts = ({ state, catalog, onSend }: ScreenProps) => {
           <NextYear state={state} onSend={onSend} />
         </section>
       )}
-      {championships.map((championship) => {
-        const { seriesId } = championship;
-        const titleId = `contract-${seriesId}`;
-        return (
-          <section
-            key={seriesId}
-            aria-labelledby={titleId}
-            className={styles.contract}
-          >
-            <div className={styles.columns}>
-              <div>
-                <h2 id={titleId}>{seriesOf(seriesId).name}</h2>
-                <Seat item={championship} state={state} catalog={catalog} />
+      <div className={styles.contracts}>
+        {championships.map((championship) => {
+          const { seriesId } = championship;
+          const titleId = `contract-${seriesId}`;
+          return (
+            <section
+              key={seriesId}
+              aria-labelledby={titleId}
+              className={styles.contract}
+            >
+              <div className={styles.columns}>
+                <div>
+                  <h2 id={titleId}>
+                    <Picture
+                      id={championship.contract.liveryId}
+                      kind="car"
+                      isLarge
+                    />{" "}
+                    {seriesOf(seriesId).name}
+                  </h2>
+                  <Seat item={championship} state={state} catalog={catalog} />
+                </div>
+                <Terms
+                  item={championship}
+                  state={state}
+                  catalog={catalog}
+                  minutes={raceMinutesOf(career, championship)}
+                />
               </div>
-              <Terms
-                item={championship}
-                state={state}
-                catalog={catalog}
-                minutes={raceMinutesOf(career, championship)}
-              />
-            </div>
-            <Sponsor championship={championship} />
-            {championship.withdrawn ? (
-              <h3>{t("home.withdrawn")}</h3>
-            ) : isOver ? (
-              <h3>{t("bank.bankruptTitle")}</h3>
-            ) : (
-              <>
-                <h3>{t("contracts.level")}</h3>
-                <AiLevel
+              <Sponsor championship={championship} />
+              {championship.withdrawn ? (
+                <h3>{t("home.withdrawn")}</h3>
+              ) : isOver ? (
+                <h3>{t("bank.bankruptTitle")}</h3>
+              ) : (
+                <>
+                  <h3>{t("contracts.level")}</h3>
+                  <AiLevel
+                    championship={championship}
+                    state={state}
+                    onSend={onSend}
+                  />
+                </>
+              )}
+              {!isOver && !isClosed(championship) && (
+                <Withdraw
                   championship={championship}
                   state={state}
                   onSend={onSend}
+                  // The button is gone with the championship
+                  onDone={() => title.current?.focus()}
                 />
-              </>
-            )}
-            {!isOver && !isClosed(championship) && (
-              <Withdraw
-                championship={championship}
-                state={state}
-                onSend={onSend}
-                // The button is gone with the championship
-                onDone={() => title.current?.focus()}
-              />
-            )}
-          </section>
-        );
-      })}
+              )}
+            </section>
+          );
+        })}
+      </div>
     </>
   );
 };

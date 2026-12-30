@@ -66,7 +66,7 @@ const launch = async (extraEnv: Record<string, string> = {}) => {
   // Clio Cup have one. Playwright's own route() does not see the requests of an Electron window.
   await app.evaluate(({ protocol }) => {
     protocol.handle("https", ({ url }) =>
-      /^https:\/\/game\.raceroom\.com\/store\/image_redirect\?id=10\d\d&size=thumb$/.test(
+      /^https:\/\/game\.raceroom\.com\/store\/image_redirect\?id=10\d\d&size=(thumb|small)$/.test(
         url,
       )
         ? new Response(
@@ -193,10 +193,11 @@ it("opens on a new career when the game is known", async () => {
     app!.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()[0]!.isMaximized(),
     );
-  await press("Maximize or restore");
   await vi.waitFor(async () => expect(await isMaximized()).toBe(true));
   await press("Maximize or restore");
   await vi.waitFor(async () => expect(await isMaximized()).toBe(false));
+  await press("Maximize or restore");
+  await vi.waitFor(async () => expect(await isMaximized()).toBe(true));
   await window.getByRole("button", { name: "Close" }).waitFor();
   await press("Language: English");
   await press("Italiano");
@@ -350,8 +351,18 @@ it("plays a year of two championships through the screens", async () => {
   await clio.getByRole("status").getByText("Saved: 96.").waitFor();
   expect(await confirm.isDisabled()).toBe(true);
   expect(await window.getByRole("alert").count()).toBe(0);
+  // The car of the seat goes with the name of its championship
+  expect(
+    await clio.getByRole("heading", { name: CLIO }).locator("img").count(),
+  ).toBe(1);
   await open("Home");
   await window.getByText("12 minutes of race").waitFor();
+  expect(
+    await window
+      .getByRole("table", { name: "Championships" })
+      .locator("img")
+      .count(),
+  ).toBe(2);
 
   /** The next race, once Home shows its date and series. */
   const nextRace = async () => {
@@ -464,6 +475,9 @@ it("plays a year of two championships through the screens", async () => {
   const { name: firstName } = seriesOf(first.championship.seriesId);
   await filter.getByRole("link", { name: firstName }).click();
   await heading(firstName);
+  expect(await window.locator("h1 img").getAttribute("src")).toContain(
+    "size=small",
+  );
   expect(await chosen.innerText()).toBe(firstName);
   expect(await rowsOf("Calendar").count()).toBe(8);
   // Its own next race is marked, although the other series races before it

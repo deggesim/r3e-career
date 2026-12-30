@@ -2,17 +2,48 @@
   margin-top: 2rem;
 }
 
-.offers {
+/* As many cards in a row as the window has room for */
+.offers,
+.contracts {
+  display: grid;
+  gap: 0.75rem;
   margin: 0.75rem 0 0;
   padding: 0;
   list-style: none;
 }
 
+/* auto-fill: a level with one offer does not stretch it across the window */
+.offers {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+}
+
+/* auto-fit: the contracts of the year share the whole width */
+.contracts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  margin-top: 1.5rem;
+}
+
+/* The terms go under the seat when the card is too narrow for both */
 .offer,
 .columns {
-  display: grid;
-  grid-template-columns: 17rem 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
   gap: 0.75rem 2rem;
+}
+
+.offer > :first-child,
+.columns > :first-child {
+  flex: 1 1 15rem;
+}
+
+/* Room for the big car next to the name of the series */
+.columns > :first-child {
+  flex-basis: 20rem;
+}
+
+.terms {
+  flex: 999 1 20rem;
 }
 
 .offer,
@@ -24,16 +55,8 @@
   background: var(--deep-green);
 }
 
-.offer + .offer {
-  margin-top: 0.75rem;
-}
-
 .chosen {
   border-color: var(--flag-yellow);
-}
-
-.contract {
-  margin-top: 1.5rem;
 }
 
 .contract h3 {
@@ -130,7 +153,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.9rem;
-  max-width: none;
   font-variant-numeric: tabular-nums;
 }
 
@@ -175,6 +197,7 @@
 
 .form {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   margin-top: 1rem;

@@ -415,6 +415,27 @@
     "addCar": "Mettre à jour le contenu possédé",
     "garage": "Contenu possédé"
   },
+  "ledger": {
+    "title": "Bilan",
+    "back": "Retour",
+    "byYear": "Regrouper par année",
+    "reason": "Motif",
+    "amount": "Montant",
+    "total": "Total",
+    "kinds": {
+      "capital": "Capital de départ",
+      "seat": "Prix du volant",
+      "sponsor-advance": "Avance du sponsor",
+      "sponsor-bonus": "Paiement du sponsor",
+      "sponsor-penalty": "Pénalité du sponsor",
+      "salary": "Salaire",
+      "prize": "Prime",
+      "repairs": "Réparations",
+      "loan": "Prêt reçu",
+      "instalment": "Échéance du prêt",
+      "payoff": "Remboursement anticipé du prêt"
+    }
+  },
   "garage": {
     "title": "Contenu possédé",
     "added": "Les nouvelles voitures et les nouveaux circuits comptent à partir du prochain hiver.",

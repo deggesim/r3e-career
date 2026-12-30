@@ -1131,6 +1131,20 @@ it("lends money to a driver below zero, once, and ends the career of who falls a
   expect(await payOff().isDisabled()).toBe(true);
   await open("Driver");
   await text("€11,000");
+  await window.getByRole("link", { name: "Balance sheet" }).click();
+  await heading("Balance sheet");
+  await window.getByRole("cell", { name: "Loan received" }).waitFor();
+  await window.screenshot({
+    path: "C:/Users/simon/AppData/Local/Temp/claude/s/152326417553/scratchpad/detail.png",
+  });
+  await window.getByRole("checkbox", { name: "Group by year" }).check();
+  await heading("2026");
+  await window.getByRole("row", { name: "Loan received +€10,000" }).waitFor();
+  await window.screenshot({
+    path: "C:/Users/simon/AppData/Local/Temp/claude/s/152326417553/scratchpad/year.png",
+  });
+  await window.getByRole("link", { name: "Back" }).click();
+  await heading("Ada");
   const saved = await getCareer(window);
   await app!.close();
 

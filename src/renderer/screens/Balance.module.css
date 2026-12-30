@@ -1,0 +1,23 @@
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.detail {
+  display: block;
+  color: var(--moss);
+  font-size: 0.875rem;
+}
+
+/* `:is` to win over the alignment of the table */
+.amount:is(th, td) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.total th {
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--line);
+}

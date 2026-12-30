@@ -1,7 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 import type { RaceReport } from "./raceReport";
 import { AI_LEVEL, clamp } from "./rules";
-import { playerOf } from "./standings";
+import { isClassified, playerOf } from "./standings";
 
 /** What RaceRoom learned about one class on one layout. Times in seconds. */
 export type AiSample = {
@@ -167,7 +167,10 @@ export const adviseAiLevel = (
   const aiLaps = report.entries.flatMap((entry) =>
     entry !== player && entry.bestLapMs ? [entry.bestLapMs] : [],
   );
-  if (!player?.bestLapMs || aiLaps.length === 0) return undefined;
+  // A player who left early has only the first, slow laps
+  if (!player?.bestLapMs || !isClassified(report, player, playerLiveryId))
+    return undefined;
+  if (aiLaps.length === 0) return undefined;
 
   const typical = median(aiLaps);
   const advice = clamp(

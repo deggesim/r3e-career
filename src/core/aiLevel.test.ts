@@ -166,6 +166,12 @@ describe("adviseAiLevel", () => {
     expect(advise(90_900, 80)).toBeUndefined();
   });
 
+  it("says nothing of a race the player did not finish", () => {
+    const left = { laps: 1, raceTimeMs: undefined, bestLapMs: 95_000 };
+    const report = raceResult([2, 3, 1], 1, { 1: left });
+    expect(adviseAiLevel(report, 1, 95)).toBeUndefined();
+  });
+
   it("says nothing when no AI car has a lap", () => {
     const report = raceResult([1, 2], 1, { 2: { bestLapMs: undefined } });
     expect(adviseAiLevel(report, 1, 95)).toBeUndefined();

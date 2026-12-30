@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { MAX_CONTRACTS } from "../../core/careerEngine";
 import { LEVELS, WITHDRAWAL_COST } from "../../core/ladder";
 import {
@@ -66,7 +66,13 @@ export const Help = () => {
       {SECTIONS.map((section) => (
         <section key={section}>
           <h2>{t(`help.${section}.title`)}</h2>
-          <p>{t(`help.${section}.body`, values)}</p>
+          <p>
+            <Trans
+              i18nKey={`help.${section}.body`}
+              values={values}
+              components={{ strong: <strong /> }}
+            />
+          </p>
         </section>
       ))}
     </article>

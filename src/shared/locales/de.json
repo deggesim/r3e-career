@@ -409,15 +409,16 @@
     "open": "Offen",
     "opensAt": "Öffnet ab {{reputation}} Ansehen",
     "noCar": "Du besitzt kein Auto dieser Stufe.",
-    "addCar": "Garage aktualisieren",
-    "garage": "Garage: deine Autos und Strecken"
+    "addCar": "Eigene Inhalte aktualisieren",
+    "garage": "Eigene Inhalte"
   },
   "garage": {
-    "title": "Garage",
+    "title": "Eigene Inhalte",
     "added": "Neue Autos und Strecken zählen ab dem nächsten Winter.",
     "offersOpen": "Die Angebote dieses Winters stehen schon fest: Neue Autos ändern sie nicht. Bleibt für deine Autos kein Angebot ohne Preis, werden neue Angebote ausgelost.",
     "carRemoved": "Wenn du ein Auto entfernst, kommen dafür keine neuen Angebote. Unterschriebene Verträge ändern sich nicht.",
-    "trackRemoved": "Wenn du eine Strecke entfernst, wechseln die noch ausstehenden Rennen dort auf eine andere deiner Strecken, an denselben Terminen. Ein Rennen, das schon auf sein Ergebnis wartet, bleibt auf seiner Strecke."
+    "trackRemoved": "Wenn du eine Strecke entfernst, wechseln die noch ausstehenden Rennen dort auf eine andere deiner Strecken, an denselben Terminen. Ein Rennen, das schon auf sein Ergebnis wartet, bleibt auf seiner Strecke.",
+    "back": "Zurück"
   },
   "help": {
     "title": "Hilfe",
@@ -452,7 +453,7 @@
     },
     "bank": {
       "title": "Bank",
-      "body": "Bist du unter null, brauchst du vor dem nächsten Rennen einen Kredit: {{loans}}. Immer nur einen. Nach jedem Rennen nimmt die Bank eine Rate, und du kannst den Kredit auf der Startseite vorzeitig ablösen.\n\nRutschst du mit offenem Kredit unter null oder kannst eine Rate nicht zahlen, bist du bankrott und die Karriere ist vorbei."
+      "body": "Bist du unter null, brauchst du vor dem nächsten Rennen einen Kredit: {{loans}}. Immer nur einen. Nach jedem Rennen nimmt die Bank eine Rate, und du kannst den Kredit auf der Startseite vorzeitig ablösen.\n\nRutschst du mit offenem Kredit unter null oder kannst eine Rate nicht zahlen, <strong>bist du bankrott und die Karriere ist vorbei</strong>."
     },
     "sponsor": {
       "title": "Sponsoren",
@@ -463,8 +464,8 @@
       "body": "Dein Ansehen beginnt bei {{startReputation}} und ändert sich am Ende jedes Jahres, je nach deinen Ergebnissen gemessen an den Zielen. Stufe 1 ist immer offen; Stufe 2 öffnet bei {{level2}}, Stufe 3 bei {{level3}}, Stufe 4 bei {{level4}} und Stufe 5 bei {{level5}}.\n\nDer Ausstieg aus einer Meisterschaft mit Ergebnissen kostet {{withdrawal}} Punkte Ansehen."
     },
     "careers": {
-      "title": "Karrieren und Garage",
-      "body": "Unter Karrieren kannst du Karrieren anlegen, öffnen, umbenennen, löschen, exportieren und importieren. Exportiere sie, bevor du Windows neu installierst.\n\nHast du Autos oder Strecken gekauft, trage sie unter Fahrer bei Garage: deine Autos und Strecken ein."
+      "title": "Karrieren und eigene Inhalte",
+      "body": "Unter Karrieren kannst du Karrieren anlegen, öffnen, umbenennen, löschen, exportieren und importieren.\n\nHast du Autos oder Strecken gekauft, trage sie unter Fahrer bei Eigene Inhalte ein."
     },
     "problems": {
       "title": "Probleme",

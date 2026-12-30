@@ -1,3 +1,7 @@
+.manual strong {
+  color: var(--flag-yellow);
+}
+
 .manual section {
   margin-top: 2rem;
 }

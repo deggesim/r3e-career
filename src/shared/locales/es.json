@@ -409,15 +409,16 @@
     "open": "Abierto",
     "opensAt": "Se abre con {{reputation}} de reputación",
     "noCar": "No tienes ningún coche de este nivel.",
-    "addCar": "Actualizar el garaje",
-    "garage": "Garaje: tus coches y circuitos"
+    "addCar": "Actualizar el contenido adquirido",
+    "garage": "Contenido adquirido"
   },
   "garage": {
-    "title": "Garaje",
+    "title": "Contenido adquirido",
     "added": "Los coches y circuitos nuevos cuentan a partir del próximo invierno.",
     "offersOpen": "Las ofertas de este invierno ya están abiertas: añadir coches no las cambia. Si para tus coches no queda ninguna oferta sin precio, se sortean ofertas nuevas.",
     "carRemoved": "Si quitas un coche, no llegan más ofertas para él. Los contratos ya firmados no cambian.",
-    "trackRemoved": "Si quitas un circuito, las carreras que quedan allí pasan a otro de tus circuitos, en las mismas fechas. Una carrera que ya espera su resultado se queda en su circuito."
+    "trackRemoved": "Si quitas un circuito, las carreras que quedan allí pasan a otro de tus circuitos, en las mismas fechas. Una carrera que ya espera su resultado se queda en su circuito.",
+    "back": "Volver"
   },
   "help": {
     "title": "Ayuda",
@@ -452,7 +453,7 @@
     },
     "bank": {
       "title": "Banco",
-      "body": "Cuando estás por debajo de cero necesitas un préstamo antes de la siguiente carrera: {{loans}}. Solo uno a la vez. Después de cada carrera el banco cobra una cuota, y puedes cancelar el préstamo antes desde Inicio.\n\nSi bajas de cero con un préstamo abierto, o no puedes pagar una cuota, estás en bancarrota y la trayectoria termina."
+      "body": "Cuando estás por debajo de cero necesitas un préstamo antes de la siguiente carrera: {{loans}}. Solo uno a la vez. Después de cada carrera el banco cobra una cuota, y puedes cancelar el préstamo antes desde Inicio.\n\nSi bajas de cero con un préstamo abierto, o no puedes pagar una cuota, <strong>estás en bancarrota y la trayectoria termina</strong>."
     },
     "sponsor": {
       "title": "Patrocinadores",
@@ -463,8 +464,8 @@
       "body": "La reputación empieza en {{startReputation}} y cambia al final de cada año, según tus resultados frente a los objetivos. El nivel 1 está siempre abierto; el 2 se abre con {{level2}}, el 3 con {{level3}}, el 4 con {{level4}} y el 5 con {{level5}}.\n\nRetirarse de un campeonato que ya tiene resultados cuesta {{withdrawal}} puntos de reputación."
     },
     "careers": {
-      "title": "Trayectorias y garaje",
-      "body": "En Trayectorias puedes crear, abrir, renombrar, borrar, exportar e importar trayectorias. Expórtalas antes de reinstalar Windows.\n\nCuando compres coches o circuitos, añádelos en Piloto, en Garaje: tus coches y circuitos."
+      "title": "Trayectorias y contenido adquirido",
+      "body": "En Trayectorias puedes crear, abrir, renombrar, borrar, exportar e importar trayectorias.\n\nCuando compres coches o circuitos, añádelos en Piloto, en Contenido adquirido."
     },
     "problems": {
       "title": "Problemas",

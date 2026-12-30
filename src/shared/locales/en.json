@@ -409,15 +409,16 @@
     "open": "Open",
     "opensAt": "Opens at {{reputation}} of reputation",
     "noCar": "You own no car of this level.",
-    "addCar": "Update the garage",
-    "garage": "Garage: your cars and tracks"
+    "addCar": "Update the owned content",
+    "garage": "Owned content"
   },
   "garage": {
-    "title": "Garage",
+    "title": "Owned content",
     "added": "New cars and tracks count from the next winter.",
     "offersOpen": "The offers of this winter are already open: adding cars does not change them. If no offer without a price is left for your cars, new offers are drawn.",
     "carRemoved": "If you remove a car, no new offers come for it. Contracts already signed do not change.",
-    "trackRemoved": "If you remove a track, the races still to run there move to another of your tracks, on the same dates. A race already waiting for its result stays on its track."
+    "trackRemoved": "If you remove a track, the races still to run there move to another of your tracks, on the same dates. A race already waiting for its result stays on its track.",
+    "back": "Back"
   },
   "help": {
     "title": "Help",
@@ -452,7 +453,7 @@
     },
     "bank": {
       "title": "Bank",
-      "body": "When you are below zero you need a loan before the next race: {{loans}}. Only one at a time. After each race the bank takes an instalment, and you can pay the loan off early in Home.\n\nIf you fall below zero with a loan open, or cannot pay an instalment, you are bankrupt and the career ends."
+      "body": "When you are below zero you need a loan before the next race: {{loans}}. Only one at a time. After each race the bank takes an instalment, and you can pay the loan off early in Home.\n\nIf you fall below zero with a loan open, or cannot pay an instalment, <strong>you are bankrupt and the career ends</strong>."
     },
     "sponsor": {
       "title": "Sponsors",
@@ -463,8 +464,8 @@
       "body": "Your reputation starts at {{startReputation}} and changes at the end of each year, from your results against the targets. Level 1 is always open; level 2 opens at {{level2}}, level 3 at {{level3}}, level 4 at {{level4}} and level 5 at {{level5}}.\n\nWithdrawing from a championship that has results costs {{withdrawal}} points of reputation."
     },
     "careers": {
-      "title": "Careers and garage",
-      "body": "In Careers you can start, open, rename, delete, export and import careers. Export them before reinstalling Windows.\n\nWhen you buy cars or tracks, add them in Driver, under Garage: your cars and tracks."
+      "title": "Careers and owned content",
+      "body": "In Careers you can start, open, rename, delete, export and import careers.\n\nWhen you buy cars or tracks, add them in Driver, under Owned content."
     },
     "problems": {
       "title": "Problems",

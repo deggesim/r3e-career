@@ -163,6 +163,9 @@ it("opens on a new career when the game is known", async () => {
   // The manual is there before any career, and the footer says which version this is
   await open("Help");
   await heading("Getting started");
+  expect(await window.locator("article strong").innerText()).toBe(
+    "you are bankrupt and the career ends",
+  );
   await open("Home");
   await heading("Start a career");
   await text(`v${version}`);
@@ -620,16 +623,16 @@ it("plays a year of two championships through the screens", async () => {
   await level(2).getByText("You own no car of this level.").waitFor();
   expect(await level(1).getByRole("link").count()).toBe(0);
   await level(2).getByRole("link").click();
-  await heading("Garage");
+  await heading("Owned content");
 
   // A car bought now is in the new offers
   await open("Home");
   await open("Update them before the new offers");
-  await heading("Garage");
+  await heading("Owned content");
   await window.getByRole("checkbox", { name: PORSCHE, exact: true }).check();
   await press("Save");
   await text("Saved.");
-  await heading("Garage");
+  await heading("Owned content");
   await open("Contracts");
   await press(`Start ${year + 1}`);
 
@@ -730,7 +733,7 @@ it("plays a year of two championships through the screens", async () => {
     .filter({ hasText: `${track}, ` });
   expect(await racesThere.count()).toBeGreaterThan(0);
   await open("Driver");
-  await open("Garage: your cars and tracks");
+  await open("Owned content");
   await window.getByRole("checkbox", { name: track, exact: true }).uncheck();
   await press("Save");
   await text("Saved.");
@@ -913,7 +916,10 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   expect(await levels.nth(1).innerText()).toMatch(
     new RegExp(`^Level 2\\s+Opens at ${LEVELS[2].opensAt} of reputation$`),
   );
-  await open("Garage: your cars and tracks");
+  await open("Owned content");
+  await open("Back");
+  await heading("Ada");
+  await open("Owned content");
   await text("The offers of this winter are already open");
   await press("Select none: Level 1");
   await text("Choose at least one car of a level 1 series.");

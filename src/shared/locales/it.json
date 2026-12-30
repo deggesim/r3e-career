@@ -409,15 +409,16 @@
     "open": "Aperto",
     "opensAt": "Si apre a {{reputation}} di reputazione",
     "noCar": "Non possiedi nessuna auto di questo livello.",
-    "addCar": "Aggiorna il garage",
-    "garage": "Garage: le tue auto e i tuoi circuiti"
+    "addCar": "Aggiorna i contenuti posseduti",
+    "garage": "Contenuti posseduti"
   },
   "garage": {
-    "title": "Garage",
+    "title": "Contenuti posseduti",
     "added": "Le auto e i circuiti nuovi contano dal prossimo inverno.",
     "offersOpen": "Le offerte di questo inverno sono già aperte: aggiungere auto non le cambia. Se per le tue auto non resta nessuna offerta senza prezzo, ne vengono estratte di nuove.",
     "carRemoved": "Se togli un’auto, non arrivano più nuove offerte per guidarla. I contratti già firmati non cambiano.",
-    "trackRemoved": "Se togli un circuito, le gare ancora da correre lì passano a un altro dei tuoi circuiti, nelle stesse date. Una gara che aspetta già il risultato resta sul suo circuito."
+    "trackRemoved": "Se togli un circuito, le gare ancora da correre lì passano a un altro dei tuoi circuiti, nelle stesse date. Una gara che aspetta già il risultato resta sul suo circuito.",
+    "back": "Indietro"
   },
   "help": {
     "title": "Aiuto",
@@ -452,7 +453,7 @@
     },
     "bank": {
       "title": "Banca",
-      "body": "Quando sei sotto zero ti serve un prestito prima della gara successiva: {{loans}}. Uno solo alla volta. Dopo ogni gara la banca prende una rata, e puoi estinguere il prestito in anticipo dalla Home.\n\nSe vai sotto zero con un prestito aperto, o non riesci a pagare una rata, sei in bancarotta e la carriera finisce."
+      "body": "Quando sei sotto zero ti serve un prestito prima della gara successiva: {{loans}}. Uno solo alla volta. Dopo ogni gara la banca prende una rata, e puoi estinguere il prestito in anticipo dalla Home.\n\nSe vai sotto zero con un prestito aperto, o non riesci a pagare una rata, <strong>sei in bancarotta e la carriera finisce</strong>."
     },
     "sponsor": {
       "title": "Sponsor",
@@ -463,8 +464,8 @@
       "body": "La reputazione parte da {{startReputation}} e cambia alla fine di ogni anno, in base ai tuoi risultati rispetto agli obiettivi. Il livello 1 è sempre aperto; il 2 si apre a {{level2}}, il 3 a {{level3}}, il 4 a {{level4}} e il 5 a {{level5}}.\n\nRitirarsi da un campionato che ha già risultati costa {{withdrawal}} punti di reputazione."
     },
     "careers": {
-      "title": "Carriere e garage",
-      "body": "In Carriere puoi creare, aprire, rinominare, eliminare, esportare e importare le carriere. Esportale prima di reinstallare Windows.\n\nQuando compri auto o circuiti, aggiungili in Pilota, alla voce Garage: le tue auto e i tuoi circuiti."
+      "title": "Carriere e contenuti posseduti",
+      "body": "In Carriere puoi creare, aprire, rinominare, eliminare, esportare e importare le carriere.\n\nQuando compri auto o circuiti, aggiungili in Pilota, alla voce Contenuti posseduti."
     },
     "problems": {
       "title": "Problemi",

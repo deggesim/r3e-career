@@ -54,8 +54,10 @@ const createWindow = (): BrowserWindow => {
 const start = async (): Promise<void> => {
   await app.whenReady();
   if (app.isPackaged) Menu.setApplicationMenu(null);
-  // Windows shows no notification without it: NSIS, unlike Squirrel, does not set it
-  app.setAppUserModelId("com.deggesim.r3e-career");
+  // Windows shows no notification without it: NSIS, unlike Squirrel, does not set it.
+  // Not in development: Electron writes a Start menu shortcut for the id, and Windows would then
+  // show Electron's icon on the taskbar, for the installed app too
+  if (app.isPackaged) app.setAppUserModelId("com.deggesim.r3e-career");
   const window = createWindow();
 
   // Set by the automated test only: it must not read the player's results or start the game

@@ -182,8 +182,13 @@ const SponsorPicker = ({
           <span>
             <strong>{t(`sponsor.names.${goal}`)}</strong>
             {` · ${goalText(contract, goal)}`}
+            <span className={styles.payout}>
+              {t("sponsor.terms", {
+                gain: money(sponsorAmountOf(contract, goal), true),
+                loss: money(-2 * sponsorAmountOf(contract, goal), true),
+              })}
+            </span>
           </span>
-          <span>{money(sponsorAmountOf(contract, goal))}</span>
         </label>
       ))}
     </fieldset>

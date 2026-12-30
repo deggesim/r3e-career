@@ -101,17 +101,23 @@ export const seatPriceOf = (
     : Math.round((SEAT_PRICE * missing * LEVELS[level].money) / 100) * 100;
 };
 
-export const SPONSOR_GOALS = ["reliability", "clean", "results"] as const;
+export const SPONSOR_GOALS = [
+  "reliability",
+  "clean",
+  "results",
+  "podium",
+] as const;
 export type SponsorGoal = (typeof SPONSOR_GOALS)[number];
 
 export const isSponsorGoal = (value: unknown): value is SponsorGoal =>
   SPONSOR_GOALS.some((goal) => goal === value);
 
-/** Strong teams have the hardest targets, so only that goal pays by band. */
+/** Strong teams have the hardest targets, so only that goal pays by band. The podium is the long shot. */
 const SPONSOR_AMOUNTS: Record<SponsorGoal, Record<Band, number>> = {
-  reliability: { weak: 1500, middle: 1500, strong: 1500 },
+  reliability: { weak: 500, middle: 500, strong: 500 },
   clean: { weak: 2000, middle: 2000, strong: 2000 },
-  results: { weak: 1000, middle: 2000, strong: 3000 },
+  results: { weak: 1000, middle: 2500, strong: 4000 },
+  podium: { weak: 6000, middle: 6000, strong: 6000 },
 };
 
 /** Paid when signing. A goal met pays it again, one missed costs it twice. */

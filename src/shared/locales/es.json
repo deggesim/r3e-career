@@ -273,16 +273,19 @@
     "names": {
       "reliability": "Kelthram",
       "clean": "Dromvaska",
-      "results": "Ostrellon"
+      "results": "Ostrellon",
+      "podium": "Vostrune"
     },
     "goal": "Objetivo",
     "goals": {
       "reliability": "Clasificado en todas las carreras",
-      "clean": "Como máximo {{max}} golpes en el campeonato"
+      "clean": "Como máximo {{max}} golpes en el campeonato",
+      "podium": "Entre los {{place}} primeros del campeonato"
     },
     "soFar": "Hasta ahora",
     "advanceLabel": "Anticipo",
     "rule": "Recibes el importe ahora y otra vez si lo consigues. Si fallas, devuelves el doble.",
+    "terms": "Al firmar {{gain}} · Si lo logras, otros {{gain}} · Si fallas, {{loss}}",
     "advance": "Del patrocinador: {{amount}}",
     "hits": "Golpes: {{hits}} de {{max}}",
     "unclassified": "Carreras sin clasificar: {{races}}",

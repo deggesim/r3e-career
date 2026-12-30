@@ -118,9 +118,11 @@
   margin-top: 0.6rem;
 }
 
-/* The amount */
-.goal span + span {
-  margin-left: auto;
+/* What the sponsor pays and takes back */
+.payout {
+  display: block;
+  color: var(--moss);
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 

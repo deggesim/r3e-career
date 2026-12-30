@@ -273,16 +273,19 @@
     "names": {
       "reliability": "Kelthram",
       "clean": "Dromvaska",
-      "results": "Ostrellon"
+      "results": "Ostrellon",
+      "podium": "Vostrune"
     },
     "goal": "Goal",
     "goals": {
       "reliability": "Classified in every race",
-      "clean": "At most {{max}} hits in the championship"
+      "clean": "At most {{max}} hits in the championship",
+      "podium": "Top {{place}} in the championship"
     },
     "soFar": "So far",
     "advanceLabel": "Advance",
     "rule": "You get the amount now, and again if you make it. If you miss, you give back twice as much.",
+    "terms": "When signing {{gain}} · If you make it, {{gain}} more · If you miss, {{loss}}",
     "advance": "From the sponsor: {{amount}}",
     "hits": "Hits: {{hits}} of {{max}}",
     "unclassified": "Races not classified: {{races}}",

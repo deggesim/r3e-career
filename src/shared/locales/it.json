@@ -273,16 +273,19 @@
     "names": {
       "reliability": "Kelthram",
       "clean": "Dromvaska",
-      "results": "Ostrellon"
+      "results": "Ostrellon",
+      "podium": "Vostrune"
     },
     "goal": "Obiettivo",
     "goals": {
       "reliability": "Classificato in tutte le gare",
-      "clean": "Al massimo {{max}} urti nel campionato"
+      "clean": "Al massimo {{max}} urti nel campionato",
+      "podium": "Primi {{place}} in campionato"
     },
     "soFar": "Finora",
     "advanceLabel": "Anticipo",
     "rule": "Ricevi l’importo adesso e un’altra volta se ci riesci. Se fallisci, ne restituisci il doppio.",
+    "terms": "Alla firma {{gain}} · Se ci riesci altri {{gain}} · Se fallisci {{loss}}",
     "advance": "Dallo sponsor: {{amount}}",
     "hits": "Urti: {{hits}} su {{max}}",
     "unclassified": "Gare non classificate: {{races}}",

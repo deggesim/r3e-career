@@ -1,0 +1,12 @@
+.manual strong {
+  color: var(--flag-yellow);
+}
+
+.manual section {
+  margin-top: 2rem;
+}
+
+/* The paragraphs of a chapter are separated by empty lines in the text */
+.manual p {
+  white-space: pre-line;
+}

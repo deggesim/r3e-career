@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { OwnershipForm } from "../components/OwnershipForm";
 import type { ScreenProps } from "../screen";
 
@@ -7,6 +8,7 @@ export const Garage = (props: ScreenProps) => {
   const { t } = useTranslation();
   return (
     <>
+      <Link to="/driver">{t("garage.back")}</Link>
       <h1>{t("garage.title")}</h1>
       <p>{t("garage.added")}</p>
       {props.state.career.year.phase === "offers" && (

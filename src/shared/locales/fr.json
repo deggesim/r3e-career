@@ -87,7 +87,8 @@
     "season": "Saison",
     "contracts": "Contrats",
     "driver": "Pilote",
-    "careers": "Carrières"
+    "careers": "Carrières",
+    "help": "Aide"
   },
   "newCareer": {
     "title": "Commencer une carrière",
@@ -107,7 +108,7 @@
     "new": "Nouvelle carrière…",
     "export": "Exporter les carrières…",
     "import": "Importer des carrières…",
-    "help": "Exportez vos carrières avant de réinstaller Windows, puis importez-les dans la nouvelle installation.",
+    "help": "Exportez vos carrières, puis importez-les dans la nouvelle installation.",
     "fileType": "Carrières de R3E Career",
     "isOpen": "En cours",
     "open": "Ouvrir",
@@ -353,6 +354,7 @@
     "salary": "Salaire par course",
     "noSalary": "aucun",
     "repairShare": "Votre part des réparations",
+    "free": "Baquet gratuit",
     "paid": "C’est vous qui apportez l’argent",
     "price": "Prix du baquet",
     "dates": "Dates des courses",
@@ -407,14 +409,67 @@
     "open": "Ouvert",
     "opensAt": "S’ouvre à {{reputation}} de réputation",
     "noCar": "Vous ne possédez aucune voiture de ce niveau.",
-    "addCar": "Mettre à jour le garage",
-    "garage": "Garage : vos voitures et vos circuits"
+    "addCar": "Mettre à jour le contenu possédé",
+    "garage": "Contenu possédé"
   },
   "garage": {
-    "title": "Garage",
+    "title": "Contenu possédé",
     "added": "Les nouvelles voitures et les nouveaux circuits comptent à partir du prochain hiver.",
     "offersOpen": "Les offres de cet hiver sont déjà ouvertes : ajouter des voitures ne les change pas. S’il ne reste aucune offre sans prix pour vos voitures, de nouvelles offres sont tirées au sort.",
     "carRemoved": "Si vous retirez une voiture, plus aucune offre n’arrive pour elle. Les contrats déjà signés ne changent pas.",
-    "trackRemoved": "Si vous retirez un circuit, les courses qui restent à y disputer passent sur un autre de vos circuits, aux mêmes dates. Une course qui attend déjà son résultat reste sur son circuit."
+    "trackRemoved": "Si vous retirez un circuit, les courses qui restent à y disputer passent sur un autre de vos circuits, aux mêmes dates. Une course qui attend déjà son résultat reste sur son circuit.",
+    "back": "Retour"
+  },
+  "help": {
+    "title": "Aide",
+    "intro": "R3E Career ajoute à RaceRoom une carrière solo. Vous appuyez sur Courir, vous pilotez, et le résultat revient tout seul.",
+    "start": {
+      "title": "Pour commencer",
+      "body": "Indiquez à l’application ce que vous possédez : elle peut lire vos voitures et circuits dans le menu de RaceRoom, ou vous les cochez à la main. Une carrière demande au moins {{layouts}} tracés et une voiture d’une série de niveau 1.\n\nSaisissez ensuite le nom du pilote, choisissez la durée des courses et commencez la carrière."
+    },
+    "offers": {
+      "title": "Offres et contrats",
+      "body": "Chaque année, les équipes vous font des offres. Vous pouvez signer de 1 à {{seats}} baquets, chacun dans une série différente et à des dates différentes. Un championnat compte {{rounds}} courses.\n\nUn baquet qui a un prix, c’est vous qui le payez, sans salaire. Un pilote que personne ne connaît n’a qu’un baquet gratuit ; les autres coûtent {{rookiePrice}}."
+    },
+    "level": {
+      "title": "Niveau de l’IA",
+      "body": "Avant la première course d’un championnat, vous réglez le niveau de l’IA, de {{min}} à {{max}}. L’application en propose un d’après vos temps au tour. Vous pouvez le corriger jusqu’au résultat numéro {{lock}} ; ensuite il reste fixe jusqu’à la fin du championnat."
+    },
+    "race": {
+      "title": "La course",
+      "body": "Dans Accueil, appuyez sur Courir. L’application lance RaceRoom et la course : {{practice}} minutes d’essais libres, {{qualifying}} de qualifications, puis la course. Laissez l’application ouverte pendant que vous pilotez : c’est la seule façon de lire les dégâts de votre voiture.\n\nSi la course ne démarre pas seule, l’accueil indique quoi régler dans le menu de RaceRoom. Pour que l’application le fasse, fermez RaceRoom, annulez et appuyez de nouveau sur Courir."
+    },
+    "result": {
+      "title": "Résultats",
+      "body": "Quand la course se termine, le résultat arrive tout seul. Sinon, utilisez Importer un fichier… dans Accueil.\n\nSi vous abandonnez avant la fin du premier tour, vous pouvez recommencer la course. À partir du premier tour, un abandon compte comme non classé. Si la grille ou la voiture ne sont pas celles prévues, l’application vous demande si le résultat compte."
+    },
+    "trust": {
+      "title": "Confiance et objectifs",
+      "body": "Chaque équipe demande une place moyenne en course. Chaque place mieux que l’objectif fait gagner de la confiance, chaque place moins bien en fait perdre. Vous partez de {{startTrust}} ; avec au moins {{renewalTrust}} à la fin, l’équipe vous propose un nouveau contrat.\n\nDans Saison, vous trouvez le calendrier, le classement et le détail de chaque course."
+    },
+    "money": {
+      "title": "Argent",
+      "body": "Vous commencez avec {{startBalance}}. Chaque course peut rapporter un salaire et une prime pour vos points, et vous coûte votre part des réparations. Le prix du baquet se paie à la signature."
+    },
+    "bank": {
+      "title": "Banque",
+      "body": "Sous zéro, il vous faut un prêt avant la course suivante : {{loans}}. Un seul à la fois. Après chaque course, la banque prélève une échéance, et vous pouvez solder le prêt à l’avance depuis l’accueil.\n\nSi vous passez sous zéro avec un prêt en cours, ou ne pouvez pas payer une échéance, <strong>c’est la faillite et la carrière s’arrête</strong>."
+    },
+    "sponsor": {
+      "title": "Sponsors",
+      "body": "Une fois par an, vous pouvez choisir un sponsor pour l’un de vos baquets. Il paie à la signature et une seconde fois si vous atteignez son objectif. Sinon, vous rendez le double."
+    },
+    "reputation": {
+      "title": "Réputation et niveaux",
+      "body": "La réputation commence à {{startReputation}} et change à la fin de chaque année, selon vos résultats par rapport aux objectifs. Le niveau 1 est toujours ouvert ; le 2 ouvre à {{level2}}, le 3 à {{level3}}, le 4 à {{level4}} et le 5 à {{level5}}.\n\nSe retirer d’un championnat qui a des résultats coûte {{withdrawal}} points de réputation."
+    },
+    "careers": {
+      "title": "Carrières et contenu possédé",
+      "body": "Dans Carrières, vous pouvez créer, ouvrir, renommer, supprimer, exporter et importer des carrières.\n\nQuand vous achetez des voitures ou des circuits, ajoutez-les dans Pilote, à Contenu possédé."
+    },
+    "problems": {
+      "title": "Problèmes",
+      "body": "RaceRoom introuvable : choisissez le dossier nommé « RaceRoom Racing Experience ».\n\nAprès une mise à jour du jeu, une voiture ou un circuit peuvent manquer : l’accueil vous dit quoi faire.\n\nQuand une nouvelle version de l’application est prête, le bouton Mettre à jour apparaît en haut."
+    }
   }
 }

@@ -87,7 +87,8 @@
     "season": "Stagione",
     "contracts": "Contratti",
     "driver": "Pilota",
-    "careers": "Carriere"
+    "careers": "Carriere",
+    "help": "Aiuto"
   },
   "newCareer": {
     "title": "Inizia una carriera",
@@ -107,7 +108,7 @@
     "new": "Nuova carriera…",
     "export": "Esporta le carriere…",
     "import": "Importa carriere…",
-    "help": "Esporta le carriere prima di reinstallare Windows, poi importale nella nuova installazione.",
+    "help": "Esporta le carriere, poi importale nella nuova installazione.",
     "fileType": "Carriere di R3E Career",
     "isOpen": "In corso",
     "open": "Apri",
@@ -353,6 +354,7 @@
     "salary": "Stipendio a gara",
     "noSalary": "nessuno",
     "repairShare": "La tua quota di riparazioni",
+    "free": "Sedile gratuito",
     "paid": "Il denaro lo porti tu",
     "price": "Prezzo del sedile",
     "dates": "Date delle gare",
@@ -407,14 +409,67 @@
     "open": "Aperto",
     "opensAt": "Si apre a {{reputation}} di reputazione",
     "noCar": "Non possiedi nessuna auto di questo livello.",
-    "addCar": "Aggiorna il garage",
-    "garage": "Garage: le tue auto e i tuoi circuiti"
+    "addCar": "Aggiorna i contenuti posseduti",
+    "garage": "Contenuti posseduti"
   },
   "garage": {
-    "title": "Garage",
+    "title": "Contenuti posseduti",
     "added": "Le auto e i circuiti nuovi contano dal prossimo inverno.",
     "offersOpen": "Le offerte di questo inverno sono già aperte: aggiungere auto non le cambia. Se per le tue auto non resta nessuna offerta senza prezzo, ne vengono estratte di nuove.",
     "carRemoved": "Se togli un’auto, non arrivano più nuove offerte per guidarla. I contratti già firmati non cambiano.",
-    "trackRemoved": "Se togli un circuito, le gare ancora da correre lì passano a un altro dei tuoi circuiti, nelle stesse date. Una gara che aspetta già il risultato resta sul suo circuito."
+    "trackRemoved": "Se togli un circuito, le gare ancora da correre lì passano a un altro dei tuoi circuiti, nelle stesse date. Una gara che aspetta già il risultato resta sul suo circuito.",
+    "back": "Indietro"
+  },
+  "help": {
+    "title": "Aiuto",
+    "intro": "R3E Career aggiunge a RaceRoom una carriera per giocatore singolo. Premi Corri, guidi, e il risultato torna da solo.",
+    "start": {
+      "title": "Per cominciare",
+      "body": "Di' all'app cosa possiedi: può leggere auto e circuiti dal menu di RaceRoom, oppure li spunti a mano. Una carriera richiede almeno {{layouts}} tracciati e un'auto di una serie di livello 1.\n\nPoi scrivi il nome del pilota, scegli la durata delle gare e inizia la carriera."
+    },
+    "offers": {
+      "title": "Offerte e contratti",
+      "body": "Ogni anno le squadre ti fanno delle offerte. Puoi firmare da 1 a {{seats}} sedili, ognuno in una serie diversa e in date diverse. Un campionato ha {{rounds}} gare.\n\nUn sedile con un prezzo lo paghi tu e non ti dà stipendio. Un pilota che nessuno conosce ha un solo sedile gratuito; gli altri costano {{rookiePrice}}."
+    },
+    "level": {
+      "title": "Livello IA",
+      "body": "Prima della prima gara di un campionato imposti il livello dell'IA, da {{min}} a {{max}}. L'app te ne consiglia uno dai tuoi tempi sul giro. Puoi correggerlo fino al risultato numero {{lock}}; poi resta fisso fino alla fine del campionato."
+    },
+    "race": {
+      "title": "La gara",
+      "body": "In Home premi Corri. L'app avvia RaceRoom e la gara: {{practice}} minuti di prove libere, {{qualifying}} di qualifica, poi la gara. Tieni aperta l'app mentre guidi: solo così può leggere i danni della tua auto.\n\nSe la gara non parte da sola, la Home mostra cosa impostare nel menu di RaceRoom. Per farlo fare all'app, chiudi RaceRoom, annulla e premi di nuovo Corri."
+    },
+    "result": {
+      "title": "Risultati",
+      "body": "Quando la gara finisce, il risultato arriva da solo. Se non arriva, usa Importa da file… nella Home.\n\nSe lasci la gara prima di completare il primo giro puoi rifarla. Dal primo giro in poi, lasciare conta come non classificato. Se la griglia o l'auto non sono quelle previste, l'app ti chiede se contare il risultato."
+    },
+    "trust": {
+      "title": "Fiducia e obiettivi",
+      "body": "Ogni squadra chiede un piazzamento medio in gara. Ogni posizione meglio dell'obiettivo aumenta la fiducia, ogni posizione peggio la toglie. Parti da {{startTrust}}; con almeno {{renewalTrust}} alla fine, la squadra ti offre un nuovo contratto.\n\nIn Stagione trovi il calendario, la classifica e i dettagli di ogni gara."
+    },
+    "money": {
+      "title": "Denaro",
+      "body": "Parti con {{startBalance}}. Ogni gara può portare uno stipendio e un premio per i punti che fai, e ti costa la tua quota di riparazioni. Il prezzo del sedile si paga alla firma."
+    },
+    "bank": {
+      "title": "Banca",
+      "body": "Quando sei sotto zero ti serve un prestito prima della gara successiva: {{loans}}. Uno solo alla volta. Dopo ogni gara la banca prende una rata, e puoi estinguere il prestito in anticipo dalla Home.\n\nSe vai sotto zero con un prestito aperto, o non riesci a pagare una rata, <strong>sei in bancarotta e la carriera finisce</strong>."
+    },
+    "sponsor": {
+      "title": "Sponsor",
+      "body": "Una volta all'anno puoi scegliere uno sponsor per uno dei tuoi sedili. Paga alla firma e di nuovo se raggiungi il suo obiettivo. Se fallisci, restituisci il doppio."
+    },
+    "reputation": {
+      "title": "Reputazione e livelli",
+      "body": "La reputazione parte da {{startReputation}} e cambia alla fine di ogni anno, in base ai tuoi risultati rispetto agli obiettivi. Il livello 1 è sempre aperto; il 2 si apre a {{level2}}, il 3 a {{level3}}, il 4 a {{level4}} e il 5 a {{level5}}.\n\nRitirarsi da un campionato che ha già risultati costa {{withdrawal}} punti di reputazione."
+    },
+    "careers": {
+      "title": "Carriere e contenuti posseduti",
+      "body": "In Carriere puoi creare, aprire, rinominare, eliminare, esportare e importare le carriere.\n\nQuando compri auto o circuiti, aggiungili in Pilota, alla voce Contenuti posseduti."
+    },
+    "problems": {
+      "title": "Problemi",
+      "body": "RaceRoom non trovato: scegli la cartella chiamata “RaceRoom Racing Experience”.\n\nDopo un aggiornamento del gioco un'auto o un circuito possono sparire: la Home ti dice cosa fare.\n\nQuando è pronta una nuova versione dell'app, in alto compare il pulsante Aggiorna."
+    }
   }
 }

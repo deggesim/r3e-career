@@ -12,6 +12,7 @@ import electronUpdater, { type ProgressInfo } from "electron-updater";
 import { randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
+import icon from "../../build/icon.png?asset";
 import type { AppCommand } from "../shared/contracts";
 import { createAppHost } from "./appHost";
 import { createDamageReader } from "./damageReader";
@@ -27,6 +28,8 @@ const createWindow = (): BrowserWindow => {
     height: 780,
     minWidth: 900,
     minHeight: 520,
+    // Without it the taskbar thumbnail shows Electron's icon under `npm run dev`
+    icon,
     backgroundColor: "#0e3b2c",
     // The window draws its own title bar
     frame: false,
@@ -51,8 +54,10 @@ const createWindow = (): BrowserWindow => {
 const start = async (): Promise<void> => {
   await app.whenReady();
   if (app.isPackaged) Menu.setApplicationMenu(null);
-  // Windows shows no notification without it: NSIS, unlike Squirrel, does not set it
-  app.setAppUserModelId("com.deggesim.r3e-career");
+  // Windows shows no notification without it: NSIS, unlike Squirrel, does not set it.
+  // Not in development: Electron writes a Start menu shortcut for the id, and Windows would then
+  // show Electron's icon on the taskbar, for the installed app too
+  if (app.isPackaged) app.setAppUserModelId("com.deggesim.r3e-career");
   const window = createWindow();
 
   // Set by the automated test only: it must not read the player's results or start the game

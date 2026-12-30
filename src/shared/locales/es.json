@@ -87,7 +87,8 @@
     "season": "Temporada",
     "contracts": "Contratos",
     "driver": "Piloto",
-    "careers": "Trayectorias"
+    "careers": "Trayectorias",
+    "help": "Ayuda"
   },
   "newCareer": {
     "title": "Empezar una trayectoria",
@@ -107,7 +108,7 @@
     "new": "Trayectoria nueva…",
     "export": "Exportar las trayectorias…",
     "import": "Importar trayectorias…",
-    "help": "Exporta tus trayectorias antes de reinstalar Windows y luego impórtalas en la nueva instalación.",
+    "help": "Exporta tus trayectorias y luego impórtalas en la nueva instalación.",
     "fileType": "Trayectorias de R3E Career",
     "isOpen": "En curso",
     "open": "Abrir",
@@ -353,6 +354,7 @@
     "salary": "Sueldo por carrera",
     "noSalary": "ninguno",
     "repairShare": "Tu parte de las reparaciones",
+    "free": "Asiento gratuito",
     "paid": "El dinero lo pones tú",
     "price": "Precio del asiento",
     "dates": "Fechas de las carreras",
@@ -407,14 +409,67 @@
     "open": "Abierto",
     "opensAt": "Se abre con {{reputation}} de reputación",
     "noCar": "No tienes ningún coche de este nivel.",
-    "addCar": "Actualizar el garaje",
-    "garage": "Garaje: tus coches y circuitos"
+    "addCar": "Actualizar el contenido adquirido",
+    "garage": "Contenido adquirido"
   },
   "garage": {
-    "title": "Garaje",
+    "title": "Contenido adquirido",
     "added": "Los coches y circuitos nuevos cuentan a partir del próximo invierno.",
     "offersOpen": "Las ofertas de este invierno ya están abiertas: añadir coches no las cambia. Si para tus coches no queda ninguna oferta sin precio, se sortean ofertas nuevas.",
     "carRemoved": "Si quitas un coche, no llegan más ofertas para él. Los contratos ya firmados no cambian.",
-    "trackRemoved": "Si quitas un circuito, las carreras que quedan allí pasan a otro de tus circuitos, en las mismas fechas. Una carrera que ya espera su resultado se queda en su circuito."
+    "trackRemoved": "Si quitas un circuito, las carreras que quedan allí pasan a otro de tus circuitos, en las mismas fechas. Una carrera que ya espera su resultado se queda en su circuito.",
+    "back": "Volver"
+  },
+  "help": {
+    "title": "Ayuda",
+    "intro": "R3E Career añade a RaceRoom una trayectoria para un jugador. Pulsas Correr, conduces y el resultado vuelve solo.",
+    "start": {
+      "title": "Primeros pasos",
+      "body": "Dile a la aplicación qué tienes: puede leer tus coches y circuitos del menú de RaceRoom, o los marcas a mano. Una trayectoria necesita al menos {{layouts}} trazados y un coche de una serie de nivel 1.\n\nDespués escribe el nombre del piloto, elige la duración de las carreras y empieza la trayectoria."
+    },
+    "offers": {
+      "title": "Ofertas y contratos",
+      "body": "Cada año los equipos te hacen ofertas. Puedes firmar de 1 a {{seats}} asientos, cada uno en una serie distinta y en fechas distintas. Un campeonato tiene {{rounds}} carreras.\n\nUn asiento con precio lo pagas tú y no da sueldo. Un piloto que nadie conoce tiene un solo asiento gratis; los demás cuestan {{rookiePrice}}."
+    },
+    "level": {
+      "title": "Nivel de la IA",
+      "body": "Antes de la primera carrera de un campeonato eliges el nivel de la IA, de {{min}} a {{max}}. La aplicación te sugiere uno según tus tiempos por vuelta. Puedes corregirlo hasta el resultado número {{lock}}; después queda fijo hasta el final del campeonato."
+    },
+    "race": {
+      "title": "La carrera",
+      "body": "En Inicio pulsa Correr. La aplicación abre RaceRoom y la carrera: {{practice}} minutos de entrenamientos libres, {{qualifying}} de clasificación y después la carrera. Deja la aplicación abierta mientras conduces: solo así puede leer los daños del coche.\n\nSi la carrera no empieza sola, Inicio muestra qué configurar en el menú de RaceRoom. Para que lo haga la aplicación, cierra RaceRoom, cancela y pulsa otra vez Correr."
+    },
+    "result": {
+      "title": "Resultados",
+      "body": "Cuando termina la carrera, el resultado llega solo. Si no llega, usa Importar desde archivo… en Inicio.\n\nSi abandonas antes de completar la primera vuelta puedes repetir la carrera. Desde la primera vuelta, abandonar cuenta como no clasificado. Si la parrilla o el coche no son los previstos, la aplicación te pregunta si el resultado cuenta."
+    },
+    "trust": {
+      "title": "Confianza y objetivos",
+      "body": "Cada equipo pide un puesto medio en carrera. Cada puesto mejor que el objetivo da confianza y cada puesto peor la quita. Empiezas con {{startTrust}}; con al menos {{renewalTrust}} al final, el equipo te ofrece un nuevo contrato.\n\nEn Temporada están el calendario, la clasificación y los detalles de cada carrera."
+    },
+    "money": {
+      "title": "Dinero",
+      "body": "Empiezas con {{startBalance}}. Cada carrera puede dar un sueldo y un premio por tus puntos, y te cuesta tu parte de las reparaciones. El precio del asiento se paga al firmar."
+    },
+    "bank": {
+      "title": "Banco",
+      "body": "Cuando estás por debajo de cero necesitas un préstamo antes de la siguiente carrera: {{loans}}. Solo uno a la vez. Después de cada carrera el banco cobra una cuota, y puedes cancelar el préstamo antes desde Inicio.\n\nSi bajas de cero con un préstamo abierto, o no puedes pagar una cuota, <strong>estás en bancarrota y la trayectoria termina</strong>."
+    },
+    "sponsor": {
+      "title": "Patrocinadores",
+      "body": "Una vez al año puedes elegir un patrocinador para uno de tus asientos. Paga al firmar y otra vez si cumples su objetivo. Si fallas, devuelves el doble."
+    },
+    "reputation": {
+      "title": "Reputación y niveles",
+      "body": "La reputación empieza en {{startReputation}} y cambia al final de cada año, según tus resultados frente a los objetivos. El nivel 1 está siempre abierto; el 2 se abre con {{level2}}, el 3 con {{level3}}, el 4 con {{level4}} y el 5 con {{level5}}.\n\nRetirarse de un campeonato que ya tiene resultados cuesta {{withdrawal}} puntos de reputación."
+    },
+    "careers": {
+      "title": "Trayectorias y contenido adquirido",
+      "body": "En Trayectorias puedes crear, abrir, renombrar, borrar, exportar e importar trayectorias.\n\nCuando compres coches o circuitos, añádelos en Piloto, en Contenido adquirido."
+    },
+    "problems": {
+      "title": "Problemas",
+      "body": "RaceRoom no encontrado: elige la carpeta llamada “RaceRoom Racing Experience”.\n\nTras una actualización del juego puede faltar un coche o un circuito: Inicio te dice qué hacer.\n\nCuando hay una versión nueva de la aplicación, arriba aparece el botón Actualizar."
+    }
   }
 }

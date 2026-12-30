@@ -681,9 +681,10 @@ it("plays a year of two championships through the screens", async () => {
   const withdraw = (name: string) =>
     contractOf(name).getByRole("button", { name: "Withdraw…" });
   const question = (name: string) =>
-    window.getByRole("group", { name: `Withdraw from ${name}?` });
+    window.getByRole("dialog", { name: `Withdraw from ${name}?` });
   await withdraw(PORSCHE).click();
-  await expectFocusOn(question(PORSCHE));
+  // The focus is on the no
+  await expectFocusOn(question(PORSCHE).getByRole("button", { name: "Stay" }));
   await question(PORSCHE).getByText("so it costs nothing").waitFor();
   await press("Stay");
   await expectFocusOn(withdraw(PORSCHE));
@@ -792,7 +793,11 @@ it("keeps many careers, and takes them to another installation", async () => {
   await open("Careers");
   await heading("Ada");
   await press(/^Delete: Career \d{4}-\d\d-\d\d$/);
-  await expectFocusOn(window.getByRole("group", { name: /^Delete Career/ }));
+  await expectFocusOn(
+    window
+      .getByRole("dialog", { name: /^Delete Career/ })
+      .getByRole("button", { name: "Cancel" }),
+  );
   await press("Delete");
   await text("Open now");
   expect(await window.getByRole("heading", { level: 2 }).count()).toBe(1);

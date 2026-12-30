@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
 import {
@@ -583,7 +582,7 @@ const AiLevel = ({
   );
 };
 
-/** Asks in the page, with the cost, before the player leaves a championship. */
+/** Asks, with the cost, before the player leaves a championship. */
 const Withdraw = ({
   championship,
   state: { career },
@@ -596,8 +595,6 @@ const Withdraw = ({
   const { t } = useTranslation();
   const money = useMoney();
   const [isAsking, setIsAsking] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
-  const question = useRef<HTMLDivElement>(null);
   const {
     seriesId,
     contract,
@@ -606,78 +603,54 @@ const Withdraw = ({
   } = championship;
   const isWaiting = nextRaceOf(career.year)?.round.status === "awaiting-result";
 
-  const ask = (next: boolean) => {
-    flushSync(() => setIsAsking(next));
-    (next ? question : button).current?.focus();
-  };
   const withdraw = async () => {
     if (await onSend({ type: "withdraw", seriesId })) onDone();
   };
 
-  if (!isAsking) {
-    const reasonId = `withdraw-${seriesId}`;
-    return (
-      <div className="actions">
-        <button
-          className="btn btn-outline-secondary"
-          ref={button}
-          disabled={isWaiting}
-          aria-describedby={isWaiting ? reasonId : undefined}
-          onClick={() => ask(true)}
-        >
-          <Icon name="box-arrow-left" />
-          {t("contracts.withdraw")}
-        </button>
-        {isWaiting && (
-          <p id={reasonId} className={styles.waiting}>
-            {t("contracts.withdrawWaiting")}
-          </p>
-        )}
-      </div>
-    );
-  }
-  const titleId = `question-${seriesId}`;
+  const reasonId = `withdraw-${seriesId}`;
   return (
-    <div
-      ref={question}
-      role="group"
-      aria-labelledby={titleId}
-      tabIndex={-1}
-      className={`notice ${styles.question}`}
-    >
-      <h3 id={titleId}>
-        {t("contracts.withdrawTitle", { series: seriesOf(seriesId).name })}
-      </h3>
-      {hasResult(championship) ? (
-        <p>
-          {t("contracts.withdrawCost", { points: WITHDRAWAL_COST })}
-          {sponsor &&
-            ` ${t("sponsor.withdrawCost", { amount: money(2 * sponsorAmountOf(contract, sponsor)) })}`}
-        </p>
-      ) : (
-        <p>
-          {t("contracts.withdrawFree")}
-          {price !== undefined &&
-            ` ${t("contracts.withdrawRefund", { price: money(price) })}`}
-          {sponsor && ` ${t("sponsor.withdrawFree")}`}
+    <div className="actions">
+      <button
+        className="btn btn-outline-secondary"
+        disabled={isWaiting}
+        aria-describedby={isWaiting ? reasonId : undefined}
+        onClick={() => setIsAsking(true)}
+      >
+        <Icon name="box-arrow-left" />
+        {t("contracts.withdraw")}
+      </button>
+      {isWaiting && (
+        <p id={reasonId} className={styles.waiting}>
+          {t("contracts.withdrawWaiting")}
         </p>
       )}
-      <div className="actions">
-        <button
-          className="btn btn-outline-secondary"
-          onClick={() => void withdraw()}
+      {isAsking && (
+        <ConfirmDialog
+          title={t("contracts.withdrawTitle", {
+            series: seriesOf(seriesId).name,
+          })}
+          confirm={t("contracts.withdrawNow")}
+          cancel={t("contracts.stay")}
+          icon="box-arrow-left"
+          onConfirm={() => void withdraw()}
+          onClose={() => setIsAsking(false)}
         >
-          <Icon name="box-arrow-left" />
-          {t("contracts.withdrawNow")}
-        </button>
-        <button
-          className="btn btn-outline-secondary"
-          onClick={() => ask(false)}
-        >
-          <Icon name="arrow-return-left" />
-          {t("contracts.stay")}
-        </button>
-      </div>
+          {hasResult(championship) ? (
+            <p>
+              {t("contracts.withdrawCost", { points: WITHDRAWAL_COST })}
+              {sponsor &&
+                ` ${t("sponsor.withdrawCost", { amount: money(2 * sponsorAmountOf(contract, sponsor)) })}`}
+            </p>
+          ) : (
+            <p>
+              {t("contracts.withdrawFree")}
+              {price !== undefined &&
+                ` ${t("contracts.withdrawRefund", { price: money(price) })}`}
+              {sponsor && ` ${t("sponsor.withdrawFree")}`}
+            </p>
+          )}
+        </ConfirmDialog>
+      )}
     </div>
   );
 };

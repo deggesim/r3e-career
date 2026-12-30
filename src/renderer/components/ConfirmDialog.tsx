@@ -7,6 +7,8 @@ type ConfirmDialogProps = {
   title: string;
   confirm: string;
   icon: IconName;
+  /** The word for no, if not the usual one. */
+  cancel?: string;
   onConfirm: () => void;
   /** Closed, whatever the answer. */
   onClose: () => void;
@@ -18,6 +20,7 @@ export const ConfirmDialog = ({
   title,
   confirm,
   icon,
+  cancel,
   onConfirm,
   onClose,
   children,
@@ -25,7 +28,13 @@ export const ConfirmDialog = ({
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => dialog.current?.showModal(), []);
+  const no = useRef<HTMLButtonElement>(null);
+
+  // The focus starts on the no: Enter twice must not say yes
+  useEffect(() => {
+    dialog.current?.showModal();
+    no.current?.focus();
+  }, []);
 
   // Closed through the browser, which gives the focus back before the action moves it elsewhere
   const close = () => dialog.current?.close();
@@ -53,11 +62,12 @@ export const ConfirmDialog = ({
         </button>
         <button
           type="button"
+          ref={no}
           className="btn btn-outline-secondary"
           onClick={close}
         >
           <Icon name="arrow-return-left" />
-          {t("careers.cancel")}
+          {cancel ?? t("careers.cancel")}
         </button>
       </div>
     </dialog>

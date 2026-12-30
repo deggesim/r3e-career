@@ -1,3 +1,10 @@
+# [0.14.0](https://github.com/deggesim/r3e-career/compare/v0.13.0...v0.14.0) (2026-12-30)
+
+
+### Features
+
+* balance sheet page with every movement of money ([#27](https://github.com/deggesim/r3e-career/issues/27)) ([015f040](https://github.com/deggesim/r3e-career/commit/015f04010afe1c7ac8490d34840d24e7716cdc22))
+
 # [0.13.0](https://github.com/deggesim/r3e-career/compare/v0.12.0...v0.13.0) (2026-12-30)
 
 

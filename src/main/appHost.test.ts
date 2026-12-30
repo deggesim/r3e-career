@@ -976,6 +976,16 @@ describe("app host: many careers", () => {
     expect(await listed(next)).toEqual(["Clio", "Bo"]);
   });
 
+  it("takes a career name apart from the driver's when it starts", async () => {
+    const { host } = await two();
+    await send(host, { ...newCareer, driverName: "Cy", name: "  Clio  " });
+    await send(host, { ...newCareer, driverName: "Di", name: " " });
+    expect(await listed(host)).toEqual(["Ada", "Bo", "Clio", "Di"]);
+
+    for (const name of ["x".repeat(41), 5 as unknown as string])
+      expect((await host.handle({ ...newCareer, name })).ok).toBe(false);
+  });
+
   it("deletes a career that is not open", async () => {
     const { host, ada, bo } = await two();
     expect((await host.handle({ type: "delete-career", id: bo })).ok).toBe(

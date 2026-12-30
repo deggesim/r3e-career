@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Career } from "../../core/careerYear";
 import type { CareerCatalog } from "../../core/catalog";
-import type { AppState } from "../../shared/contracts";
+import { MAX_CAREER_NAME, type AppState } from "../../shared/contracts";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { RACE_FORMATS, type RaceFormat } from "../../core/series";
@@ -55,6 +55,7 @@ const CareerForm = ({
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [driverName, setDriverName] = useState(current?.driverName ?? "");
+  const [name, setName] = useState("");
   const [raceFormat, setRaceFormat] = useState<RaceFormat>(
     current?.raceFormat ?? "normal",
   );
@@ -71,6 +72,7 @@ const CareerForm = ({
     const created = await onSend({
       type: "create-career",
       driverName,
+      name,
       ownedCarIds,
       ownedTrackIds,
       raceFormat,
@@ -109,6 +111,19 @@ const CareerForm = ({
             value={driverName}
             onChange={(event) => setDriverName(event.target.value)}
           />
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="career-name">{t("careers.name")}</label>
+          <input
+            id="career-name"
+            maxLength={MAX_CAREER_NAME}
+            value={name}
+            aria-describedby="career-name-help"
+            onChange={(event) => setName(event.target.value)}
+          />
+          <p id="career-name-help" className={styles.help}>
+            {t("careers.nameHelp")}
+          </p>
         </div>
         <div className={styles.field}>
           <label htmlFor="race-format">{t("newCareer.raceFormat")}</label>

@@ -45,7 +45,8 @@ Careers                    [New career…] [Export…] [Import…]
   would be lost. The player finishes or cancels the race first.
 - Opening or starting another career saves the open one first, and is refused if that fails.
 - **Rename** gives the career a name of its own, up to 40 characters. The driver's name does not change.
-  Without a name, or with an empty one, the driver's name is shown.
+  Without a name, or with an empty one, the driver's name is shown. The same name can be given, or left
+  out, when the career starts.
 - **Delete** asks for confirmation, then moves the folder to the Windows recycle bin. The open career cannot be
   deleted: open or start another first.
 

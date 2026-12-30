@@ -133,8 +133,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - The pictures of the cars and tracks are asked to RaceRoom's site with an address found by trying, the same as
   R3E Toolbox. If it stops answering, only the pictures disappear.
 - Damage missing from a round means "not read", not "no damage": nothing is charged and Home says so.
-- Below zero a loan is needed before the next race and the next year, one at a time. Bankruptcy is worked out from
-  balance and loan (`bankStatusOf` in `src/core/bank.ts`), never saved.
+- A loan can be asked for at any time, one at a time. Below zero it is needed before the next race and the next year.
+  Bankruptcy is worked out from balance and loan (`bankStatusOf` in `src/core/bank.ts`), never saved.
 - The instalment of a race is saved in its round and is not in the earnings of the championship: only `balanceOf` takes
   it away.
 - Above level 1 a seat costs money, renewals included, unless the reputation is well above the level (`freeReachOf`).

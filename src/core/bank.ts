@@ -28,8 +28,9 @@ export const payoffOf = ({ amount, races, paid }: Loan): number =>
 export const afterInstalment = (loan: Loan): Loan | undefined =>
   loan.paid + 1 < loan.races ? { ...loan, paid: loan.paid + 1 } : undefined;
 
+/** Always true above zero: the bank lends to who only wants more money, too. */
 export const covers = ({ amount }: Terms, balance: number): boolean =>
-  balance < 0 && amount + balance >= 0;
+  amount + balance >= 0;
 
 /**
  * Below zero the driver must take a loan before the next race. With one already open, or when

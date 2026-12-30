@@ -30,7 +30,7 @@ import {
   positionText,
   signed,
 } from "../../shared/texts";
-import { LoanPicker, OpenLoan } from "../components/Bank";
+import { Bank, LoanPicker } from "../components/Bank";
 import { Facts } from "../components/Facts";
 import { Icon } from "../components/Icon";
 import { NextYear } from "../components/NextYear";
@@ -555,13 +555,7 @@ export const Home = (props: ScreenProps) => {
       </div>
       <NextStep {...props} />
       {last && <LastResult race={last} balance={balance} />}
-      {career.loan && (
-        <OpenLoan
-          loan={career.loan}
-          state={props.state}
-          onSend={props.onSend}
-        />
-      )}
+      <Bank state={props.state} onSend={props.onSend} />
       {championships.length > 0 && (
         <section className={styles.block}>
           <h2 id="championships">{t("championships")}</h2>

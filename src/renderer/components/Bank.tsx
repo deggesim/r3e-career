@@ -17,8 +17,7 @@ import styles from "./Bank.module.css";
 import { Facts } from "./Facts";
 import { Icon } from "./Icon";
 
-/** Below zero: nothing goes on until one of the three is taken. */
-export const LoanPicker = ({
+const LoanList = ({
   state: { career },
   onSend,
 }: Pick<ScreenProps, "state" | "onSend">) => {
@@ -41,8 +40,6 @@ export const LoanPicker = ({
   };
   return (
     <>
-      <h1>{t("bank.neededTitle")}</h1>
-      <p>{t("bank.needed", { missing: money(-balance) })}</p>
       <p>{t("bank.rule")}</p>
       <ul className={styles.loans}>
         {LOANS.map((loan) => {
@@ -67,6 +64,8 @@ export const LoanPicker = ({
               />
               {!isEnough && <p id={reasonId}>{t("bank.tooSmall")}</p>}
               <button
+                // The offers around it are a form
+                type="button"
                 className="btn btn-outline-secondary"
                 disabled={!isEnough}
                 aria-describedby={isEnough ? undefined : reasonId}
@@ -83,7 +82,21 @@ export const LoanPicker = ({
   );
 };
 
-export const OpenLoan = ({
+/** Below zero: nothing goes on until one of the three is taken. */
+export const LoanPicker = (props: Pick<ScreenProps, "state" | "onSend">) => {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const missing = money(-balanceOf(props.state.career));
+  return (
+    <>
+      <h1>{t("bank.neededTitle")}</h1>
+      <p>{t("bank.needed", { missing })}</p>
+      <LoanList {...props} />
+    </>
+  );
+};
+
+const OpenLoan = ({
   loan,
   state: { career },
   onSend,
@@ -93,15 +106,11 @@ export const OpenLoan = ({
   const missing = payoffOf(loan) - balanceOf(career);
   const payOff = async () => {
     if (await onSend({ type: "repay-loan" }))
-      // This section goes away: the mail is always there
-      document.getElementById("mail")?.focus({ preventScroll: true });
+      // The button goes away, the heading of the bank stays
+      document.getElementById("bank")?.focus({ preventScroll: true });
   };
   return (
-    <section aria-labelledby="bank" className={styles.open}>
-      <h2 id="bank" tabIndex={-1}>
-        <Icon name="bank" />
-        {t("bank.title")}
-      </h2>
+    <>
       <Facts
         items={[
           [t("bank.loan"), money(loan.amount)],
@@ -122,6 +131,7 @@ export const OpenLoan = ({
               ` ${t("bank.payoffMissing", { missing: money(missing) })}`}
           </p>
           <button
+            type="button"
             className="btn btn-outline-secondary"
             disabled={missing > 0}
             aria-describedby="payoff"
@@ -131,6 +141,30 @@ export const OpenLoan = ({
             {t("bank.payOff")}
           </button>
         </>
+      )}
+    </>
+  );
+};
+
+/** The open loan, or a new one for who wants more money. */
+export const Bank = (props: Pick<ScreenProps, "state" | "onSend">) => {
+  const { t } = useTranslation();
+  const { career } = props.state;
+  // Below zero without a loan, Home has the picker or the end of the career
+  if (!career.loan && bankStatusOf(career)) return null;
+  return (
+    <section aria-labelledby="bank" className={styles.bank}>
+      <h2 id="bank" tabIndex={-1}>
+        <Icon name="bank" />
+        {t("bank.title")}
+      </h2>
+      {career.loan ? (
+        <OpenLoan loan={career.loan} {...props} />
+      ) : (
+        <details>
+          <summary>{t("bank.ask")}</summary>
+          <LoanList {...props} />
+        </details>
       )}
     </section>
   );

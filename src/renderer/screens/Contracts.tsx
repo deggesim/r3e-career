@@ -7,7 +7,7 @@ import {
   MAX_CONTRACTS,
   signingProblem,
 } from "../../core/careerEngine";
-import { bankStatusOf, leftOf } from "../../core/bank";
+import { bankStatusOf } from "../../core/bank";
 import type { Championship, Offer } from "../../core/careerYear";
 import {
   balanceOf,
@@ -28,6 +28,7 @@ import {
 import { AI_LEVEL, AI_LEVEL_LOCK, ROOKIE_SEAT_PRICE } from "../../core/rules";
 import { proposedMinutesOf, raceMinutesOf, seriesOf } from "../../core/series";
 import { dateText, percentText } from "../../shared/texts";
+import { Bank } from "../components/Bank";
 import { Facts } from "../components/Facts";
 import { Icon } from "../components/Icon";
 import { NextYear } from "../components/NextYear";
@@ -311,15 +312,8 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
       {offers.some(
         ({ contract }) => contract.price !== undefined && !contract.rookie,
       ) && <p>{t("contracts.market")}</p>}
-      <Facts
-        items={[
-          [t("money.balance"), money(balance)],
-          career.loan !== undefined && [
-            t("bank.left"),
-            money(leftOf(career.loan)),
-          ],
-        ]}
-      />
+      <Facts items={[[t("money.balance"), money(balance)]]} />
+      <Bank state={state} onSend={onSend} />
       {levels.sort().map((level) => (
         <section key={level} className={styles.level}>
           <h2>{t("level", { level })}</h2>

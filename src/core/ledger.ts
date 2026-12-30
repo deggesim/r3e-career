@@ -75,6 +75,9 @@ export const movementsOf = ({
   history,
   loanMoves = [],
 }: Career): Movement[] => {
+  const loans = loanMoves.map(movementOfLoan);
+  // One with the date of the signing came before it, to pay for the seat
+  const isBeforeSigning = ({ date }: Movement) => date.endsWith("-01-01");
   const chronological: Movement[] = [
     {
       date: `${FIRST_YEAR}-01-01`,
@@ -82,10 +85,11 @@ export const movementsOf = ({
       kind: "capital",
       amount: START_BALANCE,
     },
+    ...loans.filter(isBeforeSigning),
     ...[...history, year].flatMap(({ number, championships }) =>
       championships.flatMap((each) => movementsOfChampionship(each, number)),
     ),
-    ...loanMoves.map(movementOfLoan),
+    ...loans.filter((loan) => !isBeforeSigning(loan)),
   ];
   // Stable: of two on the same day, the one that came later stays above
   return chronological

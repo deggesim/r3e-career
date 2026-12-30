@@ -161,6 +161,7 @@ describe("the bank", () => {
       true,
       true,
     ]);
+    expect(LOANS.every((loan) => covers(loan, 500))).toBe(true);
   });
 });
 
@@ -178,13 +179,36 @@ describe("a loan", () => {
     expect(play(saved, launch(saved)).year.phase).toBe("racing");
   });
 
-  it("is refused without need, of another amount, too small, or next to another one", () => {
+  it("pays for a seat that costs more than the balance", () => {
+    const { year, ...rest } = started({ balance: 500 });
+    const [first] = year.offers;
+    const offer = {
+      ...first!,
+      contract: { ...first!.contract, price: 2500 },
+    };
+    const career: Career = {
+      ...rest,
+      year: { ...year, phase: "offers", offers: [offer], championships: [] },
+    };
+    const { seriesId, contract } = offer;
+    const sign: CareerEvent = {
+      type: "contracts-signed",
+      seats: [{ seriesId, liveryId: contract.liveryId }],
+    };
+    expect(() => play(career, sign)).toThrow("too-expensive");
+    const signed = play(career, take(SMALL.amount), sign);
+    expect(signed.loan).toEqual(taken(SMALL));
+    expect(balanceOf(signed)).toBe(500 + 5000 - 2500);
+  });
+
+  it("is refused of another amount, too small, or next to another one", () => {
     const poorer = raceWith(started(), 20_100);
     for (const [career, amount] of [
-      [started(), 5000],
+      [started(), 7000],
       [broke, 7000],
       [poorer, 5000],
       [started({ loan: taken(SMALL), balance: -1 }), 10_000],
+      [started({ loan: taken(SMALL), balance: 500 }), 10_000],
     ] as const)
       expect(() => play(career, take(amount))).toThrow("Illegal career event");
   });

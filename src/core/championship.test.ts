@@ -356,7 +356,7 @@ describe("the sponsor", () => {
     const rounds = [left, scheduled("2027-04-11")];
     expect(statusOf("reliability", rounds)).toEqual({
       goal: "reliability",
-      amount: 1500,
+      amount: 500,
       hits: 0,
       unclassified: 1,
       outcome: "running",
@@ -364,18 +364,20 @@ describe("the sponsor", () => {
     });
     const free = championship(rounds);
     expect(earningsOf({ ...free, sponsor: "reliability" })).toBe(
-      earningsOf(free) + 1500,
+      earningsOf(free) + 500,
     );
   });
 
   it.each<[SponsorGoal, string, Round[], string, number]>([
-    ["reliability", "two finishes", [raced(16), raced(16)], "met", 1500],
-    ["reliability", "a race left", [raced(1), left], "missed", -3000],
+    ["reliability", "two finishes", [raced(16), raced(16)], "met", 500],
+    ["reliability", "a race left", [raced(1), left], "missed", -1000],
     ["clean", "4 hits", times(4, scratched), "met", 2000],
     ["clean", "5 hits", times(5, scratched), "missed", -4000],
     ["clean", "damage not read", times(8), "met", 2000],
     ["results", "the target", [raced(10), raced(12)], "met", 1000],
     ["results", "a worse average", [raced(11), raced(12)], "missed", -2000],
+    ["podium", "a third place", [raced(3), raced(3)], "met", 6000],
+    ["podium", "a fourth place", [raced(4), raced(4)], "missed", -12_000],
   ])("judges %s with %s", (goal, _, rounds, outcome, settlement) => {
     expect(statusOf(goal, rounds)).toMatchObject({ outcome, settlement });
     const free = championship(rounds);

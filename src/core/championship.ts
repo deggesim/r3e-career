@@ -12,6 +12,7 @@ import {
 import {
   clamp,
   MAX_CLEAN_HITS,
+  PODIUM_PLACE,
   PRIZE_PER_POINT,
   repairCost,
   START_TRUST,
@@ -164,6 +165,7 @@ export const sponsorStatusOf = (
     reliability: unclassified === 0,
     clean: hits <= MAX_CLEAN_HITS,
     results: isTargetMet(championship),
+    podium: finalPositionOf(championship) <= PODIUM_PLACE,
   }[goal];
   return isMet && !withdrawn
     ? { ...status, outcome: "met", settlement: amount }

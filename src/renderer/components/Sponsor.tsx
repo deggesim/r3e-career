@@ -1,7 +1,12 @@
 import { useTranslation } from "react-i18next";
 import type { Championship } from "../../core/careerYear";
-import { sponsorStatusOf } from "../../core/championship";
+import {
+  finalPositionOf,
+  hasResult,
+  sponsorStatusOf,
+} from "../../core/championship";
 import { MAX_CLEAN_HITS } from "../../core/rules";
+import { positionText } from "../../shared/texts";
 import { useAverage } from "../useAverage";
 import { useMoney } from "../useMoney";
 import { useSponsorGoal } from "../useSponsorGoal";
@@ -20,6 +25,9 @@ export const Sponsor = ({ championship }: { championship: Championship }) => {
     reliability: t("sponsor.unclassified", { races: unclassified }),
     clean: t("sponsor.hits", { hits, max: MAX_CLEAN_HITS }),
     results: average(championship),
+    podium: hasResult(championship)
+      ? positionText(t, finalPositionOf(championship))
+      : "–",
   }[goal];
   return (
     <>

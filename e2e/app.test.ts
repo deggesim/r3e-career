@@ -700,7 +700,7 @@ it("plays a year of two championships through the screens", async () => {
     .getByText(`${WITHDRAWAL_COST} points of reputation`)
     .waitFor();
   await question(leftName)
-    .getByText("You also give back €3,000 to the sponsor.")
+    .getByText("You also give back €1,000 to the sponsor.")
     .waitFor();
   await press("Withdraw");
   await contractOf(leftName).getByText("Withdrawn").waitFor();
@@ -998,7 +998,7 @@ it.each([0, 1])(
       },
       careerCatalog,
     );
-    // The balance is 5,000, and Ostrellon gives 3,000 only with a strong team
+    // The balance is 5,000, and Ostrellon gives 4,000 only with a strong team
     const { offers } = career.year;
     for (const { contract } of offers) delete contract.price;
     Object.assign(offers[dearest]!.contract, { band: "strong", price: 7500 });
@@ -1027,14 +1027,14 @@ it.each([0, 1])(
     await text("From the sponsor: €1,000");
     await seat(dearest).check();
     await seat(2).uncheck();
-    await text("From the sponsor: €3,000");
+    await text("From the sponsor: €4,000");
     expect(await sign.isEnabled()).toBe(true);
     await seat(1 - dearest).check();
-    await text("From the sponsor: €3,000");
+    await text("From the sponsor: €4,000");
     expect(await short.count()).toBe(0);
     await sign.click();
     await heading("Your contracts");
-    expect(balanceOf(await getCareer(window))).toBe(500);
+    expect(balanceOf(await getCareer(window))).toBe(1500);
   },
   60_000,
 );

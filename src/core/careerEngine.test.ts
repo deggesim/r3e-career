@@ -1050,7 +1050,7 @@ describe("signing with a sponsor", () => {
     const seats = seatsIn(career.year.offers.slice(0, 1));
     expect(signingProblem(career, seats, careerCatalog)).toBe("too-expensive");
     expect(canBeSigned(career, seats, careerCatalog)).toBe(true);
-    expect(balanceOf(signWith(career, "reliability"))).toBe(0);
+    expect(balanceOf(signWith(career, "clean"))).toBe(500);
     expect(() => signWith(career, "results")).toThrow("too-expensive");
   });
 
@@ -1066,7 +1066,7 @@ describe("signing with a sponsor", () => {
   });
 
   it("does not open a seat above the best advance", () => {
-    const career = withPrices(7001);
+    const career = withPrices(11_001);
     const seats = seatsIn(career.year.offers.slice(0, 1));
     expect(canBeSigned(career, seats, careerCatalog)).toBe(false);
   });

@@ -273,16 +273,19 @@
     "names": {
       "reliability": "Kelthram",
       "clean": "Dromvaska",
-      "results": "Ostrellon"
+      "results": "Ostrellon",
+      "podium": "Vostrune"
     },
     "goal": "Objectif",
     "goals": {
       "reliability": "Classé à toutes les courses",
-      "clean": "Au plus {{max}} chocs dans le championnat"
+      "clean": "Au plus {{max}} chocs dans le championnat",
+      "podium": "Dans les {{place}} premiers du championnat"
     },
     "soFar": "Jusqu’ici",
     "advanceLabel": "Avance",
     "rule": "Vous recevez le montant maintenant, et encore une fois si vous réussissez. Sinon, vous rendez le double.",
+    "terms": "À la signature {{gain}} · Si vous réussissez, encore {{gain}} · Sinon, {{loss}}",
     "advance": "Du sponsor : {{amount}}",
     "hits": "Chocs : {{hits}} sur {{max}}",
     "unclassified": "Courses non classées : {{races}}",

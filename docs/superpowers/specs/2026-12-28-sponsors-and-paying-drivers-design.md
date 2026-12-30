@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-28, changed on 2026-12-29
 **Status:** Built, not tried in the game. The approaches and the numbers below were chosen by the owner.
+**Changed on 2026-12-30:** a fourth goal, the podium, and a wider spread of amounts. The simulation table
+below is of the three goals before.
 **Changes:** `2026-12-27-economy-design.md`, which left sponsors out, and the known limit "Money piles up
 without a use" of `2026-12-27-many-series-design.md`.
 
@@ -49,9 +51,10 @@ At most one a year, on one of the championships signed that winter. It is option
 
 | Goal        | Met when                                            | Amount, by team: weak / middle / strong |
 | ----------- | --------------------------------------------------- | --------------------------------------- |
-| Reliability | Classified in every race                            | 1,500 / 1,500 / 1,500                   |
+| Reliability | Classified in every race                            | 500 / 500 / 500                         |
 | Clean       | At most 4 hits in the whole championship            | 2,000 / 2,000 / 2,000                   |
-| Results     | The team's target is met on average (`isTargetMet`) | 1,000 / 2,000 / 3,000                   |
+| Results     | The team's target is met on average (`isTargetMet`) | 1,000 / 2,500 / 4,000                   |
+| Podium      | Among the first 3 of the final standings            | 6,000 / 6,000 / 6,000                   |
 
 - The amount is multiplied by the money of the level, like a salary.
 - **When signing:** plus the amount. It counts at once for the seats for sale signed together.
@@ -59,7 +62,7 @@ At most one a year, on one of the championships signed that winter. It is option
   missed. In total: twice the amount gained, or the amount lost.
 - **Withdrawing** before the first result cancels the sponsor with the championship. Later the goal is missed.
 - **Damage not read** counts as no hits.
-- All three goals are always on offer: nothing is drawn or saved with the offers.
+- All four goals are always on offer: nothing is drawn or saved with the offers.
 - Each goal has one invented sponsor name, the same in every language.
 
 Accepted: a player can spend the advance of one championship on a seat in another, then withdraw from the
@@ -95,9 +98,11 @@ chooses the championship. The amounts are those of that championship:
 ```
 Sponsor (optional, one a year)      Championship [ Clio Cup v ]
 (•) None
-( ) Reliability   classified in every race            1,500
-( ) Clean         at most 4 hits in the championship  2,000
-( ) Results       top 16 on average                   1,000
+( ) Reliability   classified in every race
+                  signing +500 · made +500 more · missed -1,000
+( ) Clean         at most 4 hits in the championship
+( ) Results       top 16 on average
+( ) Podium        top 3 in the championship
 You get the amount now, and again if you make it. If you miss, you give back twice as much.
 ```
 

@@ -145,7 +145,7 @@ describe("ladder", () => {
 it("pays a sponsor by goal, band and level", () => {
   const amounts = (band: Band, level: Level) =>
     SPONSOR_GOALS.map((goal) => sponsorAmountOf({ band, level }, goal));
-  expect(amounts("weak", 1)).toEqual([1500, 2000, 1000]);
-  expect(amounts("middle", 2)).toEqual([2250, 3000, 3000]);
-  expect(amounts("strong", 5)).toEqual([6000, 8000, 12_000]);
+  expect(amounts("weak", 1)).toEqual([500, 2000, 1000, 6000]);
+  expect(amounts("middle", 2)).toEqual([750, 3000, 3750, 9000]);
+  expect(amounts("strong", 5)).toEqual([2000, 8000, 16_000, 24_000]);
 });

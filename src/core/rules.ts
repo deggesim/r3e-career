@@ -39,6 +39,8 @@ const PART_PRICES: Record<Part, number> = {
 
 /** Of the whole championship, for the sponsor who wants a clean driver. */
 export const MAX_CLEAN_HITS = 4;
+/** Final place in the championship, for the sponsor who wants to be seen at the top. */
+export const PODIUM_PLACE = 3;
 
 export const repairCost = ({ parts }: Damage): number =>
   Math.round(

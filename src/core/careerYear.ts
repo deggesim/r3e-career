@@ -26,6 +26,8 @@ export type Round = {
   status: "scheduled" | "awaiting-result" | "done";
   /** How many times the race was launched. */
   attempts: number;
+  /** The level of the last launch. Missing in the rounds launched before it was saved. */
+  aiLevel?: number;
   /** Set while awaiting a result: older files are ignored. */
   launchedAtMs?: number;
   report?: RaceReport;

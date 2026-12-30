@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  adviseAiLevel,
   matchingLevel,
   readAiSamples,
   suggestAiLevel,
   type AiSample,
 } from "./aiLevel";
+import { raceResult } from "./fixtures";
 
 // The shape of RaceRoom's file: keys and values are siblings, paired by position
 const FILE = `<AiAdaptation ID="/aiadaptation">
@@ -145,5 +147,27 @@ describe("suggestAiLevel", () => {
       source: "default",
       samples: 0,
     });
+  });
+});
+
+describe("adviseAiLevel", () => {
+  // The AI cars lap in 90 seconds
+  const advise = (bestLapMs: number | undefined, level = 95) =>
+    adviseAiLevel(raceResult([1, 2, 3], 1, { 1: { bestLapMs } }), 1, level);
+
+  it("lowers and raises the level by the gap of the best laps", () => {
+    expect(advise(90_900)).toBe(93);
+    expect(advise(89_100)).toBe(97);
+  });
+
+  it("says nothing for one level, without a lap or past the limit", () => {
+    expect(advise(90_400)).toBeUndefined();
+    expect(advise(undefined)).toBeUndefined();
+    expect(advise(90_900, 80)).toBeUndefined();
+  });
+
+  it("says nothing when no AI car has a lap", () => {
+    const report = raceResult([1, 2], 1, { 2: { bestLapMs: undefined } });
+    expect(adviseAiLevel(report, 1, 95)).toBeUndefined();
   });
 });

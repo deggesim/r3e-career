@@ -496,6 +496,7 @@ export const applyCareerEvent = (
         status: "awaiting-result",
         attempts: round.attempts + 1,
         launchedAtMs: event.atMs,
+        aiLevel: championship.aiLevel,
       });
       return withChampionship(career, launched);
     }

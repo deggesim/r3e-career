@@ -412,6 +412,27 @@
     "addCar": "Actualizar el contenido adquirido",
     "garage": "Contenido adquirido"
   },
+  "ledger": {
+    "title": "Balance",
+    "back": "Volver",
+    "byYear": "Agrupar por año",
+    "reason": "Concepto",
+    "amount": "Importe",
+    "total": "Total",
+    "kinds": {
+      "capital": "Capital inicial",
+      "seat": "Precio del asiento",
+      "sponsor-advance": "Anticipo del patrocinador",
+      "sponsor-bonus": "Pago del patrocinador",
+      "sponsor-penalty": "Penalización del patrocinador",
+      "salary": "Sueldo",
+      "prize": "Premio",
+      "repairs": "Reparaciones",
+      "loan": "Préstamo recibido",
+      "instalment": "Cuota del préstamo",
+      "payoff": "Cancelación anticipada del préstamo"
+    }
+  },
   "garage": {
     "title": "Contenido adquirido",
     "added": "Los coches y circuitos nuevos cuentan a partir del próximo invierno.",

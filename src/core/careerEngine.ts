@@ -3,6 +3,7 @@ import type {
   CareerEvent,
   CareerMessage,
   Championship,
+  LoanMove,
   Offer,
   Round,
   Year,
@@ -22,6 +23,7 @@ import {
   finalPositionOf,
   hasResult,
   isClosed,
+  lastRaceOf,
   nextRaceOf,
   reputationGainOf,
 } from "./championship";
@@ -360,6 +362,21 @@ const changeOwnership = (
   };
 };
 
+/** A loan moves money between two races: it takes the date of the one before. */
+const withLoanMove = (
+  { loanMoves = [], year }: Career,
+  kind: LoanMove["kind"],
+  amount: number,
+): LoanMove[] => [
+  ...loanMoves,
+  {
+    kind,
+    amount,
+    date: lastRaceOf(year)?.round.date ?? `${year.number}-01-01`,
+    year: year.number,
+  },
+];
+
 /** The only way to change a career. Returns a new one, or throws if the event is not allowed now. */
 export const applyCareerEvent = (
   career: Career,
@@ -456,6 +473,7 @@ export const applyCareerEvent = (
         ...career,
         loan: { ...loan, paid: 0 },
         balance: career.balance + loan.amount,
+        loanMoves: withLoanMove(career, "loan", loan.amount),
       };
     }
     case "loan-repaid": {
@@ -466,6 +484,7 @@ export const applyCareerEvent = (
         ...career,
         loan: undefined,
         balance: career.balance - payoffOf(loan),
+        loanMoves: withLoanMove(career, "payoff", payoffOf(loan)),
       };
     }
     case "race-launched": {

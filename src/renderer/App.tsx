@@ -8,6 +8,7 @@ import { CareerList } from "./components/CareerList";
 import { TitleBar } from "./components/TitleBar";
 import { UpdateDialog } from "./components/UpdateDialog";
 import type { Send } from "./screen";
+import { Balance } from "./screens/Balance";
 import { Careers } from "./screens/Careers";
 import { Contracts } from "./screens/Contracts";
 import { Driver } from "./screens/Driver";
@@ -188,6 +189,12 @@ export const App = () => {
                     path="driver"
                     element={
                       <Driver state={ready} catalog={catalog} onSend={send} />
+                    }
+                  />
+                  <Route
+                    path="balance"
+                    element={
+                      <Balance state={ready} catalog={catalog} onSend={send} />
                     }
                   />
                   <Route

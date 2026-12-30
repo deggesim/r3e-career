@@ -412,6 +412,27 @@
     "addCar": "Update the owned content",
     "garage": "Owned content"
   },
+  "ledger": {
+    "title": "Balance sheet",
+    "back": "Back",
+    "byYear": "Group by year",
+    "reason": "Reason",
+    "amount": "Amount",
+    "total": "Total",
+    "kinds": {
+      "capital": "Starting capital",
+      "seat": "Seat price",
+      "sponsor-advance": "Sponsor advance",
+      "sponsor-bonus": "Sponsor payment",
+      "sponsor-penalty": "Sponsor penalty",
+      "salary": "Salary",
+      "prize": "Prize",
+      "repairs": "Repairs",
+      "loan": "Loan received",
+      "instalment": "Loan instalment",
+      "payoff": "Early loan payoff"
+    }
+  },
   "garage": {
     "title": "Owned content",
     "added": "New cars and tracks count from the next winter.",

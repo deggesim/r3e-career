@@ -22,3 +22,8 @@
 .closed {
   color: var(--moss);
 }
+
+.ledger {
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+}

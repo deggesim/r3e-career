@@ -3,7 +3,7 @@
 Electron app that adds a single-player career to RaceRoom. Windows only.
 Read `docs/STATUS.md` first: what works, what was verified on the real game, what comes next.
 Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-careers-design.md` (saves),
-`2026-12-29-bank-design.md` (loans and bankruptcy), `2026-12-29-unknown-driver-design.md` (the way in), `2026-12-27-many-series-design.md`,
+`2026-12-29-bank-design.md` (loans and bankruptcy), `2026-12-30-balance-sheet-design.md`, `2026-12-29-unknown-driver-design.md` (the way in), `2026-12-27-many-series-design.md`,
 `2026-12-28-sponsors-and-paying-drivers-design.md`, `2026-12-27-economy-design.md` (damage and money), `2026-12-26-career-app-design.md`.
 
 ## Structure
@@ -58,6 +58,8 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-ca
   price of a seat and `rookie` (no salary) are written in the contract: a new number for the rest changes the past years too.
 - The loan is saved (`Career.loan`) with its terms, its money goes in `balance` and each instalment in its round. Bankruptcy is derived
   (`bankStatusOf`): the engine then refuses every event but the mail.
+- The balance sheet (`ledger.ts`) is derived like the money, and its movements add up to `balanceOf`: a new way
+  to move money needs its movement there. Loans taken and paid off are saved in `loanMoves`.
 - A car is identified by its livery id. A team is identified by its **name**: one car can have the team
   id of another team. Driver names and car numbers repeat, so they identify nothing.
 - A grid has at most 24 cars. Never assume how many liveries a class has: game updates change it.

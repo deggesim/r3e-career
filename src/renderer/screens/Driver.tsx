@@ -84,7 +84,15 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
                 ? positionText(t, Math.min(...positions))
                 : "–",
             ],
-            [t("money.balance"), money(balanceOf(career))],
+            [
+              t("money.balance"),
+              <>
+                {money(balanceOf(career))}{" "}
+                <Link to="/balance" className={ownStyles.ledger}>
+                  {t("ledger.title")}
+                </Link>
+              </>,
+            ],
             career.loan !== undefined && [
               t("bank.left"),
               money(leftOf(career.loan)),

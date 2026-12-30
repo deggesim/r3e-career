@@ -412,6 +412,27 @@
     "addCar": "Eigene Inhalte aktualisieren",
     "garage": "Eigene Inhalte"
   },
+  "ledger": {
+    "title": "Bilanz",
+    "back": "Zurück",
+    "byYear": "Nach Jahr zusammenfassen",
+    "reason": "Buchung",
+    "amount": "Betrag",
+    "total": "Summe",
+    "kinds": {
+      "capital": "Startkapital",
+      "seat": "Preis des Cockpits",
+      "sponsor-advance": "Vorschuss des Sponsors",
+      "sponsor-bonus": "Zahlung des Sponsors",
+      "sponsor-penalty": "Strafe an den Sponsor",
+      "salary": "Gehalt",
+      "prize": "Preisgeld",
+      "repairs": "Reparaturen",
+      "loan": "Kredit erhalten",
+      "instalment": "Kreditrate",
+      "payoff": "Vorzeitige Kredittilgung"
+    }
+  },
   "garage": {
     "title": "Eigene Inhalte",
     "added": "Neue Autos und Strecken zählen ab dem nächsten Winter.",

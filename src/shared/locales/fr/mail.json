@@ -1,10 +1,132 @@
 {
-  "missed": "Il nous faut vous voir à l’arrivée. Une voiture non classée ne rapporte rien.",
-  "met": "P{{position}} : c’est pour cela que nous vous avons engagé.",
-  "notEnough": "P{{position}} ne suffit pas. Nous attendons le top {{target}} en moyenne.",
-  "trust-low": "La confiance est tombée à {{trust}}. Si elle en reste là, nous ne proposerons pas de nouveau contrat.",
-  "championship-closed": "Le championnat est terminé : P{{position}}, avec une place moyenne de {{average}}. Nous demandions le top {{target}} en moyenne.",
-  "year-summary": "L’année est terminée. Réputation {{change}}, désormais {{reputation}}.",
-  "offers-open_one": "Le marché est ouvert : {{count}} offre pour vous.",
-  "offers-open_other": "Le marché est ouvert : {{count}} offres pour vous."
+  "from": {
+    "bank": "Votre banque",
+    "agent": "Votre agent"
+  },
+  "greeting": {
+    "formal": "Bonjour {{driver}},",
+    "direct": "Salut {{driver}},"
+  },
+  "signature": {
+    "team": "La direction sportive, {{name}}",
+    "sponsor": "Service sponsoring, {{name}}",
+    "bank": "Le service clients",
+    "agent": "Votre agent"
+  },
+  "welcome": {
+    "subject": "{{series}} : votre saison avec nous",
+    "renewal": "Nous repartons ensemble pour une année en {{series}}. Vous connaissez déjà l’équipe, et nous sommes heureux de continuer avec vous.",
+    "paid": "Votre baquet en {{series}} est confirmé et nous avons bien reçu vos {{price}}. Dès aujourd’hui, vous faites partie de l’équipe.",
+    "rookie": "Dans le paddock, peu de gens connaissent votre nom. Nous vous offrons un baquet en {{series}} : montrez à tous ce que vous valez.",
+    "hired": "Nous vous voulions en {{series}} et votre oui nous fait plaisir. Nous vous payons {{salary}} par course.",
+    "target": "Nous attendons le top {{target}} en moyenne, sur tout le championnat. Si la confiance finit sous {{trust}}, nous ne vous proposerons pas de renouvellement.",
+    "firstRace": "La première course : {{track}}, {{date}}."
+  },
+  "race": {
+    "win": {
+      "subject": "Victoire : {{track}}",
+      "1": "Devant tout le monde à l’arrivée. C’est le résultat dont rêve chaque équipe, et c’est vous qui l’avez rapporté.",
+      "2": "Une victoire. Nous avions demandé le top {{target}} en moyenne, et vous nous avez donné bien plus.",
+      "3": "Personne n’a fini devant vous. Savourez : nous courons pour des journées comme celle-ci."
+    },
+    "podium": {
+      "subject": "P{{position}} à {{track}} : podium",
+      "1": "P{{position}}, sur le podium. Notre nom est là où tout le monde regarde.",
+      "2": "Un podium. Pour une équipe comme la nôtre, P{{position}} vaut beaucoup : beau travail.",
+      "3": "P{{position}} : une journée à fêter. Maintenant, on recommence."
+    },
+    "met": {
+      "subject": "P{{position}} à {{track}}",
+      "1": "P{{position}} : c’est pour cela que nous vous avons donné ce baquet.",
+      "2": "P{{position}}, dans l’objectif. Les bonnes saisons se construisent avec des courses comme celle-ci.",
+      "3": "Nous avions demandé le top {{target}} et c’est un P{{position}}. Cela nous convient."
+    },
+    "close": {
+      "subject": "P{{position}} à {{track}} : il manque peu",
+      "1": "P{{position}} ne suffit pas, mais ce n’est pas loin. Nous attendons le top {{target}} en moyenne.",
+      "2": "P{{position}} : un peu en dessous de l’objectif. Une meilleure course suffit à se rattraper.",
+      "3": "Nous espérions le top {{target}} et c’est un P{{position}}. Il manque peu : continuez à pousser."
+    },
+    "far": {
+      "subject": "P{{position}} à {{track}} : trop loin",
+      "1": "P{{position}}, c’est loin du top {{target}} que nous avions demandé. Il nous faut une autre course.",
+      "2": "P{{position}}. Nous ne vous le cachons pas : nous attendions bien plus.",
+      "3": "Une journée difficile : P{{position}}. L’objectif est le top {{target}} en moyenne, et de telles courses vous en éloignent."
+    },
+    "unclassified": {
+      "subject": "{{track}} : pas de classement",
+      "1": "Nous avons besoin de vous à l’arrivée. Une voiture non classée ne rapporte rien.",
+      "2": "Pas de résultat cette fois. Voir l’arrivée passe avant tout, même avant une bonne place.",
+      "3": "Votre nom n’est pas au classement. La prochaine fois, amenez la voiture jusqu’au drapeau."
+    },
+    "trust": "Notre confiance en vous : {{change}}, maintenant {{trust}} sur 100.",
+    "repairs": "La voiture a eu besoin de réparations : votre part est de {{paid}}.",
+    "next": "Prochaine course : {{track}}, {{date}}.",
+    "last": "C’était la dernière course du championnat : nous vous écrirons à part au sujet de la saison."
+  },
+  "trustLow": {
+    "subject": "Votre baquet est menacé",
+    "body": "Notre confiance en vous est tombée à {{trust}} sur 100. Si elle finit le championnat sous {{limit}}, nous ne vous proposerons pas de nouveau contrat.",
+    "advice": "Chaque place mieux que l’objectif fait regagner un point."
+  },
+  "closed": {
+    "subject": "{{series}} : le bilan",
+    "champion": "Le titre en {{series}} est à vous, et un peu à nous aussi. Merci pour cette saison.",
+    "met": "Le championnat est terminé : P{{position}} au classement final. Vous avez fait ce que nous avions demandé, merci.",
+    "missed": "Le championnat est terminé : P{{position}} au classement final. Ce n’est pas ce que nous avions demandé.",
+    "average": "Votre place moyenne a été {{average}}. L’objectif était le top {{target}}."
+  },
+  "sponsorSigned": {
+    "subject": "{{series}} : notre accord",
+    "reliability": "Nous voulons que notre nom se voie à chaque arrivée. Nous demandons une seule chose : un classement dans toutes les courses en {{series}}.",
+    "clean": "Nous aimons la conduite propre. Nous demandons au plus {{max}} chocs dans tout le championnat, {{series}}.",
+    "results": "Nous voulons notre nom sur une voiture qui fait son travail. Nous demandons le top {{target}} en moyenne en {{series}}.",
+    "podium": "Nous visons haut. Nous demandons le top {{place}} au classement final en {{series}}.",
+    "terms": "Nous vous avons déjà versé {{amount}}. Si vous atteignez l’objectif, nous vous versons encore {{amount}}. Sinon, vous nous rendez {{penalty}}."
+  },
+  "sponsorClosed": {
+    "met": {
+      "subject": "Objectif atteint",
+      "body": "Vous avez atteint l’objectif que nous avions fixé en {{series}}. Merci d’avoir si bien porté notre nom."
+    },
+    "missed": {
+      "subject": "Objectif manqué",
+      "body": "{{series}} : le championnat est terminé et l’objectif que nous avions fixé n’a pas été atteint."
+    },
+    "withdrawn": {
+      "subject": "Vous avez quitté {{series}}",
+      "body": "Vous avez quitté {{series}} avant la fin : notre objectif ne peut plus être atteint."
+    },
+    "bonus": "Comme convenu, nous vous versons encore {{amount}}.",
+    "penalty": "Comme convenu, vous nous rendez {{amount}}."
+  },
+  "loanGranted": {
+    "subject": "Votre prêt de {{amount}}",
+    "body": "Nous avons versé {{amount}} sur votre compte.",
+    "terms": "Vous le remboursez en {{races}} échéances de {{instalment}} au plus, une après chaque course. Les intérêts sont de {{interest}} en tout.",
+    "warning": "Si vous passez sous zéro avec le prêt en cours, ou si une échéance ne peut pas être payée, votre carrière est finie."
+  },
+  "loanRepaid": {
+    "subject": "Prêt remboursé",
+    "body": "Le prêt de {{amount}} est remboursé : vous ne nous devez plus rien.",
+    "again": "S’il vous en faut un autre, vous pouvez le demander à tout moment."
+  },
+  "bankrupt": {
+    "subject": "Faillite",
+    "body": "Votre compte est sous zéro et aucun prêt ne peut plus le sauver. Nous devons le fermer.",
+    "end": "Votre carrière s’arrête ici. Vos résultats restent, et vous pouvez les revoir quand vous voulez."
+  },
+  "year": {
+    "subject": "{{year}} : le bilan",
+    "up": "Votre réputation a grandi : {{change}}, maintenant {{reputation}} sur 100. Le paddock parle de vous.",
+    "down": "Votre réputation a baissé : {{change}}, maintenant {{reputation}} sur 100. L’année a été difficile.",
+    "same": "Votre réputation reste à {{reputation}} sur 100. Le paddock n’a pas changé d’avis sur vous.",
+    "meaning": "C’est la première chose que les équipes regardent quand elles attribuent leurs baquets."
+  },
+  "offers": {
+    "subject": "Le marché est ouvert",
+    "body_one": "J’ai sur mon bureau {{count}} offre pour {{year}}.",
+    "body_other": "J’ai sur mon bureau {{count}} offres pour {{year}}.",
+    "advice": "Avant de signer, regardez l’objectif, l’argent et les dates. Vous pouvez courir au plus {{max}} championnats par an."
+  }
 }

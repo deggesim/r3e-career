@@ -1,6 +1,5 @@
 import type { TFunction } from "i18next";
 import { missingLayouts } from "../core/calendar";
-import type { CareerMessage } from "../core/careerYear";
 import type { CareerCatalog } from "../core/catalog";
 import { ownsCarOf, type Owned } from "../core/ownership";
 
@@ -111,34 +110,15 @@ export const debriefReason = (
   return places > max ? `${reason} ${t("debrief.limit", { max })}` : reason;
 };
 
-export const mailText = (
-  /** Of the letters. */
-  t: TFunction<"mail">,
-  language: string,
-  { kind, params }: CareerMessage,
-) => {
-  switch (kind) {
-    case "race-comment": {
-      const { position, target } = params;
-      if (position === undefined) return t("missed");
-      return Number(position) <= Number(target)
-        ? t("met", { position })
-        : t("notEnough", { position, target });
-    }
-    case "trust-low":
-      return t("trust-low", { trust: params.trust });
-    case "championship-closed":
-      return t("championship-closed", {
-        position: params.finalPosition,
-        average: averageText(language, Number(params.averagePlace)),
-        target: params.target,
-      });
-    case "year-summary":
-      return t("year-summary", {
-        change: signed(Number(params.reputationChange)),
-        reputation: params.reputation,
-      });
-    case "offers-open":
-      return t("offers-open", { count: Number(params.offers) });
+/** The number of the layout when a game update removed it. */
+export const layoutOf = (
+  { tracks }: CareerCatalog,
+  layoutId: number,
+  t: TFunction,
+): { track: string; layout?: string } => {
+  for (const { name, layouts } of tracks) {
+    const layout = layouts.find(({ id }) => id === layoutId);
+    if (layout) return { track: name, layout: layout.name };
   }
+  return { track: t("unknownLayout", { layoutId }) };
 };

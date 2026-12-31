@@ -23,10 +23,11 @@ import { termsOf } from "../../core/ladder";
 import { RENEWAL_TRUST, ROUNDS } from "../../core/rules";
 import { seriesOf, SESSIONS, raceMinutesOf } from "../../core/series";
 import type { ReadyState } from "../../shared/contracts";
+import { letterOf } from "../../shared/letters";
 import {
+  layoutOf,
   dateText,
   debriefReason,
-  mailText,
   percentText,
   positionText,
   signed,
@@ -38,7 +39,6 @@ import { NextYear } from "../components/NextYear";
 import { OwnershipForm } from "../components/OwnershipForm";
 import { Picture } from "../components/Picture";
 import { Standings } from "../components/Standings";
-import { layoutOf } from "../lookup";
 import type { ScreenProps } from "../screen";
 import { useAverage } from "../useAverage";
 import { useMoney } from "../useMoney";
@@ -501,7 +501,7 @@ const Championships = ({
 /** The newest messages, before the player asks for all. */
 const NEWEST = 5;
 
-const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
+const Mail = ({ state, catalog, onSend }: ScreenProps) => {
   const { t, i18n } = useTranslation();
   const { messages, year } = state.career;
   const [isOpen, setIsOpen] = useState(false);
@@ -559,7 +559,12 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
                   .join(" · ")}
               </p>
               <p className={read ? undefined : styles.unread}>
-                {mailText(i18n.getFixedT(null, "mail"), i18n.language, message)}
+                {letterOf(
+                  message,
+                  state.career,
+                  catalog,
+                  i18n,
+                )?.paragraphs.join(" ")}
               </p>
               {!read && (
                 <button
@@ -643,7 +648,7 @@ export const Home = (props: ScreenProps) => {
             />
           </section>
         )}
-        <Mail state={props.state} onSend={props.onSend} />
+        <Mail {...props} />
       </div>
     </>
   );

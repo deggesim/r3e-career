@@ -1,11 +1,8 @@
-import { describe, expect, it } from "vitest";
-import type { CareerMessage } from "../core/careerYear";
-import { createI18n } from "./i18n";
+import { expect, it } from "vitest";
 import {
   averageText,
   dateText,
   gapText,
-  mailText,
   moneyText,
   percentText,
   timeText,
@@ -47,48 +44,4 @@ it("writes a date in the language of the player, whatever the time zone", () => 
 it("writes an average with one decimal", () => {
   expect(averageText("en", 3)).toBe("3.0");
   expect(averageText("it", 11 / 3)).toBe("3,7");
-});
-
-describe("mailText", () => {
-  const write = (
-    kind: CareerMessage["kind"],
-    params: CareerMessage["params"],
-    language: "en" | "it" = "en",
-  ) =>
-    mailText(createI18n(language).getFixedT(null, "mail"), language, {
-      id: "1",
-      year: 2027,
-      kind,
-      params,
-      read: false,
-    });
-
-  it("comments a race by its own place", () => {
-    expect(write("race-comment", { target: 16 })).toContain("not classified");
-    expect(write("race-comment", { position: 16, target: 16 })).toBe(
-      "P16: that is what we signed you for.",
-    );
-    expect(write("race-comment", { position: 17, target: 16 })).toBe(
-      "P17 is not enough. We expect the top 16 on average.",
-    );
-  });
-
-  it("closes a championship with the place and the average", () => {
-    const params = { finalPosition: 18, averagePlace: 9.4, target: 16 };
-    expect(write("championship-closed", params)).toBe(
-      "The championship is over: P18, with an average place of 9.4. We asked for the top 16 on average.",
-    );
-    expect(write("championship-closed", params, "it")).toContain("9,4");
-  });
-
-  it("closes a year with the reputation", () => {
-    expect(write("year-summary", { reputationChange: 7, reputation: 27 })).toBe(
-      "The year is over. Reputation +7, now 27.",
-    );
-  });
-
-  it("counts the offers of a winter", () => {
-    expect(write("offers-open", { offers: 1 })).toContain("1 offer for you");
-    expect(write("offers-open", { offers: 5 })).toContain("5 offers for you");
-  });
 });

@@ -27,7 +27,7 @@ Requires Node 22.18 or later.
 npm ci
 npm run dev        # start the app
 npm run lint
-npm run dead-code  # unused files, exports and dependencies, with fallow
+npm run dead-code  # unused files, exports and dependencies, import cycles, with fallow
 npm test           # unit tests
 npm run test:app   # build the app and test it in a real window
 npm run game-check # check the series and simulate careers, with RaceRoom installed

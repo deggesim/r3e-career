@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "dead-code": "fallow dead-code",
+    "dead-code": "fallow --only-analyses dead-code,architecture",
     "test": "vitest run --dir src",
     "test:app": "install-electron && npm run build && vitest run --dir e2e",
     "game-check": "vitest run --dir tools --disableConsoleIntercept",

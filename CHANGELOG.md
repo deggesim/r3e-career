@@ -1,3 +1,16 @@
+# [0.18.0](https://github.com/deggesim/r3e-career/compare/v0.17.0...v0.18.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* start RaceRoom only when needed, open the app in a normal window [skip ci] ([#31](https://github.com/deggesim/r3e-career/issues/31)) ([bb0e7ef](https://github.com/deggesim/r3e-career/commit/bb0e7ef90b9113982399159e5f07b66a3a767b2d))
+
+
+### Features
+
+* ask for confirmation before the actions that weigh on a career [skip ci] ([#32](https://github.com/deggesim/r3e-career/issues/32)) ([75d7b51](https://github.com/deggesim/r3e-career/commit/75d7b51451ad8235e1cff1c4b0e425d6dc19a136))
+* suggest another AI level after the first race ([#33](https://github.com/deggesim/r3e-career/issues/33)) ([f9fad33](https://github.com/deggesim/r3e-career/commit/f9fad33a33f804a93161c322101f9ad3b22cfb0d))
+
 # [0.17.0](https://github.com/deggesim/r3e-career/compare/v0.16.0...v0.17.0) (2026-12-30)
 
 

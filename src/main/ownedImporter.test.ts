@@ -125,3 +125,15 @@ it("is done only when the menu is back, also when cancelled while reading", asyn
   await readOwnedPictures(menu, () => wanted);
   expect(address).toBe(START);
 });
+
+it("minimizes the game after reading, unless cancelled", async () => {
+  let minimized = 0;
+  const { menu } = fakeMenu();
+  const minimize = async () => {
+    minimized++;
+  };
+  await readOwnedPictures({ ...menu, minimize }, always);
+  expect(minimized).toBe(1);
+  await readOwnedPictures({ ...fakeMenu().menu, minimize }, () => false);
+  expect(minimized).toBe(1);
+});

@@ -15,9 +15,10 @@ import path from "node:path";
 import icon from "../../build/icon.png?asset";
 import type { AppCommand } from "../shared/contracts";
 import { createAppHost } from "./appHost";
+import { createCloseGuard } from "./closeGuard";
 import { createDamageReader } from "./damageReader";
 import { findSteamFolders } from "./gameFiles";
-import { createLauncher, evaluate } from "./launcher";
+import { closeGame, createLauncher, evaluate, isGameRunning } from "./launcher";
 import { readOwnedPictures, type ImportOutcome } from "./ownedImporter";
 
 const { autoUpdater } = electronUpdater;
@@ -76,6 +77,7 @@ const start = async (): Promise<void> => {
     (await dialog.showOpenDialog(window, options)).filePaths[0];
 
   const launcher = createLauncher(findSteamFolders);
+  let updating = false;
   const host = createAppHost({
     userDataFolder: app.getPath("userData"),
     resultsFolder,
@@ -122,6 +124,7 @@ const start = async (): Promise<void> => {
             open: launcher.openMenu,
             evaluate,
             sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+            minimize: launcher.hideGame,
           },
           isWanted,
         );
@@ -146,6 +149,8 @@ const start = async (): Promise<void> => {
       } finally {
         autoUpdater.removeListener("download-progress", forward);
       }
+      // The installer waits for the app to leave: no question then
+      updating = true;
       autoUpdater.quitAndInstall();
     },
     // It never takes the focus: the player may still be in the game
@@ -169,6 +174,31 @@ const start = async (): Promise<void> => {
     else window.maximize();
   });
   ipcMain.on("window:close", () => window.close());
+
+  const guardClose = createCloseGuard({
+    isGameRunning,
+    closeGame,
+    close: () => window.destroy(),
+    ask: async () => {
+      const texts = host.closeTexts();
+      if (window.isMinimized()) window.restore();
+      const choices = ["app", "both", "cancel"] as const;
+      const { response } = await dialog.showMessageBox(window, {
+        type: "question",
+        message: texts.message,
+        buttons: choices.map((choice) => texts[choice]),
+        cancelId: 2,
+        noLink: true,
+      });
+      return choices[response]!;
+    },
+  });
+  window.on("close", (event) => {
+    // The automated test never looks for the game
+    if (testResults || updating) return;
+    event.preventDefault();
+    void guardClose();
+  });
 
   app.on("second-instance", () => {
     if (window.isMinimized()) window.restore();

@@ -46,6 +46,7 @@ import {
 } from "../shared/contracts";
 import type { DamageReader } from "./damageReader";
 import { findGame, readGameData } from "./gameFiles";
+import type { CloseChoice } from "./closeGuard";
 import type { ImportOutcome } from "./ownedImporter";
 import { createResultWatcher, type ResultWatcher } from "./resultWatcher";
 import { loadSettings, updateSettings } from "./settings";
@@ -112,6 +113,8 @@ export type AppHost = {
   offerUpdate: (version: string) => Promise<void>;
   /** Stops watching the results folder and the car. */
   close: () => void;
+  /** The question asked when the window closes with RaceRoom open, in the player's language. */
+  closeTexts: () => Record<"message" | CloseChoice, string>;
 };
 
 const OK: CommandResult = { ok: true };
@@ -1021,5 +1024,11 @@ export const createAppHost = ({
     handle: (command) =>
       handle(command).catch((error: Error) => fail(error.message)),
     close: stopWatching,
+    closeTexts: () => ({
+      message: t("quit.message"),
+      app: t("quit.app"),
+      both: t("quit.both"),
+      cancel: t("quit.cancel"),
+    }),
   };
 };

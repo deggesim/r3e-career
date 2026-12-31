@@ -31,6 +31,12 @@
       "unreadable": "Die Liste deiner Inhalte konnte nicht gelesen werden. Versuche es erneut oder wähle von Hand."
     }
   },
+  "quit": {
+    "message": "RaceRoom läuft noch.",
+    "app": "Nur die App schließen",
+    "both": "Auch das Spiel schließen",
+    "cancel": "Abbrechen"
+  },
   "noRaceWaiting": "Kein Rennen wartet auf ein Ergebnis.",
   "notAResult": "Diese Datei ist kein Rennergebnis von RaceRoom.",
   "unrelatedResult": "Dieses Ergebnis gehört nicht zu dem Rennen, auf das die Karriere wartet.",

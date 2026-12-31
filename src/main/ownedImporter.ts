@@ -34,10 +34,11 @@ type Menu = {
   open: () => Promise<Page>;
   evaluate: (page: Page, expression: string) => Promise<unknown>;
   sleep: (ms: number) => Promise<unknown>;
+  minimize?: () => Promise<void>;
 };
 
 export const readOwnedPictures = async (
-  { open, evaluate, sleep }: Menu,
+  { open, evaluate, sleep, minimize }: Menu,
   isWanted: () => boolean,
 ): Promise<ImportOutcome> => {
   const unreadable = { failure: "unreadable" } as const;
@@ -106,5 +107,7 @@ export const readOwnedPictures = async (
       (now) => now === address,
       () => true,
     );
+    // A cancelled reading may have left the game to a race
+    if (isWanted()) await minimize?.();
   }
 };

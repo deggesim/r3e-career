@@ -76,7 +76,7 @@ const findMenu = async (): Promise<Page | undefined> =>
       type === "page" && url.startsWith(MENU) && !url.includes("/game-menu/"),
   );
 
-const isGameRunning = async (): Promise<boolean> => {
+export const isGameRunning = async (): Promise<boolean> => {
   if (process.platform !== "win32") return false;
   const { stdout } = await run("tasklist", [
     "/FI",
@@ -116,7 +116,7 @@ const startGame = async (steamFolders: string[]): Promise<void> => {
 };
 
 /** Windows PowerShell does it, so the app needs no native library. */
-const showGame = async (): Promise<void> => {
+const moveGameWindow = async (script: string): Promise<void> => {
   await run(
     "powershell.exe",
     [
@@ -129,11 +129,25 @@ Add-Type -Namespace R3E -Name Window -MemberDefinition '
 [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int command);
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);'
 $window = (Get-Process ${path.parse(GAME_PROCESS).name}).MainWindowHandle
-if ([R3E.Window]::IsIconic($window)) { [void][R3E.Window]::ShowWindowAsync($window, 9); Start-Sleep -Milliseconds 300 }
-if (-not [R3E.Window]::SetForegroundWindow($window)) { throw 'Windows kept the game behind.' }`,
+${script}`,
     ],
     { windowsHide: true, timeout: 15_000 },
   );
+};
+
+const showGame = (): Promise<void> =>
+  moveGameWindow(
+    `if ([R3E.Window]::IsIconic($window)) { [void][R3E.Window]::ShowWindowAsync($window, 9); Start-Sleep -Milliseconds 300 }
+if (-not [R3E.Window]::SetForegroundWindow($window)) { throw 'Windows kept the game behind.' }`,
+  );
+
+// 6 is SW_MINIMIZE
+const minimizeGame = (): Promise<void> =>
+  moveGameWindow(`[void][R3E.Window]::ShowWindowAsync($window, 6)`);
+
+/** Without /F the game is asked to close, as with its X. */
+export const closeGame = async (): Promise<void> => {
+  await run("taskkill", ["/IM", GAME_PROCESS], { windowsHide: true });
 };
 
 /** What touches Windows: tests replace it. */
@@ -141,6 +155,7 @@ export type GameSystem = {
   isGameRunning: () => Promise<boolean>;
   startGame: (steamFolders: string[]) => Promise<void>;
   showGame: () => Promise<void>;
+  minimizeGame: () => Promise<void>;
 };
 
 const warn = (what: string, error: unknown): void =>
@@ -167,7 +182,12 @@ const waitForGarage = async (isWanted: () => boolean): Promise<void> => {
 
 export const createLauncher = (
   findSteamFolders: () => Promise<string[]>,
-  system: GameSystem = { isGameRunning, startGame, showGame },
+  system: GameSystem = {
+    isGameRunning,
+    startGame,
+    showGame,
+    minimizeGame,
+  },
 ) => {
   // Shared by all who need the menu: Steam must not be asked twice while the game starts
   let opening: Promise<Page> | undefined;
@@ -241,5 +261,10 @@ export const createLauncher = (
     }
   };
 
-  return { openMenu, launchRace };
+  const hideGame = (): Promise<void> =>
+    system
+      .minimizeGame()
+      .catch((error: unknown) => warn("Game window not minimized:", error));
+
+  return { openMenu, launchRace, hideGame };
 };

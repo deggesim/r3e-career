@@ -77,6 +77,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - **A long race** (45 minutes or more) started by the app in the real game.
 - **The import of owned content** with the game closed, from the installed app, and with a menu not in
   English. Which of the 130 cars has no picture is not known.
+- **Closing and minimizing the game** on the real RaceRoom: only in tests. A race started right after the import
+  finds the game minimized.
 - **Export and import of careers** through the real dialogs of Windows: the test answers them by itself.
 - **A whole year in the game**, with two championships.
 - **A race with 24 cars imported by the app.** The one seen in the game was read outside the app.
@@ -129,8 +131,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - The damage is the sum of the drops, not the last value: a repair in the pits does not erase it. The
   total survives the end of the race, because the result is imported a few seconds later. _Return to
   garage_ repairs the car too, before the import.
-- RaceRoom is started only for a race or for the import of owned content, never with the app, and the app never
-  minimizes it.
+- RaceRoom is started only for a race or for the import of owned content, never with the app. The app minimizes
+  it after that import, and closes it only when the player asks while closing the app.
 - An update is downloaded only when the player asks: the app closes at the end, and with it goes the damage of
   a race in progress. The check runs once, at the start; when it fails, only the log says so.
 - The pictures of the cars and tracks are asked to RaceRoom's site with an address found by trying, the same as

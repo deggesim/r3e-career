@@ -59,8 +59,7 @@ RaceRoom 0.9.9.43 on Windows, 26 to 28 December 2026. What the app did was tried
 | One AI level is worth 0.47% of a lap: 0.6% under level 95, 0.3% above    | Clio Cup, levels 85, 95 and 105 on 2 tracks, 28 Dec 2026 |
 | Races at a fixed level are recorded in `aiadaptation.xml`                | Compared with the result files, 28 December 2026         |
 | Between two races the AI finishing order is close to random              | The owner's result files, 28 December                    |
-| The app opens the game, minimizes it, and shows it in the garage         | Packaged copy, 28 December: menu in 11 s, race in 8 s    |
-| A race loads while the game is minimized                                 | `npm run race-test` and the packaged copy, 28 December   |
+| The app opens the game and shows it in the garage                        | Packaged copy, 28 December: menu in 11 s, race in 8 s    |
 
 The import of owned content, tried on 28 December 2026 with the game open and in English: 129 of the 130
 cars that the page declares and 65 of 65 tracks, in 28 seconds, with the menu back where it was. The career
@@ -82,8 +81,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - **A series that drops under 16 liveries after a game update** during its championship. Only in tests.
 - **Racing on when the player's own livery has left the game.** The app still sends its id, with the car of
   the last result. Only in tests.
-- **RaceRoom in the background** in exclusive full screen, in VR, with a slow start of the game, and with the
-  import of owned content. The window was tried only with `windowMode` 1, on one PC.
+- **Bringing the game to the front** in exclusive full screen and in VR. The window was tried only with
+  `windowMode` 1, on one PC.
 - **The guided launcher with chosen rivals.** It cannot ask for them one by one, so the result is doubtful.
 - **`npm run race-test` after its last changes:** reading the result again and checking the options.
 - **German, French and Spanish texts:** not read by native speakers.
@@ -128,8 +127,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
 - The damage is the sum of the drops, not the last value: a repair in the pits does not erase it. The
   total survives the end of the race, because the result is imported a few seconds later. _Return to
   garage_ repairs the car too, before the import.
-- The installed app starts RaceRoom by itself and minimizes it. A game that is already open is never minimized:
-  the player may be driving. `npm run dev` does not start it.
+- RaceRoom is started only for a race or for the import of owned content, never with the app, and the app never
+  minimizes it.
 - An update is downloaded only when the player asks: the app closes at the end, and with it goes the damage of
   a race in progress. The check runs once, at the start; when it fails, only the log says so.
 - The pictures of the cars and tracks are asked to RaceRoom's site with an address found by trying, the same as

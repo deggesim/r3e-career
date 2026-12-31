@@ -86,6 +86,12 @@ const launch = async (extraEnv: Record<string, string> = {}) => {
 const screenOf = (window: Page) => ({
   press: (name: string | RegExp) =>
     window.getByRole("button", { name, exact: true }).click(),
+  /** The yes of the dialog that asks before an action. */
+  agree: (name: string) =>
+    window
+      .getByRole("dialog")
+      .getByRole("button", { name, exact: true })
+      .click(),
   heading: (name: string | RegExp) =>
     window.getByRole("heading", { name }).waitFor(),
   text: (text: string | RegExp) => window.getByText(text).first().waitFor(),
@@ -213,11 +219,10 @@ it("opens on a new career when the game is known", async () => {
     app!.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()[0]!.isMaximized(),
     );
+  await press("Maximize or restore");
   await vi.waitFor(async () => expect(await isMaximized()).toBe(true));
   await press("Maximize or restore");
   await vi.waitFor(async () => expect(await isMaximized()).toBe(false));
-  await press("Maximize or restore");
-  await vi.waitFor(async () => expect(await isMaximized()).toBe(true));
   await window.getByRole("button", { name: "Close" }).waitFor();
   await press("Language: English");
   await press("Italiano");
@@ -342,6 +347,7 @@ it("plays a year of two championships through the screens", async () => {
   await window.waitForTimeout(500);
   await heading(/Offers for/);
   await sign.click();
+  await screenOf(window).agree("Sign");
 
   await heading("Your contracts");
   for (const [name, count] of [
@@ -355,6 +361,7 @@ it("plays a year of two championships through the screens", async () => {
     const contract = window.getByRole("region", { name });
     await contract.getByLabel("AI level").fill("95");
     await contract.getByRole("button", { name: "Confirm the level" }).click();
+    await screenOf(window).agree("Confirm the level");
     if (name === CLIO)
       // On to the next championship without a level
       await expectFocusOn(
@@ -372,6 +379,7 @@ it("plays a year of two championships through the screens", async () => {
   expect(await confirm.isDisabled()).toBe(true);
   await clio.getByLabel("AI level").fill("96");
   await confirm.click();
+  await screenOf(window).agree("Confirm the level");
   await clio.getByRole("status").getByText("Saved: 96.").waitFor();
   expect(await confirm.isDisabled()).toBe(true);
   expect(await window.getByRole("alert").count()).toBe(0);
@@ -684,6 +692,7 @@ it("plays a year of two championships through the screens", async () => {
   await sponsored.selectOption(seriesOf(earliest).name);
   await sponsor.getByRole("radio", { name: /Kelthram/ }).check();
   await sign.click();
+  await screenOf(window).agree("Sign");
   await heading("Your contracts");
 
   // Before its first result a championship is left for nothing, and disappears
@@ -691,9 +700,10 @@ it("plays a year of two championships through the screens", async () => {
   const withdraw = (name: string) =>
     contractOf(name).getByRole("button", { name: "Withdraw…" });
   const question = (name: string) =>
-    window.getByRole("group", { name: `Withdraw from ${name}?` });
+    window.getByRole("dialog", { name: `Withdraw from ${name}?` });
   await withdraw(PORSCHE).click();
-  await expectFocusOn(question(PORSCHE));
+  // The focus is on the no
+  await expectFocusOn(question(PORSCHE).getByRole("button", { name: "Stay" }));
   await question(PORSCHE).getByText("so it costs nothing").waitFor();
   await press("Stay");
   await expectFocusOn(withdraw(PORSCHE));
@@ -802,7 +812,11 @@ it("keeps many careers, and takes them to another installation", async () => {
   await open("Careers");
   await heading("Ada");
   await press(/^Delete: Career \d{4}-\d\d-\d\d$/);
-  await expectFocusOn(window.getByRole("group", { name: /^Delete Career/ }));
+  await expectFocusOn(
+    window
+      .getByRole("dialog", { name: /^Delete Career/ })
+      .getByRole("button", { name: "Cancel" }),
+  );
   await press("Delete");
   await text("Open now");
   expect(await window.getByRole("heading", { level: 2 }).count()).toBe(1);
@@ -979,6 +993,7 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   await text("1 of 3 seats · To pay when signing: €2,000");
   await choose("Dromvaska");
   await press("Sign");
+  await screenOf(window).agree("Sign");
   await heading("Your contracts");
   await window
     .getByRole("region", { name: nameOf(clash) })
@@ -1063,6 +1078,7 @@ it.each([0, 1])(
     await text("From the sponsor: €4,000");
     expect(await short.count()).toBe(0);
     await sign.click();
+    await screenOf(window).agree("Sign");
     await heading("Your contracts");
     expect(balanceOf(await getCareer(window))).toBe(1500);
   },
@@ -1104,6 +1120,12 @@ it("lends money for a seat to a driver who is not below zero", async () => {
   await window.getByText("Ask for a loan").click();
   // The buttons are inside the form of the offers: they must not sign
   await press("Take €10,000");
+  // A no leaves the bank as it was
+  await screenOf(window).agree("Cancel");
+  await window.getByRole("dialog").waitFor({ state: "detached" });
+  expect((await getCareer(window)).loan).toBeUndefined();
+  await press("Take €10,000");
+  await screenOf(window).agree("Take €10,000");
   await expectFocusOn(window.getByRole("heading", { name: "Bank" }));
   expect((await getCareer(window)).year.phase).toBe("offers");
   await text("Pay it off now with €10,000");
@@ -1195,6 +1217,7 @@ it("lends money to a driver below zero, once, and ends the career of who falls a
   const devTools = await window.context().newCDPSession(window);
   await devTools.send("Emulation.setCPUThrottlingRate", { rate: 6 });
   await loan("€10,000").click();
+  await screenOf(window).agree("Take €10,000");
   await expectFocusOn(window.getByRole("heading", { name: "Bank" }));
   await devTools.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await window.getByRole("button", { name: "Race" }).waitFor();

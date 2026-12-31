@@ -266,7 +266,8 @@
     "racesLeft": "Verbleibende Raten",
     "payoff": "Wenn du ihn jetzt ablöst, zahlst du {{amount}} und sparst {{saved}} an künftigen Zinsen.",
     "payoffMissing": "Dir fehlen {{missing}}.",
-    "payOff": "Kredit ablösen"
+    "payOff": "Kredit ablösen",
+    "confirmTitle": "Kredit über {{amount}} aufnehmen?"
   },
   "sponsor": {
     "title": "Sponsor",
@@ -295,7 +296,8 @@
     "met": "Ziel erreicht: noch einmal {{amount}}.",
     "missed": "Ziel verfehlt: Du hast {{amount}} zurückgezahlt.",
     "withdrawFree": "Der Vorschuss des Sponsors geht zurück.",
-    "withdrawCost": "Du zahlst auch {{amount}} an den Sponsor zurück."
+    "withdrawCost": "Du zahlst auch {{amount}} an den Sponsor zurück.",
+    "confirmTitle": "Bei {{name}} unterschreiben?"
   },
   "mail": {
     "missed": "Wir brauchen dich im Ziel. Ein nicht gewertetes Auto bringt nichts nach Hause.",
@@ -393,7 +395,8 @@
     "withdrawCost": "Am Ende des Jahres zählt es als {{points}} verlorene Punkte Ansehen. Das Team bietet dir keinen neuen Vertrag an, und du bekommst kein Geld zurück.",
     "withdrawNow": "Aussteigen",
     "stay": "Bleiben",
-    "withdrawWaiting": "Solange ein Rennen auf sein Ergebnis wartet, kannst du nicht aussteigen."
+    "withdrawWaiting": "Solange ein Rennen auf sein Ergebnis wartet, kannst du nicht aussteigen.",
+    "confirmTitle": "KI-Stärke für {{series}} auf {{level}} setzen?"
   },
   "driver": {
     "reputation": "Ansehen",

@@ -39,11 +39,7 @@ const createWindow = (): BrowserWindow => {
       sandbox: true,
     },
   });
-  window.once("ready-to-show", () => {
-    // Before show(), or the small window is seen for a moment
-    window.maximize();
-    window.show();
-  });
+  window.once("ready-to-show", () => window.show());
 
   // The window shows this app only: no pop-ups and no other pages
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
@@ -185,10 +181,6 @@ const start = async (): Promise<void> => {
     await window.loadFile(
       path.join(import.meta.dirname, "../renderer/index.html"),
     );
-
-  // Not in development, which restarts often, nor in the automated tests
-  if (app.isPackaged && (await host.getState()).status !== "game-not-found")
-    void launcher.prepareGame();
 
   // The player decides: nothing is downloaded before
   autoUpdater.autoDownload = false;

@@ -266,7 +266,8 @@
     "racesLeft": "Instalments left",
     "payoff": "Pay it off now with {{amount}}, and you save the {{saved}} of interest still to come.",
     "payoffMissing": "You are {{missing}} short.",
-    "payOff": "Pay off the loan"
+    "payOff": "Pay off the loan",
+    "confirmTitle": "Take the loan of {{amount}}?"
   },
   "sponsor": {
     "title": "Sponsor",
@@ -295,7 +296,8 @@
     "met": "Goal met: {{amount}} more.",
     "missed": "Goal missed: you gave back {{amount}}.",
     "withdrawFree": "The advance of the sponsor goes back.",
-    "withdrawCost": "You also give back {{amount}} to the sponsor."
+    "withdrawCost": "You also give back {{amount}} to the sponsor.",
+    "confirmTitle": "Sign with {{name}}?"
   },
   "mail": {
     "missed": "We need you at the finish. A car that is not classified brings nothing home.",
@@ -393,7 +395,8 @@
     "withdrawCost": "At the end of the year it counts as {{points}} points of reputation lost. The team will not offer you a new contract, and you get no money back.",
     "withdrawNow": "Withdraw",
     "stay": "Stay",
-    "withdrawWaiting": "You cannot withdraw while a race waits for its result."
+    "withdrawWaiting": "You cannot withdraw while a race waits for its result.",
+    "confirmTitle": "Set the AI level of {{series}} to {{level}}?"
   },
   "driver": {
     "reputation": "Reputation",

@@ -8,6 +8,7 @@ import {
   type CareerEntry,
 } from "../../shared/contracts";
 import type { Send } from "../screen";
+import { ConfirmDialog } from "./ConfirmDialog";
 import styles from "./CareerList.module.css";
 import { Icon } from "./Icon";
 
@@ -21,12 +22,11 @@ type CareerRowProps = {
 const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const [step, setStep] = useState<"show" | "rename" | "delete">("show");
+  const [step, setStep] = useState<"show" | "rename">("show");
+  const [isAsking, setIsAsking] = useState(false);
   const [name, setName] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const question = useRef<HTMLDivElement>(null);
   const renameButton = useRef<HTMLButtonElement>(null);
-  const deleteButton = useRef<HTMLButtonElement>(null);
   const { id, isOpen } = career;
   const saved = "problem" in career ? undefined : career;
   // The folder starts with the date
@@ -38,9 +38,8 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
 
   /** The pressed button goes away: the focus goes to what takes its place. */
   const go = (next: typeof step) => {
-    const back = step === "delete" ? deleteButton : renameButton;
     flushSync(() => setStep(next));
-    ({ show: back, rename: input, delete: question })[next].current?.focus();
+    ({ show: renameButton, rename: input })[next].current?.focus();
   };
   const open = async () => {
     if (await onSend({ type: "open-career", id })) void navigate("/");
@@ -108,9 +107,8 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
           {!isOpen && (
             <button
               className="btn btn-outline-secondary"
-              ref={deleteButton}
               aria-label={named(t("careers.delete"))}
-              onClick={() => go("delete")}
+              onClick={() => setIsAsking(true)}
             >
               <Icon name="trash3" />
               {t("careers.delete")}
@@ -147,35 +145,16 @@ const CareerRow = ({ career, isLocked, onSend, onDeleted }: CareerRowProps) => {
           <p id={`help-${id}`}>{t("careers.nameHelp")}</p>
         </form>
       )}
-      {step === "delete" && (
-        <div
-          ref={question}
-          role="group"
-          aria-labelledby={`question-${id}`}
-          tabIndex={-1}
-          className={`notice ${styles.wide}`}
+      {isAsking && (
+        <ConfirmDialog
+          title={t("careers.deleteTitle", { career: title })}
+          confirm={t("careers.delete")}
+          icon="trash3"
+          onConfirm={() => void remove()}
+          onClose={() => setIsAsking(false)}
         >
-          <h3 id={`question-${id}`}>
-            {t("careers.deleteTitle", { career: title })}
-          </h3>
           <p>{t("careers.deleteBody")}</p>
-          <div className="actions">
-            <button
-              className="btn btn-outline-secondary"
-              onClick={() => void remove()}
-            >
-              <Icon name="trash3" />
-              {t("careers.delete")}
-            </button>
-            <button
-              className="btn btn-outline-secondary"
-              onClick={() => go("show")}
-            >
-              <Icon name="x-lg" />
-              {t("careers.cancel")}
-            </button>
-          </div>
-        </div>
+        </ConfirmDialog>
       )}
     </li>
   );

@@ -266,7 +266,8 @@
     "racesLeft": "Échéances restantes",
     "payoff": "Si vous le soldez maintenant, vous payez {{amount}} et économisez {{saved}} d’intérêts à venir.",
     "payoffMissing": "Il vous manque {{missing}}.",
-    "payOff": "Solder le prêt"
+    "payOff": "Solder le prêt",
+    "confirmTitle": "Prendre le prêt de {{amount}} ?"
   },
   "sponsor": {
     "title": "Sponsor",
@@ -295,7 +296,8 @@
     "met": "Objectif atteint : {{amount}} de plus.",
     "missed": "Objectif manqué : vous avez rendu {{amount}}.",
     "withdrawFree": "L’avance du sponsor est rendue.",
-    "withdrawCost": "Vous rendez aussi {{amount}} au sponsor."
+    "withdrawCost": "Vous rendez aussi {{amount}} au sponsor.",
+    "confirmTitle": "Signer avec {{name}} ?"
   },
   "mail": {
     "missed": "Il nous faut vous voir à l’arrivée. Une voiture non classée ne rapporte rien.",
@@ -393,7 +395,8 @@
     "withdrawCost": "À la fin de l’année, cela compte comme {{points}} points de réputation perdus. L’équipe ne vous proposera pas de nouveau contrat et vous ne récupérez pas d’argent.",
     "withdrawNow": "Se retirer",
     "stay": "Rester",
-    "withdrawWaiting": "Vous ne pouvez pas vous retirer tant qu’une course attend son résultat."
+    "withdrawWaiting": "Vous ne pouvez pas vous retirer tant qu’une course attend son résultat.",
+    "confirmTitle": "Régler le niveau de l’IA de {{series}} sur {{level}} ?"
   },
   "driver": {
     "reputation": "Réputation",

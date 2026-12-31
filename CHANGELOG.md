@@ -1,3 +1,10 @@
+# [0.17.0](https://github.com/deggesim/r3e-career/compare/v0.16.0...v0.17.0) (2026-12-30)
+
+
+### Features
+
+* a loan can be asked for above zero too ([#30](https://github.com/deggesim/r3e-career/issues/30)) ([5e892be](https://github.com/deggesim/r3e-career/commit/5e892be09721399b5b226603269834f5f842acba))
+
 # [0.16.0](https://github.com/deggesim/r3e-career/compare/v0.15.0...v0.16.0) (2026-12-30)
 
 

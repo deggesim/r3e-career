@@ -18,8 +18,8 @@ const createGame = ({ running = false, hasGarage = true } = {}) => {
       log.push("start");
       pages = [MENU_PAGE];
     },
-    moveWindow: vi.fn(async (to: "minimized" | "front") => {
-      log.push(to);
+    showGame: vi.fn(async () => {
+      log.push("front");
     }),
   };
   const createSocket = function (this: Record<string, unknown>) {
@@ -55,20 +55,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("starts a closed game and minimizes it once", async () => {
-  const { log, launcher } = createGame();
-  const prepared = launcher.prepareGame();
-  await vi.runAllTimersAsync();
-  await prepared;
-  expect(log).toEqual(["start", "minimized"]);
-});
-
-it("does not touch a game that is already open", async () => {
-  const { log, launcher } = createGame({ running: true });
-  await launcher.prepareGame();
-  expect(log).toEqual([]);
-});
-
 it("shows the game when the race is in the garage", async () => {
   const { log, launcher } = createGame({ running: true });
   const launched = launcher.launchRace("rrre://run", always);
@@ -89,12 +75,12 @@ it("shows the game after a minute without the garage", async () => {
 
 it("starts the game once when a race is asked while it opens", async () => {
   const { log, launcher } = createGame();
-  const prepared = launcher.prepareGame();
+  const imported = launcher.openMenu();
   await vi.advanceTimersByTimeAsync(500);
   const launched = launcher.launchRace("rrre://run", always);
   await vi.runAllTimersAsync();
-  await Promise.all([prepared, launched]);
-  expect(log).toEqual(["start", "minimized", "race", "front"]);
+  await Promise.all([imported, launched]);
+  expect(log).toEqual(["start", "race", "front"]);
 });
 
 it("sends nothing when the race was cancelled while the menu opened", async () => {
@@ -116,19 +102,19 @@ it("does not show a race cancelled while it loads", async () => {
 
 it("races on when the window cannot be moved", async () => {
   const { system, launcher } = createGame({ running: true });
-  system.moveWindow.mockRejectedValue(new Error("no PowerShell"));
+  system.showGame.mockRejectedValue(new Error("no PowerShell"));
   const launched = launcher.launchRace("rrre://run", always);
   await vi.runAllTimersAsync();
   expect(await launched).toBe("automatic");
 });
 
-it("only warns when the game cannot be started, and tries again for a race", async () => {
+it("guides the player when the game cannot be started, and tries again", async () => {
   const { log, system, launcher } = createGame();
   const { startGame } = system;
   system.startGame = async () => {
     throw new Error("no Steam");
   };
-  await launcher.prepareGame();
+  expect(await launcher.launchRace("rrre://run", always)).toBe("guided");
   expect(console.warn).toHaveBeenCalledTimes(1);
   system.startGame = startGame;
   const launched = launcher.launchRace("rrre://run", always);

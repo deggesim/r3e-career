@@ -493,7 +493,7 @@
     },
     "bank": {
       "title": "Banco",
-      "body": "Puedes pedir un préstamo en cualquier momento, por ejemplo para pagar un asiento: {{loans}}. Por debajo de cero necesitas uno antes de la siguiente carrera. Solo uno a la vez. Después de cada carrera el banco cobra una cuota, y puedes cancelar el préstamo antes desde Inicio.\n\nSi bajas de cero con un préstamo abierto, o no puedes pagar una cuota, <strong>estás en bancarrota y la trayectoria termina</strong>."
+      "body": "Puedes pedir un préstamo en cualquier momento, desde el Balance o junto a las ofertas, por ejemplo para pagar un asiento: {{loans}}. Por debajo de cero necesitas uno antes de la siguiente carrera. Solo uno a la vez. Después de cada carrera el banco cobra una cuota, y puedes cancelar el préstamo antes desde el Balance.\n\nSi bajas de cero con un préstamo abierto, o no puedes pagar una cuota, <strong>estás en bancarrota y la trayectoria termina</strong>."
     },
     "sponsor": {
       "title": "Patrocinadores",

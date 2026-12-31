@@ -1,7 +1,8 @@
 # Balance sheet
 
-A page, opened from the driver's page next to the balance, that shows every movement of money of the
-career, so the player can tell where the balance comes from.
+A page, opened from Home or the driver's page next to the balance, that shows every movement of money of the
+career, so the player can tell where the balance comes from. The bank is on this page too: asking for a loan
+and paying it off.
 
 ## Rules
 

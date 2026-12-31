@@ -493,7 +493,7 @@
     },
     "bank": {
       "title": "Bank",
-      "body": "You can ask for a loan at any time, for example to pay for a seat: {{loans}}. Below zero you need one before the next race. Only one at a time. After each race the bank takes an instalment, and you can pay the loan off early in Home.\n\nIf you fall below zero with a loan open, or cannot pay an instalment, <strong>you are bankrupt and the career ends</strong>."
+      "body": "You can ask for a loan at any time, in the balance sheet or with the offers, for example to pay for a seat: {{loans}}. Below zero you need one before the next race. Only one at a time. After each race the bank takes an instalment, and you can pay the loan off early in the balance sheet.\n\nIf you fall below zero with a loan open, or cannot pay an instalment, <strong>you are bankrupt and the career ends</strong>."
     },
     "sponsor": {
       "title": "Sponsors",

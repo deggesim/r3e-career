@@ -1171,7 +1171,11 @@ it("lends money for a seat to a driver who is not below zero", async () => {
   );
   const window = await launch();
   const { press, heading, text } = screenOf(window);
+  // In winter there are no races, and the balance is still there with the way to the bank
+  await text("€500");
+  await window.getByRole("link", { name: "Balance sheet" }).click();
   await window.getByText("Ask for a loan").waitFor();
+  await window.getByRole("link", { name: "Back" }).click();
   await press("See the offers");
   const seat = window.getByRole("checkbox", {
     name: seriesOf(offer!.seriesId).name,
@@ -1278,28 +1282,30 @@ it("lends money to a driver below zero, once, and ends the career of who falls a
   await devTools.send("Emulation.setCPUThrottlingRate", { rate: 6 });
   await loan("€10,000").click();
   await screenOf(window).agree("Take €10,000");
-  await expectFocusOn(window.getByRole("heading", { name: "Bank" }));
+  await expectFocusOn(window.getByRole("heading", { level: 1 }));
   await devTools.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await window.getByRole("button", { name: "Race" }).waitFor();
   expect(balanceOf(await getCareer(window))).toBe(4000);
+  // What is left to give back stays in Home, the payoff is in the balance sheet
+  await text("€11,000");
+  const balanceSheet = () =>
+    window.getByRole("link", { name: "Balance sheet" }).click();
+  await balanceSheet();
   await text("Pay it off now with €10,000, and you save the €1,000");
   await text("You are €6,000 short.");
   const payOff = () => window.getByRole("button", { name: "Pay off the loan" });
   expect(await payOff().isDisabled()).toBe(true);
+  // Back goes where the player came from
+  await window.getByRole("link", { name: "Back" }).click();
+  await window.getByRole("button", { name: "Race" }).waitFor();
   await open("Driver");
   await text("€11,000");
-  await window.getByRole("link", { name: "Balance sheet" }).click();
+  await balanceSheet();
   await heading("Balance sheet");
   await window.getByRole("cell", { name: "Loan received" }).waitFor();
-  await window.screenshot({
-    path: "C:/Users/simon/AppData/Local/Temp/claude/s/152326417553/scratchpad/detail.png",
-  });
   await window.getByRole("checkbox", { name: "Group by year" }).check();
   await heading("2026");
   await window.getByRole("row", { name: "Loan received +€10,000" }).waitFor();
-  await window.screenshot({
-    path: "C:/Users/simon/AppData/Local/Temp/claude/s/152326417553/scratchpad/year.png",
-  });
   await window.getByRole("link", { name: "Back" }).click();
   await heading("Ada");
   const saved = await getCareer(window);
@@ -1316,6 +1322,7 @@ it("lends money to a driver below zero, once, and ends the career of who falls a
   window = await launch();
   ({ press, heading, text, open } = screenOf(window));
   await text("Loan instalment-€688");
+  await window.getByRole("link", { name: "Balance sheet" }).click();
   await text("Pay it off now with €9,375, and you save the €937");
   await payOff().click();
   await expectFocusOn(window.getByRole("heading", { name: "Bank" }));

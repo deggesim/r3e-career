@@ -19,8 +19,9 @@ A debt that disappears in December has no weight. Now it stays, the bank helps o
   | 10,000 | 10%: 1,000       | 16 races                | 688        |
   | 20,000 | 15%: 3,000       | 24 races                | 959        |
 
-- **Above zero** the driver can ask for one of the same loans at any time, in Home or with the offers, for example to
-  pay for a seat. Until 2026-12-30 the bank lent only to who was below zero.
+- **Above zero** the driver can ask for one of the same loans at any time, in the balance sheet or with the offers, for
+  example to pay for a seat. Until 2026-12-30 the bank lent only to who was below zero. Until 2026-12-31 the bank
+  was in Home, which still shows what is left to give back.
 - Below zero the bank lends only an amount that covers what is missing.
 - **One loan at a time.** The money goes in the balance, so it can pay for a seat too.
 - **An instalment after every race** that counts, in any championship, after prize, salary, repairs and sponsor. It holds

@@ -40,13 +40,13 @@ it("reads a line, and refuses a game with other offsets", () => {
     expect(parseReading(line, 7)).toBeUndefined();
 });
 
-/** Stands in for the game: a race in progress that loses half of its aerodynamics after 3 seconds. */
+/** Stands in for the game: a race in progress that loses half of its aerodynamics when told to. */
 const fakeGame = (mapName: string) => `
 $map = [IO.MemoryMappedFiles.MemoryMappedFile]::CreateNew('${mapName}', 2012)
 $view = $map.CreateViewAccessor()
 foreach ($pair in @(0,3), @(8,2008), @(16,3), @(28,0), @(732,1672), @(780,2), @(796,5), @(996,0)) { $view.Write([long]$pair[0], [int]$pair[1]) }
 foreach ($at in 1984, 1988, 1992, 1996) { $view.Write([long]$at, [single]1) }
-Start-Sleep 3
+[void][Console]::In.ReadLine()
 $view.Write([long]1992, [single]0.5)
 Start-Sleep 20
 `;
@@ -58,16 +58,22 @@ it.runIf(process.platform === "win32")(
     const game = spawn(
       "powershell.exe",
       ["-NoProfile", "-NonInteractive", "-Command", fakeGame(mapName)],
-      { stdio: "ignore", windowsHide: true },
+      { stdio: ["pipe", "ignore", "ignore"], windowsHide: true },
     );
     try {
       const onError = vi.fn();
       reader = createDamageReader({ layoutId: 1672, onError, mapName });
       expect(reader.damage()).toBeUndefined();
       reader.start();
+      // A slow computer can start the reader late: without an intact reading there is no loss to see
+      await vi.waitFor(() => expect(reader!.damage()?.hits).toBe(0), {
+        timeout: 25_000,
+        interval: 100,
+      });
+      game.stdin.write("\n");
       await vi.waitFor(
         () => expect(reader!.damage()?.parts.aerodynamics).toBeCloseTo(0.5),
-        { timeout: 25_000, interval: 100 },
+        { timeout: 10_000, interval: 100 },
       );
       expect(reader.damage()?.hits).toBe(1);
       expect(onError).not.toHaveBeenCalled();
@@ -78,7 +84,7 @@ it.runIf(process.platform === "win32")(
       game.kill();
     }
   },
-  30_000,
+  40_000,
 );
 
 // An antivirus or a company rule: spawn throws at once, instead of telling it later

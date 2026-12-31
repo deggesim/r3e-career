@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   bankStatusOf,
@@ -14,6 +14,7 @@ import { LOANS } from "../../core/rules";
 import type { ScreenProps } from "../screen";
 import { useMoney } from "../useMoney";
 import styles from "./Bank.module.css";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { Facts } from "./Facts";
 import { Icon } from "./Icon";
 
@@ -25,6 +26,8 @@ const LoanList = ({
   const money = useMoney();
   const balance = balanceOf(career);
   const isTaking = useRef(false);
+  const [asked, setAsked] = useState<Loan["amount"]>();
+  const askedLoan = LOANS.find(({ amount }) => amount === asked);
   // The buttons go away: the open loan takes the focus, but the next race stays in view. The answer
   // to the command can come before the loan is on the page, so this waits for the buttons to leave
   useEffect(
@@ -69,7 +72,7 @@ const LoanList = ({
                 className="btn btn-outline-secondary"
                 disabled={!isEnough}
                 aria-describedby={isEnough ? undefined : reasonId}
-                onClick={() => void take(amount)}
+                onClick={() => setAsked(amount)}
               >
                 <Icon name="cash-coin" />
                 {t("bank.take", { amount: money(amount) })}
@@ -78,6 +81,29 @@ const LoanList = ({
           );
         })}
       </ul>
+      {askedLoan && (
+        <ConfirmDialog
+          title={t("bank.confirmTitle", { amount: money(askedLoan.amount) })}
+          confirm={t("bank.take", { amount: money(askedLoan.amount) })}
+          icon="cash-coin"
+          onConfirm={() => void take(askedLoan.amount)}
+          onClose={() => setAsked(undefined)}
+        >
+          <Facts
+            items={[
+              [t("bank.interest"), money(interestOf(askedLoan))],
+              [
+                t("bank.instalments"),
+                t("bank.perRace", {
+                  count: askedLoan.races,
+                  amount: money(instalmentOf({ ...askedLoan, paid: 0 })),
+                }),
+              ],
+            ]}
+          />
+          <p>{t("bank.rule")}</p>
+        </ConfirmDialog>
+      )}
     </>
   );
 };

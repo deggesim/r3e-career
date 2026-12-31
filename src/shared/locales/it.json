@@ -264,7 +264,8 @@
     "racesLeft": "Rate mancanti",
     "payoff": "Se lo estingui ora paghi {{amount}} e risparmi {{saved}} di interessi futuri.",
     "payoffMissing": "Ti mancano {{missing}}.",
-    "payOff": "Estingui il prestito"
+    "payOff": "Estingui il prestito",
+    "confirmTitle": "Prendere il prestito di {{amount}}?"
   },
   "sponsor": {
     "title": "Sponsor",
@@ -293,7 +294,8 @@
     "met": "Obiettivo raggiunto: altri {{amount}}.",
     "missed": "Obiettivo mancato: hai restituito {{amount}}.",
     "withdrawFree": "L’anticipo dello sponsor torna indietro.",
-    "withdrawCost": "Restituisci anche {{amount}} allo sponsor."
+    "withdrawCost": "Restituisci anche {{amount}} allo sponsor.",
+    "confirmTitle": "Firmare con {{name}}?"
   },
   "mail": {
     "missed": "Ci serve che tu arrivi al traguardo. Un’auto non classificata non porta a casa nulla.",
@@ -391,7 +393,8 @@
     "withdrawCost": "Alla fine dell’anno conta come {{points}} punti di reputazione persi. La squadra non ti offrirà il rinnovo e non riavrai denaro.",
     "withdrawNow": "Ritirati",
     "stay": "Resta",
-    "withdrawWaiting": "Non puoi ritirarti mentre una gara aspetta il risultato."
+    "withdrawWaiting": "Non puoi ritirarti mentre una gara aspetta il risultato.",
+    "confirmTitle": "Impostare il livello IA di {{series}} a {{level}}?"
   },
   "driver": {
     "reputation": "Reputazione",

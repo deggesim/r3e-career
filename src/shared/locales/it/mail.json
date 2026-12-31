@@ -54,7 +54,7 @@
       "3": "Una giornata difficile: P{{position}}. L’obiettivo sono i primi {{target}} in media, e gare così te ne allontanano."
     },
     "unclassified": {
-      "subject": "{{track}}: gara senza classifica",
+      "subject": "{{track}}: auto non classificata",
       "1": "Ci serve che tu arrivi al traguardo. Un’auto non classificata non porta a casa nulla.",
       "2": "Stavolta nessun risultato. Arrivare in fondo viene prima di tutto, anche di un buon piazzamento.",
       "3": "Il tuo nome non è in classifica. La prossima volta porta l’auto alla bandiera a scacchi."
@@ -68,6 +68,11 @@
     "subject": "Il tuo sedile è a rischio",
     "body": "La nostra fiducia in te è scesa a {{trust}} su 100. Se a fine campionato è sotto {{limit}}, non ti offriremo un nuovo contratto.",
     "advice": "Ogni posizione meglio dell’obiettivo fa recuperare un punto."
+  },
+  "trustLost": {
+    "subject": "Nessun rinnovo per il prossimo anno",
+    "body": "Il campionato finisce con la nostra fiducia in te a {{trust}} su 100, sotto {{limit}}. Non ti offriremo il rinnovo.",
+    "others": "Quest’inverno anche altre squadre assegneranno i loro sedili."
   },
   "closed": {
     "subject": "{{series}}: com’è finita",

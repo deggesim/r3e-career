@@ -69,6 +69,11 @@
     "body": "Our trust in you is down to {{trust}} out of 100. If it ends the championship below {{limit}}, we will not offer you a new contract.",
     "advice": "Every place better than the target wins back a point."
   },
+  "trustLost": {
+    "subject": "No renewal for next year",
+    "body": "The championship ends with our trust in you at {{trust}} out of 100, below {{limit}}. We will not offer you a renewal.",
+    "others": "Other teams will be giving out their seats this winter too."
+  },
   "closed": {
     "subject": "{{series}}: how it ended",
     "champion": "The title in {{series}} is yours, and a little ours too. Thank you for this season.",

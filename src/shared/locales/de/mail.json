@@ -69,6 +69,11 @@
     "body": "Unser Vertrauen in dich ist auf {{trust}} von 100 gesunken. Liegt es am Ende der Meisterschaft unter {{limit}}, bieten wir dir keinen neuen Vertrag an.",
     "advice": "Jeder Platz besser als das Ziel bringt einen Punkt zurück."
   },
+  "trustLost": {
+    "subject": "Keine Verlängerung für das nächste Jahr",
+    "body": "Die Meisterschaft endet mit unserem Vertrauen in dich bei {{trust}} von 100, unter {{limit}}. Wir bieten dir keine Verlängerung an.",
+    "others": "Auch andere Teams vergeben in diesem Winter ihre Cockpits."
+  },
   "closed": {
     "subject": "{{series}}: wie es ausging",
     "champion": "Der Titel gehört dir ({{series}}), und ein wenig auch uns. Danke für diese Saison.",

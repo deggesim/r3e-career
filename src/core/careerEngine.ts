@@ -592,7 +592,8 @@ const applyEvent = (
                 message(
                   year.number,
                   "sponsor-closed",
-                  {},
+                  // No race holds it: another championship may have gone on
+                  { date: todayOf(year) },
                   championship.seriesId,
                 ),
               ]

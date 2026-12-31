@@ -211,6 +211,53 @@ describe("a team", () => {
     expect(textOf(last(career, "trust-low"))).toMatch(/30 out of 100.*40/);
   });
 
+  it("does not warn of a risk when the championship is over", () => {
+    const { target } = contractOf(signed());
+    // 50, 48, 46... and under 40 only in the last race
+    const career = races(
+      signed(),
+      ...Array<number>(7).fill(target + 1),
+      target + 8,
+    );
+    const letter = last(career, "trust-low");
+    expect(letter.subject).not.toContain("risk");
+    expect(textOf(letter)).toMatch(/ends .*35 out of 100.*not offer/);
+    expect(textOf(letter)).not.toMatch(/If it|wins back/);
+  });
+
+  it("does not call a renewal the return of who was dropped, or had left", () => {
+    const again = (first: Career) => {
+      const second = play(first, { type: "next-year-started" });
+      const { liveryId, teamName } = contractOf(signed());
+      const offer = second.year.offers.find(
+        ({ seriesId }) => seriesId === CLIO,
+      )!;
+      // The same team, which the winter can still draw for the free seat
+      Object.assign(offer.contract, { liveryId, teamName, rookie: true });
+      delete offer.contract.price;
+      return last(
+        play(second, {
+          type: "contracts-signed",
+          seats: [{ seriesId: CLIO, liveryId }],
+        }),
+        "team-welcome",
+      ).paragraphs[0];
+    };
+    expect(again(races(signed(), ...all(1)))).toContain("another year");
+    expect(again(races(signed(), ...all(20)))).toContain("free seat");
+    const left = play(races(signed(), 1), {
+      type: "championship-withdrawn",
+      seriesId: CLIO,
+    });
+    expect(again(left)).toContain("free seat");
+  });
+
+  it("does not announce a race that a bankrupt driver will never run", () => {
+    expect(textOf(last(ruined, "race-comment"))).not.toMatch(
+      /Next race|last race/,
+    );
+  });
+
   it("closes a championship by what it asked", () => {
     const { target } = contractOf(signed());
     const closed = (place: number) =>
@@ -241,6 +288,30 @@ describe("a team", () => {
   });
 });
 
+it("never repeats a comment in two races in a row of two teams", () => {
+  let career = signed();
+  const [first] = career.year.championships;
+  // The same dates, a day later, in another series
+  const second = {
+    ...first!,
+    seriesId: "mazda-mx5-cup",
+    rounds: first!.rounds.map((round) => ({
+      ...round,
+      date: round.date.replace(/\d$/, (day) => String((Number(day) + 1) % 10)),
+    })),
+  };
+  career = {
+    ...career,
+    year: { ...career.year, championships: [first!, second] },
+  };
+  while (career.year.phase === "racing") career = race(career, 1);
+  const comments = lettersOf(career)
+    .filter(({ kind }) => kind === "race-comment")
+    .map(({ paragraphs }) => paragraphs[0]);
+  expect(comments).toHaveLength(16);
+  comments.forEach((comment, i) => expect(comment).not.toBe(comments[i + 1]));
+});
+
 describe("a sponsor", () => {
   it.each(SPONSOR_GOALS)("asks for its goal: %s", (goal) => {
     const career = signed(goal);
@@ -267,14 +338,24 @@ describe("a sponsor", () => {
     expect(textOf(met)).toContain("€2,000 more");
     const missed = last(races(signed("podium"), ...all(5)), "sponsor-closed");
     expect(textOf(missed)).toContain("€12,000");
+    const one = races(signed("clean"), 5);
+    const [clio] = one.year.championships;
+    const other = {
+      ...clio!,
+      seriesId: "mazda-mx5-cup",
+      sponsor: undefined,
+      rounds: [{ ...clio!.rounds[0]!, date: "2026-07-07" }],
+    };
     const left = last(
-      play(races(signed("clean"), 5), {
-        type: "championship-withdrawn",
-        seriesId: CLIO,
-      }),
+      play(
+        { ...one, year: { ...one.year, championships: [clio!, other] } },
+        { type: "championship-withdrawn", seriesId: CLIO },
+      ),
       "sponsor-closed",
     );
     expect(left.subject).toContain("You left");
+    // The day of the withdrawal: another championship may have gone on since its last race
+    expect(left.date).toBe("2026-07-07");
     expect(textOf(left)).toContain("€4,000");
   });
 });

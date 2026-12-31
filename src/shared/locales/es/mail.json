@@ -69,6 +69,11 @@
     "body": "Nuestra confianza en ti ha bajado a {{trust}} de 100. Si al final del campeonato está por debajo de {{limit}}, no te ofreceremos un nuevo contrato.",
     "advice": "Cada puesto mejor que el objetivo recupera un punto."
   },
+  "trustLost": {
+    "subject": "Sin renovación para el próximo año",
+    "body": "El campeonato termina con nuestra confianza en ti en {{trust}} de 100, por debajo de {{limit}}. No te ofreceremos la renovación.",
+    "others": "Este invierno también otros equipos repartirán sus asientos."
+  },
   "closed": {
     "subject": "{{series}}: cómo ha terminado",
     "champion": "El título de {{series}} es tuyo, y un poco también nuestro. Gracias por esta temporada.",
@@ -90,7 +95,7 @@
       "body": "Has cumplido el objetivo que habíamos fijado para {{series}}. Gracias por llevar tan bien nuestro nombre."
     },
     "missed": {
-      "subject": "Objetivo fallado",
+      "subject": "Objetivo no cumplido",
       "body": "{{series}} ha terminado y el objetivo que habíamos fijado no se ha cumplido."
     },
     "withdrawn": {

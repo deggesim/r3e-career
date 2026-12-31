@@ -54,7 +54,7 @@
       "3": "Une journée difficile : P{{position}}. L’objectif est le top {{target}} en moyenne, et de telles courses vous en éloignent."
     },
     "unclassified": {
-      "subject": "{{track}} : pas de classement",
+      "subject": "{{track}} : voiture non classée",
       "1": "Nous avons besoin de vous à l’arrivée. Une voiture non classée ne rapporte rien.",
       "2": "Pas de résultat cette fois. Voir l’arrivée passe avant tout, même avant une bonne place.",
       "3": "Votre nom n’est pas au classement. La prochaine fois, amenez la voiture jusqu’au drapeau."
@@ -68,6 +68,11 @@
     "subject": "Votre baquet est menacé",
     "body": "Notre confiance en vous est tombée à {{trust}} sur 100. Si elle finit le championnat sous {{limit}}, nous ne vous proposerons pas de nouveau contrat.",
     "advice": "Chaque place mieux que l’objectif fait regagner un point."
+  },
+  "trustLost": {
+    "subject": "Pas de renouvellement pour l’année prochaine",
+    "body": "Le championnat se termine avec notre confiance en vous à {{trust}} sur 100, sous {{limit}}. Nous ne vous proposerons pas de renouvellement.",
+    "others": "Cet hiver, d’autres équipes attribueront aussi leurs baquets."
   },
   "closed": {
     "subject": "{{series}} : le bilan",

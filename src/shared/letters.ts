@@ -1,6 +1,12 @@
 import type { i18n } from "i18next";
+import { bankStatusOf } from "../core/bank";
 import { MAX_CONTRACTS } from "../core/careerEngine";
-import type { Career, CareerMessage, Championship } from "../core/careerYear";
+import type {
+  Career,
+  CareerMessage,
+  Championship,
+  Year,
+} from "../core/careerYear";
 import type { CareerCatalog } from "../core/catalog";
 import {
   averagePlaceOf,
@@ -8,7 +14,9 @@ import {
   finalPositionOf,
   isTargetMet,
   lastRaceOf,
+  racesOf,
   sponsorStatusOf,
+  trustOf,
   yearOf,
 } from "../core/championship";
 import { termsOf } from "../core/ladder";
@@ -44,10 +52,18 @@ const raceCaseOf = (position: number | null, target: number) => {
   return position <= target + CLOSE ? "close" : "far";
 };
 
-/** They take turns, so two races in a row never read the same. */
-const versionOf = ({ year, seriesId, round = 0 }: CareerMessage) => {
-  const first = Math.floor(createRng(`${year}:${seriesId}`)() * 3);
-  return (((first + round) % 3) + 1) as 1 | 2 | 3;
+/** They take turns over the year, so two races in a row never read the same, whatever the team. */
+const versionOf = (
+  { seed }: Career,
+  { number, championships }: Year,
+  { seriesId, round }: CareerMessage,
+) => {
+  const first = Math.floor(createRng(`${seed}:comments:${number}`)() * 3);
+  const race = racesOf(championships).findIndex(
+    ({ championship, index }) =>
+      championship.seriesId === seriesId && index === round,
+  );
+  return (((first + race) % 3) + 1) as 1 | 2 | 3;
 };
 
 /**
@@ -125,7 +141,10 @@ export const letterOf = (
         const isRenewal = yearOf(career, message.year - 1)?.championships.some(
           (before) =>
             before.seriesId === seriesId &&
-            before.contract.teamName === teamName,
+            before.contract.teamName === teamName &&
+            // Who left, or was dropped, can still get a seat there: it is not a renewal
+            !before.withdrawn &&
+            trustOf(before) >= RENEWAL_TRUST,
         );
         const reason = isRenewal
           ? "renewal"
@@ -161,12 +180,14 @@ export const letterOf = (
           target,
           track: trackAndDate(each, round).track,
         };
+        const next = rounds[round + 1];
+        const isOver = bankStatusOf(career) === "bankrupt";
         const paid = debriefsOf(each)[round]?.money.repairs?.paid ?? 0;
         return {
           subject: t(`race.${raceCase}.subject`, values),
           date: rounds[round]!.date,
           paragraphs: [
-            t(`race.${raceCase}.${versionOf(message)}`, values),
+            t(`race.${raceCase}.${versionOf(career, year!, message)}`, values),
             [
               t("race.trust", {
                 change: signed(Number(params.trustChange)),
@@ -174,23 +195,30 @@ export const letterOf = (
               }),
               ...(paid > 0 ? [t("race.repairs", { paid: money(paid) })] : []),
             ].join(" "),
-            ...(rounds[round + 1]
+            ...(next && (next.status === "done" || !isOver)
               ? [t("race.next", trackAndDate(each, round + 1))]
-              : withdrawn
-                ? []
-                : [t("race.last")]),
+              : []),
+            ...(next || withdrawn ? [] : [t("race.last")]),
           ],
         };
       });
     case "trust-low":
-      return fromTeam(({ rounds }) => ({
-        subject: t("trustLow.subject"),
-        date: rounds[round]!.date,
-        paragraphs: [
-          t("trustLow.body", { trust: params.trust, limit: RENEWAL_TRUST }),
-          t("trustLow.advice"),
-        ],
-      }));
+      return fromTeam(({ rounds, withdrawn }) => {
+        const values = { trust: params.trust, limit: RENEWAL_TRUST };
+        const { date } = rounds[round]!;
+        // In the last race there is nothing left to win back
+        return rounds[round + 1] || withdrawn
+          ? {
+              subject: t("trustLow.subject"),
+              date,
+              paragraphs: [t("trustLow.body", values), t("trustLow.advice")],
+            }
+          : {
+              subject: t("trustLost.subject"),
+              date,
+              paragraphs: [t("trustLost.body", values), t("trustLost.others")],
+            };
+      });
     case "championship-closed":
       return fromTeam((each) => {
         const position = finalPositionOf(each);
@@ -237,7 +265,7 @@ export const letterOf = (
         const amount = money(Math.abs(settlement));
         return {
           subject: t(`sponsorClosed.${ending}.subject`, { series }),
-          date: each.rounds.at(-1)!.date,
+          date: String(params.date ?? each.rounds.at(-1)!.date),
           paragraphs: [
             t(`sponsorClosed.${ending}.body`, { series }),
             t(`sponsorClosed.${isMet ? "bonus" : "penalty"}`, { amount }),

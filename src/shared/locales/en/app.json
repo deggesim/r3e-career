@@ -31,6 +31,12 @@
       "unreadable": "The list of what you own could not be read. Try again, or choose by hand."
     }
   },
+  "quit": {
+    "message": "RaceRoom is still running.",
+    "app": "Close the app only",
+    "both": "Close the game too",
+    "cancel": "Cancel"
+  },
   "noRaceWaiting": "No race is waiting for a result.",
   "notAResult": "This file is not a RaceRoom race result.",
   "unrelatedResult": "This result is not from the race the career is waiting for.",

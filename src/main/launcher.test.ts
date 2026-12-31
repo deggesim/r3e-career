@@ -21,6 +21,7 @@ const createGame = ({ running = false, hasGarage = true } = {}) => {
     showGame: vi.fn(async () => {
       log.push("front");
     }),
+    minimizeGame: async () => {},
   };
   const createSocket = function (this: Record<string, unknown>) {
     this.close = () => {};

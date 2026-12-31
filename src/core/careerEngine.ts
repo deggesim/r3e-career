@@ -14,6 +14,7 @@ import {
   bankStatusOf,
   covers,
   instalmentOf,
+  interestOf,
   payoffOf,
 } from "./bank";
 import {
@@ -82,8 +83,10 @@ const message = (
   params: CareerMessage["params"],
   seriesId?: string,
   round?: number,
+  /** Tells apart two letters of the same kind in a year. */
+  serial?: number,
 ): CareerMessage => ({
-  id: [year, seriesId, round, kind]
+  id: [year, seriesId, round, kind, serial]
     .filter((part) => part !== undefined)
     .join("-"),
   year,
@@ -222,6 +225,25 @@ const withRound = (
   ),
 });
 
+/** The day of the last race, or the first of the year. */
+const todayOf = (year: Year): string =>
+  lastRaceOf(year)?.round.date ?? `${year.number}-01-01`;
+
+/** A loan has its number in the career, so two in a year are two letters. */
+const loanLetter = (
+  { year, loanMoves = [] }: Pick<Career, "year" | "loanMoves">,
+  kind: "loan-granted" | "loan-repaid",
+  params: CareerMessage["params"],
+): CareerMessage =>
+  message(
+    year.number,
+    kind,
+    { ...params, date: todayOf(year) },
+    undefined,
+    undefined,
+    loanMoves.length,
+  );
+
 /** The race will be run again. Its track may have been removed while it awaited the result. */
 const reschedule = (
   career: Career,
@@ -309,6 +331,7 @@ const acceptResult = (
       averagePlace: Math.round(averagePlaceOf(raced) * 10) / 10,
       target,
     });
+  if (isClosed(raced) && raced.sponsor) write("sponsor-closed", {});
   const { loan } = career;
   const after = { ...withChampionship(career, raced), messages };
   if (!loan) return finishIfOver(after);
@@ -317,11 +340,18 @@ const acceptResult = (
     withRound(raced, index, { instalment: instalmentOf(loan) }),
   );
   // An instalment that cannot be paid leaves the loan open below zero: the driver is bankrupt
-  return finishIfOver(
-    balanceOf(charged) < 0
-      ? charged
-      : { ...charged, loan: afterInstalment(loan) },
-  );
+  if (balanceOf(charged) < 0) return finishIfOver(charged);
+  const left = afterInstalment(loan);
+  return finishIfOver({
+    ...charged,
+    loan: left,
+    messages: left
+      ? messages
+      : [
+          ...messages,
+          loanLetter(charged, "loan-repaid", { amount: loan.amount }),
+        ],
+  });
 };
 
 const changeOwnership = (
@@ -374,13 +404,12 @@ const withLoanMove = (
   {
     kind,
     amount,
-    date: lastRaceOf(year)?.round.date ?? `${year.number}-01-01`,
+    date: todayOf(year),
     year: year.number,
   },
 ];
 
-/** The only way to change a career. Returns a new one, or throws if the event is not allowed now. */
-export const applyCareerEvent = (
+const applyEvent = (
   career: Career,
   event: CareerEvent,
   catalog: CareerCatalog,
@@ -451,7 +480,20 @@ export const applyCareerEvent = (
           })),
         };
       });
-      return { ...career, year: { ...year, phase: "racing", championships } };
+      const sponsored = championships.find(({ sponsor }) => sponsor);
+      return {
+        ...career,
+        year: { ...year, phase: "racing", championships },
+        messages: [
+          ...career.messages,
+          ...championships.map(({ seriesId }) =>
+            message(year.number, "team-welcome", {}, seriesId),
+          ),
+          ...(sponsored
+            ? [message(year.number, "sponsor-signed", {}, sponsored.seriesId)]
+            : []),
+        ],
+      };
     }
     case "ai-level-set": {
       const championship = requireChampionship(event.seriesId);
@@ -474,22 +516,39 @@ export const applyCareerEvent = (
       const loan = LOANS.find(({ amount }) => amount === event.amount);
       if (career.loan || !loan || !covers(loan, balanceOf(career)))
         return refuse(`the bank does not lend ${event.amount}`);
+      const loanMoves = withLoanMove(career, "loan", loan.amount);
       return {
         ...career,
         loan: { ...loan, paid: 0 },
         balance: career.balance + loan.amount,
-        loanMoves: withLoanMove(career, "loan", loan.amount),
+        loanMoves,
+        messages: [
+          ...career.messages,
+          loanLetter({ year, loanMoves }, "loan-granted", {
+            amount: loan.amount,
+            races: loan.races,
+            instalment: instalmentOf({ ...loan, paid: 0 }),
+            interest: interestOf(loan),
+          }),
+        ],
       };
     }
     case "loan-repaid": {
       const { loan } = career;
       if (!loan || balanceOf(career) < payoffOf(loan))
         return refuse("there is no loan to pay off, or no money for it");
+      const loanMoves = withLoanMove(career, "payoff", payoffOf(loan));
       return {
         ...career,
         loan: undefined,
         balance: career.balance - payoffOf(loan),
-        loanMoves: withLoanMove(career, "payoff", payoffOf(loan)),
+        loanMoves,
+        messages: [
+          ...career.messages,
+          loanLetter({ year, loanMoves }, "loan-repaid", {
+            amount: loan.amount,
+          }),
+        ],
       };
     }
     case "race-launched": {
@@ -519,20 +578,40 @@ export const applyCareerEvent = (
       if (nextRaceOf(year)?.round.status === "awaiting-result")
         return refuse("a race awaits its result");
       if (hasResult(championship))
-        return finishIfOver(
-          withChampionship(career, {
+        return finishIfOver({
+          ...withChampionship(career, {
             ...championship,
             rounds: championship.rounds.filter(
               ({ status }) => status === "done",
             ),
             withdrawn: true,
           }),
-        );
-      // Nothing was raced: it leaves no trace, and the price of the seat comes back
+          messages: championship.sponsor
+            ? [
+                ...career.messages,
+                message(
+                  year.number,
+                  "sponsor-closed",
+                  // No race holds it: another championship may have gone on
+                  { date: todayOf(year) },
+                  championship.seriesId,
+                ),
+              ]
+            : career.messages,
+        });
+      // Nothing was raced: it leaves no trace, letters included, and the price of the seat comes back
       const championships = year.championships.filter(
         (each) => each !== championship,
       );
-      return finishIfOver({ ...career, year: { ...year, championships } });
+      return finishIfOver({
+        ...career,
+        year: { ...year, championships },
+        messages: career.messages.filter(
+          (each) =>
+            each.year !== year.number ||
+            each.seriesId !== championship.seriesId,
+        ),
+      });
     }
     case "ownership-changed": {
       const { ownedCarIds, ownedTrackIds } = event;
@@ -561,4 +640,23 @@ export const applyCareerEvent = (
         messages: career.messages.map((item) => ({ ...item, read: true })),
       };
   }
+};
+
+/** The only way to change a career. Returns a new one, or throws if the event is not allowed now. */
+export const applyCareerEvent = (
+  career: Career,
+  event: CareerEvent,
+  catalog: CareerCatalog,
+): Career => {
+  const after = applyEvent(career, event, catalog);
+  if (bankStatusOf(career) === "bankrupt" || bankStatusOf(after) !== "bankrupt")
+    return after;
+  const { year, messages } = after;
+  return {
+    ...after,
+    messages: [
+      ...messages,
+      message(year.number, "bankrupt", { date: todayOf(year) }),
+    ],
+  };
 };

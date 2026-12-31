@@ -80,30 +80,12 @@
   font-weight: 400;
 }
 
-.more {
-  margin-top: 1rem;
-}
-
 .mail {
-  margin: 1rem 0 0;
+  margin: 1rem 0;
   padding: 0;
   list-style: none;
 }
 
 .mail li {
-  padding: 0.75rem 0;
   border-top: 1px solid var(--line);
-}
-
-.mail p {
-  margin: 0 0 0.35rem;
-}
-
-.from {
-  color: var(--moss);
-  font-size: 0.875rem;
-}
-
-.unread {
-  font-weight: 600;
 }

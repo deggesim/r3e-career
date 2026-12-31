@@ -752,7 +752,10 @@ describe("app host: career", () => {
     await becomes(host, race, "done");
     await send(host, { type: "mark-all-read" });
     const loaded = await loadCareer(await openFolder(host));
-    expect(loaded).toMatchObject({ career: { messages: [{ read: true }] } });
+    // The welcome of the team and the comment of the race
+    expect(loaded).toMatchObject({
+      career: { messages: [{ read: true }, { read: true }] },
+    });
   });
 
   it("changes cars and tracks, and says what is missing", async () => {

@@ -27,6 +27,7 @@ import {
 import { seriesOf } from "../src/core/series";
 import { sponsorsOf } from "../src/core/sponsors";
 import type { AppBridge, AppCommand, AppState } from "../src/shared/contracts";
+import { LANGUAGES } from "../src/shared/i18n";
 import { dateText } from "../src/shared/texts";
 
 const electronPath = createRequire(import.meta.url)(
@@ -467,7 +468,6 @@ it("plays a year of two championships through the screens", async () => {
   expect(await window.getByRole("alert").count()).toBe(1);
   await press("Count it");
   await heading(first.title);
-  await text("P1: that is what we signed you for.");
   // The test never reads a real game. 5,000, a seat of 2,500, the advance and the prize of a win
   await text("The damage was not read");
   await text("€6,000");
@@ -482,11 +482,35 @@ it("plays a year of two championships through the screens", async () => {
       ({ seriesId }) => seriesId === first.championship.seriesId,
     )!.aiLevel,
   ).toBe(advised);
-  const letters = window
+  // Two teams and the sponsor wrote at the signing, one team after the race: Home has room for three
+  const mail = window.getByRole("link", { name: /^Mail/ });
+  const unread = window
     .getByRole("region", { name: "Mail" })
     .getByRole("listitem");
-  await press("Mark as read");
-  await expectFocusOn(letters.first());
+  expect(await mail.getAttribute("aria-label")).toBe("Mail, 4 unread");
+  expect(await unread.count()).toBe(3);
+  await unread
+    .first()
+    .getByRole("link", { name: /Victory at/ })
+    .click();
+  const subject = window.getByRole("heading", { name: /^Victory at/ });
+  await expectFocusOn(subject);
+  await text("Hi Ada,");
+  await text(/^Sporting management, Team/);
+  await vi.waitFor(async () =>
+    expect(await mail.getAttribute("aria-label")).toBe("Mail, 3 unread"),
+  );
+  // The letter of the sponsor has its logo and its trade
+  const letters = window
+    .getByRole("navigation", { name: "Letters" })
+    .getByRole("listitem");
+  expect(await letters.count()).toBe(4);
+  await letters.filter({ hasText: resultsBrand }).getByRole("link").click();
+  await heading(`${CLIO}: our agreement`);
+  await window.getByRole("article").locator("svg").waitFor();
+  await open("Home");
+  await vi.waitFor(async () => expect(await unread.count()).toBe(2));
+  expect(await unread.filter({ hasText: "Victory" }).count()).toBe(0);
 
   // One column of the flag for each race of the year, filled when it is done
   const columns = window.locator("main div[aria-hidden=true] > span");
@@ -579,19 +603,25 @@ it("plays a year of two championships through the screens", async () => {
   await heading(`${year} is over`);
   // 5,000, a seat of 2,500, 16 wins of 2,500 and twice 1,000 from the sponsor
   await debrief.getByText("€44,500", { exact: true }).waitFor();
-  // 16 races, 2 championships and the year
-  expect(await letters.count()).toBe(5);
-  await press("Show all (19)");
-  expect(await letters.count()).toBe(19);
-  await expectFocusOn(letters.nth(5));
+  // 2 welcomes, 16 races, 2 championships, 2 of the sponsor and the year, less the 2 opened
+  expect(await unread.count()).toBe(3);
+  await window.getByRole("link", { name: "Open the mail" }).click();
+  await text("Choose a letter to read it.");
+  expect(await mail.getAttribute("aria-label")).toBe("Mail, 21 unread");
+  expect(await letters.count()).toBe(23);
   await press("Mark all as read");
-  await vi.waitFor(async () =>
-    expect(await window.getByRole("button", { name: /as read$/ }).count()).toBe(
-      0,
-    ),
+  await expectFocusOn(
+    window.getByRole("heading", { name: "Mail", exact: true }),
   );
-  expect(await letters.count()).toBe(19);
-  await expectFocusOn(window.getByRole("heading", { name: "Mail" }));
+  await vi.waitFor(async () =>
+    expect(await mail.getAttribute("aria-label")).toBeNull(),
+  );
+  expect(await window.getByRole("button", { name: /as read$/ }).count()).toBe(
+    0,
+  );
+  expect(await letters.count()).toBe(23);
+  await open("Home");
+  await text("No unread letters.");
   await press("See the year");
   await open(CLIO);
   await heading("How it went");
@@ -694,6 +724,13 @@ it("plays a year of two championships through the screens", async () => {
   await expectFocusOn(
     window.getByRole("heading", { name: `Offers for ${year + 1}` }),
   );
+  // The letters of the year before leave the list, until the player asks for them
+  await mail.click();
+  await vi.waitFor(async () => expect(await letters.count()).toBe(1));
+  await press("Show past years (23)");
+  expect(await letters.count()).toBe(24);
+  await expectFocusOn(letters.nth(1).getByRole("link"));
+  await open("Contracts");
   await window.getByText("Your current team").nth(1).waitFor();
   const renewals = offers.filter({ hasText: "Your current team" });
   expect(await renewals.count()).toBe(2);
@@ -837,7 +874,10 @@ it("keeps many careers, and takes them to another installation", async () => {
   );
   await press("Delete");
   await text("Open now");
-  expect(await window.getByRole("heading", { level: 2 }).count()).toBe(1);
+  // The other one says it before the deletion ends
+  await vi.waitFor(async () =>
+    expect(await window.getByRole("heading", { level: 2 }).count()).toBe(1),
+  );
 
   await press("Rename: Ada");
   await window.getByLabel("Career name").fill("From Clio to GT3");
@@ -1351,4 +1391,94 @@ it("offers a new version of the app and shows its download", async () => {
   await window.keyboard.press("Escape");
   await window.keyboard.press("Escape");
   await heading("Downloading the update");
+}, 60_000);
+
+it("keeps the whole title bar in a narrow window, in every language", async () => {
+  const career = startCareer(
+    {
+      createdAt: "2026-12-28T06:00:00.000Z",
+      seed: "seed",
+      driverName: "Ada",
+      ownedCarIds: careerCatalog.series.flatMap(({ seats }) =>
+        seats.map(({ carId }) => carId),
+      ),
+      ownedTrackIds: careerCatalog.tracks.map(({ id }) => id),
+      raceMinutes: 20,
+    },
+    careerCatalog,
+  );
+  career.messages = Array.from({ length: 23 }, (_, index) => ({
+    id: `offers-${index}`,
+    year: 2026,
+    kind: "offers-open",
+    params: { offers: 3 },
+    read: false,
+  }));
+  await writeFile(
+    path.join(root, "user", "career.json"),
+    JSON.stringify(career),
+  );
+  const window = await launch();
+  await window.getByRole("link", { name: "Mail, 23 unread" }).waitFor();
+  await window.setViewportSize({ width: 900, height: 520 });
+  await window.getByRole("link", { name: "Mail, 23 unread" }).click();
+  await window.getByRole("heading", { name: "Mail", exact: true }).waitFor();
+  // Only the page under the title bar scrolls, never the window
+  expect(
+    await window.evaluate(
+      () => document.documentElement.scrollHeight - innerHeight,
+    ),
+  ).toBe(0);
+  const menus = new Set<string>();
+  for (const { code } of LANGUAGES) {
+    // The real command: the window asks for the state again when the language changes
+    await send(window, { type: "set-language", language: code });
+    await window.locator(`html[lang=${code}]`).waitFor();
+    const update = window.locator("header button[title*='9.9.9']");
+    await vi.waitFor(
+      async () => {
+        await app!.evaluate(
+          ({ BrowserWindow }, state) =>
+            BrowserWindow.getAllWindows()[0]!.webContents.send(
+              "app:state",
+              state,
+            ),
+          {
+            ...(await window.evaluate(() =>
+              (globalThis as unknown as { app: AppBridge }).app.getState(),
+            )),
+            update: { version: "9.9.9" },
+          },
+        );
+        expect(await update.count()).toBe(1);
+      },
+      { timeout: 10_000, interval: 200 },
+    );
+    menus.add(await window.locator("header nav").innerText());
+    // The smallest window, then just over each width at which the bar changes
+    for (const width of [900, 1041, 1409]) {
+      await window.setViewportSize({ width, height: 520 });
+      const room = await window.locator("header").evaluate((bar) => {
+        const menu = bar.querySelector("nav")!.getBoundingClientRect();
+        const controls = bar.lastElementChild!.getBoundingClientRect();
+        const links = [...bar.querySelectorAll("nav a, button")];
+        return {
+          width: innerWidth,
+          right: controls.right,
+          gap: controls.left - menu.right,
+          // A word that wraps is taller than the bar
+          cut: links.filter(
+            (link) =>
+              link.scrollWidth > link.clientWidth ||
+              link.scrollHeight > bar.clientHeight,
+          ).length,
+        };
+      });
+      expect(room, `${code} at ${width}`).toMatchObject({ width, cut: 0 });
+      expect(room.right, `${code} at ${width}`).toBeLessThanOrEqual(width);
+      expect(room.gap, `${code} at ${width}`).toBeGreaterThanOrEqual(0);
+    }
+  }
+  // Each language was really on the screen
+  expect(menus.size).toBe(LANGUAGES.length);
 }, 60_000);

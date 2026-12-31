@@ -145,11 +145,22 @@ const LOGOS: Record<BrandId, Logo> = {
   },
 };
 
-/** Always before the name, so screen readers skip it. */
-const SponsorLogo = ({ id }: { id: BrandId }) => {
+/** Always next to the name, so screen readers skip it. */
+export const SponsorLogo = ({
+  id,
+  isLarge,
+}: {
+  id: BrandId;
+  /** At the head of a letter. */
+  isLarge?: boolean;
+}) => {
   const { ground, ink, fill, line } = LOGOS[id];
   return (
-    <svg viewBox="0 0 32 32" className={styles.logo} aria-hidden="true">
+    <svg
+      viewBox="0 0 32 32"
+      className={`${styles.logo} ${isLarge ? styles.large : ""}`}
+      aria-hidden="true"
+    >
       <rect width="32" height="32" fill={ground} />
       {fill && <path d={fill} fill={ink} />}
       {line && <path d={line} fill="none" stroke={ink} strokeWidth="2.5" />}

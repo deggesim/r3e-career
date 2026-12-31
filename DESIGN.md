@@ -212,10 +212,11 @@ in place and only what is under it scrolls. The window opens at 1120 × 780 and 
   buttons; 0.75rem between buttons and between paragraphs.
 - **Two or three columns** only for things of the same kind, and only when they fit: grids use `auto-fit` or
   `auto-fill` with a smallest width (18rem for the tables of a race, 17.5rem for cars and tracks).
-- **Home** puts the standings next to the mail over 62rem, three parts to two: names of drivers and teams need the room.
+- **Home** puts the standings next to the unread letters over 62rem, three parts to two: names of drivers and teams need the room.
+- **Mail** has two columns at every width: 17rem for the list, which scrolls by itself, and the open letter, in lines of 62 characters at most.
 - **Offers** have a fixed first column of 17rem for the seat, so the terms line up from one offer to the next.
-- **Under 62rem** the title bar drops its flag, keeps 1rem before the name and tightens the menu, so that every language fits.
-- **Under 80rem** the title bar shows no icons: with them and the update button, Spanish needs 1265px.
+- **Under 65rem** the title bar drops its flag and the name of the app and tightens the menu, so that every language fits.
+- **Under 88rem** the title bar shows no icons and a tighter menu: with them, the update button and the unread letters, Spanish needs 1397px.
 
 Buttons and facts wrap onto a new line. Texts change length with the language: never give them a fixed height.
 
@@ -275,7 +276,7 @@ the balance sheet and the owned content.
 
 ### Sponsor logos
 
-`components/SponsorName.tsx`: a square with a solid ground and a plain symbol, two flat colours, 1.5rem, 2px corners. The
+`components/SponsorName.tsx`: a square with a solid ground and a plain symbol, two flat colours, 1.5rem (3rem at the head of a letter), 2px corners. The
 idea comes from the trade: drops for lubricants, shields for insurance. The logo always goes before the name, and screen readers skip it. Its ground is
 never flag yellow, which is for the player, nor chalk, which is for car numbers.
 
@@ -287,7 +288,7 @@ Plain and firm, like the labels of a switchboard.
 - **Primary:** flag yellow with ink text. Under the pointer it turns chalk. It is the next step of the screen or of the form it closes.
 - **Secondary:** no background, moss border, chalk text. Under the pointer it fills with deep green.
 - **Small:** padding 0.25rem 0.6rem, 0.875rem text, never under 24px high. For an action repeated in a list: "select all" and
-  "select none" of a level, "mark as read" of a message.
+  "select none" of a level.
 - **Disabled:** half opacity and a "not allowed" pointer, and nothing changes under the pointer. The reason is written close by.
 - **Focus:** a 3px chalk outline, 3px away; inside the edge in the title bar, where it would be cut off.
 - **An action that opens something else** ends its label with "…".
@@ -323,6 +324,11 @@ The main way to show things here.
 - **Header:** moss, regular weight.
 - **The player's car, or the next race:** the whole row in yellow, weight 600.
 - **A finished race in the calendar:** the whole row opens it, and turns deep green under the pointer.
+
+### Letters
+
+In a list: sender and date in moss, subject under them. Unread ones are chalk, weight 600. The open one has deep green and a 3px yellow left edge.
+The letter has no box: the logo of the sponsor or the car of the team, then sender, subject and date, a line, and the text.
 
 ### Facts
 

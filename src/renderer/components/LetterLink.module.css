@@ -1,0 +1,44 @@
+.letter {
+  /* Holds the text for screen readers, which would make the window scroll */
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid transparent;
+  color: var(--chalk);
+  text-decoration: none;
+}
+
+.letter:hover {
+  background: var(--deep-green);
+}
+
+.letter[aria-current] {
+  border-left-color: var(--flag-yellow);
+  background: var(--deep-green);
+}
+
+/* The list cuts what is outside */
+.letter:focus-visible {
+  outline-offset: -3px;
+}
+
+.from,
+.date {
+  color: var(--moss);
+  font-size: 0.875rem;
+}
+
+.date {
+  font-variant-numeric: tabular-nums;
+}
+
+.subject {
+  grid-column: 1 / -1;
+}
+
+.unread :is(.from, .subject) {
+  color: var(--chalk);
+  font-weight: 600;
+}

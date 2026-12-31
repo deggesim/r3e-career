@@ -46,6 +46,16 @@
   border-bottom-color: var(--flag-yellow);
 }
 
+/* How many letters */
+.unread {
+  margin-left: 0.4rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--moss);
+  border-radius: 3px;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
 .controls {
   display: flex;
   margin-left: auto;
@@ -79,24 +89,25 @@
   outline-offset: -3px;
 }
 
-/* With the update button and the icons, Spanish needs 1265px */
-@media (max-width: 80rem) {
+/* With the update button, the unread letters and the icons, Spanish needs 1397px */
+@media (max-width: 88rem) {
   .bar :global(.bi) {
     display: none;
-  }
-}
-
-/* The smallest window must hold the menu and the update button in every language */
-@media (max-width: 62rem) {
-  .flag {
-    display: none;
-  }
-
-  .name {
-    margin-left: 1rem;
   }
 
   .menu a {
     padding: 0 0.5rem;
+  }
+}
+
+/* The smallest window must hold the menu and the update button in every language */
+@media (max-width: 65rem) {
+  .flag,
+  .name {
+    display: none;
+  }
+
+  .menu a {
+    padding: 0 0.35rem;
   }
 }

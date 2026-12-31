@@ -86,6 +86,7 @@
     "home": "Accueil",
     "season": "Saison",
     "contracts": "Contrats",
+    "mail": "Courrier",
     "driver": "Pilote",
     "careers": "Carrières",
     "help": "Aide"
@@ -185,12 +186,20 @@
     "over": "Terminé",
     "withdrawn": "Abandon",
     "renewal": "Une équipe propose un nouveau contrat à partir de {{trust}} de confiance.",
-    "standings": "{{series}} : autour de vous",
-    "mail": "Courrier",
-    "noMail": "Pas encore de messages.",
-    "markRead": "Marquer comme lu",
+    "standings": "{{series}} : autour de vous"
+  },
+  "mail": {
+    "title": "Courrier",
+    "unread_one": "{{count}} non lue",
+    "unread_other": "{{count}} non lues",
+    "new": "Nouvelle : ",
+    "letters": "Lettres",
+    "open": "Ouvrir le courrier",
+    "none": "Aucune lettre non lue.",
+    "empty": "Pas encore de lettres.",
+    "choose": "Choisissez une lettre pour la lire.",
     "markAllRead": "Tout marquer comme lu",
-    "showAll": "Tout afficher ({{total}})"
+    "past": "Afficher les années passées ({{total}})"
   },
   "setup": {
     "track": "Circuit",
@@ -303,16 +312,6 @@
     "withdrawFree": "L’avance du sponsor est rendue.",
     "withdrawCost": "Vous rendez aussi {{amount}} au sponsor.",
     "confirmTitle": "Signer avec {{name}} ?"
-  },
-  "mail": {
-    "missed": "Il nous faut vous voir à l’arrivée. Une voiture non classée ne rapporte rien.",
-    "met": "P{{position}} : c’est pour cela que nous vous avons engagé.",
-    "notEnough": "P{{position}} ne suffit pas. Nous attendons le top {{target}} en moyenne.",
-    "trust-low": "La confiance est tombée à {{trust}}. Si elle en reste là, nous ne proposerons pas de nouveau contrat.",
-    "championship-closed": "Le championnat est terminé : P{{position}}, avec une place moyenne de {{average}}. Nous demandions le top {{target}} en moyenne.",
-    "year-summary": "L’année est terminée. Réputation {{change}}, désormais {{reputation}}.",
-    "offers-open_one": "Le marché est ouvert : {{count}} offre pour vous.",
-    "offers-open_other": "Le marché est ouvert : {{count}} offres pour vous."
   },
   "standings": {
     "position": "Pos.",

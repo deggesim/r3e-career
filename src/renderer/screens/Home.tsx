@@ -1,9 +1,8 @@
-import { useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { adviseAiLevel } from "../../core/aiLevel";
-import type { CareerMessage, Championship, Year } from "../../core/careerYear";
+import type { Championship, Year } from "../../core/careerYear";
 import { bankStatusOf } from "../../core/bank";
 import {
   balanceOf,
@@ -24,9 +23,9 @@ import { RENEWAL_TRUST, ROUNDS } from "../../core/rules";
 import { seriesOf, SESSIONS, raceMinutesOf } from "../../core/series";
 import type { ReadyState } from "../../shared/contracts";
 import {
+  layoutOf,
   dateText,
   debriefReason,
-  mailText,
   percentText,
   positionText,
   signed,
@@ -34,13 +33,14 @@ import {
 import { Bank, LoanPicker } from "../components/Bank";
 import { Facts } from "../components/Facts";
 import { Icon } from "../components/Icon";
+import { LetterLink } from "../components/LetterLink";
 import { NextYear } from "../components/NextYear";
 import { OwnershipForm } from "../components/OwnershipForm";
 import { Picture } from "../components/Picture";
 import { Standings } from "../components/Standings";
-import { layoutOf } from "../lookup";
 import type { ScreenProps } from "../screen";
 import { useAverage } from "../useAverage";
+import { useLetters } from "../useLetters";
 import { useMoney } from "../useMoney";
 import styles from "./Home.module.css";
 
@@ -498,92 +498,37 @@ const Championships = ({
   );
 };
 
-/** The newest messages, before the player asks for all. */
-const NEWEST = 5;
+/** More would push the standings away. The others are in the mail. */
+const NEWEST = 3;
 
-const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
-  const { t, i18n } = useTranslation();
-  const { messages, year } = state.career;
-  const [isOpen, setIsOpen] = useState(false);
-  const title = useRef<HTMLHeadingElement>(null);
-  const list = useRef<HTMLUListElement>(null);
-  // Past years leave the list once read
-  const shown = messages
-    .filter((message) => !message.read || message.year === year.number)
-    .toReversed();
-
-  // Each of these buttons goes away once pressed: the focus moves to something that stays
-  const markRead = async (message: CareerMessage, item: HTMLElement | null) => {
-    if (!(await onSend({ type: "mark-read", messageId: message.id }))) return;
-    (message.year === year.number ? item : title.current)?.focus();
-  };
-
-  const markAllRead = async () => {
-    if (await onSend({ type: "mark-all-read" })) title.current?.focus();
-  };
-  const showAll = () => {
-    flushSync(() => setIsOpen(true));
-    list.current?.querySelectorAll("li")[NEWEST]?.focus();
-  };
-
+const NewLetters = (props: ScreenProps) => {
+  const { t } = useTranslation();
+  const lettersOf = useLetters(props);
+  const letters = lettersOf(
+    props.state.career.messages.filter(({ read }) => !read).slice(-NEWEST),
+  );
   return (
     <section className={styles.block} aria-labelledby="mail">
-      <h2 id="mail" ref={title} tabIndex={-1}>
+      <h2 id="mail">
         <Icon name="envelope" />
-        {t("home.mail")}
+        {t("mail.title")}
       </h2>
-      {shown.length === 0 && <p>{t("home.noMail")}</p>}
-      {shown.some(({ read }) => !read) && (
-        <div className={styles.more}>
-          <button
-            className="btn btn-outline-secondary"
-            onClick={() => void markAllRead()}
-          >
-            <Icon name="check2-all" />
-            {t("home.markAllRead")}
-          </button>
-        </div>
-      )}
-      <ul className={styles.mail} ref={list}>
-        {(isOpen ? shown : shown.slice(0, NEWEST)).map((message) => {
-          const { id, read, seriesId, round } = message;
-          return (
-            <li key={id} tabIndex={-1}>
-              <p className={styles.from}>
-                {[
-                  message.year,
-                  seriesId && seriesOf(seriesId).name,
-                  round !== undefined && `${t("season.round")} ${round + 1}`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              <p className={read ? undefined : styles.unread}>
-                {mailText(t, i18n.language, message)}
-              </p>
-              {!read && (
-                <button
-                  className="btn btn-sm btn-outline-secondary"
-                  onClick={(event) =>
-                    void markRead(message, event.currentTarget.closest("li"))
-                  }
-                >
-                  <Icon name="envelope-check" />
-                  {t("home.markRead")}
-                </button>
-              )}
-            </li>
-          );
-        })}
+      {letters.length === 0 && <p>{t("mail.none")}</p>}
+      <ul className={styles.mail}>
+        {letters.map(({ message, letter }) => (
+          <li key={message.id}>
+            <LetterLink
+              message={message}
+              letter={letter}
+              onSend={props.onSend}
+            />
+          </li>
+        ))}
       </ul>
-      {!isOpen && shown.length > NEWEST && (
-        <div className={styles.more}>
-          <button className="btn btn-outline-secondary" onClick={showAll}>
-            <Icon name="chevron-down" />
-            {t("home.showAll", { total: shown.length })}
-          </button>
-        </div>
-      )}
+      <Link className="btn btn-outline-secondary" to="/mail">
+        <Icon name="envelope" />
+        {t("mail.open")}
+      </Link>
     </section>
   );
 };
@@ -643,7 +588,7 @@ export const Home = (props: ScreenProps) => {
             />
           </section>
         )}
-        <Mail state={props.state} onSend={props.onSend} />
+        <NewLetters {...props} />
       </div>
     </>
   );

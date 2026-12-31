@@ -6,10 +6,10 @@ import { Link, Navigate, useParams } from "react-router";
 import { fastestMarks, resultMarks, type RaceMark } from "../../core/raceMarks";
 import { yearOf } from "../../core/championship";
 import { seriesOf } from "../../core/series";
-import { dateText, gapText, timeText } from "../../shared/texts";
+import { layoutOf, dateText, gapText, timeText } from "../../shared/texts";
 import { Car } from "../components/Car";
 import { Picture } from "../components/Picture";
-import { layoutOf, seatOf } from "../lookup";
+import { seatOf } from "../lookup";
 import type { ScreenProps } from "../screen";
 import styles from "./Race.module.css";
 

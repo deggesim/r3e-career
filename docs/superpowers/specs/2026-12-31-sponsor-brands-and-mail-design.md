@@ -1,7 +1,7 @@
 # Sponsor brands and the mail page
 
 **Date:** 2026-12-31
-**Status:** Approved in conversation by the owner. Sponsors built, mail not built.
+**Status:** Approved in conversation by the owner. Built, not tried with the real game.
 **Changes:** `2026-12-28-sponsors-and-paying-drivers-design.md`, which had one fixed name for each goal and left
 logos out.
 
@@ -74,7 +74,7 @@ changes name; a letter to read before the next race can start.
 | ---------------------- | ------- | ----------------------------------------------------------------------------- |
 | Welcome (new)          | Team    | Renewal, seat paid for, unknown driver, hired                                 |
 | After a race           | Team    | Win, podium, target met, missed by 3 places or fewer, by more, not classified |
-| Trust is low           | Team    | –                                                                             |
+| Trust is low           | Team    | Races left to win it back, or none                                            |
 | Championship over      | Team    | Champion, target met, target missed                                           |
 | Sponsor signed (new)   | Sponsor | The four goals                                                                |
 | Sponsor's result (new) | Sponsor | Goal met, missed, championship left                                           |
@@ -86,7 +86,8 @@ changes name; a letter to read before the next race can start.
 
 - **After a race** each case has three versions. They take turns, so two races in a row never read the same. A second
   paragraph gives trust and the repairs paid, a third the next race of the championship, or says it was the last.
-- **Only facts of the career.** Damage not read: the letter does not mention repairs.
+- **Only facts of the career.** Damage not read: the letter does not mention repairs. A letter is written again each time it is
+  shown, so what it says about the future must hold later too: no next race for a bankrupt driver.
 - **Signatures:** "Sporting management" for a team, never a person: the teams are real. "Your agent" is only a voice,
   it changes no rule.
 - **Tone:** formal for sponsor and bank, direct for team and agent. Nothing says the driver's gender: neutral wording in

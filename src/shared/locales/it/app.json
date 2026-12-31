@@ -86,6 +86,7 @@
     "home": "Home",
     "season": "Stagione",
     "contracts": "Contratti",
+    "mail": "Posta",
     "driver": "Pilota",
     "careers": "Carriere",
     "help": "Aiuto"
@@ -185,12 +186,20 @@
     "over": "Finito",
     "withdrawn": "Ritiro",
     "renewal": "Una squadra offre il rinnovo da {{trust}} di fiducia in su.",
-    "standings": "{{series}}: intorno a te",
-    "mail": "Posta",
-    "noMail": "Ancora nessun messaggio.",
-    "markRead": "Segna come letto",
-    "markAllRead": "Segna tutti come letti",
-    "showAll": "Mostra tutti ({{total}})"
+    "standings": "{{series}}: intorno a te"
+  },
+  "mail": {
+    "title": "Posta",
+    "unread_one": "{{count}} da leggere",
+    "unread_other": "{{count}} da leggere",
+    "new": "Nuova: ",
+    "letters": "Lettere",
+    "open": "Apri la posta",
+    "none": "Nessuna lettera da leggere.",
+    "empty": "Ancora nessuna lettera.",
+    "choose": "Scegli una lettera per leggerla.",
+    "markAllRead": "Segna tutte come lette",
+    "past": "Mostra gli anni passati ({{total}})"
   },
   "setup": {
     "track": "Circuito",
@@ -303,16 +312,6 @@
     "withdrawFree": "L’anticipo dello sponsor torna indietro.",
     "withdrawCost": "Restituisci anche {{amount}} allo sponsor.",
     "confirmTitle": "Firmare con {{name}}?"
-  },
-  "mail": {
-    "missed": "Ci serve che tu arrivi al traguardo. Un’auto non classificata non porta a casa nulla.",
-    "met": "P{{position}}: è per questo che ti abbiamo ingaggiato.",
-    "notEnough": "P{{position}} non basta. Ci aspettiamo i primi {{target}} in media.",
-    "trust-low": "La fiducia è scesa a {{trust}}. Se resta così, non ti offriremo un nuovo contratto.",
-    "championship-closed": "Il campionato è finito: P{{position}}, con un piazzamento medio di {{average}}. Ti avevamo chiesto i primi {{target}} in media.",
-    "year-summary": "L’anno è finito. Reputazione {{change}}, ora {{reputation}}.",
-    "offers-open_one": "Il mercato è aperto: {{count}} offerta per te.",
-    "offers-open_other": "Il mercato è aperto: {{count}} offerte per te."
   },
   "standings": {
     "position": "Pos.",

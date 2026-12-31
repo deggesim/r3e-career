@@ -97,6 +97,9 @@ const finish = (career: Career): Career => {
   return current;
 };
 
+const datesOf = ({ year }: Career) =>
+  year.championships[0]!.rounds.map(({ date }) => date);
+
 const take = (amount: number): CareerEvent => ({ type: "loan-taken", amount });
 
 /** Taken now. */
@@ -265,6 +268,60 @@ describe("a loan", () => {
     expect(() => play(started(), { type: "loan-repaid" })).toThrow(
       "Illegal career event",
     );
+  });
+});
+
+describe("the letters of the bank", () => {
+  const bankLetters = ({ messages }: Career) =>
+    messages.filter(({ kind }) => /^loan|^bankrupt/.test(kind));
+
+  it("come with a loan and when it is over, each with its own id", () => {
+    const twice = play(
+      started(),
+      take(SMALL.amount),
+      { type: "loan-repaid" },
+      take(MIDDLE.amount),
+      { type: "loan-repaid" },
+    );
+    const letters = bankLetters(twice);
+    expect(letters.map(({ kind }) => kind)).toEqual([
+      "loan-granted",
+      "loan-repaid",
+      "loan-granted",
+      "loan-repaid",
+    ]);
+    expect(new Set(letters.map(({ id }) => id)).size).toBe(4);
+    expect(letters[2]!.params).toEqual({
+      amount: 10_000,
+      races: 16,
+      instalment: 688,
+      interest: 1000,
+      date: "2026-01-01",
+    });
+    expect(letters[3]!.params).toEqual({ amount: 10_000, date: "2026-01-01" });
+  });
+
+  it("come after the last instalment, before the year is over", () => {
+    const ended = finish(started({ loan: taken(SMALL), balance: 5250 }));
+    expect(ended.messages.slice(-2)).toMatchObject([
+      {
+        kind: "loan-repaid",
+        params: { amount: 5000, date: datesOf(ended).at(-1) },
+      },
+      { kind: "year-summary" },
+    ]);
+  });
+
+  it("end with the bankruptcy, once and last", () => {
+    const over = raceWith(started({ loan: taken(SMALL), balance: 1000 }), 4000);
+    expect(bankLetters(over)).toMatchObject([
+      { kind: "bankrupt", params: { date: datesOf(over)[0] } },
+    ]);
+    const { id, kind } = over.messages.at(-1)!;
+    expect(kind).toBe("bankrupt");
+    const read = play(over, { type: "message-read", messageId: id });
+    expect(read.messages.at(-1)!.read).toBe(true);
+    expect(bankLetters(read)).toHaveLength(1);
   });
 });
 

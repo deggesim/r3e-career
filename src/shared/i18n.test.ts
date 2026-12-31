@@ -12,11 +12,13 @@ const shape = (node: object, prefix = ""): string[] =>
   );
 
 it.each(LANGUAGES.map(({ code }) => code))(
-  "%s has the keys and the values of English",
+  "%s has the keys and the values of English, in each namespace",
   (language) => {
-    expect(shape(RESOURCES[language].translation).sort()).toEqual(
-      shape(RESOURCES.en.translation).sort(),
-    );
+    expect(Object.keys(RESOURCES[language])).toEqual(["app", "mail"]);
+    for (const namespace of ["app", "mail"] as const)
+      expect(shape(RESOURCES[language][namespace]).sort()).toEqual(
+        shape(RESOURCES.en[namespace]).sort(),
+      );
   },
 );
 

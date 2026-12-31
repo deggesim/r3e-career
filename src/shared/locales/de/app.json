@@ -86,6 +86,7 @@
     "home": "Start",
     "season": "Saison",
     "contracts": "Verträge",
+    "mail": "Post",
     "driver": "Fahrer",
     "careers": "Karrieren",
     "help": "Hilfe"
@@ -185,12 +186,20 @@
     "over": "Vorbei",
     "withdrawn": "Ausgestiegen",
     "renewal": "Ab einem Vertrauen von {{trust}} bietet ein Team einen neuen Vertrag an.",
-    "standings": "{{series}}: dein Umfeld",
-    "mail": "Post",
-    "noMail": "Noch keine Nachrichten.",
-    "markRead": "Als gelesen markieren",
+    "standings": "{{series}}: dein Umfeld"
+  },
+  "mail": {
+    "title": "Post",
+    "unread_one": "{{count}} ungelesen",
+    "unread_other": "{{count}} ungelesen",
+    "new": "Neu: ",
+    "letters": "Briefe",
+    "open": "Post öffnen",
+    "none": "Keine ungelesenen Briefe.",
+    "empty": "Noch keine Briefe.",
+    "choose": "Wähle einen Brief, um ihn zu lesen.",
     "markAllRead": "Alle als gelesen markieren",
-    "showAll": "Alle anzeigen ({{total}})"
+    "past": "Vergangene Jahre anzeigen ({{total}})"
   },
   "setup": {
     "track": "Strecke",
@@ -303,16 +312,6 @@
     "withdrawFree": "Der Vorschuss des Sponsors geht zurück.",
     "withdrawCost": "Du zahlst auch {{amount}} an den Sponsor zurück.",
     "confirmTitle": "Bei {{name}} unterschreiben?"
-  },
-  "mail": {
-    "missed": "Wir brauchen dich im Ziel. Ein nicht gewertetes Auto bringt nichts nach Hause.",
-    "met": "P{{position}}: dafür haben wir dich geholt.",
-    "notEnough": "P{{position}} reicht nicht. Wir erwarten im Schnitt die Top {{target}}.",
-    "trust-low": "Das Vertrauen ist auf {{trust}} gesunken. Bleibt es dabei, bieten wir dir keinen neuen Vertrag an.",
-    "championship-closed": "Die Meisterschaft ist vorbei: P{{position}}, im Schnitt Platz {{average}}. Wir wollten im Schnitt die Top {{target}}.",
-    "year-summary": "Das Jahr ist vorbei. Ansehen {{change}}, jetzt {{reputation}}.",
-    "offers-open_one": "Der Markt ist offen: {{count}} Angebot für dich.",
-    "offers-open_other": "Der Markt ist offen: {{count}} Angebote für dich."
   },
   "standings": {
     "position": "Pl.",

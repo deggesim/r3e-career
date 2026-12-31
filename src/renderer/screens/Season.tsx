@@ -16,12 +16,11 @@ import {
 } from "../../core/championship";
 import { AI_LEVEL } from "../../core/rules";
 import { seriesOf } from "../../core/series";
-import { dateText, positionText, signed } from "../../shared/texts";
+import { layoutOf, dateText, positionText, signed } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import { Picture } from "../components/Picture";
 import { Sponsor } from "../components/Sponsor";
 import { Standings } from "../components/Standings";
-import { layoutOf } from "../lookup";
 import type { ScreenProps } from "../screen";
 import { useAverage } from "../useAverage";
 import { useMoney } from "../useMoney";

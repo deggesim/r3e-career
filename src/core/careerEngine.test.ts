@@ -363,7 +363,7 @@ describe("a race", () => {
       attempts: 1,
     });
     expect(championshipOf(after).rounds[0]).not.toHaveProperty("damage");
-    expect(after.messages).toEqual([]);
+    expect(after.messages).toEqual(started().messages);
     expect(championshipOf(race(after, 3)).rounds[0]?.status).toBe("done");
   });
 
@@ -383,7 +383,7 @@ describe("a race", () => {
     const { target } = championshipOf(career).contract;
     const after = race(career, target, brokenEngine);
     expect(championshipOf(after).rounds[0]?.damage).toEqual(brokenEngine);
-    expect(after.messages).toEqual([
+    expect(after.messages.slice(1)).toEqual([
       {
         id: "2026-clio-cup-0-race-comment",
         year: 2026,
@@ -401,23 +401,24 @@ describe("a race", () => {
     for (let i = 0; i < 3; i++)
       career = accept(launch(career), (each) => leave(each, 5));
     expect(kindsOf(career)).toEqual([
+      "team-welcome",
       "race-comment",
       "race-comment",
       "trust-low",
       "race-comment",
     ]);
-    expect(career.messages[0]?.params).not.toHaveProperty("position");
-    const messageId = career.messages[2]!.id;
+    expect(career.messages[1]?.params).not.toHaveProperty("position");
+    const messageId = career.messages[3]!.id;
     expect(
       play(career, { type: "message-read", messageId }).messages.map(
         ({ read }) => read,
       ),
-    ).toEqual([false, false, true, false]);
+    ).toEqual([false, false, false, true, false]);
     expect(
       play(career, { type: "all-messages-read" }).messages.map(
         ({ read }) => read,
       ),
-    ).toEqual([true, true, true, true]);
+    ).toEqual([true, true, true, true, true]);
   });
 
   it("remembers the AI level a race was launched with", () => {
@@ -554,7 +555,11 @@ describe("withdrawing", () => {
     expect(left.year.phase).toBe("finished");
     expect(left.reputation).toBe(10);
     expect(left.balance).toBe(balanceOf(career));
-    expect(kindsOf(left)).toEqual(["race-comment", "year-summary"]);
+    expect(kindsOf(left)).toEqual([
+      "team-welcome",
+      "race-comment",
+      "year-summary",
+    ]);
     expect(nextYear(left).year.offers.some((offer) => offer.isRenewal)).toBe(
       false,
     );
@@ -1060,6 +1065,42 @@ describe("signing with a sponsor", () => {
     expect(championshipOf(signed, MAZDA)).not.toHaveProperty("sponsorId");
     expect(balanceOf(signed)).toBe(7000);
     expect(balanceOf(withdraw(signed))).toBe(5000);
+  });
+
+  it("writes after the teams that welcome the driver", () => {
+    const signed = signWith(withPrices(), "clean", undefined);
+    expect(
+      signed.messages.map(({ id, params }) => [id, Object.keys(params)]),
+    ).toEqual([
+      ["2026-clio-cup-team-welcome", []],
+      ["2026-mazda-mx5-cup-team-welcome", []],
+      ["2026-clio-cup-sponsor-signed", []],
+    ]);
+  });
+
+  it("takes its letters away with a championship left before its first race", () => {
+    const left = withdraw(signWith(withPrices(), "clean", undefined));
+    expect(left.messages.map(({ id }) => id)).toEqual([
+      "2026-mazda-mx5-cup-team-welcome",
+    ]);
+  });
+
+  it("writes how it ended, after the team", () => {
+    const over = playYear(withLevels(signWith(withPrices(), "clean")), 1);
+    expect(kindsOf(over).slice(-3)).toEqual([
+      "championship-closed",
+      "sponsor-closed",
+      "year-summary",
+    ]);
+  });
+
+  it("writes to who leaves after a result, too", () => {
+    const left = withdraw(race(withLevels(signWith(withPrices(), "clean")), 5));
+    expect(kindsOf(left).slice(-3)).toEqual([
+      "race-comment",
+      "sponsor-closed",
+      "year-summary",
+    ]);
   });
 
   it("pays for a seat that the balance does not cover", () => {

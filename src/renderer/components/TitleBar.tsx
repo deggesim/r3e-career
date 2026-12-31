@@ -10,6 +10,7 @@ const MENU = [
   ["/", "home", "house-door"],
   ["/season", "season", "calendar3"],
   ["/contracts", "contracts", "file-earmark-text"],
+  ["/mail", "mail", "envelope"],
   ["/driver", "driver", "person-vcard"],
   ["/careers", "careers", "folder2"],
   ["/help", "help", "question-circle"],
@@ -18,6 +19,8 @@ const MENU = [
 type TitleBarProps = {
   /** Without a career the menu has only Home and Help. */
   hasCareer: boolean;
+  /** Letters. */
+  unread: number;
   /** Of the app, when there is one to install. */
   newVersion?: string;
   onUpdate: () => void;
@@ -27,6 +30,7 @@ type TitleBarProps = {
 /** Replaces the title bar of Windows: drag area, menu, language and window buttons. */
 export const TitleBar = ({
   hasCareer,
+  unread,
   newVersion,
   onUpdate,
   onSend,
@@ -46,9 +50,21 @@ export const TitleBar = ({
         {MENU.filter(
           ([path]) => hasCareer || path === "/" || path === "/help",
         ).map(([path, screen, icon]) => (
-          <NavLink key={screen} to={path} end={path === "/"}>
+          <NavLink
+            key={screen}
+            to={path}
+            end={path === "/"}
+            aria-label={
+              screen === "mail" && unread > 0
+                ? `${t("screens.mail")}, ${t("mail.unread", { count: unread })}`
+                : undefined
+            }
+          >
             <Icon name={icon} />
             {t(`screens.${screen}`)}
+            {screen === "mail" && unread > 0 && (
+              <span className={styles.unread}>{unread}</span>
+            )}
           </NavLink>
         ))}
       </nav>

@@ -9,5 +9,8 @@
   "rules": {
     // Whatever is not in `dependencies` is bundled: see "Rules" in CLAUDE.md
     "dev-dependency-in-production": "off",
+    // Only warnings by default
+    "unused-file": "error",
+    "unresolved-import": "error",
   },
 }

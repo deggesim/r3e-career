@@ -1,7 +1,7 @@
 # Sponsor brands and the mail page
 
 **Date:** 2026-12-31
-**Status:** Approved in conversation by the owner, not built.
+**Status:** Approved in conversation by the owner. Sponsors built, mail not built.
 **Changes:** `2026-12-28-sponsors-and-paying-drivers-design.md`, which had one fixed name for each goal and left
 logos out.
 

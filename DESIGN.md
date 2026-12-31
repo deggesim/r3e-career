@@ -273,6 +273,12 @@ the balance sheet and the owned content.
   `box-arrow-in-down` imports, `trash3` deletes. A button that opens a screen has the icon of that screen.
 - Facts, tables and links inside a sentence have no icons.
 
+### Sponsor logos
+
+`components/SponsorName.tsx`: a square with a solid ground and a plain symbol, two flat colours, 1.5rem, 2px corners. The
+idea comes from the trade: drops for lubricants, shields for insurance. The logo always goes before the name, and screen readers skip it. Its ground is
+never flag yellow, which is for the player, nor chalk, which is for car numbers.
+
 ### Buttons
 
 Plain and firm, like the labels of a switchboard.

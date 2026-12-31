@@ -275,11 +275,15 @@
     "choose": "Sponsor (optional, one a year)",
     "championship": "Championship to sponsor",
     "none": "No sponsor",
-    "names": {
-      "reliability": "Kelthram",
-      "clean": "Dromvaska",
-      "results": "Ostrellon",
-      "podium": "Vostrune"
+    "trades": {
+      "lubricants": "Lubricants",
+      "insurance": "Insurance",
+      "watches": "Watches",
+      "drinks": "Energy drinks",
+      "tools": "Tools",
+      "logistics": "Logistics",
+      "telecoms": "Telecoms",
+      "software": "Software"
     },
     "goal": "Goal",
     "goals": {
@@ -488,7 +492,7 @@
     },
     "sponsor": {
       "title": "Sponsors",
-      "body": "Once a year you can choose one sponsor for one of your seats. It pays when you sign and again if you reach its goal. If you fail, you give back twice the amount."
+      "body": "Once a year you can choose one sponsor for one of your seats. Four come forward each winter, drawn at random. It pays when you sign and again if you reach its goal. If you fail, you give back twice the amount."
     },
     "reputation": {
       "title": "Reputation and levels",

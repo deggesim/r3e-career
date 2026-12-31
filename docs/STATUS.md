@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-29, milestones 7 to 14 built. Update this file when a milestone ends.
+**Updated:** 2026-12-31, milestones 7 to 15 built. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
 the result comes back by itself. Version 0.8.0 is released: dated years with up to three championships among
@@ -8,19 +8,20 @@ the result comes back by itself. Version 0.8.0 is released: dated years with up 
 
 ## Milestones
 
-| #   | Milestone                                           | State                                                  |
-| --- | --------------------------------------------------- | ------------------------------------------------------ |
-| 1   | Skeleton: window, RaceRoom found, CI, installer     | Done. The installer built by CI installs and opens     |
-| 2-4 | Core, host and first screens (0.1)                  | Released in 0.1.0                                      |
-| 5-6 | Economy, race details, past seasons, pictures (0.1) | Released in 0.1.0                                      |
-| 7   | Career rules: series, grids, dates, offers, levels  | Built, 339 unit tests                                  |
-| 8   | Host: save version 3, races with chosen rivals      | Built, 339 unit tests. Chosen rivals tried in the game |
-| 9   | Screens: many championships, garage, withdrawing    | Built, 4 app tests. Not tried with the real game       |
-| 10  | Simulated careers to fix the numbers                | Done (`npm run game-check`). One wish given up in 11   |
-| 11  | Sponsors and paying drivers                         | Built, 403 unit tests. Not tried with the real game    |
-| 12  | Many careers: switch, rename, delete, export        | Built, 438 unit tests. Real save opened from a copy    |
-| 13  | The unknown driver: one free seat, no salary        | Built, 442 unit tests. Not tried with the real game    |
-| 14  | The bank: loans in instalments, bankruptcy          | Built, 461 unit tests. Not tried with the real game    |
+| #   | Milestone                                               | State                                                  |
+| --- | ------------------------------------------------------- | ------------------------------------------------------ |
+| 1   | Skeleton: window, RaceRoom found, CI, installer         | Done. The installer built by CI installs and opens     |
+| 2-4 | Core, host and first screens (0.1)                      | Released in 0.1.0                                      |
+| 5-6 | Economy, race details, past seasons, pictures (0.1)     | Released in 0.1.0                                      |
+| 7   | Career rules: series, grids, dates, offers, levels      | Built, 339 unit tests                                  |
+| 8   | Host: save version 3, races with chosen rivals          | Built, 339 unit tests. Chosen rivals tried in the game |
+| 9   | Screens: many championships, garage, withdrawing        | Built, 4 app tests. Not tried with the real game       |
+| 10  | Simulated careers to fix the numbers                    | Done (`npm run game-check`). One wish given up in 11   |
+| 11  | Sponsors and paying drivers                             | Built, 403 unit tests. Not tried with the real game    |
+| 12  | Many careers: switch, rename, delete, export            | Built, 438 unit tests. Real save opened from a copy    |
+| 13  | The unknown driver: one free seat, no salary            | Built, 442 unit tests. Not tried with the real game    |
+| 14  | The bank: loans in instalments, bankruptcy              | Built, 461 unit tests. Not tried with the real game    |
+| 15  | Sponsor brands: 24 names with a logo, drawn each winter | Built, 477 unit tests. Not tried with the real game    |
 
 The counts are of the whole project when each was built. An app test plays a year of two championships
 through the screens, with result files it writes itself.

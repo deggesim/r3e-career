@@ -56,7 +56,7 @@ change → Home.
 
 - Years with up to three championships at once, among 79 series on five levels, with dated calendars.
 - Offers each winter, with targets, prestige, salary or price of the seat, and share of the repairs.
-- One optional sponsor a year, with an advance and a goal.
+- One optional sponsor a year, out of four drawn at random among 24, with an advance and a goal.
 - Standings, trust, reputation, money, mail, past years, race details.
 - Many careers: open, rename, delete, export, import.
 - Updates, downloaded only when the player asks.
@@ -97,7 +97,7 @@ Binding, whatever the design becomes:
 Not binding: the name, the app icon (`build/icon.svg`) and the present tone of the texts. The owner left them open to change.
 
 The app is unofficial and says so: "not affiliated with KW Studios". It must never look like a product of
-RaceRoom or KW Studios. Sponsors have invented names, never real brands or logos.
+RaceRoom or KW Studios. Sponsors have invented names and logos, never those of real brands.
 
 ## Evidence on Hand
 

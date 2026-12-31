@@ -17,7 +17,7 @@ import {
   nextRaceOf,
   type RaceOfYear,
 } from "../src/core/championship";
-import { LEVELS, WITHDRAWAL_COST } from "../src/core/ladder";
+import { LEVELS, WITHDRAWAL_COST, type SponsorGoal } from "../src/core/ladder";
 import {
   careerCatalog,
   careerGameText,
@@ -25,6 +25,7 @@ import {
   resultFileText,
 } from "../src/core/fixtures";
 import { seriesOf } from "../src/core/series";
+import { sponsorsOf } from "../src/core/sponsors";
 import type { AppBridge, AppCommand, AppState } from "../src/shared/contracts";
 import { dateText } from "../src/shared/texts";
 
@@ -119,6 +120,12 @@ const getCareer = async (window: Page) => {
   );
   if (state.status !== "ready") throw new Error(`state is ${state.status}`);
   return state.career;
+};
+
+/** The name of the sponsor that asks for this, in the running winter. */
+const sponsorIn = async (window: Page, goal: SponsorGoal) => {
+  const { seed, year } = await getCareer(window);
+  return sponsorsOf(seed, year.number)[goal].name;
 };
 
 /** For what takes long on the screens. */
@@ -327,7 +334,10 @@ it("plays a year of two championships through the screens", async () => {
   const sponsor = window.getByRole("group", { name: "Sponsor" });
   const sponsored = sponsor.getByLabel("Championship to sponsor");
   await sponsored.selectOption(CLIO);
-  await sponsor.getByRole("radio", { name: /Ostrellon/ }).check();
+  const resultsBrand = await sponsorIn(window, "results");
+  // One logo for each of the four
+  expect(await sponsor.locator("svg").count()).toBe(4);
+  await sponsor.getByRole("radio", { name: resultsBrand }).check();
   await text("From the sponsor: €1,000");
   // An unticked seat loses the sponsor, and finds it again
   await window.getByRole("checkbox", { name: CLIO }).uncheck();
@@ -335,7 +345,7 @@ it("plays a year of two championships through the screens", async () => {
   await window.getByRole("checkbox", { name: CLIO }).check();
   expect(await sponsored.locator("option:checked").innerText()).toBe(CLIO);
   // Enter on a choice must not sign either
-  await sponsor.getByRole("radio", { name: /Ostrellon/ }).press("Enter");
+  await sponsor.getByRole("radio", { name: resultsBrand }).press("Enter");
   // Unticking a seat keeps the length typed for it
   const lengths = window.getByLabel("Race length in minutes");
   for (const length of await lengths.all()) await length.fill("12");
@@ -347,6 +357,10 @@ it("plays a year of two championships through the screens", async () => {
   await window.waitForTimeout(500);
   await heading(/Offers for/);
   await sign.click();
+  await window
+    .getByRole("dialog")
+    .getByText(resultsBrand, { exact: true })
+    .waitFor();
   await screenOf(window).agree("Sign");
 
   await heading("Your contracts");
@@ -354,9 +368,11 @@ it("plays a year of two championships through the screens", async () => {
     [CLIO, 1],
     [MAZDA, 0],
   ] as const)
-    expect(
-      await window.getByRole("region", { name }).getByText("Ostrellon").count(),
-    ).toBe(count);
+    for (const mark of [
+      window.getByRole("region", { name }).getByText(resultsBrand),
+      window.getByRole("region", { name }).locator("svg"),
+    ])
+      expect(await mark.count()).toBe(count);
   for (const name of [CLIO, MAZDA]) {
     const contract = window.getByRole("region", { name });
     await contract.getByLabel("AI level").fill("95");
@@ -690,7 +706,9 @@ it("plays a year of two championships through the screens", async () => {
     .filter(({ isRenewal }) => isRenewal)
     .sort((a, b) => a.rounds[0]!.date.localeCompare(b.rounds[0]!.date))[0]!;
   await sponsored.selectOption(seriesOf(earliest).name);
-  await sponsor.getByRole("radio", { name: /Kelthram/ }).check();
+  await sponsor
+    .getByRole("radio", { name: await sponsorIn(window, "reliability") })
+    .check();
   await sign.click();
   await screenOf(window).agree("Sign");
   await heading("Your contracts");
@@ -942,7 +960,7 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   await seat(dear).check();
   expect(await missing.count()).toBe(1);
   expect(await sign.isDisabled()).toBe(true);
-  await choose("Dromvaska");
+  await choose(await sponsorIn(window, "clean"));
   expect(await sign.isEnabled()).toBe(true);
   expect(await missing.count()).toBe(0);
   await choose("No sponsor");
@@ -991,7 +1009,7 @@ it("asks again for the tracks that a game update took, and sells a seat", async 
   expect(await seat(clash).isEnabled()).toBe(true);
   await seat(clash).check();
   await text("1 of 3 seats · To pay when signing: €2,000");
-  await choose("Dromvaska");
+  await choose(await sponsorIn(window, "clean"));
   await press("Sign");
   await screenOf(window).agree("Sign");
   await heading("Your contracts");
@@ -1043,7 +1061,7 @@ it.each([0, 1])(
       },
       careerCatalog,
     );
-    // The balance is 5,000, and Ostrellon gives 4,000 only with a strong team
+    // The balance is 5,000, and the sponsor of the results gives 4,000 only with a strong team
     const { offers } = career.year;
     for (const { contract } of offers) delete contract.price;
     Object.assign(offers[dearest]!.contract, { band: "strong", price: 7500 });
@@ -1068,7 +1086,9 @@ it.each([0, 1])(
     await seat(dearest).uncheck();
 
     await seat(2).check();
-    await window.getByRole("radio", { name: /Ostrellon/ }).check();
+    await window
+      .getByRole("radio", { name: await sponsorIn(window, "results") })
+      .check();
     await text("From the sponsor: €1,000");
     await seat(dearest).check();
     await seat(2).uncheck();

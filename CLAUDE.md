@@ -4,7 +4,7 @@ Electron app that adds a single-player career to RaceRoom. Windows only.
 Read `docs/STATUS.md` first: what works, what was verified on the real game, what comes next.
 Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-careers-design.md` (saves),
 `2026-12-29-bank-design.md` (loans and bankruptcy), `2026-12-30-balance-sheet-design.md`, `2026-12-29-unknown-driver-design.md` (the way in), `2026-12-27-many-series-design.md`,
-`2026-12-28-sponsors-and-paying-drivers-design.md`, `2026-12-27-economy-design.md` (damage and money), `2026-12-26-career-app-design.md`.
+`2026-12-31-sponsor-brands-and-mail-design.md` (brands, logos and the mail page to come), `2026-12-28-sponsors-and-paying-drivers-design.md`, `2026-12-27-economy-design.md` (damage and money), `2026-12-26-career-app-design.md`.
 
 ## Structure
 
@@ -45,7 +45,8 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-ca
 - What the player owns has no API: `ownedImporter.ts` reads the owned content page in the game's menu and
   takes the ids from the addresses of the pictures. Try it again when RaceRoom changes its site.
 - The app chooses the grid and sends it as a list of liveries; one that left the game is left out.
-- Series ids are written in the saves: never change one.
+- Series ids and sponsor ids (`sponsors.ts`) are written in the saves: never change one. The four sponsors of a winter are
+  drawn from seed and year; the signed one is saved (`sponsorId`).
 - A new text goes in all five files of `locales/`, with the same keys and `{{values}}`: a test compares them.
 - A season is judged by the average race place: the AI rivals are nearly equal.
 - After changing a number in `ladder.ts` or `rules.ts`, run `npm run game-check`.

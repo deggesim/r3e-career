@@ -26,6 +26,7 @@ import {
 } from "../../core/ladder";
 import { AI_LEVEL, AI_LEVEL_LOCK, ROOKIE_SEAT_PRICE } from "../../core/rules";
 import { proposedMinutesOf, raceMinutesOf, seriesOf } from "../../core/series";
+import { sponsorsOf, type Brand } from "../../core/sponsors";
 import { dateText, percentText } from "../../shared/texts";
 import { Bank } from "../components/Bank";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -35,6 +36,7 @@ import { NextYear } from "../components/NextYear";
 import { Picture } from "../components/Picture";
 import { Plate } from "../components/Plate";
 import { Sponsor } from "../components/Sponsor";
+import { SponsorName } from "../components/SponsorName";
 import { seatOf } from "../lookup";
 import type { ScreenProps } from "../screen";
 import { useMoney } from "../useMoney";
@@ -118,11 +120,13 @@ type SponsorChoice = { goal?: SponsorGoal; liveryId?: number };
 
 /** The one sponsor of the year, for one of the ticked seats. */
 const SponsorPicker = ({
+  brands,
   seats,
   sponsored,
   choice,
   onChange,
 }: {
+  brands: Record<SponsorGoal, Brand>;
   seats: Offer[];
   sponsored: Offer;
   choice: SponsorChoice;
@@ -183,8 +187,13 @@ const SponsorPicker = ({
             onChange={() => onChange({ goal, liveryId })}
           />
           <span>
-            <strong>{t(`sponsor.names.${goal}`)}</strong>
-            {` · ${goalText(contract, goal)}`}
+            <span className={styles.brand}>
+              <SponsorName brand={brands[goal]} />
+              <span className={styles.trade}>
+                {t(`sponsor.trades.${brands[goal].trade}`)}
+              </span>
+            </span>
+            {goalText(contract, goal)}
             <span className={styles.payout}>
               {t("sponsor.terms", {
                 gain: money(sponsorAmountOf(contract, goal), true),
@@ -208,6 +217,7 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
   const balance = balanceOf(career);
   const [chosenIds, setChosenIds] = useState<number[]>([]);
   const [sponsor, setSponsor] = useState<SponsorChoice>({});
+  const brands = sponsorsOf(career.seed, year);
   const [isAsking, setIsAsking] = useState(false);
   /** What the player typed, by livery: it stays when the seat is unticked. */
   const [typed, setTyped] = useState<Record<number, string>>({});
@@ -433,6 +443,7 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
       ))}
       {sponsored && (
         <SponsorPicker
+          brands={brands}
           seats={chosen}
           sponsored={sponsored}
           choice={sponsor}
@@ -460,13 +471,16 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
       {isAsking && sponsored && sponsor.goal && (
         <ConfirmDialog
           title={t("sponsor.confirmTitle", {
-            name: t(`sponsor.names.${sponsor.goal}`),
+            name: brands[sponsor.goal].name,
           })}
           confirm={t("contracts.sign")}
           icon="pen"
           onConfirm={() => void sign()}
           onClose={() => setIsAsking(false)}
         >
+          <p>
+            <SponsorName brand={brands[sponsor.goal]} />
+          </p>
           <p>{goalText(sponsored.contract, sponsor.goal)}</p>
           <p>
             {t("sponsor.terms", {

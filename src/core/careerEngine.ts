@@ -55,6 +55,7 @@ import {
   START_TRUST,
 } from "./rules";
 import { isRaceMinutes, proposedMinutesOf } from "./series";
+import { sponsorsOf } from "./sponsors";
 import { drawWinter } from "./winter";
 
 export type NewCareer = Pick<
@@ -439,7 +440,10 @@ export const applyCareerEvent = (
           contract,
           grid,
           raceMinutes: seat.raceMinutes ?? proposedMinutesOf(career, seriesId),
-          ...(seat.sponsor && { sponsor: seat.sponsor }),
+          ...(seat.sponsor && {
+            sponsor: seat.sponsor,
+            sponsorId: sponsorsOf(career.seed, year.number)[seat.sponsor].id,
+          }),
           rounds: rounds.map((round) => ({
             ...round,
             status: "scheduled",

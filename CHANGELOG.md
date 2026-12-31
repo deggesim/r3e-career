@@ -1,3 +1,10 @@
+# [1.0.0](https://github.com/deggesim/r3e-career/compare/v0.18.0...v1.0.0) (2026-12-31)
+
+
+### Features
+
+* sponsors with a logo, drawn at random each winter ([#34](https://github.com/deggesim/r3e-career/issues/34)) [skip ci] ([ac2d12c](https://github.com/deggesim/r3e-career/commit/ac2d12c7220d6b7d2e2a08b25a544bf683ccbeca))
+
 # [0.18.0](https://github.com/deggesim/r3e-career/compare/v0.17.0...v0.18.0) (2026-12-31)
 
 

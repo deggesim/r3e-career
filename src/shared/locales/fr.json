@@ -229,7 +229,8 @@
     "same": "P{{after}}, comme avant",
     "moved": "P{{before}} → P{{after}}",
     "levelAdvice": "D’après votre meilleur tour, le niveau de l’IA de cette course, {{level}}, ne vous convient pas. Conseillé : {{advice}}.",
-    "useLevel": "Utiliser {{level}}"
+    "useLevel": "Utiliser {{level}}",
+    "levelSaved": "Niveau de l’IA enregistré : {{level}}."
   },
   "money": {
     "title": "Argent",

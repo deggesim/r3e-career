@@ -16,7 +16,7 @@ second result (`AI_LEVEL_LOCK`), so the first race is the moment to say it was w
   race was run at, within `AI_LEVEL`.
 - Said only when it moves the level by 2 or more, and only for the first round of each championship.
 - No valid lap of the player or of the AI, or the player not classified: nothing is said.
-- Home, in the last result: the advice and a button that sets the level. Once set, "Saved". A level
+- Home, in the last result: the advice and a button that sets the level. Once set, "AI level saved". A level
   changed by hand hides it.
 - The launched round saves its level (`Round.aiLevel`, optional: no migration), so a changed level does
   not move the advice.

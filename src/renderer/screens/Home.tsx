@@ -322,7 +322,11 @@ const LevelAdvice = ({
     <>
       {aiLevel === raced && (
         <>
-          <p>{t("debrief.levelAdvice", { level: raced, advice })}</p>
+          <p>
+            <strong>
+              {t("debrief.levelAdvice", { level: raced, advice })}
+            </strong>
+          </p>
           <div className="actions">
             <button
               className="btn btn-outline-secondary"
@@ -335,7 +339,7 @@ const LevelAdvice = ({
         </>
       )}
       <p role="status" ref={status} tabIndex={-1}>
-        {aiLevel === advice && t("contracts.saved", { level: advice })}
+        {aiLevel === advice && t("debrief.levelSaved", { level: advice })}
       </p>
     </>
   );

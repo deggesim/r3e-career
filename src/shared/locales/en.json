@@ -229,7 +229,8 @@
     "same": "P{{after}}, as before",
     "moved": "P{{before}} → P{{after}}",
     "levelAdvice": "Going by your best lap, the AI level of this race, {{level}}, does not suit you. Suggested: {{advice}}.",
-    "useLevel": "Use {{level}}"
+    "useLevel": "Use {{level}}",
+    "levelSaved": "AI level saved: {{level}}."
   },
   "money": {
     "title": "Money",

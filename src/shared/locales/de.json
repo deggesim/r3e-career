@@ -229,7 +229,8 @@
     "same": "P{{after}}, wie zuvor",
     "moved": "P{{before}} → P{{after}}",
     "levelAdvice": "Nach deiner schnellsten Runde passt die KI-Stufe dieses Rennens, {{level}}, nicht zu dir. Empfohlen: {{advice}}.",
-    "useLevel": "{{level}} verwenden"
+    "useLevel": "{{level}} verwenden",
+    "levelSaved": "KI-Stufe gespeichert: {{level}}."
   },
   "money": {
     "title": "Geld",

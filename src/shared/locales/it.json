@@ -229,7 +229,8 @@
     "same": "P{{after}}, come prima",
     "moved": "P{{before}} → P{{after}}",
     "levelAdvice": "Stando al tuo giro veloce, il livello IA di questa gara, {{level}}, non fa per te. Consigliato: {{advice}}.",
-    "useLevel": "Usa {{level}}"
+    "useLevel": "Usa {{level}}",
+    "levelSaved": "Livello IA salvato: {{level}}."
   },
   "money": {
     "title": "Denaro",

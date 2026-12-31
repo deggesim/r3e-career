@@ -460,7 +460,7 @@ it("plays a year of two championships through the screens", async () => {
       ({ seriesId }) => seriesId === first.championship.seriesId,
     )!.aiLevel! - 2;
   await press(`Use ${advised}`);
-  await text(`Saved: ${advised}.`);
+  await text(`AI level saved: ${advised}.`);
   expect(
     (await getCareer(window)).year.championships.find(
       ({ seriesId }) => seriesId === first.championship.seriesId,

@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/deggesim/r3e-career/compare/v1.1.0...v1.2.0) (2026-12-31)
+
+
+### Features
+
+* move the bank to the balance sheet and link it from Home ([#37](https://github.com/deggesim/r3e-career/issues/37)) ([8f3acbc](https://github.com/deggesim/r3e-career/commit/8f3acbc744dbf3c6dadb0201cd573d733e450a2e))
+
 # [1.1.0](https://github.com/deggesim/r3e-career/compare/v1.0.0...v1.1.0) (2026-12-31)
 
 

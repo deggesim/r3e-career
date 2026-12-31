@@ -493,7 +493,7 @@
     },
     "bank": {
       "title": "Banque",
-      "body": "Vous pouvez demander un prêt à tout moment, par exemple pour payer un baquet : {{loans}}. Sous zéro, il vous en faut un avant la course suivante. Un seul à la fois. Après chaque course, la banque prélève une échéance, et vous pouvez solder le prêt à l’avance depuis l’accueil.\n\nSi vous passez sous zéro avec un prêt en cours, ou ne pouvez pas payer une échéance, <strong>c’est la faillite et la carrière s’arrête</strong>."
+      "body": "Vous pouvez demander un prêt à tout moment, depuis le bilan ou avec les offres, par exemple pour payer un baquet : {{loans}}. Sous zéro, il vous en faut un avant la course suivante. Un seul à la fois. Après chaque course, la banque prélève une échéance, et vous pouvez solder le prêt à l’avance depuis le bilan.\n\nSi vous passez sous zéro avec un prêt en cours, ou ne pouvez pas payer une échéance, <strong>c’est la faillite et la carrière s’arrête</strong>."
     },
     "sponsor": {
       "title": "Sponsors",

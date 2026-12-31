@@ -5,7 +5,6 @@ import { adviseAiLevel } from "../../core/aiLevel";
 import type { Championship, Year } from "../../core/careerYear";
 import { bankStatusOf } from "../../core/bank";
 import {
-  balanceOf,
   debriefsOf,
   finalPositionOf,
   hasResult,
@@ -30,7 +29,7 @@ import {
   positionText,
   signed,
 } from "../../shared/texts";
-import { Bank, LoanPicker } from "../components/Bank";
+import { LoanPicker } from "../components/Bank";
 import { Facts } from "../components/Facts";
 import { Icon } from "../components/Icon";
 import { LetterLink } from "../components/LetterLink";
@@ -42,6 +41,7 @@ import type { ScreenProps } from "../screen";
 import { useAverage } from "../useAverage";
 import { useLetters } from "../useLetters";
 import { useMoney } from "../useMoney";
+import { useMoneyFacts } from "../useMoneyFacts";
 import styles from "./Home.module.css";
 
 type RaceProps = Omit<ScreenProps, "onSend"> & { race: RaceOfYear };
@@ -348,16 +348,13 @@ const LevelAdvice = ({
 /** What the last race changed, for a player who comes back from the game. */
 const LastResult = ({
   race,
-  balance,
   state,
   onSend,
-}: Pick<ScreenProps, "state" | "onSend"> & {
-  race: RaceOfYear;
-  balance: number;
-}) => {
+}: Pick<ScreenProps, "state" | "onSend"> & { race: RaceOfYear }) => {
   const { championship, index } = race;
   const { t, i18n } = useTranslation();
   const money = useMoney();
+  const moneyFacts = useMoneyFacts(state.career);
   const { seriesId, contract, rounds } = championship;
   const {
     position,
@@ -415,7 +412,7 @@ const LastResult = ({
             t("bank.instalment"),
             money(-instalment, true),
           ],
-          [t("money.balance"), money(balance)],
+          ...moneyFacts,
         ]}
       />
       {!repairs && <p>{t("money.notRead")}</p>}
@@ -535,11 +532,10 @@ const NewLetters = (props: ScreenProps) => {
 
 export const Home = (props: ScreenProps) => {
   const { t } = useTranslation();
-  const money = useMoney();
   const { career } = props.state;
+  const moneyFacts = useMoneyFacts(career);
   const { championships } = career.year;
   const races = racesOf(championships);
-  const balance = balanceOf(career);
   const last = lastRaceOf(career.year);
 
   return (
@@ -555,21 +551,15 @@ export const Home = (props: ScreenProps) => {
       </div>
       <NextStep {...props} />
       {last && (
-        <LastResult
-          race={last}
-          balance={balance}
-          state={props.state}
-          onSend={props.onSend}
-        />
+        <LastResult race={last} state={props.state} onSend={props.onSend} />
       )}
-      <Bank state={props.state} onSend={props.onSend} />
+      {/* The last result shows it too */}
+      {!last && <Facts items={moneyFacts} />}
       {championships.length > 0 && (
         <section className={styles.block}>
           <h2 id="championships">{t("championships")}</h2>
           <Championships year={career.year} next={nextRaceOf(career.year)} />
           <p>{t("home.renewal", { trust: RENEWAL_TRUST })}</p>
-          {/* The last result shows it too */}
-          {!last && <Facts items={[[t("money.balance"), money(balance)]]} />}
         </section>
       )}
       <div className={styles.columns}>

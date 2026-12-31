@@ -1,8 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { leftOf } from "../../core/bank";
 import {
-  balanceOf,
   earningsOf,
   finalPositionOf,
   isTargetMet,
@@ -18,6 +16,7 @@ import { NextYear } from "../components/NextYear";
 import type { ScreenProps } from "../screen";
 import { useAverage } from "../useAverage";
 import { useMoney } from "../useMoney";
+import { useMoneyFacts } from "../useMoneyFacts";
 import ownStyles from "./Driver.module.css";
 import styles from "./Season.module.css";
 
@@ -26,6 +25,7 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
   const money = useMoney();
   const average = useAverage();
   const { career } = state;
+  const moneyFacts = useMoneyFacts(career);
   const { driverName, reputation, history, year, ownedCarIds } = career;
   const years = [...history, ...(year.phase === "finished" ? [year] : [])];
   // Leaving halfway gives neither a title nor a target
@@ -91,20 +91,7 @@ export const Driver = ({ state, catalog, onSend }: ScreenProps) => {
                 ? positionText(t, Math.min(...positions))
                 : "–",
             ],
-            [
-              t("money.balance"),
-              <>
-                {money(balanceOf(career))}{" "}
-                <Link to="/balance" className={ownStyles.ledger}>
-                  <Icon name="receipt" />
-                  {t("ledger.title")}
-                </Link>
-              </>,
-            ],
-            career.loan !== undefined && [
-              t("bank.left"),
-              money(leftOf(career.loan)),
-            ],
+            ...moneyFacts,
           ]}
         />
       </section>

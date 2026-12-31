@@ -28,12 +28,17 @@ const LoanList = ({
   const isTaking = useRef(false);
   const [asked, setAsked] = useState<Loan["amount"]>();
   const askedLoan = LOANS.find(({ amount }) => amount === asked);
-  // The buttons go away: the open loan takes the focus, but the next race stays in view. The answer
-  // to the command can come before the loan is on the page, so this waits for the buttons to leave
+  // The buttons go away: the focus goes to the open loan, or to the next thing to do when they were
+  // the whole step. The answer to the command can come before the loan is on the page, so this waits
+  // for the buttons to leave
   useEffect(
     () => () => {
-      if (isTaking.current)
-        document.getElementById("bank")?.focus({ preventScroll: true });
+      if (!isTaking.current) return;
+      const target =
+        document.getElementById("bank") ?? document.querySelector("h1");
+      if (!target) return;
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
     },
     [],
   );

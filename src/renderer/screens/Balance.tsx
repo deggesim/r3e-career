@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { balanceOf } from "../../core/championship";
 import { annualOf, movementsOf, type Movement } from "../../core/ledger";
 import { seriesOf } from "../../core/series";
 import { dateText } from "../../shared/texts";
+import { Bank } from "../components/Bank";
 import { Facts } from "../components/Facts";
 import type { ScreenProps } from "../screen";
 import { useMoney } from "../useMoney";
@@ -12,9 +13,11 @@ import ownStyles from "./Balance.module.css";
 import styles from "./Season.module.css";
 import { Icon } from "../components/Icon";
 
-/** Every movement of money, one by one or summed up year by year. */
-export const Balance = ({ state: { career } }: ScreenProps) => {
+/** The bank, and every movement of money, one by one or summed up year by year. */
+export const Balance = ({ state, onSend }: ScreenProps) => {
+  const { career } = state;
   const { t, i18n } = useTranslation();
+  const from = (useLocation().state as string | null) ?? "/driver";
   const money = useMoney();
   const [isAnnual, setIsAnnual] = useState(false);
   const movements = movementsOf(career);
@@ -33,7 +36,7 @@ export const Balance = ({ state: { career } }: ScreenProps) => {
 
   return (
     <>
-      <Link to="/driver">
+      <Link to={from}>
         <Icon name="arrow-left" />
         {t("ledger.back")}
       </Link>
@@ -42,6 +45,7 @@ export const Balance = ({ state: { career } }: ScreenProps) => {
         {t("ledger.title")}
       </h1>
       <Facts items={[[t("money.balance"), money(balanceOf(career))]]} />
+      <Bank state={state} onSend={onSend} />
       <label className={ownStyles.toggle}>
         <input
           type="checkbox"

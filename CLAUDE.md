@@ -84,7 +84,10 @@ the pull request becomes the commit it reads (`pr-title-validation.yml` checks i
 
 ## Before a commit
 
-`npm run lint && npm run format:check && npm test && npm run test:app`
+`npm run lint && npm run format:check && npm run dead-code && npm test && npm run test:app`
+
+`dead-code` is fallow (`.fallowrc.jsonc`): unused files, exports and dependencies, import cycles. A tool run by hand goes in
+`supportEntry`, a package named only in a configuration file in `ignoreDependencies`.
 
 One test file: `npm test -- winter`. Plain `npx vitest` also runs the copies in `.claude/worktrees/`.
 `game-check` and `race-test` look for the game through Steam: set `RACEROOM_FOLDER` if they do not find it.

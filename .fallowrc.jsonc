@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  // Run by hand, nothing imports it
+  "supportEntry": ["tools/menu-probe.mjs"],
+  // The preset named in .releaserc.json
+  "ignoreDependencies": ["conventional-changelog-conventionalcommits"],
+  // Types exported because an exported signature of the same file uses them
+  "ignoreExportsUsedInFile": { "type": true },
+  "rules": {
+    // Whatever is not in `dependencies` is bundled: see "Rules" in CLAUDE.md
+    "dev-dependency-in-production": "off",
+  },
+}

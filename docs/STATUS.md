@@ -181,7 +181,7 @@ ids of real players, so do not copy them into the repository.
 ## Commands
 
 ```bash
-npm run lint && npm test && npm run test:app   # before a commit
+npm run lint && npm run dead-code && npm test && npm run test:app   # before a commit
 npm run game-check                             # the installed game and simulated careers
 npm run race-test                              # a real race: 2 laps, 29 cars
 ```

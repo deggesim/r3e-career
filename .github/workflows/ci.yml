@@ -21,6 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - run: npm run dead-code
       - run: npm test
       - run: npm run test:app
       - run: npx electron-builder --win --publish never

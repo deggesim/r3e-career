@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/deggesim/r3e-career/compare/v1.0.0...v1.1.0) (2026-12-31)
+
+
+### Features
+
+* ask to close the game with the app, and minimize it after the import ([#36](https://github.com/deggesim/r3e-career/issues/36)) ([449f55d](https://github.com/deggesim/r3e-career/commit/449f55d0193f08926200b7320dca7b6a6dc5e054))
+
 # [1.0.0](https://github.com/deggesim/r3e-career/compare/v0.18.0...v1.0.0) (2026-12-31)
 
 

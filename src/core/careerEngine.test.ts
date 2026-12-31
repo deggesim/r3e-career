@@ -419,6 +419,15 @@ describe("a race", () => {
     ).toEqual([true, true, true, true]);
   });
 
+  it("remembers the AI level a race was launched with", () => {
+    const career = play(launch(started()), {
+      type: "ai-level-set",
+      seriesId: CLIO,
+      level: 90,
+    });
+    expect(championshipOf(career).rounds[0]!.aiLevel).toBe(95);
+  });
+
   it("keeps the AI level open until two results of its championship", () => {
     const setLevel = (career: Career) =>
       play(career, { type: "ai-level-set", seriesId: CLIO, level: 100 });

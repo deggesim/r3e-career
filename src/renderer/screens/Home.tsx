@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
+import { adviseAiLevel } from "../../core/aiLevel";
 import type { CareerMessage, Championship, Year } from "../../core/careerYear";
 import { bankStatusOf } from "../../core/bank";
 import {
@@ -294,14 +295,67 @@ const NextStep = ({ state, catalog, onSend }: ScreenProps) => {
   );
 };
 
+/** After the first race of a championship, when its pace asks for another AI level. */
+const LevelAdvice = ({
+  race: { championship, index },
+  state: { career },
+  onSend,
+}: Pick<ScreenProps, "state" | "onSend"> & { race: RaceOfYear }) => {
+  const { t } = useTranslation();
+  const status = useRef<HTMLParagraphElement>(null);
+  const { seriesId, contract, aiLevel, rounds, withdrawn } = championship;
+  const { report, aiLevel: raced } = rounds[index]!;
+  if (index > 0 || withdrawn || !report || raced === undefined) return null;
+  if (bankStatusOf(career) === "bankrupt") return null;
+  const advice = adviseAiLevel(report, contract.liveryId, raced);
+  // A level set by hand to something else has answered the advice
+  if (advice === undefined || (aiLevel !== raced && aiLevel !== advice))
+    return null;
+
+  const accept = async () => {
+    const command = { type: "set-ai-level", seriesId, level: advice } as const;
+    // The button goes away once pressed: the focus moves to what replaces it
+    if (await onSend(command)) status.current?.focus();
+  };
+
+  return (
+    <>
+      {aiLevel === raced && (
+        <>
+          <p>
+            <strong>
+              {t("debrief.levelAdvice", { level: raced, advice })}
+            </strong>
+          </p>
+          <div className="actions">
+            <button
+              className="btn btn-outline-secondary"
+              onClick={() => void accept()}
+            >
+              <Icon name="sliders" />
+              {t("debrief.useLevel", { level: advice })}
+            </button>
+          </div>
+        </>
+      )}
+      <p role="status" ref={status} tabIndex={-1}>
+        {aiLevel === advice && t("debrief.levelSaved", { level: advice })}
+      </p>
+    </>
+  );
+};
+
 /** What the last race changed, for a player who comes back from the game. */
 const LastResult = ({
-  race: { championship, index },
+  race,
   balance,
-}: {
+  state,
+  onSend,
+}: Pick<ScreenProps, "state" | "onSend"> & {
   race: RaceOfYear;
   balance: number;
 }) => {
+  const { championship, index } = race;
   const { t, i18n } = useTranslation();
   const money = useMoney();
   const { seriesId, contract, rounds } = championship;
@@ -374,6 +428,7 @@ const LastResult = ({
           })}
         </p>
       )}
+      <LevelAdvice race={race} state={state} onSend={onSend} />
     </section>
   );
 };
@@ -554,7 +609,14 @@ export const Home = (props: ScreenProps) => {
         ))}
       </div>
       <NextStep {...props} />
-      {last && <LastResult race={last} balance={balance} />}
+      {last && (
+        <LastResult
+          race={last}
+          balance={balance}
+          state={props.state}
+          onSend={props.onSend}
+        />
+      )}
       <Bank state={props.state} onSend={props.onSend} />
       {championships.length > 0 && (
         <section className={styles.block}>

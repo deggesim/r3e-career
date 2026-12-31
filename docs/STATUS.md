@@ -118,6 +118,8 @@ The damage of the car, read in five races on 27 December 2026, three of them to 
   reputation.
 - Career races always have qualifying. Without it the player starts from a fixed place. Practice comes
   first: 30 minutes of practice, 10 of qualifying, in `src/core/series.ts`.
+- After the first race of a championship Home can advise another AI level, from the best laps of that
+  race. Not tried with the real game, and 0.47% per level was measured on the Clio Cup only.
 - The season summary suggests a lower AI level only when the target of a weak team was missed. A missed
   harder target says nothing: the next offers come from weaker teams.
 - When a race is launched, the text "Waiting for the result" takes the place of the Race button. With

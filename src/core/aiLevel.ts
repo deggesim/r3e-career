@@ -1,5 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
+import type { RaceReport } from "./raceReport";
 import { AI_LEVEL, clamp } from "./rules";
+import { isClassified, playerOf } from "./standings";
 
 /** What RaceRoom learned about one class on one layout. Times in seconds. */
 export type AiSample = {
@@ -150,4 +152,32 @@ export const suggestAiLevel = (
     }
   }
   return { level: AI_LEVEL.default, source: "default", samples: 0 };
+};
+
+/** A smaller correction is within what one lap can tell. */
+const MIN_ADVICE = 2;
+
+/** The level that fits the best lap of a finished race, when it is far from the one it was run at. */
+export const adviseAiLevel = (
+  report: RaceReport,
+  playerLiveryId: number,
+  racedLevel: number,
+): number | undefined => {
+  const player = playerOf(report, playerLiveryId);
+  const aiLaps = report.entries.flatMap((entry) =>
+    entry !== player && entry.bestLapMs ? [entry.bestLapMs] : [],
+  );
+  // A player who left early has only the first, slow laps
+  if (!player?.bestLapMs || !isClassified(report, player, playerLiveryId))
+    return undefined;
+  if (aiLaps.length === 0) return undefined;
+
+  const typical = median(aiLaps);
+  const advice = clamp(
+    racedLevel +
+      Math.round((typical - player.bestLapMs) / (TYPICAL_GAIN * typical)),
+    AI_LEVEL.min,
+    AI_LEVEL.max,
+  );
+  return Math.abs(advice - racedLevel) >= MIN_ADVICE ? advice : undefined;
 };

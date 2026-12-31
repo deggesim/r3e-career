@@ -227,7 +227,10 @@
     "worse_other": "{{count}} puestos peor que el objetivo, P{{target}} de media.",
     "limit": "Una carrera nunca mueve la confianza más de {{max}}.",
     "same": "P{{after}}, como antes",
-    "moved": "P{{before}} → P{{after}}"
+    "moved": "P{{before}} → P{{after}}",
+    "levelAdvice": "Según tu vuelta rápida, el nivel de la IA de esta carrera, {{level}}, no es el adecuado para ti. Recomendado: {{advice}}.",
+    "useLevel": "Usar {{level}}",
+    "levelSaved": "Nivel de la IA guardado: {{level}}."
   },
   "money": {
     "title": "Dinero",

@@ -231,6 +231,7 @@ const reschedule = (
   const { seriesId, rounds } = withRound(championship, index, {
     status: "scheduled",
     launchedAtMs: undefined,
+    aiLevel: undefined,
   });
   return withChampionship(career, {
     ...championship,
@@ -496,6 +497,7 @@ export const applyCareerEvent = (
         status: "awaiting-result",
         attempts: round.attempts + 1,
         launchedAtMs: event.atMs,
+        aiLevel: championship.aiLevel,
       });
       return withChampionship(career, launched);
     }

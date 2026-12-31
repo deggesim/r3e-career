@@ -55,7 +55,7 @@ describe("mailText", () => {
     params: CareerMessage["params"],
     language: "en" | "it" = "en",
   ) =>
-    mailText(createI18n(language).t, language, {
+    mailText(createI18n(language).getFixedT(null, "mail"), language, {
       id: "1",
       year: 2027,
       kind,

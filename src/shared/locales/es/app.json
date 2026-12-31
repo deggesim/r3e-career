@@ -304,16 +304,6 @@
     "withdrawCost": "También devuelves {{amount}} al patrocinador.",
     "confirmTitle": "¿Firmar con {{name}}?"
   },
-  "mail": {
-    "missed": "Necesitamos que llegues a la meta. Un coche sin clasificar no trae nada a casa.",
-    "met": "P{{position}}: para eso te fichamos.",
-    "notEnough": "P{{position}} no basta. Esperamos el top {{target}} de media.",
-    "trust-low": "La confianza ha bajado a {{trust}}. Si sigue así, no te ofreceremos un nuevo contrato.",
-    "championship-closed": "El campeonato ha terminado: P{{position}}, con un puesto medio de {{average}}. Te pedimos el top {{target}} de media.",
-    "year-summary": "El año ha terminado. Reputación {{change}}, ahora {{reputation}}.",
-    "offers-open_one": "El mercado está abierto: {{count}} oferta para ti.",
-    "offers-open_other": "El mercado está abierto: {{count}} ofertas para ti."
-  },
   "standings": {
     "position": "Pos.",
     "number": "Coche",

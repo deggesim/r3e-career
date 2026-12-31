@@ -112,32 +112,33 @@ export const debriefReason = (
 };
 
 export const mailText = (
-  t: TFunction,
+  /** Of the letters. */
+  t: TFunction<"mail">,
   language: string,
   { kind, params }: CareerMessage,
 ) => {
   switch (kind) {
     case "race-comment": {
       const { position, target } = params;
-      if (position === undefined) return t("mail.missed");
+      if (position === undefined) return t("missed");
       return Number(position) <= Number(target)
-        ? t("mail.met", { position })
-        : t("mail.notEnough", { position, target });
+        ? t("met", { position })
+        : t("notEnough", { position, target });
     }
     case "trust-low":
-      return t("mail.trust-low", { trust: params.trust });
+      return t("trust-low", { trust: params.trust });
     case "championship-closed":
-      return t("mail.championship-closed", {
+      return t("championship-closed", {
         position: params.finalPosition,
         average: averageText(language, Number(params.averagePlace)),
         target: params.target,
       });
     case "year-summary":
-      return t("mail.year-summary", {
+      return t("year-summary", {
         change: signed(Number(params.reputationChange)),
         reputation: params.reputation,
       });
     case "offers-open":
-      return t("mail.offers-open", { count: Number(params.offers) });
+      return t("offers-open", { count: Number(params.offers) });
   }
 };

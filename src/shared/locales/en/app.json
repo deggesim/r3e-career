@@ -304,16 +304,6 @@
     "withdrawCost": "You also give back {{amount}} to the sponsor.",
     "confirmTitle": "Sign with {{name}}?"
   },
-  "mail": {
-    "missed": "We need you at the finish. A car that is not classified brings nothing home.",
-    "met": "P{{position}}: that is what we signed you for.",
-    "notEnough": "P{{position}} is not enough. We expect the top {{target}} on average.",
-    "trust-low": "Trust is down to {{trust}}. If it stays there, we will not offer you a new contract.",
-    "championship-closed": "The championship is over: P{{position}}, with an average place of {{average}}. We asked for the top {{target}} on average.",
-    "year-summary": "The year is over. Reputation {{change}}, now {{reputation}}.",
-    "offers-open_one": "The market is open: {{count}} offer for you.",
-    "offers-open_other": "The market is open: {{count}} offers for you."
-  },
   "standings": {
     "position": "Pos.",
     "number": "Car",

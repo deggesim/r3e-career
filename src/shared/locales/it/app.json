@@ -304,16 +304,6 @@
     "withdrawCost": "Restituisci anche {{amount}} allo sponsor.",
     "confirmTitle": "Firmare con {{name}}?"
   },
-  "mail": {
-    "missed": "Ci serve che tu arrivi al traguardo. Un’auto non classificata non porta a casa nulla.",
-    "met": "P{{position}}: è per questo che ti abbiamo ingaggiato.",
-    "notEnough": "P{{position}} non basta. Ci aspettiamo i primi {{target}} in media.",
-    "trust-low": "La fiducia è scesa a {{trust}}. Se resta così, non ti offriremo un nuovo contratto.",
-    "championship-closed": "Il campionato è finito: P{{position}}, con un piazzamento medio di {{average}}. Ti avevamo chiesto i primi {{target}} in media.",
-    "year-summary": "L’anno è finito. Reputazione {{change}}, ora {{reputation}}.",
-    "offers-open_one": "Il mercato è aperto: {{count}} offerta per te.",
-    "offers-open_other": "Il mercato è aperto: {{count}} offerte per te."
-  },
   "standings": {
     "position": "Pos.",
     "number": "Auto",

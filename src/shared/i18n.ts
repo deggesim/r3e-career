@@ -1,9 +1,14 @@
 import i18next, { type i18n } from "i18next";
-import de from "./locales/de.json";
-import en from "./locales/en.json";
-import es from "./locales/es.json";
-import fr from "./locales/fr.json";
-import it from "./locales/it.json";
+import deApp from "./locales/de/app.json";
+import deMail from "./locales/de/mail.json";
+import enApp from "./locales/en/app.json";
+import enMail from "./locales/en/mail.json";
+import esApp from "./locales/es/app.json";
+import esMail from "./locales/es/mail.json";
+import frApp from "./locales/fr/app.json";
+import frMail from "./locales/fr/mail.json";
+import itApp from "./locales/it/app.json";
+import itMail from "./locales/it/mail.json";
 
 /** In the order of the menu: native names, alphabetical. */
 export const LANGUAGES = [
@@ -16,12 +21,13 @@ export const LANGUAGES = [
 
 export type Language = (typeof LANGUAGES)[number]["code"];
 
+/** `app` for the screens, `mail` for the letters. */
 export const RESOURCES = {
-  de: { translation: de },
-  en: { translation: en },
-  es: { translation: es },
-  fr: { translation: fr },
-  it: { translation: it },
+  de: { app: deApp, mail: deMail },
+  en: { app: enApp, mail: enMail },
+  es: { app: esApp, mail: esMail },
+  fr: { app: frApp, mail: frMail },
+  it: { app: itApp, mail: itMail },
 };
 
 export const isLanguage = (value: unknown): value is Language =>
@@ -39,6 +45,8 @@ export const createI18n = (language: Language): i18n => {
     resources: RESOURCES,
     lng: language,
     fallbackLng: "en",
+    ns: ["app", "mail"],
+    defaultNS: "app",
     // React escapes, and notifications are plain text
     interpolation: { escapeValue: false },
     // The resources are inline: ready as soon as init returns

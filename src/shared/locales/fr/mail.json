@@ -1,0 +1,10 @@
+{
+  "missed": "Il nous faut vous voir à l’arrivée. Une voiture non classée ne rapporte rien.",
+  "met": "P{{position}} : c’est pour cela que nous vous avons engagé.",
+  "notEnough": "P{{position}} ne suffit pas. Nous attendons le top {{target}} en moyenne.",
+  "trust-low": "La confiance est tombée à {{trust}}. Si elle en reste là, nous ne proposerons pas de nouveau contrat.",
+  "championship-closed": "Le championnat est terminé : P{{position}}, avec une place moyenne de {{average}}. Nous demandions le top {{target}} en moyenne.",
+  "year-summary": "L’année est terminée. Réputation {{change}}, désormais {{reputation}}.",
+  "offers-open_one": "Le marché est ouvert : {{count}} offre pour vous.",
+  "offers-open_other": "Le marché est ouvert : {{count}} offres pour vous."
+}

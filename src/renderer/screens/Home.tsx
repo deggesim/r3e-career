@@ -559,7 +559,7 @@ const Mail = ({ state, onSend }: Pick<ScreenProps, "state" | "onSend">) => {
                   .join(" · ")}
               </p>
               <p className={read ? undefined : styles.unread}>
-                {mailText(t, i18n.language, message)}
+                {mailText(i18n.getFixedT(null, "mail"), i18n.language, message)}
               </p>
               {!read && (
                 <button

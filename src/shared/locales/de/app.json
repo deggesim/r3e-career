@@ -86,6 +86,7 @@
     "home": "Start",
     "season": "Saison",
     "contracts": "Verträge",
+    "mail": "Post",
     "driver": "Fahrer",
     "careers": "Karrieren",
     "help": "Hilfe"
@@ -185,12 +186,20 @@
     "over": "Vorbei",
     "withdrawn": "Ausgestiegen",
     "renewal": "Ab einem Vertrauen von {{trust}} bietet ein Team einen neuen Vertrag an.",
-    "standings": "{{series}}: dein Umfeld",
-    "mail": "Post",
-    "noMail": "Noch keine Nachrichten.",
-    "markRead": "Als gelesen markieren",
+    "standings": "{{series}}: dein Umfeld"
+  },
+  "mail": {
+    "title": "Post",
+    "unread_one": "{{count}} ungelesen",
+    "unread_other": "{{count}} ungelesen",
+    "new": "Neu: ",
+    "letters": "Briefe",
+    "open": "Post öffnen",
+    "none": "Keine ungelesenen Briefe.",
+    "empty": "Noch keine Briefe.",
+    "choose": "Wähle einen Brief, um ihn zu lesen.",
     "markAllRead": "Alle als gelesen markieren",
-    "showAll": "Alle anzeigen ({{total}})"
+    "past": "Vergangene Jahre anzeigen ({{total}})"
   },
   "setup": {
     "track": "Strecke",

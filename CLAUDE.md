@@ -4,7 +4,7 @@ Electron app that adds a single-player career to RaceRoom. Windows only.
 Read `docs/STATUS.md` first: what works, what was verified on the real game, what comes next.
 Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-careers-design.md` (saves),
 `2026-12-29-bank-design.md` (loans and bankruptcy), `2026-12-30-balance-sheet-design.md`, `2026-12-29-unknown-driver-design.md` (the way in), `2026-12-27-many-series-design.md`,
-`2026-12-31-sponsor-brands-and-mail-design.md` (brands, logos and the mail page to come), `2026-12-28-sponsors-and-paying-drivers-design.md`, `2026-12-27-economy-design.md` (damage and money), `2026-12-26-career-app-design.md`.
+`2026-12-31-sponsor-brands-and-mail-design.md` (brands, logos and the mail), `2026-12-28-sponsors-and-paying-drivers-design.md`, `2026-12-27-economy-design.md` (damage and money), `2026-12-26-career-app-design.md`.
 
 ## Structure
 
@@ -23,8 +23,9 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-ca
   Bootstrap (CSS only) and its icons are in a cascade layer of `tokens.css`: any style of ours wins over them. That CSP blocks
   Bootstrap's `data:` pictures, so checkboxes and the arrow of a select stay native.
   It lets in only the pictures of RaceRoom's site (`components/Picture.tsx`): cars by livery id, tracks by layout id.
-- `src/shared/`: types that cross processes, and the texts: i18next with one file per language in
-  `locales/` (`en.json` types the keys), `texts.ts` for the sentences that need logic. The main process owns
+- `src/shared/`: types that cross processes, and the texts: i18next with two namespaces, one folder per language in
+  `locales/`: `app.json` for the screens (the default) and `mail.json` for the letters. The English ones type the keys.
+  `texts.ts` is for the sentences that need logic, `letters.ts` turns a message of the save into a letter. The main process owns
   the language and sends it with the state.
 - `e2e/`: starts the built app. The main process answers every `https` request there: Playwright's `route()` does not
   see them in Electron.
@@ -47,7 +48,7 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-ca
 - The app chooses the grid and sends it as a list of liveries; one that left the game is left out.
 - Series ids and sponsor ids (`sponsors.ts`) are written in the saves: never change one. The four sponsors of a winter are
   drawn from seed and year; the signed one is saved (`sponsorId`).
-- A new text goes in all five files of `locales/`, with the same keys and `{{values}}`: a test compares them.
+- A new text goes in all five languages of `locales/`, with the same keys and `{{values}}`: a test compares them.
 - A season is judged by the average race place: the AI rivals are nearly equal.
 - After changing a number in `ladder.ts` or `rules.ts`, run `npm run game-check`.
 - The offsets in `damageReader.ts` come from `r3e.h` in `sector3studios/r3e-api`. The game writes one of

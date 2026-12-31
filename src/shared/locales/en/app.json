@@ -86,6 +86,7 @@
     "home": "Home",
     "season": "Season",
     "contracts": "Contracts",
+    "mail": "Mail",
     "driver": "Driver",
     "careers": "Careers",
     "help": "Help"
@@ -185,12 +186,20 @@
     "over": "Over",
     "withdrawn": "Withdrawn",
     "renewal": "A team offers a new contract from a trust of {{trust}} up.",
-    "standings": "{{series}}: around you",
-    "mail": "Mail",
-    "noMail": "No messages yet.",
-    "markRead": "Mark as read",
+    "standings": "{{series}}: around you"
+  },
+  "mail": {
+    "title": "Mail",
+    "unread_one": "{{count}} unread",
+    "unread_other": "{{count}} unread",
+    "new": "New: ",
+    "letters": "Letters",
+    "open": "Open the mail",
+    "none": "No unread letters.",
+    "empty": "No letters yet.",
+    "choose": "Choose a letter to read it.",
     "markAllRead": "Mark all as read",
-    "showAll": "Show all ({{total}})"
+    "past": "Show past years ({{total}})"
   },
   "setup": {
     "track": "Track",

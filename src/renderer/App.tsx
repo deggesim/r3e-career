@@ -16,6 +16,7 @@ import { Garage } from "./screens/Garage";
 import { GameProblem } from "./screens/GameProblem";
 import { Help } from "./screens/Help";
 import { Home } from "./screens/Home";
+import { Mail } from "./screens/Mail";
 import { NewCareer } from "./screens/NewCareer";
 import { Race } from "./screens/Race";
 import { Season } from "./screens/Season";
@@ -102,6 +103,7 @@ export const App = () => {
     <div className={styles.frame}>
       <TitleBar
         hasCareer={ready !== undefined}
+        unread={ready?.career.messages.filter(({ read }) => !read).length ?? 0}
         newVersion={state?.update?.version}
         onUpdate={() => setIsUpdateOpen(true)}
         onSend={send}
@@ -183,6 +185,12 @@ export const App = () => {
                         catalog={catalog}
                         onSend={send}
                       />
+                    }
+                  />
+                  <Route
+                    path="mail/:id?"
+                    element={
+                      <Mail state={ready} catalog={catalog} onSend={send} />
                     }
                   />
                   <Route

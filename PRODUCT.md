@@ -57,7 +57,8 @@ change → Home.
 - Years with up to three championships at once, among 79 series on five levels, with dated calendars.
 - Offers each winter, with targets, prestige, salary or price of the seat, and share of the repairs.
 - One optional sponsor a year, out of four drawn at random among 24, with an advance and a goal.
-- Standings, trust, reputation, money, mail, past years, race details.
+- Standings, trust, reputation, money, past years, race details.
+- Letters from teams, the sponsor, the bank and an agent, written only with facts of the career.
 - Many careers: open, rename, delete, export, import.
 - Updates, downloaded only when the player asks.
 

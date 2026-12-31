@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-31, milestones 7 to 15 built. Update this file when a milestone ends.
+**Updated:** 2026-12-31, milestones 7 to 16 built. Update this file when a milestone ends.
 
 R3E Career adds a single-player career to RaceRoom that needs no data entry: press **Race**, drive, and
 the result comes back by itself. Version 0.8.0 is released: dated years with up to three championships among
@@ -22,6 +22,7 @@ the result comes back by itself. Version 0.8.0 is released: dated years with up 
 | 13  | The unknown driver: one free seat, no salary            | Built, 442 unit tests. Not tried with the real game    |
 | 14  | The bank: loans in instalments, bankruptcy              | Built, 461 unit tests. Not tried with the real game    |
 | 15  | Sponsor brands: 24 names with a logo, drawn each winter | Built, 477 unit tests. Not tried with the real game    |
+| 16  | Mail page: letters from teams, sponsors, bank and agent | Built, 505 unit tests. Not tried with the real game    |
 
 The counts are of the whole project when each was built. An app test plays a year of two championships
 through the screens, with result files it writes itself.

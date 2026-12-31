@@ -86,6 +86,7 @@
     "home": "Inicio",
     "season": "Temporada",
     "contracts": "Contratos",
+    "mail": "Correo",
     "driver": "Piloto",
     "careers": "Trayectorias",
     "help": "Ayuda"
@@ -185,12 +186,20 @@
     "over": "Terminado",
     "withdrawn": "Retirada",
     "renewal": "Un equipo ofrece renovar a partir de {{trust}} de confianza.",
-    "standings": "{{series}}: a tu alrededor",
-    "mail": "Correo",
-    "noMail": "Todavía no hay mensajes.",
-    "markRead": "Marcar como leído",
-    "markAllRead": "Marcar todos como leídos",
-    "showAll": "Mostrar todos ({{total}})"
+    "standings": "{{series}}: a tu alrededor"
+  },
+  "mail": {
+    "title": "Correo",
+    "unread_one": "{{count}} sin leer",
+    "unread_other": "{{count}} sin leer",
+    "new": "Nueva: ",
+    "letters": "Cartas",
+    "open": "Abrir el correo",
+    "none": "No hay cartas sin leer.",
+    "empty": "Todavía no hay cartas.",
+    "choose": "Elige una carta para leerla.",
+    "markAllRead": "Marcar todas como leídas",
+    "past": "Mostrar los años pasados ({{total}})"
   },
   "setup": {
     "track": "Circuito",

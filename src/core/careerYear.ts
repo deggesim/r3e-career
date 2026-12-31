@@ -92,7 +92,7 @@ export type LoanMove = {
   year: number;
 };
 
-/** The interface writes the text from `kind` and `params`. */
+/** `letterOf` writes the text from `kind`, `params` and the career. */
 export type CareerMessage = {
   id: string;
   year: number;
@@ -100,9 +100,15 @@ export type CareerMessage = {
   /** Index in the championship's rounds. */
   round?: number;
   kind:
+    | "team-welcome"
     | "race-comment"
     | "trust-low"
     | "championship-closed"
+    | "sponsor-signed"
+    | "sponsor-closed"
+    | "loan-granted"
+    | "loan-repaid"
+    | "bankrupt"
     | "year-summary"
     | "offers-open";
   params: Record<string, string | number>;

@@ -58,6 +58,8 @@ export type Championship = {
   raceMinutes?: number;
   /** Chosen when signing: see `sponsorStatusOf`. */
   sponsor?: SponsorGoal;
+  /** Its brand. Missing in older saves: see `brandOf`. */
+  sponsorId?: string;
   rounds: Round[];
   /** Its rounds are then only those already raced. */
   withdrawn?: true;

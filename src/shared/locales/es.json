@@ -275,11 +275,15 @@
     "choose": "Patrocinador (opcional, uno al año)",
     "championship": "Campeonato patrocinado",
     "none": "Sin patrocinador",
-    "names": {
-      "reliability": "Kelthram",
-      "clean": "Dromvaska",
-      "results": "Ostrellon",
-      "podium": "Vostrune"
+    "trades": {
+      "lubricants": "Lubricantes",
+      "insurance": "Seguros",
+      "watches": "Relojes",
+      "drinks": "Bebidas energéticas",
+      "tools": "Herramientas",
+      "logistics": "Logística",
+      "telecoms": "Telecomunicaciones",
+      "software": "Software"
     },
     "goal": "Objetivo",
     "goals": {
@@ -488,7 +492,7 @@
     },
     "sponsor": {
       "title": "Patrocinadores",
-      "body": "Una vez al año puedes elegir un patrocinador para uno de tus asientos. Paga al firmar y otra vez si cumples su objetivo. Si fallas, devuelves el doble."
+      "body": "Cada invierno se presentan cuatro patrocinadores, elegidos al azar. Una vez al año puedes elegir uno para uno de tus asientos. Paga al firmar y otra vez si cumples su objetivo. Si fallas, devuelves el doble."
     },
     "reputation": {
       "title": "Reputación y niveles",

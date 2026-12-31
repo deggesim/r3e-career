@@ -275,11 +275,15 @@
     "choose": "Sponsor (freiwillig, einer pro Jahr)",
     "championship": "Gesponserte Meisterschaft",
     "none": "Kein Sponsor",
-    "names": {
-      "reliability": "Kelthram",
-      "clean": "Dromvaska",
-      "results": "Ostrellon",
-      "podium": "Vostrune"
+    "trades": {
+      "lubricants": "Schmierstoffe",
+      "insurance": "Versicherungen",
+      "watches": "Uhren",
+      "drinks": "Energydrinks",
+      "tools": "Werkzeuge",
+      "logistics": "Logistik",
+      "telecoms": "Telekommunikation",
+      "software": "Software"
     },
     "goal": "Ziel",
     "goals": {
@@ -488,7 +492,7 @@
     },
     "sponsor": {
       "title": "Sponsoren",
-      "body": "Einmal im Jahr kannst du für eines deiner Cockpits einen Sponsor wählen. Er zahlt bei der Unterschrift und noch einmal, wenn du sein Ziel erreichst. Verfehlst du es, zahlst du das Doppelte zurück."
+      "body": "Jeden Winter melden sich vier ausgeloste Sponsoren. Einmal im Jahr kannst du einen davon für eines deiner Cockpits wählen. Er zahlt bei der Unterschrift und noch einmal, wenn du sein Ziel erreichst. Verfehlst du es, zahlst du das Doppelte zurück."
     },
     "reputation": {
       "title": "Ansehen und Stufen",

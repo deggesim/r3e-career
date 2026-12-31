@@ -4,6 +4,8 @@
 **Status:** Built, not tried in the game. The approaches and the numbers below were chosen by the owner.
 **Changed on 2026-12-30:** a fourth goal, the podium, and a wider spread of amounts. The simulation table
 below is of the three goals before.
+**Changed on 2026-12-31:** 24 brands with a logo, drawn each winter, in place of one name for each goal: see
+`2026-12-31-sponsor-brands-and-mail-design.md`.
 **Changes:** `2026-12-27-economy-design.md`, which left sponsors out, and the known limit "Money piles up
 without a use" of `2026-12-27-many-series-design.md`.
 

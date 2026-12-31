@@ -6,11 +6,13 @@ import {
   sponsorStatusOf,
 } from "../../core/championship";
 import { MAX_CLEAN_HITS } from "../../core/rules";
+import { brandOf } from "../../core/sponsors";
 import { positionText } from "../../shared/texts";
 import { useAverage } from "../useAverage";
 import { useMoney } from "../useMoney";
 import { useSponsorGoal } from "../useSponsorGoal";
 import { Facts } from "./Facts";
+import { SponsorName } from "./SponsorName";
 
 /** The sponsor of a signed championship: what it asks, how it is going and how it ended. */
 export const Sponsor = ({ championship }: { championship: Championship }) => {
@@ -19,7 +21,8 @@ export const Sponsor = ({ championship }: { championship: Championship }) => {
   const average = useAverage();
   const goalText = useSponsorGoal();
   const status = sponsorStatusOf(championship);
-  if (!status) return null;
+  const brand = brandOf(championship);
+  if (!status || !brand) return null;
   const { goal, amount, hits, unclassified, outcome, settlement } = status;
   const soFar = {
     reliability: t("sponsor.unclassified", { races: unclassified }),
@@ -33,7 +36,7 @@ export const Sponsor = ({ championship }: { championship: Championship }) => {
     <>
       <Facts
         items={[
-          [t("sponsor.title"), t(`sponsor.names.${goal}`)],
+          [t("sponsor.title"), <SponsorName key="name" brand={brand} />],
           [t("sponsor.goal"), goalText(championship.contract, goal)],
           [t("sponsor.soFar"), soFar],
           [t("sponsor.advanceLabel"), money(amount)],

@@ -106,7 +106,22 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  margin-top: 0.6rem;
+  margin-top: 1rem;
+}
+
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  font-weight: 600;
+}
+
+/* What the sponsor sells */
+.trade {
+  color: var(--moss);
+  font-weight: 400;
+  font-size: 0.875rem;
 }
 
 /* What the sponsor pays and takes back */

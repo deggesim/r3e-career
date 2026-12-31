@@ -24,6 +24,7 @@ import type { RaceReport } from "./raceReport";
 import { createRng, shuffle, type Rng } from "./random";
 import { LOANS } from "./rules";
 import { proposedMinutesOf } from "./series";
+import { sponsorsOf } from "./sponsors";
 
 const CLIO = "clio-cup";
 const MAZDA = "mazda-mx5-cup";
@@ -1052,6 +1053,11 @@ describe("signing with a sponsor", () => {
     const signed = signWith(withPrices(), "clean", undefined);
     expect(championshipOf(signed).sponsor).toBe("clean");
     expect(championshipOf(signed, MAZDA)).not.toHaveProperty("sponsor");
+    // The brand of that winter, whatever the window says
+    expect(championshipOf(signed).sponsorId).toBe(
+      sponsorsOf(signed.seed, signed.year.number).clean.id,
+    );
+    expect(championshipOf(signed, MAZDA)).not.toHaveProperty("sponsorId");
     expect(balanceOf(signed)).toBe(7000);
     expect(balanceOf(withdraw(signed))).toBe(5000);
   });

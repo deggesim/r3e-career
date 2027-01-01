@@ -89,6 +89,18 @@ export const termsOf = ({
   repairShare: rookie ? ROOKIE_REPAIR_SHARE : BANDS[band].repairShare,
 });
 
+/** Who pays whom: the offers show it with a badge. */
+export const seatKindOf = ({
+  price,
+  rookie,
+}: {
+  price?: number;
+  rookie?: true;
+}): "salaried" | "paid" | "free" => {
+  if (price !== undefined) return "paid";
+  return rookie ? "free" : "salaried";
+};
+
 /** In hundreds. Undefined when the team hires the driver, as every team of level 1 does once it knows them. */
 export const seatPriceOf = (
   level: Level,

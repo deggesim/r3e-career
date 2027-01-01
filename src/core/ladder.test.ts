@@ -10,6 +10,7 @@ import {
   reputationAfter,
   reputationChangeOf,
   reputationGain,
+  seatKindOf,
   seatPriceOf,
   SPONSOR_GOALS,
   sponsorAmountOf,
@@ -148,4 +149,11 @@ it("pays a sponsor by goal, band and level", () => {
   expect(amounts("weak", 1)).toEqual([500, 2000, 1000, 6000]);
   expect(amounts("middle", 2)).toEqual([750, 3000, 3750, 9000]);
   expect(amounts("strong", 5)).toEqual([2000, 8000, 16_000, 24_000]);
+});
+
+it("tells apart the seat with a salary, the free one and the one to pay for", () => {
+  expect(seatKindOf({})).toBe("salaried");
+  expect(seatKindOf({ rookie: true })).toBe("free");
+  expect(seatKindOf({ price: 6000 })).toBe("paid");
+  expect(seatKindOf({ price: 2500, rookie: true })).toBe("paid");
 });

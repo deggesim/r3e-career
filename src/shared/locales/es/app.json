@@ -164,7 +164,6 @@
     "saved": "Guardado."
   },
   "home": {
-    "rewards": "Puntos y premios por posición",
     "offersTitle": "{{year}}: elige tus campeonatos",
     "offers_one": "{{count}} equipo te quiere al volante.",
     "offers_other": "{{count}} equipos te quieren al volante.",
@@ -362,6 +361,7 @@
     "noTimes": "No hay tiempos en esta carrera."
   },
   "contracts": {
+    "rewards": "Puntos y premios por posición",
     "raceMinutes": "Duración de la carrera en minutos",
     "offers": "Ofertas para {{year}}",
     "choose": "Elige de 1 a {{max}} asientos y fírmalos juntos. Ocupas el asiento del piloto indicado durante todo el año. Los campeonatos con las mismas fechas se excluyen entre sí.",

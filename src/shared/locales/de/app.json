@@ -164,7 +164,6 @@
     "saved": "Gespeichert."
   },
   "home": {
-    "rewards": "Punkte und Preisgeld je Platz",
     "offersTitle": "{{year}}: wähle deine Meisterschaften",
     "offers_one": "{{count}} Team will dich im Auto.",
     "offers_other": "{{count}} Teams wollen dich im Auto.",
@@ -362,6 +361,7 @@
     "noTimes": "Keine Zeiten in diesem Rennen."
   },
   "contracts": {
+    "rewards": "Punkte und Preisgeld je Platz",
     "raceMinutes": "Rennlänge in Minuten",
     "offers": "Angebote für {{year}}",
     "choose": "Wähle 1 bis {{max}} Cockpits und unterschreibe sie zusammen. Du übernimmst das Cockpit des genannten Fahrers für das ganze Jahr. Meisterschaften mit denselben Terminen schließen sich aus.",

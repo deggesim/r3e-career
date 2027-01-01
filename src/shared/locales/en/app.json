@@ -164,7 +164,6 @@
     "saved": "Saved."
   },
   "home": {
-    "rewards": "Points and prize by position",
     "offersTitle": "{{year}}: choose your championships",
     "offers_one": "{{count}} team wants you in the car.",
     "offers_other": "{{count}} teams want you in the car.",
@@ -362,6 +361,7 @@
     "noTimes": "No times in this race."
   },
   "contracts": {
+    "rewards": "Points and prize by position",
     "raceMinutes": "Race length in minutes",
     "offers": "Offers for {{year}}",
     "choose": "Choose from 1 to {{max}} seats, then sign them together. You take the seat of the driver named here for the whole year. Championships with the same dates exclude each other.",

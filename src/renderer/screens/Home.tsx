@@ -6,7 +6,6 @@ import type { Championship, Year } from "../../core/careerYear";
 import { bankStatusOf } from "../../core/bank";
 import {
   debriefsOf,
-  prizeOf,
   finalPositionOf,
   hasResult,
   isClosed,
@@ -20,8 +19,6 @@ import {
 } from "../../core/championship";
 import { termsOf } from "../../core/ladder";
 import { RENEWAL_TRUST, ROUNDS } from "../../core/rules";
-import { POINTS, pointsFor } from "../../core/standings";
-import type { Level } from "../../core/series";
 import {
   hasStandingStart,
   seriesOf,
@@ -125,35 +122,6 @@ const DoubtfulResult = ({
   );
 };
 
-/** What each place of a race is worth. The places below give nothing. */
-const Rewards = ({ level }: { level: Level }) => {
-  const { t } = useTranslation();
-  const money = useMoney();
-  return (
-    <details>
-      <summary>{t("home.rewards")}</summary>
-      <table className="table w-auto">
-        <thead>
-          <tr>
-            <th scope="col">{t("standings.position")}</th>
-            <th scope="col">{t("standings.points")}</th>
-            <th scope="col">{t("money.prize")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {POINTS.map((_, index) => (
-            <tr key={index}>
-              <td>{index + 1}</td>
-              <td>{pointsFor(index + 1)}</td>
-              <td>{money(prizeOf(level, index + 1))}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </details>
-  );
-};
-
 const NextRace = ({
   race,
   state,
@@ -188,7 +156,6 @@ const NextRace = ({
         })}{" "}
         {t("setup.start")}: {t(startKey(championship.seriesId))}.
       </p>
-      <Rewards level={championship.contract.level} />
       {round.status === "scheduled" ? (
         <div className="actions">
           <button

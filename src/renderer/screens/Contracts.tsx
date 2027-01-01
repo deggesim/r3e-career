@@ -35,6 +35,7 @@ import { Icon } from "../components/Icon";
 import { NextYear } from "../components/NextYear";
 import { Picture } from "../components/Picture";
 import { Plate } from "../components/Plate";
+import { Rewards } from "../components/Rewards";
 import { Sponsor } from "../components/Sponsor";
 import { SponsorName } from "../components/SponsorName";
 import { seatOf } from "../lookup";
@@ -112,6 +113,7 @@ const Terms = ({
           </time>
         ))}
       </p>
+      <Rewards level={contract.level} />
     </div>
   );
 };

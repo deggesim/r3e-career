@@ -19,6 +19,7 @@ import { seriesOf } from "../../core/series";
 import { layoutOf, dateText, positionText, signed } from "../../shared/texts";
 import { Facts } from "../components/Facts";
 import { Picture } from "../components/Picture";
+import { Rewards } from "../components/Rewards";
 import { Sponsor } from "../components/Sponsor";
 import { Standings } from "../components/Standings";
 import type { ScreenProps } from "../screen";
@@ -146,6 +147,7 @@ export const Season = ({
         />
       )}
       {chosen && <Sponsor championship={chosen} />}
+      {chosen && <Rewards level={chosen.contract.level} />}
       <section className={styles.block}>
         {chosen && <h2 id={titleId}>{t("season.calendar")}</h2>}
         <table

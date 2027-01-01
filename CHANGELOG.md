@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/deggesim/r3e-career/compare/v1.2.0...v1.3.0) (2027-01-01)
+
+
+### Features
+
+* standing or rolling start per series, and the points and prizes of each championship ([#39](https://github.com/deggesim/r3e-career/issues/39)) ([fa73916](https://github.com/deggesim/r3e-career/commit/fa73916ac7c03f3ccf84cd4350e2bf72b316b279))
+
 # [1.2.0](https://github.com/deggesim/r3e-career/compare/v1.1.0...v1.2.0) (2026-12-31)
 
 

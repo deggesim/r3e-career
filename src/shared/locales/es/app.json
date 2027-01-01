@@ -254,7 +254,8 @@
     "title": "Dinero",
     "balance": "Saldo",
     "salary": "Sueldo",
-    "prize": "Premio",
+    "prize": "Premio de carrera",
+    "targetBonus": "Premio por objetivo",
     "repairs": "Reparaciones",
     "earnings": "Ganancias",
     "hits_one": "{{count}} golpe.",
@@ -376,8 +377,9 @@
     "salary": "Sueldo por carrera",
     "noSalary": "ninguno",
     "repairShare": "Tu parte de las reparaciones",
+    "salaried": "Con sueldo",
     "free": "Asiento gratuito",
-    "paid": "El dinero lo pones tú",
+    "paid": "Asiento de pago",
     "price": "Precio del asiento",
     "dates": "Fechas de las carreras",
     "seats": "{{chosen}} de {{max}} asientos",
@@ -449,7 +451,8 @@
       "sponsor-bonus": "Pago del patrocinador",
       "sponsor-penalty": "Penalización del patrocinador",
       "salary": "Sueldo",
-      "prize": "Premio",
+      "prize": "Premio de carrera",
+      "target-bonus": "Premio por objetivo",
       "repairs": "Reparaciones",
       "loan": "Préstamo recibido",
       "instalment": "Cuota del préstamo",
@@ -493,7 +496,7 @@
     },
     "money": {
       "title": "Dinero",
-      "body": "Empiezas con {{startBalance}}. Cada carrera puede dar un sueldo y un premio por tus puntos, y te cuesta tu parte de las reparaciones. El precio del asiento se paga al firmar."
+      "body": "Empiezas con {{startBalance}}. Cada carrera puede dar un sueldo y un premio por tus puntos, y te cuesta tu parte de las reparaciones. El precio del asiento se paga al firmar. Un equipo que te paga un sueldo añade al final el de una carrera más, si alcanzas su objetivo."
     },
     "bank": {
       "title": "Banco",

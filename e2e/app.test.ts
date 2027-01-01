@@ -325,7 +325,9 @@ it("plays a year of two championships through the screens", async () => {
   await text("Salary per race");
   await text("Until your reputation reaches 30 no team pays you a salary.");
   // One of the two seats is free, at random
-  expect(await offers.getByText("You bring the money").count()).toBe(1);
+  expect(
+    await offers.getByText("Seat with a price", { exact: true }).count(),
+  ).toBe(1);
   const sign = window.getByRole("button", { name: "Sign", exact: true });
   expect(await sign.isDisabled()).toBe(true);
   await window.getByRole("checkbox", { name: CLIO }).check();

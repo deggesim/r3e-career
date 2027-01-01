@@ -254,7 +254,8 @@
     "title": "Argent",
     "balance": "Solde",
     "salary": "Salaire",
-    "prize": "Prime",
+    "prize": "Prime de course",
+    "targetBonus": "Prime d’objectif",
     "repairs": "Réparations",
     "earnings": "Gains",
     "hits_one": "{{count}} choc.",
@@ -376,8 +377,9 @@
     "salary": "Salaire par course",
     "noSalary": "aucun",
     "repairShare": "Votre part des réparations",
+    "salaried": "Avec salaire",
     "free": "Baquet gratuit",
-    "paid": "C’est vous qui apportez l’argent",
+    "paid": "Baquet payant",
     "price": "Prix du baquet",
     "dates": "Dates des courses",
     "seats": "{{chosen}} baquets sur {{max}}",
@@ -449,7 +451,8 @@
       "sponsor-bonus": "Paiement du sponsor",
       "sponsor-penalty": "Pénalité du sponsor",
       "salary": "Salaire",
-      "prize": "Prime",
+      "prize": "Prime de course",
+      "target-bonus": "Prime d’objectif",
       "repairs": "Réparations",
       "loan": "Prêt reçu",
       "instalment": "Échéance du prêt",
@@ -493,7 +496,7 @@
     },
     "money": {
       "title": "Argent",
-      "body": "Vous commencez avec {{startBalance}}. Chaque course peut rapporter un salaire et une prime pour vos points, et vous coûte votre part des réparations. Le prix du baquet se paie à la signature."
+      "body": "Vous commencez avec {{startBalance}}. Chaque course peut rapporter un salaire et une prime pour vos points, et vous coûte votre part des réparations. Le prix du baquet se paie à la signature. Une équipe qui vous verse un salaire y ajoute à la fin celui d’une course de plus, si vous atteignez son objectif."
     },
     "bank": {
       "title": "Banque",

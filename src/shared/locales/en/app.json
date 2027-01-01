@@ -254,7 +254,8 @@
     "title": "Money",
     "balance": "Balance",
     "salary": "Salary",
-    "prize": "Prize",
+    "prize": "Race prize",
+    "targetBonus": "Target bonus",
     "repairs": "Repairs",
     "earnings": "Earnings",
     "hits_one": "{{count}} hit.",
@@ -376,8 +377,9 @@
     "salary": "Salary per race",
     "noSalary": "none",
     "repairShare": "Your share of repairs",
+    "salaried": "With a salary",
     "free": "Free seat",
-    "paid": "You bring the money",
+    "paid": "Seat with a price",
     "price": "Price of the seat",
     "dates": "Race dates",
     "seats": "{{chosen}} of {{max}} seats",
@@ -449,7 +451,8 @@
       "sponsor-bonus": "Sponsor payment",
       "sponsor-penalty": "Sponsor penalty",
       "salary": "Salary",
-      "prize": "Prize",
+      "prize": "Race prize",
+      "target-bonus": "Target bonus",
       "repairs": "Repairs",
       "loan": "Loan received",
       "instalment": "Loan instalment",
@@ -493,7 +496,7 @@
     },
     "money": {
       "title": "Money",
-      "body": "You start with {{startBalance}}. Each race can bring a salary and a prize for the points you score, and costs your share of the repairs. The seat price is paid when you sign."
+      "body": "You start with {{startBalance}}. Each race can bring a salary and a prize for the points you score, and costs your share of the repairs. The seat price is paid when you sign. A team that pays you a salary adds one more race of it at the end, if you meet its target."
     },
     "bank": {
       "title": "Bank",

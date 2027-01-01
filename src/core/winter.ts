@@ -1,5 +1,5 @@
 import { drawCalendar } from "./calendar";
-import type { Career, Championship, Offer, Year } from "./careerYear";
+import type { Career, Championship, Contract, Offer, Year } from "./careerYear";
 import {
   seatsOf,
   type CareerCatalog,
@@ -18,6 +18,7 @@ import {
   reachOf,
   seatPriceOf,
   targetOf,
+  termsOf,
 } from "./ladder";
 import { datesByTurn, TURNS } from "./raceDates";
 import { createRng, shuffle } from "./random";
@@ -288,6 +289,12 @@ const drawSeats = (
   );
 };
 
+/** One race of salary, so who has none gets no bonus. */
+const withTargetBonus = (contract: Contract): Contract => {
+  const { salary } = termsOf(contract);
+  return salary > 0 ? { ...contract, targetBonus: salary } : contract;
+};
+
 /** Prestige gains the series and teams that had none; the others keep theirs. */
 export const drawWinter = (
   input: WinterInput,
@@ -319,6 +326,7 @@ export const drawWinter = (
     );
     return {
       ...offer,
+      contract: withTargetBonus(offer.contract),
       grid: drawGrid(
         seatsOf(catalog, seriesId),
         kept,

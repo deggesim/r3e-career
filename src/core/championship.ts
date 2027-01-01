@@ -81,7 +81,7 @@ export const debriefsOf = ({ contract, rounds }: Championship): Debrief[] => {
   });
 };
 
-/** What the championship has given so far, the price of the seat and the sponsor included. */
+/** What the championship has given so far, the price of the seat, the bonus and the sponsor included. */
 export const earningsOf = (championship: Championship): number => {
   const sponsor = sponsorStatusOf(championship);
   return (
@@ -90,6 +90,7 @@ export const earningsOf = (championship: Championship): number => {
       0,
     ) -
     (championship.contract.price ?? 0) +
+    targetBonusOf(championship) +
     (sponsor ? sponsor.amount + sponsor.settlement : 0)
   );
 };
@@ -133,6 +134,12 @@ export const isTargetMet = (championship: Championship): boolean =>
 /** No round left to race. A withdrawn championship keeps only the raced ones. */
 export const isClosed = ({ rounds }: Championship): boolean =>
   rounds.every(({ status }) => status === "done");
+
+/** Paid by the team after the last race. Zero until then, and when it is not earned. */
+export const targetBonusOf = (championship: Championship): number =>
+  isClosed(championship) && !championship.withdrawn && isTargetMet(championship)
+    ? (championship.contract.targetBonus ?? 0)
+    : 0;
 
 type SponsorStatus = {
   goal: SponsorGoal;

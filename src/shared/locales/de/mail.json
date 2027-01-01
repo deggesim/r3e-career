@@ -79,7 +79,8 @@
     "champion": "Der Titel gehört dir ({{series}}), und ein wenig auch uns. Danke für diese Saison.",
     "met": "Die Meisterschaft ist vorbei: P{{position}} in der Endwertung. Du hast geschafft, was wir verlangt hatten. Danke.",
     "missed": "Die Meisterschaft ist vorbei: P{{position}} in der Endwertung. Das ist nicht, was wir verlangt hatten.",
-    "average": "Dein Durchschnittsplatz war {{average}}. Das Ziel waren die Top {{target}}."
+    "average": "Dein Durchschnittsplatz war {{average}}. Das Ziel waren die Top {{target}}.",
+    "bonus": "Wir zahlen dir die vereinbarte Prämie: {{amount}}."
   },
   "sponsorSigned": {
     "subject": "{{series}}: unsere Vereinbarung",

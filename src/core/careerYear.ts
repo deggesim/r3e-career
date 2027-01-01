@@ -17,6 +17,8 @@ export type Contract = {
   price?: number;
   /** Signed by a driver nobody knew yet: see `isUnknown`. */
   rookie?: true;
+  /** Paid at the end when the target is met: see `targetBonusOf`. Missing without a salary, and in older saves. */
+  targetBonus?: number;
 };
 
 export type Round = {

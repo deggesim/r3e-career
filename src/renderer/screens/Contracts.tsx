@@ -18,6 +18,7 @@ import {
 import {
   LEVELS,
   ROOKIE_REPAIR_SHARE,
+  seatKindOf,
   SPONSOR_GOALS,
   sponsorAmountOf,
   termsOf,
@@ -96,6 +97,10 @@ const Terms = ({
           [
             t("contracts.salary"),
             salary > 0 ? money(salary) : t("contracts.noSalary"),
+          ],
+          contract.targetBonus !== undefined && [
+            t("money.targetBonus"),
+            money(contract.targetBonus),
           ],
           [t("contracts.repairShare"), percentText(i18n.language, repairShare)],
           // Still shown once signed: it explains the money of the year
@@ -235,10 +240,6 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
     chosenIds.includes(contract.liveryId),
   );
   const levels = [...new Set(offers.map(({ contract }) => contract.level))];
-  // A seat without a price stands out only next to seats that cost money
-  const hasPaidSeat = offers.some(
-    ({ contract }) => contract.price !== undefined,
-  );
 
   /** The seat chosen for the sponsor. If it is not there, the first ticked one. */
   const sponsoredIn = (seats: Offer[]): Offer | undefined =>
@@ -340,23 +341,21 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
             {offers
               .filter(({ contract }) => contract.level === level)
               .map((offer) => {
-                const { liveryId, price } = offer.contract;
+                const { liveryId } = offer.contract;
                 const isChosen = chosen.includes(offer);
                 const reason = reasonFor(offer);
                 const reasonId = `reason-${liveryId}`;
-                const isFree = hasPaidSeat && price === undefined;
-                const freeId = `free-${liveryId}`;
+                const kind = seatKindOf(offer.contract);
+                const kindId = `kind-${liveryId}`;
                 return (
                   <li
                     key={liveryId}
-                    className={`card ${styles.offer} ${isFree ? styles.free : ""} ${isChosen ? styles.chosen : ""}`}
+                    className={`card ${styles.offer} ${styles[kind]} ${isChosen ? styles.chosen : ""}`}
                   >
                     <div>
-                      {isFree && (
-                        <p id={freeId} className={styles.badge}>
-                          {t("contracts.free")}
-                        </p>
-                      )}
+                      <p id={kindId} className={styles.badge}>
+                        {t(`contracts.${kind}`)}
+                      </p>
                       <label className={styles.pick}>
                         <input
                           type="checkbox"
@@ -372,9 +371,7 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
                           }
                           aria-label={`${seriesOf(offer.seriesId).name}, ${offer.contract.teamName}`}
                           aria-describedby={
-                            [isFree && freeId, reason && reasonId]
-                              .filter(Boolean)
-                              .join(" ") || undefined
+                            reason ? `${kindId} ${reasonId}` : kindId
                           }
                           onChange={() => {
                             setChosenIds(
@@ -399,9 +396,6 @@ const Offers = ({ state, catalog, onSend }: ScreenProps) => {
                       <Seat item={offer} state={state} catalog={catalog} />
                       {offer.isRenewal && (
                         <p className={styles.note}>{t("contracts.renewal")}</p>
-                      )}
-                      {price !== undefined && (
-                        <p className={styles.note}>{t("contracts.paid")}</p>
                       )}
                       {isChosen && (
                         <label className={styles.length}>

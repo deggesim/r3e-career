@@ -14,6 +14,7 @@ import {
   reputationGainOf,
   sponsorStatusOf,
   standingsOf,
+  targetBonusOf,
   trustOf,
   yearOf,
 } from "./championship";
@@ -189,6 +190,24 @@ describe("the money of a championship", () => {
   it("takes the price of the seat from the earnings", () => {
     // No salary for who buys the seat: 2500 of prize
     expect(earningsOf(championship([raced(1)], { price: 6000 }))).toBe(-3500);
+  });
+
+  it("adds the bonus of the team only at the end, when the target is met", () => {
+    const bonusOf = (rounds: Round[], changes: Partial<Championship> = {}) => {
+      const without = championship(rounds, {}, changes);
+      const contract = { ...without.contract, targetBonus: 1500 };
+      const gained = targetBonusOf({ ...without, contract });
+      expect(earningsOf({ ...without, contract }) - earningsOf(without)).toBe(
+        gained,
+      );
+      // A contract signed before the bonus existed
+      expect(targetBonusOf(without)).toBe(0);
+      return gained;
+    };
+    expect(bonusOf([raced(10), raced(12)])).toBe(1500);
+    expect(bonusOf([raced(11), raced(12)])).toBe(0);
+    expect(bonusOf([raced(1), scheduled("2027-04-11")])).toBe(0);
+    expect(bonusOf([raced(1)], { withdrawn: true })).toBe(0);
   });
 
   it("counts today's money from every championship until the year is finished", () => {

@@ -1,3 +1,10 @@
+# [1.4.0](https://github.com/deggesim/r3e-career/compare/v1.3.0...v1.4.0) (2027-01-01)
+
+
+### Features
+
+* pay a bonus to hired drivers who meet the target of the team ([#40](https://github.com/deggesim/r3e-career/issues/40)) ([e7ad46f](https://github.com/deggesim/r3e-career/commit/e7ad46f844276cdd91d78b87ed443a317baa3450))
+
 # [1.3.0](https://github.com/deggesim/r3e-career/compare/v1.2.0...v1.3.0) (2027-01-01)
 
 

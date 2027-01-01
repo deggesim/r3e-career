@@ -255,6 +255,7 @@
     "balance": "Solde",
     "salary": "Salaire",
     "prize": "Prime",
+    "targetBonus": "Prime d’objectif",
     "repairs": "Réparations",
     "earnings": "Gains",
     "hits_one": "{{count}} choc.",
@@ -450,6 +451,7 @@
       "sponsor-penalty": "Pénalité du sponsor",
       "salary": "Salaire",
       "prize": "Prime",
+      "target-bonus": "Prime d’objectif",
       "repairs": "Réparations",
       "loan": "Prêt reçu",
       "instalment": "Échéance du prêt",
@@ -493,7 +495,7 @@
     },
     "money": {
       "title": "Argent",
-      "body": "Vous commencez avec {{startBalance}}. Chaque course peut rapporter un salaire et une prime pour vos points, et vous coûte votre part des réparations. Le prix du baquet se paie à la signature."
+      "body": "Vous commencez avec {{startBalance}}. Chaque course peut rapporter un salaire et une prime pour vos points, et vous coûte votre part des réparations. Le prix du baquet se paie à la signature. Une équipe qui vous verse un salaire y ajoute à la fin celui d’une course de plus, si vous atteignez son objectif."
     },
     "bank": {
       "title": "Banque",

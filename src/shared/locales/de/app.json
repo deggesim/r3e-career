@@ -255,6 +255,7 @@
     "balance": "Kontostand",
     "salary": "Gehalt",
     "prize": "Preisgeld",
+    "targetBonus": "Zielprämie",
     "repairs": "Reparaturen",
     "earnings": "Verdienst",
     "hits_one": "{{count}} Treffer.",
@@ -450,6 +451,7 @@
       "sponsor-penalty": "Strafe an den Sponsor",
       "salary": "Gehalt",
       "prize": "Preisgeld",
+      "target-bonus": "Zielprämie",
       "repairs": "Reparaturen",
       "loan": "Kredit erhalten",
       "instalment": "Kreditrate",
@@ -493,7 +495,7 @@
     },
     "money": {
       "title": "Geld",
-      "body": "Du beginnst mit {{startBalance}}. Jedes Rennen kann ein Gehalt und ein Preisgeld für deine Punkte bringen und kostet deinen Anteil an den Reparaturen. Den Preis des Cockpits zahlst du bei der Unterschrift."
+      "body": "Du beginnst mit {{startBalance}}. Jedes Rennen kann ein Gehalt und ein Preisgeld für deine Punkte bringen und kostet deinen Anteil an den Reparaturen. Den Preis des Cockpits zahlst du bei der Unterschrift. Ein Team, das dir ein Gehalt zahlt, legt am Ende das Gehalt eines weiteren Rennens drauf, wenn du sein Ziel erreichst."
     },
     "bank": {
       "title": "Bank",

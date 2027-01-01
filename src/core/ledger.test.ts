@@ -91,6 +91,20 @@ describe("the movements of money", () => {
     expect(movements[0]!.kind).toBe("sponsor-bonus");
   });
 
+  it("shows the bonus of the team, and still adds up", () => {
+    let career = signed();
+    career.year.championships[0]!.contract.targetBonus = 1500;
+    while (career.year.phase === "racing") career = race(career);
+    expect(movementsOf(career)).toContainEqual({
+      date: career.year.championships[0]!.rounds.at(-1)!.date,
+      year: 2026,
+      seriesId: career.year.championships[0]!.seriesId,
+      kind: "target-bonus",
+      amount: 1500,
+    });
+    expect(sumOf(career)).toBe(balanceOf(career));
+  });
+
   it("keeps the loan and its early payoff, with the date of the last race", () => {
     let career = race(signed());
     // As if it had been spent: below zero the only way on is a loan

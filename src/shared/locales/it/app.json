@@ -255,6 +255,7 @@
     "balance": "Saldo",
     "salary": "Stipendio",
     "prize": "Premio",
+    "targetBonus": "Premio obiettivo",
     "repairs": "Riparazioni",
     "earnings": "Guadagni",
     "hits_one": "{{count}} urto.",
@@ -450,6 +451,7 @@
       "sponsor-penalty": "Penale dello sponsor",
       "salary": "Stipendio",
       "prize": "Premio",
+      "target-bonus": "Premio obiettivo",
       "repairs": "Riparazioni",
       "loan": "Accredito del prestito",
       "instalment": "Rata del prestito",
@@ -493,7 +495,7 @@
     },
     "money": {
       "title": "Denaro",
-      "body": "Parti con {{startBalance}}. Ogni gara può portare uno stipendio e un premio per i punti che fai, e ti costa la tua quota di riparazioni. Il prezzo del sedile si paga alla firma."
+      "body": "Parti con {{startBalance}}. Ogni gara può portare uno stipendio e un premio per i punti che fai, e ti costa la tua quota di riparazioni. Il prezzo del sedile si paga alla firma. Una squadra che ti dà uno stipendio ne aggiunge una gara in più alla fine, se raggiungi il suo obiettivo."
     },
     "bank": {
       "title": "Banca",

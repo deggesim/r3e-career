@@ -13,6 +13,7 @@ import {
   nextRaceOf,
   racesOf,
   sponsorStatusOf,
+  targetBonusOf,
   standingsOf,
   trustOf,
   type RaceOfYear,
@@ -375,6 +376,7 @@ const LastResult = ({
   const { instalment } = rounds[index]!;
   const isLast = isClosed(championship) && index === rounds.length - 1;
   const sponsor = isLast ? sponsorStatusOf(championship) : undefined;
+  const bonus = isLast ? targetBonusOf(championship) : 0;
   const placeAfter = (races: number) =>
     standingsOf({ ...championship, rounds: rounds.slice(0, races) }).findIndex(
       ({ liveryId }) => liveryId === contract.liveryId,
@@ -414,6 +416,7 @@ const LastResult = ({
             t("money.repairs"),
             money(-repairs.paid, true),
           ],
+          bonus > 0 && [t("money.targetBonus"), money(bonus, true)],
           sponsor !== undefined && [
             t("sponsor.title"),
             money(sponsor.settlement, true),

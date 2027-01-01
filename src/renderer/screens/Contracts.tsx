@@ -97,6 +97,10 @@ const Terms = ({
             t("contracts.salary"),
             salary > 0 ? money(salary) : t("contracts.noSalary"),
           ],
+          contract.targetBonus !== undefined && [
+            t("money.targetBonus"),
+            money(contract.targetBonus),
+          ],
           [t("contracts.repairShare"), percentText(i18n.language, repairShare)],
           // Still shown once signed: it explains the money of the year
           contract.price !== undefined && [

@@ -79,7 +79,8 @@
     "champion": "The title in {{series}} is yours, and a little ours too. Thank you for this season.",
     "met": "The championship is over, P{{position}} in the final standings. You did what we asked: thank you.",
     "missed": "The championship is over, P{{position}} in the final standings. It is not what we had asked for.",
-    "average": "Your average place was {{average}}. The target was the top {{target}}."
+    "average": "Your average place was {{average}}. The target was the top {{target}}.",
+    "bonus": "We are paying you the agreed bonus: {{amount}}."
   },
   "sponsorSigned": {
     "subject": "{{series}}: our agreement",

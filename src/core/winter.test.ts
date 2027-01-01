@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Championship, Offer, Year } from "./careerYear";
 import { seatsOf, type CareerCatalog } from "./catalog";
 import { careerCatalog, raceResult } from "./fixtures";
-import { freeReachOf, reachOf, seatPriceOf } from "./ladder";
+import { freeReachOf, reachOf, seatPriceOf, termsOf } from "./ladder";
 import { ROOKIE_SEAT_PRICE } from "./rules";
 import { SERIES, seriesOf } from "./series";
 import { drawWinter, MAX_OFFERS } from "./winter";
@@ -208,6 +208,28 @@ describe("an unknown driver", () => {
         expect(contract.rookie).toBeUndefined();
         if (contract.level === 1) expect(contract.price).toBeUndefined();
       }
+  });
+});
+
+describe("the bonus for the target", () => {
+  it("is one race of salary, for who has a salary", () => {
+    const bonuses = new Set<number | undefined>();
+    for (const [index, seed] of SEEDS.entries()) {
+      const { offers } = winter({
+        seed,
+        reputation: 20 + (index % 81),
+        last: lastYear(raced("clio-cup", 1001)),
+      });
+      for (const { contract } of offers) {
+        const isHired = contract.price === undefined && !contract.rookie;
+        expect(contract.targetBonus).toBe(
+          isHired ? termsOf(contract).salary : undefined,
+        );
+        bonuses.add(contract.targetBonus);
+      }
+    }
+    expect(bonuses).toContain(undefined);
+    expect(bonuses).toContain(1500);
   });
 });
 

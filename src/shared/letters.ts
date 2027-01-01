@@ -16,6 +16,7 @@ import {
   lastRaceOf,
   racesOf,
   sponsorStatusOf,
+  targetBonusOf,
   trustOf,
   yearOf,
 } from "../core/championship";
@@ -222,6 +223,7 @@ export const letterOf = (
     case "championship-closed":
       return fromTeam((each) => {
         const position = finalPositionOf(each);
+        const bonus = targetBonusOf(each);
         const series = seriesOf(each.seriesId).name;
         const outcome =
           position === 1 ? "champion" : isTargetMet(each) ? "met" : "missed";
@@ -234,6 +236,7 @@ export const letterOf = (
               average: averageText(language, averagePlaceOf(each)),
               target: each.contract.target,
             }),
+            ...(bonus > 0 ? [t("closed.bonus", { amount: money(bonus) })] : []),
           ],
         };
       });

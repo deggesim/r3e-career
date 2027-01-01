@@ -79,7 +79,8 @@
     "champion": "El título de {{series}} es tuyo, y un poco también nuestro. Gracias por esta temporada.",
     "met": "El campeonato ha terminado: P{{position}} en la clasificación final. Has hecho lo que te habíamos pedido, gracias.",
     "missed": "El campeonato ha terminado: P{{position}} en la clasificación final. No es lo que te habíamos pedido.",
-    "average": "Tu puesto medio ha sido {{average}}. El objetivo era el top {{target}}."
+    "average": "Tu puesto medio ha sido {{average}}. El objetivo era el top {{target}}.",
+    "bonus": "Te pagamos el premio acordado: {{amount}}."
   },
   "sponsorSigned": {
     "subject": "{{series}}: nuestro acuerdo",

@@ -1,5 +1,5 @@
 import type { Career, Championship, LoanMove } from "./careerYear";
-import { debriefsOf, sponsorStatusOf } from "./championship";
+import { debriefsOf, sponsorStatusOf, targetBonusOf } from "./championship";
 import { FIRST_YEAR } from "./raceDates";
 import { START_BALANCE } from "./rules";
 
@@ -11,6 +11,7 @@ export type MovementKind =
   | "sponsor-penalty"
   | "salary"
   | "prize"
+  | "target-bonus"
   | "repairs"
   | "loan"
   | "instalment"
@@ -35,6 +36,7 @@ const movementsOfChampionship = (
 ): Movement[] => {
   const { seriesId, contract, rounds } = championship;
   const sponsor = sponsorStatusOf(championship);
+  const end = rounds.at(-1)?.date ?? `${year}-01-01`;
   const signing = { date: `${year}-01-01`, year, seriesId };
   const settlement = sponsor?.settlement ?? 0;
   const debriefs = debriefsOf(championship);
@@ -53,7 +55,14 @@ const movementsOfChampionship = (
       ] satisfies Movement[];
     }),
     {
-      date: rounds.at(-1)?.date ?? signing.date,
+      date: end,
+      year,
+      seriesId,
+      kind: "target-bonus",
+      amount: targetBonusOf(championship),
+    },
+    {
+      date: end,
       year,
       seriesId,
       kind: settlement > 0 ? "sponsor-bonus" : "sponsor-penalty",

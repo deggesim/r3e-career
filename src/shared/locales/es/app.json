@@ -255,6 +255,7 @@
     "balance": "Saldo",
     "salary": "Sueldo",
     "prize": "Premio",
+    "targetBonus": "Premio por objetivo",
     "repairs": "Reparaciones",
     "earnings": "Ganancias",
     "hits_one": "{{count}} golpe.",
@@ -450,6 +451,7 @@
       "sponsor-penalty": "Penalización del patrocinador",
       "salary": "Sueldo",
       "prize": "Premio",
+      "target-bonus": "Premio por objetivo",
       "repairs": "Reparaciones",
       "loan": "Préstamo recibido",
       "instalment": "Cuota del préstamo",
@@ -493,7 +495,7 @@
     },
     "money": {
       "title": "Dinero",
-      "body": "Empiezas con {{startBalance}}. Cada carrera puede dar un sueldo y un premio por tus puntos, y te cuesta tu parte de las reparaciones. El precio del asiento se paga al firmar."
+      "body": "Empiezas con {{startBalance}}. Cada carrera puede dar un sueldo y un premio por tus puntos, y te cuesta tu parte de las reparaciones. El precio del asiento se paga al firmar. Un equipo que te paga un sueldo añade al final el de una carrera más, si alcanzas su objetivo."
     },
     "bank": {
       "title": "Banco",

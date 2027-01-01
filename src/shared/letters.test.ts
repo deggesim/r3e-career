@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { applyCareerEvent, startCareer } from "../core/careerEngine";
-import type { Career, CareerEvent, CareerMessage } from "../core/careerYear";
+import type {
+  Career,
+  CareerEvent,
+  CareerMessage,
+  Contract,
+} from "../core/careerYear";
 import type { CareerCatalog } from "../core/catalog";
 import { nextRaceOf } from "../core/championship";
 import type { Damage } from "../core/damage";
@@ -22,7 +27,7 @@ const play = (career: Career, ...events: CareerEvent[]): Career =>
 /** In the Clio Cup, in the free seat, ready for the first race. */
 const signed = (
   sponsor?: SponsorGoal,
-  contract: { price?: number; rookie?: true } = { rookie: true },
+  contract: Partial<Contract> = { rookie: true },
 ): Career => {
   const career = startCareer(
     {
@@ -269,6 +274,19 @@ describe("a team", () => {
     expect(textOf(letter)).toContain("not what we had asked");
     expect(textOf(letter)).toContain(`${target + 1}.0`);
     expect(letter.date).toBe(roundsOf(missed).at(-1)!.date);
+  });
+
+  it("names the bonus only when it pays it", () => {
+    const closed = (place: number, targetBonus?: number) =>
+      textOf(
+        last(
+          races(signed(undefined, { targetBonus }), ...all(place)),
+          "championship-closed",
+        ),
+      );
+    expect(closed(1, 1500)).toContain("€1,500");
+    expect(closed(1)).not.toContain("bonus");
+    expect(closed(24, 1500)).not.toContain("bonus");
   });
 
   it("does not round an average into the target", () => {

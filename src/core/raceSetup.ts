@@ -14,11 +14,15 @@ export type RaceSetup = {
   /** 0 means no qualifying: the player then starts from `gridPosition`. */
   qualifyingMinutes: number;
   gridPosition: number;
+  /** Without it the race has a rolling start. */
+  standing?: boolean;
 };
 
 const ADAPTIVE = -1;
 const MINUTES = 0;
 const LAPS = 1;
+const ROLLING = 0;
+const STANDING = 1;
 
 /**
  * The address RaceRoom's own menu opens when the player presses Start.
@@ -28,6 +32,7 @@ const LAPS = 1;
  * values are copied from those recordings: record again before changing one, because
  * the game does not document them. The list of rival liveries is not in the recordings:
  * the menu's own code sends it, read on 27 December 2026.
+ * The standing start was recorded on 1 January 2027.
  */
 export const raceAddress = (setup: RaceSetup): string => {
   const timed = "minutes" in setup.race;
@@ -59,7 +64,7 @@ export const raceAddress = (setup: RaceSetup): string => {
     Race2GridOrder: 0,
     Race2SessionLength: 0,
     RaceSessionLengthType: timed ? MINUTES : LAPS,
-    StartMode: 0,
+    StartMode: setup.standing ? STANDING : ROLLING,
     // The menu sends it only for timed races
     ...(timed ? { TimedSessionFinalLap: false } : {}),
     TimeOfDay: 2,

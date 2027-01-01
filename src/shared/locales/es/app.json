@@ -218,6 +218,9 @@
     "practice": "Entrenamientos",
     "qualifying": "Clasificación",
     "race": "Carrera",
+    "start": "Salida",
+    "standing": "Parada",
+    "rolling": "Lanzada",
     "minutes": "{{minutes}} minutos"
   },
   "doubtful": {

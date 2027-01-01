@@ -159,6 +159,23 @@ export const SERIES: LadderSeries[] = [
   rung(5)("fr-x22", 10050, "FR X-22 Cup", 30),
 ];
 
+/** The series that start from a standstill, as the real ones do. The others have a rolling start. */
+const STANDING_STARTS = new Set([
+  ...["clio-cup", "nxt-gen-cup", "fr-junior", "crossle-90f", "tatuus-f4"],
+  ...["fr2", "fr3", "fr-us", "fr-x90", "fr-x22"],
+  ...["wtcr-2018", "wtcr-2019", "wtcr-2020", "wtcr-2021", "wtcr-2022"],
+  ...["touring-cars-cup", "super-touring", "procar"],
+  ...["audi-tt-cup-2015", "audi-tt-cup-2016", "audi-tt-rs-cup"],
+  ...["bmw-m235i-cup", "bmw-m2-cup", "alpine-a110-cup"],
+  ...["carrera-cup-de-2019", "carrera-cup-de-2023", "carrera-cup-scandinavia"],
+  ...["porsche-991-gt3-cup", "porsche-992-gt3-cup"],
+  ...["dtm-1992", "dtm-1995", "dtm-2002", "dtm-2013", "dtm-2014"],
+  ...["dtm-2015", "dtm-2016", "dtm-2020"],
+]);
+
+export const hasStandingStart = (id: string): boolean =>
+  STANDING_STARTS.has(id);
+
 export const seriesOf = (id: string): LadderSeries => {
   const series = SERIES.find((entry) => entry.id === id);
   if (!series) throw new Error(`Unknown series: ${id}`);

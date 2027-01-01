@@ -218,6 +218,9 @@
     "practice": "Prove libere",
     "qualifying": "Qualifica",
     "race": "Gara",
+    "start": "Partenza",
+    "standing": "Da fermo",
+    "rolling": "Lanciata",
     "minutes": "{{minutes}} minuti"
   },
   "doubtful": {

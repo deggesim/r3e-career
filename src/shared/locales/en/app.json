@@ -218,6 +218,9 @@
     "practice": "Practice",
     "qualifying": "Qualifying",
     "race": "Race",
+    "start": "Start",
+    "standing": "Standing",
+    "rolling": "Rolling",
     "minutes": "{{minutes}} minutes"
   },
   "doubtful": {

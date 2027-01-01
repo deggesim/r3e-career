@@ -19,7 +19,12 @@ import {
 } from "../../core/championship";
 import { termsOf } from "../../core/ladder";
 import { RENEWAL_TRUST, ROUNDS } from "../../core/rules";
-import { seriesOf, SESSIONS, raceMinutesOf } from "../../core/series";
+import {
+  hasStandingStart,
+  seriesOf,
+  SESSIONS,
+  raceMinutesOf,
+} from "../../core/series";
 import type { ReadyState } from "../../shared/contracts";
 import {
   layoutOf,
@@ -45,6 +50,9 @@ import { useMoneyFacts } from "../useMoneyFacts";
 import styles from "./Home.module.css";
 
 type RaceProps = Omit<ScreenProps, "onSend"> & { race: RaceOfYear };
+
+const startKey = (seriesId: string) =>
+  hasStandingStart(seriesId) ? "setup.standing" : "setup.rolling";
 
 /** What to copy into RaceRoom's menu when the app could not start the race. */
 const Checklist = ({
@@ -72,6 +80,7 @@ const Checklist = ({
           [t("setup.practice"), minutes(SESSIONS.practiceMinutes)],
           [t("setup.qualifying"), minutes(SESSIONS.qualifyingMinutes)],
           [t("setup.race"), minutes(raceMinutesOf(career, championship))],
+          [t("setup.start"), t(startKey(seriesId))],
         ]}
       />
       <p>{t("setup.rivals")}</p>
@@ -144,7 +153,8 @@ const NextRace = ({
           practice: SESSIONS.practiceMinutes,
           qualifying: SESSIONS.qualifyingMinutes,
           level: championship.aiLevel,
-        })}
+        })}{" "}
+        {t("setup.start")}: {t(startKey(championship.seriesId))}.
       </p>
       {round.status === "scheduled" ? (
         <div className="actions">

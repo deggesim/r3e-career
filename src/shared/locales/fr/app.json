@@ -218,6 +218,9 @@
     "practice": "Essais libres",
     "qualifying": "Qualifications",
     "race": "Course",
+    "start": "Départ",
+    "standing": "Arrêté",
+    "rolling": "Lancé",
     "minutes": "{{minutes}} minutes"
   },
   "doubtful": {

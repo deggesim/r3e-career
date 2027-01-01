@@ -1,6 +1,6 @@
 import type { RaceEntry, RaceReport } from "./raceReport";
 
-const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+export const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 export const pointsFor = (position: number | null): number =>
   position === null ? 0 : (POINTS[position - 1] ?? 0);
 

@@ -218,6 +218,9 @@
     "practice": "Essais libres",
     "qualifying": "Qualifications",
     "race": "Course",
+    "start": "Départ",
+    "standing": "Arrêté",
+    "rolling": "Lancé",
     "minutes": "{{minutes}} minutes"
   },
   "doubtful": {
@@ -358,6 +361,7 @@
     "noTimes": "Aucun temps pour cette course."
   },
   "contracts": {
+    "rewards": "Points et primes par place",
     "raceMinutes": "Durée de la course en minutes",
     "offers": "Offres pour {{year}}",
     "choose": "Choisissez de 1 à {{max}} baquets, puis signez-les ensemble. Vous prenez le baquet du pilote indiqué pour toute l’année. Les championnats aux mêmes dates s’excluent.",

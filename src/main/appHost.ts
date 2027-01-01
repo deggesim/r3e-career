@@ -20,6 +20,7 @@ import { parseRaceReport, type RaceReport } from "../core/raceReport";
 import { raceAddress } from "../core/raceSetup";
 import {
   SERIES,
+  hasStandingStart,
   seriesOf,
   SESSIONS,
   isRaceMinutes,
@@ -599,6 +600,7 @@ export const createAppHost = ({
         opponents,
         race: { minutes: raceMinutesOf(career, championship) },
         gridPosition: opponents.length + 1,
+        standing: hasStandingStart(seriesId),
       });
       return { address, atMs };
     });

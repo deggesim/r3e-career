@@ -218,6 +218,9 @@
     "practice": "Prove libere",
     "qualifying": "Qualifica",
     "race": "Gara",
+    "start": "Partenza",
+    "standing": "Da fermo",
+    "rolling": "Lanciata",
     "minutes": "{{minutes}} minuti"
   },
   "doubtful": {
@@ -358,6 +361,7 @@
     "noTimes": "Nessun tempo in questa gara."
   },
   "contracts": {
+    "rewards": "Punti e premi per posizione",
     "raceMinutes": "Durata della gara in minuti",
     "offers": "Offerte per il {{year}}",
     "choose": "Scegli da 1 a {{max}} sedili, poi firmali insieme. Prendi il sedile del pilota indicato per tutto l’anno. I campionati con le stesse date si escludono a vicenda.",

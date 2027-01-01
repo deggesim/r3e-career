@@ -1,5 +1,6 @@
 import type { Career, Championship, Contract, Round, Year } from "./careerYear";
 import type { Damage } from "./damage";
+import type { Level } from "./series";
 import {
   LEVELS,
   reputationChangeOf,
@@ -42,6 +43,9 @@ type Debrief = {
   money: RaceMoney;
 };
 
+export const prizeOf = (level: Level, position: number | null): number =>
+  PRIZE_PER_POINT * pointsFor(position) * LEVELS[level].money;
+
 const moneyOf = (
   contract: Contract,
   position: number | null,
@@ -49,7 +53,7 @@ const moneyOf = (
 ): RaceMoney => {
   const { salary, repairShare } = termsOf(contract);
   const { money } = LEVELS[contract.level];
-  const prize = PRIZE_PER_POINT * pointsFor(position) * money;
+  const prize = prizeOf(contract.level, position);
   const cost = damage && Math.round(repairCost(damage) * money);
   const paid = Math.round((cost ?? 0) * repairShare);
   return {

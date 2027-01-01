@@ -164,6 +164,7 @@
     "saved": "Gespeichert."
   },
   "home": {
+    "rewards": "Punkte und Preisgeld je Platz",
     "offersTitle": "{{year}}: wähle deine Meisterschaften",
     "offers_one": "{{count}} Team will dich im Auto.",
     "offers_other": "{{count}} Teams wollen dich im Auto.",

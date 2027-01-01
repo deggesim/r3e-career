@@ -164,6 +164,7 @@
     "saved": "Saved."
   },
   "home": {
+    "rewards": "Points and prize by position",
     "offersTitle": "{{year}}: choose your championships",
     "offers_one": "{{count}} team wants you in the car.",
     "offers_other": "{{count}} teams want you in the car.",

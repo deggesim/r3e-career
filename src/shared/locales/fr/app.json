@@ -164,6 +164,7 @@
     "saved": "Enregistré."
   },
   "home": {
+    "rewards": "Points et primes par place",
     "offersTitle": "{{year}} : choisissez vos championnats",
     "offers_one": "{{count}} équipe vous veut au volant.",
     "offers_other": "{{count}} équipes vous veulent au volant.",

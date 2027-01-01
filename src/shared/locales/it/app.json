@@ -164,6 +164,7 @@
     "saved": "Salvato."
   },
   "home": {
+    "rewards": "Punti e premi per posizione",
     "offersTitle": "{{year}}: scegli i tuoi campionati",
     "offers_one": "{{count}} squadra ti vuole al volante.",
     "offers_other": "{{count}} squadre ti vogliono al volante.",

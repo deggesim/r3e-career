@@ -56,3 +56,8 @@
   align-items: center;
   gap: 1rem;
 }
+
+/* Ko-fi writes its text white, with !important, in a stylesheet that comes with the button */
+.footerEnd :global(.kofitext) {
+  color: var(--racing-green) !important;
+}

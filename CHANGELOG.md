@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/deggesim/r3e-career/compare/v1.4.0...v1.5.0) (2027-01-02)
+
+
+### Features
+
+* add a Ko-fi button to the footer ([#41](https://github.com/deggesim/r3e-career/issues/41)) [skip ci] ([c456986](https://github.com/deggesim/r3e-career/commit/c45698630f5f94bf1ec31c61daf9841ca378f465))
+
 # [1.4.0](https://github.com/deggesim/r3e-career/compare/v1.3.0...v1.4.0) (2027-01-01)
 
 

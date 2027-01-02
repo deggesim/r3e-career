@@ -18,7 +18,7 @@ export const KofiButton = () => {
       const { kofiwidget2 } = window as unknown as {
         kofiwidget2: KofiButtonScript;
       };
-      kofiwidget2.init("Overtake button", "#f5c400", "C1C11UJY38");
+      kofiwidget2.init("Overtake button", "#f4f6f1", "C1C11UJY38");
       setHtml(kofiwidget2.getHTML());
     };
     document.body.append(script);

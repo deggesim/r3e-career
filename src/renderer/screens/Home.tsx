@@ -330,7 +330,7 @@ const LevelAdvice = ({
   };
 
   return (
-    <>
+    <div className={`notice ${styles.advice}`}>
       {aiLevel === raced && (
         <>
           <p>
@@ -352,7 +352,7 @@ const LevelAdvice = ({
       <p role="status" ref={status} tabIndex={-1}>
         {aiLevel === advice && t("debrief.levelSaved", { level: advice })}
       </p>
-    </>
+    </div>
   );
 };
 
@@ -396,6 +396,7 @@ const LastResult = ({
           round: index + 1,
         })}
       </h2>
+      <LevelAdvice race={race} state={state} onSend={onSend} />
       <Facts
         items={[
           [t("debrief.result"), positionText(t, position)],
@@ -438,7 +439,6 @@ const LastResult = ({
           })}
         </p>
       )}
-      <LevelAdvice race={race} state={state} onSend={onSend} />
     </section>
   );
 };

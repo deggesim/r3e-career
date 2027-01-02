@@ -5,7 +5,7 @@ import type { CareerCatalog } from "../core/catalog";
 import type { AppState } from "../shared/contracts";
 import styles from "./App.module.css";
 import { CareerList } from "./components/CareerList";
-import { KofiWidget } from "./components/KofiWidget";
+import { KofiButton } from "./components/KofiButton";
 import { TitleBar } from "./components/TitleBar";
 import { UpdateDialog } from "./components/UpdateDialog";
 import type { Send } from "./screen";
@@ -240,8 +240,10 @@ export const App = () => {
         </main>
         <footer className={styles.footer}>
           <span>{t("disclaimer")}</span>
-          <KofiWidget />
-          <span>v{__APP_VERSION__}</span>
+          <div className={styles.footerEnd}>
+            <KofiButton />
+            <span>v{__APP_VERSION__}</span>
+          </div>
         </footer>
       </div>
     </div>

@@ -19,7 +19,7 @@ Design and rules, the first one wins: `docs/superpowers/specs/2026-12-29-many-ca
 - `src/preload/`: exposes `window.app` (`getState`, `getCatalog`, `send`, `onState`, and the window buttons).
 - `src/renderer/`: React. Shows the last state and sends commands, never paths, URLs or results.
   React Router (`MemoryRouter`) picks the screen; the screens that depend on the state (game missing, no
-  career) stay outside the routes. The window has no frame: `components/TitleBar.tsx`. Use CSS modules, not `style` attributes: the built app's CSP allows inline styles only for the Ko-fi widget (`components/KofiWidget.tsx`), which also makes it the one third-party script.
+  career) stay outside the routes. The window has no frame: `components/TitleBar.tsx`. Use CSS modules, not `style` attributes: the built app's CSP allows inline styles only for the Ko-fi button (`components/KofiButton.tsx`), which also makes it the one third-party script.
   Bootstrap (CSS only) and its icons are in a cascade layer of `tokens.css`: any style of ours wins over them. That CSP blocks
   Bootstrap's `data:` pictures, so checkboxes and the arrow of a select stay native.
   It lets in only the pictures of RaceRoom's site (`components/Picture.tsx`): cars by livery id, tracks by layout id.

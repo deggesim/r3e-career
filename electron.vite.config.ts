@@ -7,8 +7,8 @@ import { version } from "./package.json";
 const IMAGES =
   "img-src 'self' https://game.raceroom.com https://game.raceroomracing.com https://storage.ko-fi.com";
 
-/** The Ko-fi support widget: its script, its overlay frame and its requests. */
-const KOFI = "https://storage.ko-fi.com https://ko-fi.com";
+/** The script and the pictures of the Ko-fi button. */
+const KOFI = "https://storage.ko-fi.com";
 
 /** The dev server also needs React refresh's inline script and Vite's inline styles. */
 const contentSecurityPolicy: Plugin = {
@@ -19,8 +19,8 @@ const contentSecurityPolicy: Plugin = {
       attrs: {
         "http-equiv": "Content-Security-Policy",
         content: server
-          ? `default-src 'self'; ${IMAGES}; script-src 'self' 'unsafe-inline' ${KOFI}; style-src 'self' 'unsafe-inline' ${KOFI}; frame-src ${KOFI}; connect-src 'self' ${KOFI}`
-          : `default-src 'self'; ${IMAGES}; script-src 'self' ${KOFI}; style-src 'self' 'unsafe-inline' ${KOFI}; frame-src ${KOFI}; connect-src 'self' ${KOFI}`,
+          ? `default-src 'self'; ${IMAGES}; script-src 'self' 'unsafe-inline' ${KOFI}; style-src 'self' 'unsafe-inline'`
+          : `default-src 'self'; ${IMAGES}; script-src 'self' ${KOFI}; style-src 'self' 'unsafe-inline'`,
       },
       injectTo: "head-prepend",
     },

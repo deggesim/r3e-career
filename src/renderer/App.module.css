@@ -43,9 +43,21 @@
 
 .footer {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 2.5rem;
   color: var(--moss);
   font-size: 0.875rem;
+}
+
+.footerEnd {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Ko-fi writes its text white, with !important, in a stylesheet that comes with the button */
+.footerEnd :global(.kofitext) {
+  color: var(--racing-green) !important;
 }

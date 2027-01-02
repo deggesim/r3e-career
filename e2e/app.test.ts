@@ -209,7 +209,7 @@ it("opens on a new career when the game is known", async () => {
       .locator('meta[http-equiv="Content-Security-Policy"]')
       .getAttribute("content"),
   ).toBe(
-    "default-src 'self'; img-src 'self' https://game.raceroom.com https://game.raceroomracing.com",
+    "default-src 'self'; img-src 'self' https://game.raceroom.com https://game.raceroomracing.com https://storage.ko-fi.com; script-src 'self' https://storage.ko-fi.com; style-src 'self' 'unsafe-inline'",
   );
 
   // That policy lets the icons in: without their font every icon is an empty box

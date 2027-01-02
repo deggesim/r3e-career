@@ -43,7 +43,11 @@ const createWindow = (): BrowserWindow => {
   window.once("ready-to-show", () => window.show());
 
   // The window shows this app only: no pop-ups and no other pages
-  window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  // The links of the Ko-fi widget open in the player's browser; no other new window
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith("https://ko-fi.com/")) void shell.openExternal(url);
+    return { action: "deny" };
+  });
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   return window;
 };

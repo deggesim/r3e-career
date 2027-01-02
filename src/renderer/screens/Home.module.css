@@ -42,6 +42,20 @@
   font: 600 1.375rem var(--font-display);
 }
 
+/* The box sets the space: its first and last line add none */
+.advice > :first-child {
+  margin-top: 0;
+}
+
+/* The status line stays in the page for screen readers, empty until the level is saved */
+.advice > p:empty {
+  margin: 0;
+}
+
+.advice :global(.actions) {
+  margin-top: 0.75rem;
+}
+
 .columns {
   display: grid;
   gap: 2.5rem;
